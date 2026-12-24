@@ -100,6 +100,9 @@ pub struct App {
 /// An update that a station keeps breaking off isn't sent again before this.
 const AGAIN: Duration = Duration::from_secs(20);
 
+/// What people call this app. The Māori text about another desk has it too.
+pub const NAME: &str = "Pogue Arcade"; // not translated
+
 /// Where a file was saved, or why not; None when it was cancelled.
 type Saving = std::sync::mpsc::Receiver<Option<Result<PathBuf, String>>>;
 
@@ -389,7 +392,7 @@ impl App {
         egui::TopBottomPanel::top("top").frame(frame).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(36.0, 36.0)));
-                ui.label(RichText::new("Pogue Arcade").title().size(20.0)); // not translated: its name
+                ui.label(RichText::new(NAME).title().size(20.0));
                 let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
                 let (playing, free) = (count(&[Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
                 if !self.stations.is_empty() && ui.available_width() > 640.0 {

@@ -32,7 +32,7 @@ fn main() -> std::process::ExitCode {
             .with_icon(egui::IconData { rgba: icon.into_raw(), width, height }),
         ..Default::default()
     };
-    let run = eframe::run_native("Pogue Arcade", options, Box::new(|cc| Ok(Box::new(pogue_arcade::App::new(&cc.egui_ctx, &pogue_arcade::folder())?))));
+    let run = eframe::run_native(pogue_arcade::NAME, options, Box::new(|cc| Ok(Box::new(pogue_arcade::App::new(&cc.egui_ctx, &pogue_arcade::folder())?))));
     if let Err(e) = run {
         eprintln!("pogue-arcade: {e}");
         return 1.into();

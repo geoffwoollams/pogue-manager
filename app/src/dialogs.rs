@@ -515,7 +515,7 @@ impl App {
             ui.vertical_centered(|ui| {
                 ui.add_space(8.0);
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(80.0, 80.0)));
-                ui.label(RichText::new("Pogue Arcade").title().size(23.0)); // not translated: its name
+                ui.label(RichText::new(crate::NAME).title().size(23.0));
                 ui.add_space(6.0);
                 let wait = self.code.wait();
                 let l = ui.label(t!("Type the code to open it"));
