@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prints the licences of pogue-arcade and of everything that is built into it."""
-import json, os, subprocess, sys
+import html, json, os, re, subprocess, sys
 
 MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -44,6 +44,9 @@ print(read(repo + "/NOTICE"))
 print("\n\npogue-arcade is under the GNU General Public License:\n\n" + read(repo + "/LICENSE"))
 print("\n\nIts protocol library is under the GNU Lesser General Public License:\n\n" + read(repo + "/protocol/LICENSE"))
 print("\n\nThe typeface Inter:\n\n" + read(repo + "/app/fonts/OFL.txt"))
+rust = subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip() + "/share/doc/rust/COPYRIGHT-library.html"
+page = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<(style|head)\b.*?</\1>", "", read(rust), flags=re.S)))
+print("\n\nRust's standard library:\n\n" + re.sub(r"\n\s*\n\s*\n+", "\n\n", page).strip())
 print("\n\nBuilt in are also these libraries, each under its own licence:\n")
 users, bare, apache = {}, [], None
 all_crates = [p for p in crates() if p["source"]]

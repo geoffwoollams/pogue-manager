@@ -109,6 +109,10 @@ fn an_evening() {
     click(&mut h, "PC 1: Free");
     click(&mut h, "Start with 30 minutes");
     until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    // the second click of a double click gives nothing more
+    click(&mut h, "Add 30 minutes");
+    std::thread::sleep(Duration::from_millis(1100));
+    h.step();
     assert_eq!(one.status().session.unwrap().given_secs, 1800);
     let first = one.status().session.unwrap().id;
     // more, for two at once: the one that plays goes on

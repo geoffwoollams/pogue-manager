@@ -95,8 +95,13 @@ impl App {
         ui.add_space(6.0);
 
         let on = !there.is_empty();
+        let pause = self.gave.map(|t| std::time::Duration::from_secs(1).saturating_sub(t.elapsed())).filter(|d| !d.is_zero());
+        if let Some(d) = pause {
+            ctx.request_repaint_after(d);
+        }
+        let may_give = on && pause.is_none() && !there.iter().any(|v| v.waiting);
         let label = if with_session { tn!(n, "Add {n} minute", "Add {n} minutes") } else { tn!(n, "Start with {n} minute", "Start with {n} minutes") };
-        if theme::colored(ui, on, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
+        if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
             self.give(&ctx, &there, &Command::AddTime { secs });
         }
         explain(ui, if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });

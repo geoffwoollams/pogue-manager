@@ -27,7 +27,11 @@ pub fn write(file: &Path, data: &[u8]) -> Result<(), String> {
         }
         Ok(())
     };
-    go().map_err(|e| format!("{}: {e}", file.display()))
+    go().map_err(|e| {
+        // what there is of it may take the last of the disk
+        let _ = std::fs::remove_file(&tmp);
+        format!("{}: {e}", file.display())
+    })
 }
 
 pub fn write_json<T: Serialize>(file: &Path, v: &T) -> Result<(), String> {

@@ -24,7 +24,7 @@ mod wire;
 
 /// The TCP port a station listens on.
 pub const PORT: u16 = 47640;
-/// What stations announce themselves as over mDNS, with their name and nothing else.
+/// What stations announce themselves as over mDNS, with their name, address and port.
 pub const SERVICE: &str = "_pogue-arcade._tcp.local.";
 /// What is said once encrypted. Raised when either side has to know that the other is newer.
 pub const PROTOCOL: u32 = 1;
@@ -39,6 +39,15 @@ pub fn clean(s: &str, max: usize) -> String {
 /// A computer's or station's name made safe to show.
 pub fn clean_name(s: &str) -> String {
     clean(s, 48)
+}
+
+/// The digits of a code for pairing.
+pub const CODE_DIGITS: usize = 8;
+
+/// For the program's log. One that can't be written is no reason to stop: `eprintln!` would panic.
+pub(crate) fn log(s: impl std::fmt::Display) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "arcade: {s}");
 }
 
 pub(crate) fn random<const N: usize>() -> [u8; N] {

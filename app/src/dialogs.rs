@@ -148,7 +148,7 @@ impl App {
                 Ok(Err(e)) => {
                     *said = Some(match e {
                         PairFailed::NotThere => t!("Nothing answers at this address. Is the station on, with arcade mode turned on?").into(),
-                        PairFailed::NotPairing => t!("The station isn't showing a code any more. Let it show a new one.").into(),
+                        PairFailed::NotPairing => t!("The station doesn't take this code any more. Let it show a new one.").into(),
                         PairFailed::WrongCode => t!("That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one.").into(),
                         PairFailed::Other(error) => t!("It didn't work: {error}", error),
                     });
@@ -200,7 +200,7 @@ impl App {
         ui.add_space(8.0);
         let mut out = After::Stay;
         ui.horizontal(|ui| {
-            let ready = !busy && !address.trim().is_empty() && code.chars().filter(|c| c.is_ascii_digit()).count() == 6;
+            let ready = !busy && !address.trim().is_empty() && code.chars().filter(|c| c.is_ascii_digit()).count() == pogue_arcade_protocol::CODE_DIGITS;
             let go = theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Add")).bold(), egui::vec2(120.0, 34.0)).clicked();
             if ready && (go || ui.input(|i| i.key_pressed(Key::Enter))) {
                 *said = None;
@@ -313,7 +313,7 @@ impl App {
         if theme::check(ui, &mut self.settings.sound, t!("A sound when a station's time is up")).changed() {
             self.save_settings(&ctx);
             if self.settings.sound {
-                crate::sound::play();
+                crate::sound::play(&self.dir);
             }
         }
         ui.add_space(8.0);

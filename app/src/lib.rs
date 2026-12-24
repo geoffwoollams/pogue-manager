@@ -77,6 +77,8 @@ pub struct App {
     /// What has rung: the session and the time it had been given.
     rung: HashMap<Public, (String, u64)>,
     message: String,
+    /// When time was last given: a double click isn't to give it twice.
+    gave: Option<std::time::Instant>,
     dialog: Option<dialogs::Dialog>,
     notices: Vec<Notice>,
     saving: Option<Saving>,
@@ -183,6 +185,7 @@ impl App {
             marked: HashSet::new(),
             rung: HashMap::new(),
             message: String::new(),
+            gave: None,
             dialog: None,
             notices: vec![],
             saving: None,
@@ -220,6 +223,9 @@ impl App {
     /// Gives each its command, meant for the session it has in `views`.
     fn give(&mut self, ctx: &egui::Context, views: &[View], what: &Command) {
         let mut missed = Vec::new();
+        if matches!(what, Command::AddTime { .. } | Command::NewSession { .. }) {
+            self.gave = Some(std::time::Instant::now());
+        }
         for v in views {
             self.marked.remove(&v.key);
             if !self.console.give(&v.key, Some(session(v)), what.clone()) {
@@ -252,7 +258,7 @@ impl App {
                         self.rung.insert(v.key, this);
                         self.marked.insert(v.key);
                         if self.settings.sound {
-                            sound::play();
+                            sound::play(&self.dir);
                         }
                         ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
                     }

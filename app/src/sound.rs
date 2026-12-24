@@ -1,5 +1,4 @@
 //! The sound when a station has run out: two bell notes, made here and played by whichever of the usual players is there.
-use std::io::Write;
 use std::process::{Command, Stdio};
 
 const RATE: u32 = 44100;
@@ -38,13 +37,20 @@ impl Sample for f32 {
     }
 }
 
-pub fn play() {
-    std::thread::spawn(|| {
+/// Plays it from a file in the app's folder: not every player takes it any other way.
+pub fn play(dir: &std::path::Path) {
+    let file = dir.join("bell.wav");
+    std::thread::spawn(move || {
         let data = wav();
-        for (player, args) in [("pw-play", &["-"][..]), ("paplay", &[]), ("aplay", &["-q"])] {
-            let Ok(mut c) = Command::new(player).args(args).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() else { continue };
-            let sent = c.stdin.take().is_some_and(|mut i| i.write_all(&data).is_ok());
-            if c.wait().is_ok_and(|s| s.success()) && sent {
+        if std::fs::read(&file).ok().as_ref() != Some(&data) {
+            if let Err(e) = std::fs::write(&file, &data) {
+                eprintln!("pogue-arcade: no sound: {}: {e}", file.display());
+                return;
+            }
+        }
+        for (player, args) in [("pw-play", &[][..]), ("paplay", &[]), ("aplay", &["-q"])] {
+            let done = Command::new(player).args(args).arg(&file).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            if done.is_ok_and(|s| s.success()) {
                 return;
             }
         }

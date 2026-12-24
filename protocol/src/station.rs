@@ -7,13 +7,14 @@ use crate::{lock, store, wire};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// What the program does. The calls come one after another from a thread of their own, never two at once, and one may take
-/// its time: the time goes on being counted meanwhile. None may lock again by itself or keep time: that is done here.
+/// What the program does. The calls come one after another from a thread of their own, never two at once. The time goes on being
+/// counted while one runs, but a lock waits behind it, so `warn` and `message` never wait for the visitor, and `begin`, `end` and
+/// `unlock` take no longer than they must. None may lock again by itself or keep time: that is done here.
 pub trait Station: Send + Sync + 'static {
     /// A visitor's session begins. `session` is its name, for the folder of its saves: letters and digits only. `fresh` is
     /// false for one that goes on after the program was started again.
@@ -59,6 +60,9 @@ pub struct Owner {
     pub name: String,
     /// When it was paired, in seconds since 1970.
     pub since: u64,
+    /// Where it was last.
+    #[serde(default)]
+    pub addr: Option<IpAddr>,
 }
 
 /// What the station shows about pairing.
@@ -72,7 +76,10 @@ pub enum Pairing {
 }
 
 const CODE_LASTS_MS: u64 = 300_000;
-const TRIES: u32 = 3;
+/// Wrong codes from one address, and from all together.
+const TRIES_EACH: u32 = 3;
+const TRIES: u32 = 300;
+const CODES: u32 = 10u32.pow(crate::CODE_DIGITS as u32);
 const FIRST_PAUSE_MS: u64 = 30_000;
 const LONGEST_PAUSE_MS: u64 = 600_000;
 const MOST_OWNERS: usize = 32;
@@ -89,9 +96,16 @@ const MOST_NEW: u32 = 40;
 /// At most so many requests a second from one app.
 const SHORTEST_GAP: Duration = Duration::from_millis(20);
 
+struct Shown {
+    code: String,
+    since: u64,
+    tries: u32,
+    by: HashMap<IpAddr, u32>,
+}
+
 #[derive(Default)]
 struct PairState {
-    code: Option<(String, u64, u32)>,
+    code: Option<Shown>,
     pauses: u32,
     until: u64,
 }
@@ -125,6 +139,72 @@ struct Shared {
     stop: AtomicBool,
     port: AtomicU16,
     trouble: Mutex<Option<String>>,
+    /// Held for as long as any thread here may write in the folder.
+    _alone: std::fs::File,
+}
+
+/// A connection's place, given back whatever happens to its thread.
+struct Place(Arc<Shared>, u64);
+impl Drop for Place {
+    fn drop(&mut self) {
+        lock(&self.0.conns).open.retain(|c| c.id != self.1);
+    }
+}
+
+/// Addresses that one computer can have as many of as it likes count as one.
+fn network(ip: IpAddr) -> IpAddr {
+    match ip {
+        IpAddr::V6(a) => IpAddr::V6(Ipv6Addr::from_bits(a.to_bits() & !(u64::MAX as u128))),
+        a => a,
+    }
+}
+
+/// One program only for each folder. One that is just ending is waited for.
+fn alone(dir: &Path) -> Result<std::fs::File, String> {
+    let f = std::fs::File::create(dir.join("lock")).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let end = Instant::now() + Duration::from_secs(8);
+    while let Err(e) = rustix::fs::flock(&f, rustix::fs::FlockOperation::NonBlockingLockExclusive) {
+        if Instant::now() > end {
+            return Err(format!("{}: used by another program ({e})", dir.display()));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    Ok(f)
+}
+
+/// The built-in addresses of this computer's network cards.
+fn cards() -> Vec<String> {
+    let line = |p: PathBuf| std::fs::read_to_string(p).map(|s| s.trim().to_string()).unwrap_or_default();
+    let all = std::fs::read_dir("/sys/class/net").into_iter().flatten().flatten().map(|d| d.path());
+    all.filter(|p| p.join("device").exists() && line(p.join("addr_assign_type")) == "0").map(|p| line(p.join("address"))).filter(|a| !a.is_empty()).collect()
+}
+
+/// A disk copied to another computer: two stations with one key would be taken for each other, so the copy starts anew.
+fn begin_anew_on_a_copy(dir: &Path, cards: &[String]) -> Result<(), String> {
+    let file = dir.join("computer.json");
+    let before = store::read_json::<Vec<String>>(&file).ok().flatten().unwrap_or_default();
+    if cards.is_empty() || before == cards {
+        return Ok(());
+    }
+    if !before.is_empty() && !before.iter().any(|b| cards.contains(b)) {
+        crate::log("this is a copy from another computer: it has to be paired again");
+        for f in ["station.key", "owners.json", "session.json"] {
+            match std::fs::remove_file(dir.join(f)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.join(f).display())),
+                _ => {}
+            }
+        }
+    }
+    store::write_json(&file, &cards)
+}
+
+/// Runs a call of the program's, which may have a fault: whatever happens in it, the station still locks.
+fn guarded(f: impl FnOnce()) -> bool {
+    let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).is_ok();
+    if !ok {
+        crate::log("a call to the program panicked");
+    }
+    ok
 }
 
 /// A station that is listening. Dropping it stops that; the session is kept.
@@ -143,6 +223,8 @@ impl Arcade {
     /// meanwhile.
     pub fn start(o: Options, station: Arc<dyn Station>) -> Result<Arcade, String> {
         store::folder(&o.dir)?;
+        let alone = alone(&o.dir)?;
+        begin_anew_on_a_copy(&o.dir, &cards())?;
         let keys = Keys::load(&o.dir.join("station.key"))?;
         let owners_file = o.dir.join("owners.json");
         let owners = store::read_json::<Vec<Owner>>(&owners_file)?.unwrap_or_default();
@@ -163,16 +245,26 @@ impl Arcade {
             stop: AtomicBool::new(false),
             port: AtomicU16::new(o.port),
             trouble: Mutex::new(None),
+            _alone: alone,
         });
+        let me = Arc::downgrade(&shared);
         thread("arcade-do", move || {
             for e in rx {
-                match e {
+                let ok = guarded(|| match e {
                     Effect::Begin { session, fresh } => station.begin(&session, fresh),
                     Effect::End { session } => station.end(&session),
                     Effect::Lock(why) => station.lock(why),
                     Effect::Unlock => station.unlock(),
                     Effect::Warn(m) => station.warn(m),
                     Effect::Message(t) => station.message(&t),
+                });
+                if ok {
+                    continue;
+                }
+                // it may have stopped half way: covered again, unless the visitor is to play
+                let state = me.upgrade().map(|s| lock(&s.keeper).state());
+                if let Some(why) = state.filter(|s| *s != State::Playing) {
+                    guarded(|| station.lock(why));
                 }
             }
         }).map_err(|e| e.to_string())?;
@@ -200,7 +292,7 @@ impl Arcade {
         if self.announce {
             let mut a = lock(&self.announced);
             *a = None;
-            *a = crate::discover::announce(&self.name(), self.port()).map_err(|e| eprintln!("arcade: not announced: {e}")).ok();
+            *a = crate::discover::announce(&self.name(), self.port()).map_err(|e| crate::log(format_args!("not announced: {e}"))).ok();
         }
     }
 
@@ -234,7 +326,7 @@ impl Arcade {
         lock(&self.shared.trouble).clone()
     }
 
-    /// Begins pairing with a new code, which is good for one app, five minutes and three tries.
+    /// Begins pairing with a new code, which is good for one app, five minutes and three tries from one address.
     pub fn start_pairing(&self) -> Pairing {
         let mut p = lock(&self.shared.pair);
         let now = self.shared.clock.now();
@@ -242,11 +334,11 @@ impl Arcade {
             // rejection keeps every code as likely as any other
             let n = loop {
                 let r = u32::from_le_bytes(crate::random::<4>());
-                if r < u32::MAX - u32::MAX % 1_000_000 {
-                    break r % 1_000_000;
+                if r < u32::MAX - u32::MAX % CODES {
+                    break r % CODES;
                 }
             };
-            p.code = Some((format!("{n:06}"), now, TRIES));
+            p.code = Some(Shown { code: format!("{n:0w$}", w = crate::CODE_DIGITS), since: now, tries: TRIES, by: HashMap::new() });
         }
         drop(p);
         self.pairing()
@@ -257,11 +349,11 @@ impl Arcade {
     pub fn pairing(&self) -> Pairing {
         let mut p = lock(&self.shared.pair);
         let now = self.shared.clock.now();
-        if p.code.as_ref().is_some_and(|c| now - c.1 >= CODE_LASTS_MS) {
+        if p.code.as_ref().is_some_and(|c| now - c.since >= CODE_LASTS_MS) {
             p.code = None;
         }
         match &p.code {
-            Some((code, since, _)) => Pairing::Code { code: code.clone(), secs_left: (since + CODE_LASTS_MS - now).div_ceil(1000) },
+            Some(c) => Pairing::Code { code: c.code.clone(), secs_left: (c.since + CODE_LASTS_MS - now).div_ceil(1000) },
             None if now < p.until => Pairing::Wait { secs: (p.until - now).div_ceil(1000) },
             None => Pairing::Off,
         }
@@ -278,6 +370,8 @@ impl Arcade {
         store::write_json(&self.shared.owners_file, &left)?;
         *o = left;
         drop(o);
+        // a command of its that is being carried out is done after this, and there is none later
+        drop(lock(&self.shared.keeper));
         for c in lock(&self.shared.conns).open.iter().filter(|c| c.owner == Some(*key)) {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
@@ -304,7 +398,7 @@ impl Shared {
     }
 
     fn status(&self) -> Status {
-        let game = self.station.game().map(|g| crate::clean(&g, 120));
+        let game = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.game())).ok().flatten().map(|g| crate::clean(&g, 120));
         let name = lock(&self.name).clone();
         let mut k = lock(&self.keeper);
         let now = self.clock.now();
@@ -335,14 +429,11 @@ impl Shared {
             match l.accept() {
                 Ok((s, from)) => {
                     let Some(id) = self.admit(&s, from.ip().to_canonical()) else { continue };
-                    let me = self.clone();
-                    let run = thread("arcade-talk", move || {
-                        let _ = me.serve(s, id);
-                        me.leave(id);
+                    let me = Place(self.clone(), id);
+                    // without a thread for it, the place is given back at once
+                    let _ = thread("arcade-talk", move || {
+                        let _ = me.0.serve(s, me.1, from.ip().to_canonical());
                     });
-                    if run.is_err() {
-                        self.leave(id);
-                    }
                 }
                 Err(_) => std::thread::sleep(Duration::from_millis(30)),
             }
@@ -350,15 +441,18 @@ impl Shared {
     }
 
     /// Room for one more that hasn't proved itself: one address can't take it all, and when all is taken any one of them goes,
-    /// so that the owner's app gets through a crowd.
+    /// so that the owner's app gets through a crowd. Where a paired app was before, it has places of its own.
     fn admit(&self, s: &TcpStream, ip: IpAddr) -> Option<u64> {
         s.set_nonblocking(false).ok()?;
         let copy = s.try_clone().ok()?;
+        let known: Vec<IpAddr> = lock(&self.owners).iter().filter_map(|o| o.addr).collect();
+        let is_known = known.contains(&ip);
+        let place = |ip: IpAddr| if known.contains(&ip) { ip } else { network(ip) };
         let mut c = lock(&self.conns);
         if c.new.len() > 2000 {
             c.new.clear();
         }
-        let n = c.new.entry(ip).or_insert((Instant::now(), 0));
+        let n = c.new.entry(place(ip)).or_insert((Instant::now(), 0));
         if n.0.elapsed() > Duration::from_secs(10) {
             *n = (Instant::now(), 0);
         }
@@ -367,10 +461,11 @@ impl Shared {
             return None;
         }
         let strangers: Vec<usize> = (0..c.open.len()).filter(|i| c.open[*i].owner.is_none()).collect();
-        if strangers.iter().filter(|i| c.open[**i].ip == ip).count() >= MOST_STRANGERS_EACH {
+        if strangers.iter().filter(|i| place(c.open[**i].ip) == place(ip)).count() >= MOST_STRANGERS_EACH {
             return None;
         }
-        if strangers.len() >= MOST_STRANGERS {
+        let strangers: Vec<usize> = strangers.into_iter().filter(|i| !known.contains(&c.open[*i].ip)).collect();
+        if !is_known && strangers.len() >= MOST_STRANGERS {
             let gone = c.open.swap_remove(strangers[u32::from_le_bytes(crate::random::<4>()) as usize % strangers.len()]);
             let _ = gone.stream.shutdown(Shutdown::Both);
         }
@@ -378,10 +473,6 @@ impl Shared {
         let id = c.next;
         c.open.push(Conn { id, ip, owner: None, stream: copy });
         Some(id)
-    }
-
-    fn leave(&self, id: u64) {
-        lock(&self.conns).open.retain(|c| c.id != id);
     }
 
     /// The connection has proved whose it is. An app that lost its connections without the station knowing gets the oldest's place.
@@ -401,10 +492,20 @@ impl Shared {
         lock(&self.owners).iter().any(|o| o.key == *key)
     }
 
-    fn serve(&self, mut s: TcpStream, id: u64) -> std::io::Result<()> {
+    /// Keeps where a paired app is.
+    fn seen(&self, key: &Public, ip: IpAddr) {
+        let mut owners = lock(&self.owners);
+        if let Some(o) = owners.iter_mut().find(|o| o.key == *key && o.addr != Some(ip)) {
+            o.addr = Some(ip);
+            // only a help: known until the end of the program all the same
+            let _ = store::write_json(&self.owners_file, &*owners);
+        }
+    }
+
+    fn serve(&self, mut s: TcpStream, id: u64, ip: IpAddr) -> std::io::Result<()> {
         let by = Instant::now() + HANDSHAKE;
         let mut c = match wire::greeted(&mut s, by)? {
-            wire::Wants::Pair => return self.pair(s, by),
+            wire::Wants::Pair => return self.pair(s, ip, by),
             wire::Wants::Talk => wire::answer_talk(s, &self.keys, |k| self.is_owner(k), by)?,
         };
         // Only a first request proves that the app is there now: the handshake's first message could be an old one sent again
@@ -412,6 +513,7 @@ impl Shared {
         if !self.proved(id, c.remote) {
             return Ok(());
         }
+        self.seen(&c.remote, ip);
         c.stream.set_write_timeout(Some(HANDSHAKE))?;
         loop {
             let began = Instant::now();
@@ -419,20 +521,25 @@ impl Shared {
             if self.stop.load(Ordering::SeqCst) || !self.is_owner(&c.remote) {
                 return Ok(());
             }
-            c.send(&self.answer(&request))?;
+            c.send(&self.answer(&c.remote, &request))?;
             request = c.read_bytes(began + IDLE)?;
             std::thread::sleep(SHORTEST_GAP.saturating_sub(began.elapsed()));
         }
     }
 
-    fn answer(&self, request: &[u8]) -> Answer {
+    fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
             Ok(Request::Do { id, by, session, what }) => {
                 let mut k = lock(&self.keeper);
-                let (refused, todo) = k.command(&id, &by, session.as_deref(), &what, self.clock.now());
-                self.todo(todo);
-                refused
+                // it may have been unpaired a moment ago
+                if self.is_owner(from) {
+                    let (refused, todo) = k.command(&id, &by, session.as_deref(), &what, self.clock.now());
+                    self.todo(todo);
+                    refused
+                } else {
+                    Some(Refusal::Unknown)
+                }
             }
             // from an app that knows more than this station
             Err(_) => Some(Refusal::Unknown),
@@ -440,17 +547,22 @@ impl Shared {
         Answer { refused, status: self.status() }
     }
 
-    /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than three.
-    fn take_try(&self) -> Option<String> {
+    /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.
+    fn take_try(&self, ip: IpAddr) -> Option<String> {
         let mut p = lock(&self.pair);
         let now = self.clock.now();
-        let (code, since, tries) = p.code.as_mut()?;
-        if now - *since >= CODE_LASTS_MS {
+        let c = p.code.as_mut()?;
+        if now - c.since >= CODE_LASTS_MS {
             p.code = None;
             return None;
         }
-        *tries -= 1;
-        let (code, last) = (code.clone(), *tries == 0);
+        let theirs = c.by.entry(network(ip)).or_insert(0);
+        if *theirs >= TRIES_EACH {
+            return None;
+        }
+        *theirs += 1;
+        c.tries -= 1;
+        let (code, last) = (c.code.clone(), c.tries == 0);
         if last {
             p.code = None;
             p.until = now + (FIRST_PAUSE_MS << p.pauses.min(10)).min(LONGEST_PAUSE_MS);
@@ -459,15 +571,15 @@ impl Shared {
         Some(code)
     }
 
-    fn pair(&self, s: TcpStream, by: Instant) -> std::io::Result<()> {
+    fn pair(&self, s: TcpStream, ip: IpAddr, by: Instant) -> std::io::Result<()> {
         let mut used = None;
-        let (mut c, name) = wire::answer_pair(s, &self.keys, || { used = self.take_try(); used.clone() }, by)?;
+        let (mut c, name) = wire::answer_pair(s, &self.keys, || { used = self.take_try(ip); used.clone() }, by)?;
         {
             let mut owners = lock(&self.owners);
             {
                 let mut p = lock(&self.pair);
                 // one app for each code, and none after the owner has taken it back
-                let shown = p.code.as_ref().map(|c| &c.0) == used.as_ref();
+                let shown = p.code.as_ref().map(|c| &c.code) == used.as_ref();
                 if !shown && !(p.code.is_none() && p.until > self.clock.now()) {
                     return Ok(());
                 }
@@ -476,13 +588,48 @@ impl Shared {
             let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
             let mut list: Vec<Owner> = owners.iter().filter(|o| o.key != c.remote).cloned().collect();
             if list.len() >= MOST_OWNERS {
-                eprintln!("arcade: {MOST_OWNERS} apps are paired already");
+                crate::log(format_args!("{MOST_OWNERS} apps are paired already"));
                 return Ok(());
             }
-            list.push(Owner { key: c.remote, name, since });
+            list.push(Owner { key: c.remote, name, since, addr: Some(ip) });
             store::write_json(&self.owners_file, &list).map_err(std::io::Error::other)?;
             *owners = list;
         }
         c.send(&Paired { protocol: crate::PROTOCOL, name: lock(&self.name).clone() })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_copied_disk() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-copy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        store::folder(&dir).unwrap();
+        let key = || Keys::load(&dir.join("station.key")).unwrap().public;
+        let on = |cards: &[&str]| begin_anew_on_a_copy(&dir, &cards.iter().map(|s| s.to_string()).collect::<Vec<_>>()).unwrap();
+        on(&["a", "b"]);
+        let first = key();
+        // a card more or less, or none that is seen, is still the same computer
+        for cards in [&["b", "c"][..], &[], &["c"]] {
+            on(cards);
+            assert_eq!(key(), first);
+        }
+        on(&["d"]);
+        assert_ne!(key(), first);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn one_program_each_folder() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-alone-{}", std::process::id()));
+        store::folder(&dir).unwrap();
+        let first = alone(&dir).unwrap();
+        assert!(alone(&dir).is_err());
+        drop(first);
+        assert!(alone(&dir).is_ok());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -5,7 +5,7 @@ use crate::theme::mix;
 use eframe::egui::{self, epaint, Color32, Rect, TextureHandle};
 use std::sync::Arc;
 
-/// The fills of buttons drawn with colours of their own this frame (the notices'), besides the style's.
+/// The fills of buttons drawn with colours of their own this frame (the green and red ones), besides the style's.
 const EXTRA: &str = "shade_button_fills";
 
 /// A white-to-grey gradient, top to bottom, that a button's fill multiplies.
@@ -22,7 +22,7 @@ pub fn texture(ctx: &egui::Context) -> TextureHandle {
     ctx.load_texture("button_shade", img, egui::TextureOptions::LINEAR)
 }
 
-/// Buttons drawn this frame in `fills` that aren't the style's own widget colours (the notices' buttons) are shaded too.
+/// Buttons drawn this frame in `fills` that aren't the style's own widget colours (the green and red ones) are shaded too.
 pub fn also(ctx: &egui::Context, fills: &[Color32]) {
     ctx.data_mut(|d| d.get_temp_mut_or_default::<Vec<Color32>>(egui::Id::new(EXTRA)).extend_from_slice(fills));
 }

@@ -235,10 +235,10 @@ fn guessing_the_code() {
     let b = Bench::new();
     let (_d, c) = console();
     let to = b.addr().to_string();
-    assert_eq!(c.pair(&to, "123456"), Err(PairFailed::NotPairing));
+    assert_eq!(c.pair(&to, "12345678"), Err(PairFailed::NotPairing));
     let code = b.code();
-    let wrong = if code == "000000" { "000001" } else { "000000" };
-    // many at once get three tries between them
+    let wrong = if code == "00000000" { "00000001" } else { "00000000" };
+    // one computer gets three tries, however many it makes at once
     let wrongs = AtomicU32::new(0);
     std::thread::scope(|s| {
         for _ in 0..4 {
@@ -253,17 +253,136 @@ fn guessing_the_code() {
     });
     assert_eq!(wrongs.load(Ordering::SeqCst), 3);
     assert_eq!(c.pair(&to, &code), Err(PairFailed::NotPairing));
-    assert_eq!(b.s().start_pairing(), Pairing::Wait { secs: 30 });
-    b.clock.forward(30);
     let code = b.code();
     // too late
     b.clock.forward(300);
     assert_eq!(c.pair(&to, &code), Err(PairFailed::NotPairing));
-    // the longer the more often
-    for _ in 0..3 {
-        b.code();
-        c.pair(&to, "000000").unwrap_err();
+}
+
+/// A connection from another address of this computer.
+fn from(ip: [u8; 4], to: SocketAddr) -> TcpStream {
+    use rustix::net::*;
+    let s = socket(AddressFamily::INET, SocketType::STREAM, None).unwrap();
+    bind(&s, &SocketAddr::from((ip, 0))).unwrap();
+    connect(&s, &to).unwrap();
+    s.into()
+}
+
+/// A try at pairing that goes as far as costing one. Whether it was answered.
+fn try_from(ip: [u8; 4], to: SocketAddr) -> bool {
+    let mut m = b"POGUE-ARCADE\x01P\x00\x21A\x58".to_vec();
+    m.extend([0x66; 31]);
+    let mut s = from(ip, to);
+    let _ = s.write_all(&m);
+    let _ = s.shutdown(Shutdown::Write);
+    let mut out = vec![];
+    let _ = s.read_to_end(&mut out);
+    !out.is_empty()
+}
+
+#[test]
+fn others_cant_use_up_the_code() {
+    let b = Bench::new();
+    let code = b.code();
+    assert_eq!((0..30).filter(|_| try_from([127, 0, 0, 2], b.addr())).count(), 3);
+    let (_d, c) = console();
+    assert!(c.pair(&b.addr().to_string(), &code).is_ok());
+}
+
+#[test]
+fn many_guessing_together() {
+    let b = Bench::new();
+    let to = b.addr();
+    // from 110 addresses, three times each
+    let guess = |net: u8| -> usize {
+        let one = |t: u8| (0..11u8).map(|i| (0..3).filter(|_| try_from([127, 0, net, t * 11 + i + 1], to)).count()).sum::<usize>();
+        std::thread::scope(|s| (0..10).map(|t| s.spawn(move || one(t))).collect::<Vec<_>>().into_iter().map(|t| t.join().unwrap()).sum())
+    };
+    b.code();
+    assert_eq!(guess(1), 300);
+    assert_eq!(b.s().start_pairing(), Pairing::Wait { secs: 30 });
+    b.clock.forward(30);
+    b.code();
+    guess(2);
+    // longer each time
+    assert_eq!(b.s().start_pairing(), Pairing::Wait { secs: 60 });
+}
+
+#[test]
+fn a_flood_from_many_addresses() {
+    let mut b = Bench::new();
+    let (_d, c) = b.paired();
+    let port = b.addr().port();
+    b.station = None;
+    until("gone", || c.stations()[0].link != Link::Connected);
+    b.start(port);
+    let (stop, to) = (AtomicBool::new(false), b.addr());
+    std::thread::scope(|s| {
+        for t in 0..4u8 {
+            let stop = &stop;
+            s.spawn(move || {
+                let mut open = std::collections::VecDeque::new();
+                let mut i = 0u8;
+                while !stop.load(Ordering::SeqCst) {
+                    i = i % 250 + 1;
+                    open.push_back(from([127, 0, 10 + t, i], to));
+                    if open.len() > 100 {
+                        open.pop_front();
+                    }
+                }
+            });
+        }
+        let began = Instant::now();
+        while c.stations()[0].link != Link::Connected && began.elapsed() < Duration::from_secs(20) {
+            assert_ne!(c.stations()[0].link, Link::Refused);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let took = began.elapsed();
+        stop.store(true, Ordering::SeqCst);
+        assert!(took < Duration::from_secs(5), "{took:?}");
+    });
+}
+
+/// A program with a fault in most of what it does.
+#[derive(Default)]
+struct Faulty(Room);
+impl Station for Faulty {
+    fn begin(&self, _: &str, _: bool) {
+        panic!("begin")
     }
+    fn end(&self, _: &str) {
+        panic!("end")
+    }
+    fn lock(&self, why: State) {
+        self.0.lock(why)
+    }
+    fn unlock(&self) {
+        self.0.unlock()
+    }
+    fn warn(&self, _: u64) {
+        panic!("warn")
+    }
+    fn message(&self, _: &str) {
+        panic!("message")
+    }
+    fn game(&self) -> Option<String> {
+        panic!("game")
+    }
+}
+
+#[test]
+fn a_fault_in_the_program() {
+    let (d, clock, room) = (Dir::new(), Arc::new(ManualClock::new(1_000_000)), Arc::new(Faulty::default()));
+    let a = Arcade::start(Options { port: 0, announce: false, clock: clock.clone(), ..Options::new(d.0.clone(), "x", "1") }, room.clone()).unwrap();
+    a.command(&Command::AddTime { secs: 310 }).unwrap();
+    a.command(&Command::Message { text: "a".into() }).unwrap();
+    until("unlocked", || room.0.count("unlock") == 1);
+    clock.forward(20);
+    assert_eq!(a.status().state, State::Playing);
+    clock.forward(400);
+    until("locked", || room.0.count("lock TimeUp") == 1);
+    a.command(&Command::EndSession).unwrap();
+    until("locked for the next", || room.0.count("lock Free") >= 2);
 }
 
 #[test]

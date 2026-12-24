@@ -2,7 +2,7 @@
 //!
 //! Every piece of text shown goes through `t!` (or `tn!` for text with a count): its English is the key, looked up
 //! in the chosen language's catalogue, `i18n/<code>.po`, built in. Text missing there is shown in English. Values go in
-//! by name, `t!("Copied {title}'s Store ID.", title = a.title)` (or just `title` when a variable has that name), so a
+//! by name, `t!("{name} was added.", name = v.name)` (or just `name` when a variable has that name), so a
 //! translation can put them in its own order.
 //!
 //! What is written to standard error is never translated.
@@ -20,7 +20,7 @@ pub struct Language {
     pub name: &'static str,
     /// Its name in English (for reports, and beside its own name).
     pub english: &'static str,
-    /// Written in Chinese, Japanese or Korean characters: needs the CJK font (ui/fonts.rs).
+    /// Written in Chinese, Japanese or Korean characters: needs the CJK font (fonts.rs).
     pub cjk: bool,
     po: &'static str,
     plural: fn(u64) -> usize,
@@ -63,7 +63,7 @@ macro_rules! lang {
     };
 }
 
-/// English first (the key: its file only holds the plural forms' headers), then as Settings lists them.
+/// English first (the key: it has no file), then as Settings lists them.
 pub static LANGUAGES: &[Language] = &[
     Language { code: "en", name: "English", english: "English", cjk: false, po: "", plural: one_other },
     lang!("mi", "Te Reo Māori", "Māori", false, zero_one_other),
@@ -499,8 +499,8 @@ pub mod tests {
                     continue;
                 };
                 let want = names(id);
-                // a plural entry's forms may each use any name of either English form ({n} only in the plural, as in
-                // "Its setup disk" / "Its {n} setup disks"), or leave one out where that reads naturally
+                // a plural entry's forms may each use any name of either English form ({n} may be only in
+                // the plural), or leave one out where that reads naturally
                 let mut allowed = want.clone();
                 if let Some(p) = &m.plural {
                     allowed.extend(names(p));

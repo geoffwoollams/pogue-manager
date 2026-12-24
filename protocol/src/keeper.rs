@@ -10,6 +10,12 @@ use std::path::PathBuf;
 /// How often the time left is written while playing. As much is taken off after the computer was started again, so that doing
 /// that never gains time.
 const SAVE_EVERY_MS: u64 = 10_000;
+/// Not saved is tried again after so long.
+const AGAIN_MS: u64 = 1000;
+/// When the time can't be saved, the station locks after this long.
+const UNSAVED_MOST_MS: u64 = 60_000;
+/// Room kept on the disk for the session's file, for when a game has filled the rest.
+const SPARE: usize = 256 * 1024;
 /// The commands remembered.
 const REMEMBERED: usize = 1000;
 /// Before the end, in minutes.
@@ -63,7 +69,10 @@ struct Saved {
 pub struct Keeper {
     file: PathBuf,
     s: Saved,
+    /// When it was last written, or that was tried.
     written: u64,
+    /// Since when it can't be saved.
+    unsaved: Option<u64>,
     start: String,
 }
 
@@ -76,11 +85,11 @@ impl Keeper {
     pub fn open(file: PathBuf, clock: &dyn Clock) -> (Keeper, Vec<Effect>) {
         let (now, boot) = (clock.now(), clock.boot());
         let kept = store::read_json::<Saved>(&file).unwrap_or_else(|e| {
-            eprintln!("arcade: the session couldn't be read, so the station starts locked: {e}");
+            crate::log(format_args!("the session couldn't be read, so the station starts locked: {e}"));
             None
         });
         let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new() });
-        let mut k = Keeper { file, s, written: now, start: new_id() };
+        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id() };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
             if let Some(x) = &mut k.s.session {
@@ -103,15 +112,38 @@ impl Keeper {
             todo.push(Effect::Begin { session: x.id.clone(), fresh: false });
         }
         todo.push(if k.s.state == State::Playing { Effect::Unlock } else { Effect::Lock(k.s.state) });
-        if let Err(e) = k.save(now) {
-            eprintln!("arcade: {e}");
-        }
+        k.save(now);
         (k, todo)
     }
 
-    fn save(&mut self, now: u64) -> Result<(), String> {
+    /// Whether it is saved. If not, [`Keeper::tick`] tries again until it is.
+    fn save(&mut self, now: u64) -> bool {
         self.written = now;
-        store::write_json(&self.file, &self.s)
+        let spare = self.file.with_extension("spare");
+        let mut done = store::write_json(&self.file, &self.s);
+        if done.is_err() && std::fs::remove_file(&spare).is_ok() {
+            done = store::write_json(&self.file, &self.s);
+        }
+        match done {
+            Ok(()) => {
+                self.unsaved = None;
+                if !spare.exists() {
+                    // random, so that no file system makes it smaller
+                    let mut room = vec![0; SPARE];
+                    if getrandom::fill(&mut room).is_ok() {
+                        let _ = store::write(&spare, &room);
+                    }
+                }
+                true
+            }
+            Err(e) => {
+                if self.unsaved.is_none() {
+                    crate::log(format_args!("the session can't be saved: {e}"));
+                    self.unsaved = Some(now);
+                }
+                false
+            }
+        }
     }
 
     fn stop(&mut self, why: State, at: u64) {
@@ -149,10 +181,13 @@ impl Keeper {
                 todo.push(Effect::Warn(*m));
             }
         }
-        if !todo.is_empty() || (self.s.state == State::Playing && now.saturating_sub(self.written) >= SAVE_EVERY_MS) {
-            if let Err(e) = self.save(now) {
-                eprintln!("arcade: {e}");
-            }
+        let since = now.saturating_sub(self.written);
+        if !todo.is_empty() || (self.s.state == State::Playing && since >= SAVE_EVERY_MS) || (self.unsaved.is_some() && since >= AGAIN_MS) {
+            self.save(now);
+        }
+        if self.s.state == State::Playing && self.unsaved.is_some_and(|t| now.saturating_sub(t) >= UNSAVED_MOST_MS) {
+            self.stop(State::Locked, now);
+            todo.push(Effect::Lock(State::Locked));
         }
         todo
     }
@@ -275,9 +310,10 @@ impl Keeper {
         while self.s.done.len() > REMEMBERED {
             self.s.done.pop_front();
         }
-        if let Err(e) = self.save(now) {
+        // one that takes time away is carried out all the same, and saved as soon as that can be
+        let takes = matches!(what, Command::Lock | Command::SetTime { secs: 0 } | Command::EndSession);
+        if !self.save(now) && !(takes && result.is_ok()) {
             // not kept: then it isn't done either, and may be sent again
-            eprintln!("arcade: a command couldn't be saved: {e}");
             self.s = before;
             return (Some(Refusal::NotSaved), todo);
         }
@@ -294,6 +330,10 @@ impl Keeper {
     pub fn local(&mut self, what: &Command, now: u64) -> (Option<Refusal>, Vec<Effect>) {
         let by = Moment { start: self.start.clone(), ms: now };
         self.command(&new_id(), &by, None, what, now)
+    }
+
+    pub fn state(&self) -> State {
+        self.s.state
     }
 
     pub fn status(&self, now: u64, name: &str, version: &str, game: Option<String>) -> Status {
@@ -507,5 +547,47 @@ mod tests {
         std::fs::create_dir(b.dir.join("s.new")).unwrap();
         assert_eq!(b.go(Command::AddTime { secs: 60 }), (Some(Refusal::NotSaved), vec![]));
         assert_eq!(b.status().state, State::Free);
+    }
+
+    #[test]
+    fn a_full_disk_soon_locks() {
+        let mut b = Bench::new("full-gain");
+        b.go(Command::AddTime { secs: 3600 });
+        let block = b.dir.join("s.new");
+        std::fs::create_dir(&block).unwrap();
+        // it is locked soon, with the time that is left
+        assert_eq!(b.wait(100), [Effect::Lock(State::Locked)]);
+        assert!((3520..3540).contains(&b.status().left_secs), "{}", b.status().left_secs);
+        assert_eq!(b.go(Command::Unlock).0, Some(Refusal::NotSaved));
+        assert_eq!(b.status().state, State::Locked);
+        // and saved once that can be, in whatever state it is
+        std::fs::remove_dir(&block).unwrap();
+        b.wait(2);
+        let left = b.status().left_secs;
+        b.clock.restart("again");
+        b.again();
+        assert_eq!((b.status().state, b.status().left_secs), (State::Locked, left));
+    }
+
+    #[test]
+    fn a_full_disk_still_locks() {
+        let mut b = Bench::new("full-lock");
+        for (what, state) in [(Command::Lock, State::Locked), (Command::SetTime { secs: 0 }, State::TimeUp), (Command::EndSession, State::Free)] {
+            b.go(Command::AddTime { secs: 600 });
+            assert_eq!(b.status().state, State::Playing);
+            std::fs::create_dir(b.dir.join("s.new")).unwrap();
+            let (refused, todo) = b.go(what);
+            assert_eq!((refused, &todo[0]), (None, &Effect::Lock(state)));
+            assert_eq!(b.status().state, state);
+            std::fs::remove_dir(b.dir.join("s.new")).unwrap();
+            b.wait(2);
+        }
+    }
+
+    #[test]
+    fn room_is_kept_for_the_time() {
+        let mut b = Bench::new("spare");
+        b.go(Command::AddTime { secs: 600 });
+        assert_eq!(std::fs::metadata(b.dir.join("s.spare")).unwrap().len(), SPARE as u64);
     }
 }

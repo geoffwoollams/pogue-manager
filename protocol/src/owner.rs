@@ -127,6 +127,7 @@ impl Console {
         for k in kept {
             inner.add(k)?;
         }
+        inner.search.want(lock(&inner.lines).iter().map(|l| lock(&l.now).kept.name.clone()).collect());
         Ok(Console { inner })
     }
 
@@ -244,6 +245,7 @@ impl Inner {
     }
 
     fn save(&self, lines: &[Arc<Line>]) -> Result<(), String> {
+        self.search.want(lines.iter().map(|l| lock(&l.now).kept.name.clone()).collect());
         store::write_json(&self.file, &lines.iter().map(|l| lock(&l.now).kept.clone()).collect::<Vec<_>>())
     }
 
@@ -292,6 +294,8 @@ impl Inner {
 
     fn keep_up(self: Arc<Self>, line: Arc<Line>) {
         let mut wait = Duration::from_millis(500);
+        // a station with too many at its door turns this app away too: only one that goes on doing it doesn't know it
+        let mut refused: Option<(Instant, u32)> = None;
         loop {
             let found = self.connect(&line);
             if lock(&line.now).removed {
@@ -300,6 +304,7 @@ impl Inner {
             match found {
                 Ok((c, addr)) => {
                     wait = Duration::from_millis(500);
+                    refused = None;
                     let _ = self.stay(&line, c, addr);
                     let mut n = lock(&line.now);
                     if n.removed {
@@ -307,7 +312,15 @@ impl Inner {
                     }
                     n.link = Link::Gone;
                 }
-                Err(link) => lock(&line.now).link = link,
+                Err(Link::Refused) => {
+                    let r = refused.get_or_insert((Instant::now(), 0));
+                    r.1 += 1;
+                    lock(&line.now).link = if r.1 >= 4 && r.0.elapsed() > Duration::from_secs(5) { Link::Refused } else { Link::Gone };
+                }
+                Err(link) => {
+                    refused = None;
+                    lock(&line.now).link = link;
+                }
             }
             (self.wake)();
             let n = line.sleep(lock(&line.now), wait);
@@ -377,7 +390,7 @@ impl Inner {
             if changed {
                 let lines = lock(&self.lines);
                 if let Err(e) = self.save(&lines) {
-                    eprintln!("arcade: {e}");
+                    crate::log(e);
                 }
             }
             if let Some(o) = order {
