@@ -124,6 +124,9 @@ msgstr "Iniziata"
 msgid "Begin a new session?"
 msgstr "Iniziare una nuova sessione?"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "In preparazione: {n} di {all} fatto"
+
 msgid "Buy content"
 msgstr "Acquistare contenuti"
 
@@ -271,6 +274,9 @@ msgstr "Tutto"
 msgid "Everything that happened at the stations"
 msgstr "Tutto ciò che è successo alle postazioni"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "Così file e giochi arrivano prima a molte postazioni. Una postazione dove qualcuno gioca non partecipa."
+
 msgid "Files for games are coming: {percent} %"
 msgstr "File per i giochi in arrivo: {percent} %"
 
@@ -321,6 +327,9 @@ msgstr "Installazione dei giochi in corso"
 
 msgid "Games are coming: {percent} %"
 msgstr "Giochi in arrivo: {percent} %"
+
+msgid "Games come at {time}"
+msgstr "I giochi arrivano alle {time}"
 
 msgid "Games from Pogue on this computer"
 msgstr "Giochi di Pogue su questo computer"
@@ -394,6 +403,9 @@ msgstr "Non ha funzionato: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Non riconosce {file}"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "Riceve le impostazioni, i giochi e i file che ha {name}."
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Viene chiesto a ogni avvio dell'app e dopo che l'hai bloccata."
 
@@ -426,6 +438,9 @@ msgstr "Ultima ricerca: {time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "Lascia vuoto un campo per usare il testo di Pogue."
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "Escluse, perché ciò che hanno inviato ad altre postazioni non era corretto: {names}"
 
 msgid "Light"
 msgstr "Chiaro"
@@ -670,6 +685,12 @@ msgstr "Invia giochi…"
 msgid "Send the message"
 msgstr "Invia il messaggio"
 
+msgid "Send them at"
+msgstr "Inviali alle"
+
+msgid "Send them now"
+msgstr "Inviali ora"
+
 msgid "Send to Pogue's developer"
 msgstr "Invia allo sviluppatore di Pogue"
 
@@ -694,6 +715,9 @@ msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Impostalo su {n} postazione collegata"
 msgstr[1] "Impostalo su tutte le {n} postazioni collegate"
+
+msgid "Set it up like…"
+msgstr "Prepara come…"
 
 msgid "Set the code"
 msgstr "Imposta il codice"
@@ -764,6 +788,9 @@ msgstr "Postazione"
 
 msgid "Stations"
 msgstr "Postazioni"
+
+msgid "Stations pass large files on to each other"
+msgstr "Le postazioni si passano i file grandi tra loro"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Le postazioni aggiunte con un file di configurazione ricevono queste impostazioni."
@@ -944,6 +971,9 @@ msgstr "Ricevono anche gli aggiornamenti scaricati qui."
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Occupano fino a {size} su questo computer. {room} sono liberi."
+
+msgid "This app has to be open then."
+msgstr "In quel momento questa app deve essere aperta."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Questo computer risponde, ma non conosce più questa app: la modalità arcade è stata configurata di nuovo, oppure un altro computer ha il suo indirizzo. Aggiungilo di nuovo con un nuovo codice."
@@ -1193,6 +1223,9 @@ msgstr "{name} non ha più tempo: aggiungine un po' per sbloccarla."
 msgid "{name} has the new code."
 msgstr "{name} ha il nuovo codice."
 
+msgid "{name} is set up."
+msgstr "{name} è pronta."
+
 msgid "{name} shows the message."
 msgstr "{name} mostra il messaggio."
 
@@ -1255,6 +1288,21 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} gioco non è installato"
 msgstr[1] "{n} giochi non sono installati"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "{n} gioco di quella postazione non è su questo computer, quindi non viene inviato."
+msgstr[1] "{n} giochi di quella postazione non sono su questo computer, quindi non vengono inviati."
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "{n} ha avuto un problema"
+msgstr[1] "{n} hanno avuto problemi"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n} deve ancora ricevere giochi"
+msgstr[1] "{n} devono ancora ricevere giochi"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "poi ancora {n} gioco"
@@ -1269,6 +1317,9 @@ msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "{n} di queste non è connessa"
 msgstr[1] "{n} di queste non sono connesse"
+
+msgid "{n} of {all} connected"
+msgstr "{n} di {all} collegate"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1330,6 +1381,9 @@ msgstr "{player} ha ritirato l'invito a {others} per giocare a {game}"
 
 msgid "{playing} playing, {free} free"
 msgstr "In gioco: {playing}, libere: {free}"
+
+msgid "{size} came from other stations"
+msgstr "{size} sono arrivati da altre postazioni"
 
 msgid "{size} left"
 msgstr "Ancora {size}"

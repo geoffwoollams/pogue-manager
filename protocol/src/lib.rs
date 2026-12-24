@@ -21,6 +21,7 @@ mod keeper;
 pub mod journal;
 pub mod keys;
 pub mod message;
+mod near;
 pub mod owner;
 pub mod reports;
 mod sender;

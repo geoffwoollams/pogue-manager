@@ -6,6 +6,7 @@ use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::contents::{Holder, Holding};
 use crate::files::{Asked, Keep, Keeping};
+use crate::near::{self, Near};
 use crate::reports::Shelf;
 use crate::setup::{self, Given, Setup};
 use crate::update::{Updater, Updating};
@@ -165,6 +166,7 @@ struct Shared {
     updater: Option<Updater>,
     contents: Option<Holder>,
     files: Option<Keep>,
+    near: Near,
     has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// What is being installed: nothing, an update, or games. Never two at once.
     installs: AtomicU8,
@@ -332,6 +334,7 @@ impl Arcade {
             updater,
             contents,
             files,
+            near: Near::default(),
             has_code: o.has_code,
             installs: AtomicU8::new(NOTHING),
             setup: Mutex::new(setup),
@@ -469,6 +472,15 @@ impl Arcade {
                 while let Some(k) = s.files.as_ref().filter(|_| !ends()) {
                     k.work(ends);
                     std::thread::sleep(Duration::from_millis(100));
+                }
+            }).map_err(|e| e.to_string())?;
+        }
+        if shared.files.is_some() || shared.contents.is_some() {
+            let s = shared.clone();
+            thread("arcade-near", move || {
+                while !s.stop.load(Ordering::SeqCst) {
+                    near::look(&s);
+                    std::thread::sleep(Duration::from_millis(300));
                 }
             }).map_err(|e| e.to_string())?;
         }
@@ -639,6 +651,24 @@ impl Drop for Undone<'_> {
     }
 }
 
+impl near::Around for Shared {
+    fn near(&self) -> &Near {
+        &self.near
+    }
+    fn keys(&self) -> &Keys {
+        &self.keys
+    }
+    fn keeps(&self) -> Vec<&Keep> {
+        self.files.iter().chain(self.contents.iter().map(|h| &h.pieces)).collect()
+    }
+    fn quiet(&self) -> bool {
+        lock(&self.keeper).state() == State::Playing
+    }
+    fn ends(&self) -> bool {
+        self.stop.load(Ordering::SeqCst)
+    }
+}
+
 impl Shared {
     /// Keeps sessions from beginning, if there is none and the last one is really over: its games closed and its saves destroyed.
     fn hold(&self) -> bool {
@@ -724,6 +754,7 @@ impl Shared {
         if let Some(k) = &self.files {
             k.forget(key);
         }
+        self.near.forget(key);
     }
 
     fn contents_status(&self) -> Option<ContentsStatus> {
@@ -764,7 +795,12 @@ impl Shared {
         let update = self.updater.as_ref().map(|u| u.status());
         let status = k.status(now, &name, &self.version, game);
         let player = player.filter(|_| status.session.is_some());
-        Status { player, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), reports: self.waiting.load(Ordering::SeqCst), ..status }
+        Status { player, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
+    }
+
+    fn near_status(&self) -> Option<NearStatus> {
+        let keeps = near::Around::keeps(self);
+        (!keeps.is_empty()).then(|| self.near.status(&keeps))
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -867,10 +903,13 @@ impl Shared {
         let mut c = match wire::greeted(&mut s, by)? {
             wire::Wants::Pair => return self.pair(s, ip, by),
             wire::Wants::Setup => return self.join(s, ip, by),
-            wire::Wants::Talk => wire::answer_talk(s, &self.keys, |k| self.is_owner(k), by)?,
+            wire::Wants::Talk => wire::answer_talk(s, &self.keys, |k| self.is_owner(k) || self.near.knows(k), by)?,
         };
         // Only a first request proves that the app is there now: the handshake's first message could be an old one sent again
         let mut request = c.read_bytes(by)?;
+        if !self.is_owner(&c.remote) {
+            return if self.proved(id, c.remote) { near::answer(self, c, request) } else { Ok(()) };
+        }
         if !self.proved(id, c.remote) {
             return Ok(());
         }
@@ -887,6 +926,10 @@ impl Shared {
             // the pieces of a file come as fast as they can be written
             let piece = match (request.first(), &self.files) {
                 (Some(&PIECE), _) => self.piece(&c.remote, &request),
+                (Some(&FILE | &SUMS), _) if self.contents.as_ref().is_some_and(|h| request.len() > 33 && h.pieces.has_open(&request[1..33])) => {
+                    let k = &self.contents.as_ref().expect("there is one").pieces;
+                    Some(if request[0] == FILE { k.chunk(&c.remote, &request) } else { k.sums(&c.remote, &request) })
+                }
                 (Some(&FILE), Some(k)) => Some(k.chunk(&c.remote, &request)),
                 (Some(&SUMS), Some(k)) => Some(k.sums(&c.remote, &request)),
                 _ => None,
@@ -1030,6 +1073,16 @@ impl Shared {
             }
             Ok(Request::NoFiles { files }) if self.files.is_some() => {
                 self.files.as_ref().expect("there is one").without(from, &files);
+                None
+            }
+            Ok(Request::Near { friends, secs, speed, wanted, at }) if self.files.is_some() || self.contents.is_some() => {
+                let now = self.status().now;
+                if at.start == now.start && self.is_owner(from) && self.near.introduce(from, &self.keys.public, friends, secs, speed, at.ms) {
+                    near::Around::keeps(self).iter().for_each(|k| k.seeds_for(Some(&wanted)));
+                    if !self.is_owner(from) {
+                        self.near.forget(from);
+                    }
+                }
                 None
             }
             Ok(Request::Change { id, by, what }) => {

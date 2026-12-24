@@ -475,6 +475,15 @@ fn games_and_settings() {
     click(&mut h, "Send games…");
     click(&mut h, "SuperTux");
     click(&mut h, "Show the Windows games to visitors as soon as they are installed");
+    // later first, and then now after all
+    click(&mut h, "Send them at");
+    click(&mut h, "Send to 1 station");
+    until(&mut h, "later", |h| h.query_all_by_label_contains("Games come at").next().is_some());
+    std::thread::sleep(Duration::from_millis(500));
+    (0..5).for_each(|_| h.step());
+    assert!(lib.0.lock().unwrap().is_empty() && one.contents().unwrap().plan.is_empty());
+    click(&mut h, "SuperTux");
+    click(&mut h, "Send them now");
     click(&mut h, "Send to 1 station");
     until(&mut h, "installed", |_| lib.0.lock().unwrap().len() == 1);
     until(&mut h, "told", |h| h.query_by_label("PC 1 has its games.").is_some());
@@ -534,6 +543,78 @@ fn games_for_a_station_that_was_off() {
     let _one = Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap();
     until(&mut h, "told", |h| h.query_by_label_contains("were moved or changed").is_some());
     assert!(l.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn one_like_another() {
+    let d = dir("like");
+    let start = |name: &str| {
+        let l = Arc::new(Library::default());
+        let o = Options { port: 0, announce: false, contents: Some(pogue_arcade_protocol::contents::Holding { dir: d.0.join(name).join("games"), with: l.clone() }), ..Options::new(d.0.join(name), name, "1") };
+        (Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap(), l)
+    };
+    let ((one, lib), (two, lib2)) = (start("PC 1"), start("PC 2"));
+    let file = d.0.join("tux.pogue");
+    std::fs::write(&file, "a bundle").unwrap();
+    let (sha, size) = sha256(&file).unwrap();
+    let changed = file.metadata().unwrap().modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+    let have = serde_json::json!({ "have": [{ "file": file, "sha256": sha, "size": size, "changed": changed, "games": [{ "title": "SuperTux", "kind": "windows" }] }] });
+    std::fs::write(d.0.join("app/games.json"), have.to_string()).unwrap();
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    pair(&mut h, &two);
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Games and settings…");
+    click(&mut h, "Send games…");
+    click(&mut h, "SuperTux");
+    click(&mut h, "Show the Windows games to visitors as soon as they are installed");
+    click(&mut h, "Send to 1 station");
+    until(&mut h, "installed", |_| lib.0.lock().unwrap().first().is_some_and(|g| g.shown));
+    click(&mut h, "Close");
+    // the desk hears of it, too
+    click(&mut h, "Games and settings…");
+    until(&mut h, "heard", |h| h.query_all_by_label("SuperTux").any(|n| n.toggled() == Some(egui::accesskit::Toggled::True)));
+    click(&mut h, "Close");
+    click(&mut h, "PC 2: Free");
+    click(&mut h, "Games and settings…");
+    until(&mut h, "heard", |h| h.query_by_label("Set it up like…").is_some());
+    click(&mut h, "Set it up like…");
+    click(&mut h, "PC 1");
+    until(&mut h, "said", |h| h.query_by_label("It gets the settings, games and files that PC 1 has.").is_some());
+    until(&mut h, "set up", |h| h.query_by_label("PC 2 is set up.").is_some());
+    assert!(lib2.0.lock().unwrap()[0].shown);
+    assert!(!lib2.1.lock().unwrap().is_empty());
+}
+
+/// With its window minimized, or the screen dark.
+#[test]
+fn games_at_night() {
+    let d = dir("night");
+    let l = Arc::new(Library::default());
+    let o = Options { port: 0, announce: false, contents: Some(pogue_arcade_protocol::contents::Holding { dir: d.0.join("g"), with: l.clone() }), ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    let one = Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap();
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    drop(h);
+    let stations: serde_json::Value = serde_json::from_slice(&std::fs::read(d.0.join("app/stations.json")).unwrap()).unwrap();
+    let key = stations[0]["key"].as_str().unwrap().to_string();
+    let file = d.0.join("tux.pogue");
+    std::fs::write(&file, "a bundle").unwrap();
+    let (sha, size) = sha256(&file).unwrap();
+    let time = |t: std::time::SystemTime| t.duration_since(std::time::UNIX_EPOCH).unwrap();
+    let changed = time(file.metadata().unwrap().modified().unwrap()).as_millis() as u64;
+    let kept = serde_json::json!({ "have": [{ "file": file, "sha256": sha, "size": size, "changed": changed, "games": [{ "title": "SuperTux", "kind": "linux" }] }],
+        "wanted": { key: { "id": "games-1", "games": [sha], "after": time(std::time::SystemTime::now()).as_secs() + 6 } } });
+    std::fs::write(d.0.join("app/games.json"), kept.to_string()).unwrap();
+    let ctx = egui::Context::default();
+    let from = Some(d.0.join("net").display().to_string());
+    let _window = pogue_manager::Window::new(pogue_manager::App::with(&ctx, &d.0.join("app"), from.clone(), from).unwrap(), &ctx);
+    let began = Instant::now();
+    while l.0.lock().unwrap().is_empty() {
+        assert!(began.elapsed() < Duration::from_secs(30), "never");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(began.elapsed() > Duration::from_secs(4));
 }
 
 #[test]

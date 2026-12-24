@@ -121,6 +121,9 @@ msgstr "開始"
 msgid "Begin a new session?"
 msgstr "新しいセッションを始めますか？"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "準備中: {all} 項目中 {n} 項目が完了"
+
 msgid "Buy content"
 msgstr "コンテンツを購入"
 
@@ -268,6 +271,9 @@ msgstr "すべて"
 msgid "Everything that happened at the stations"
 msgstr "端末で起きたことすべて"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "多くの端末にファイルやゲームが早く届きます。誰かが遊んでいる端末は参加しません。"
+
 msgid "Files for games are coming: {percent} %"
 msgstr "ゲーム用のファイルを受信中：{percent} %"
 
@@ -318,6 +324,9 @@ msgstr "ゲームをインストールしています"
 
 msgid "Games are coming: {percent} %"
 msgstr "ゲームを受信中：{percent} %"
+
+msgid "Games come at {time}"
+msgstr "ゲームは {time} に届きます"
 
 msgid "Games from Pogue on this computer"
 msgstr "このコンピューターの Pogue にあるゲーム"
@@ -391,6 +400,9 @@ msgstr "うまくいきませんでした：{error}"
 msgid "It doesn't recognise {file}"
 msgstr "{file} を認識できません"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "{name} と同じ設定、ゲーム、ファイルが届きます。"
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "アプリを起動するたびと、ロックした後に必要です。"
 
@@ -423,6 +435,9 @@ msgstr "前回の確認：{time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "空欄にすると Pogue の文章が使われます。"
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "ほかの端末に送った内容が正しくなかったため、除外されています: {names}"
 
 msgid "Light"
 msgstr "ライト"
@@ -664,6 +679,12 @@ msgstr "ゲームを送る…"
 msgid "Send the message"
 msgstr "メッセージを送信"
 
+msgid "Send them at"
+msgstr "時刻を指定して送る"
+
+msgid "Send them now"
+msgstr "今すぐ送る"
+
 msgid "Send to Pogue's developer"
 msgstr "Pogue の開発者に送信"
 
@@ -686,6 +707,9 @@ msgstr "すべての端末をこの設定にする"
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "接続中の {n} 台すべてに設定"
+
+msgid "Set it up like…"
+msgstr "ほかの端末と同じにする…"
 
 msgid "Set the code"
 msgstr "コードを設定"
@@ -754,6 +778,9 @@ msgstr "端末"
 
 msgid "Stations"
 msgstr "端末"
+
+msgid "Stations pass large files on to each other"
+msgstr "端末どうしで大きなファイルを受け渡す"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "セットアップファイルで追加された端末にこの設定が反映されます。"
@@ -931,6 +958,9 @@ msgstr "ここにダウンロードされた更新も受け取ります。"
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "このコンピューターで最大 {size} を使います。空きは {room} です。"
+
+msgid "This app has to be open then."
+msgstr "その時刻にこのアプリを開いておく必要があります。"
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "このコンピューターは応答しますが、このアプリを認識しなくなりました。アーケードモードが設定し直されたか、別のコンピューターが同じアドレスを使っています。新しいコードで追加し直してください。"
@@ -1179,6 +1209,9 @@ msgstr "{name} には時間が残っていません。ロックを解除する�
 msgid "{name} has the new code."
 msgstr "{name} に新しいコードが設定されました。"
 
+msgid "{name} is set up."
+msgstr "{name} の準備ができました。"
+
 msgid "{name} shows the message."
 msgstr "{name} にメッセージが表示されました。"
 
@@ -1234,6 +1267,18 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} 本のゲームが未インストール"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "その端末のゲーム {n} 本はこのコンピューターにないため、送られません。"
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "{n} 台で問題が発生"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n} 台がゲーム待ち"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "このあと {n} 本"
@@ -1245,6 +1290,9 @@ msgstr[0] "新しい端末が {n} 台待っています"
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "そのうち {n} 台は接続されていません"
+
+msgid "{n} of {all} connected"
+msgstr "{all} 台中 {n} 台が接続中"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1304,6 +1352,9 @@ msgstr "{player} が {others} への {game} の招待を取り消しました"
 
 msgid "{playing} playing, {free} free"
 msgstr "プレイ中 {playing}、空き {free}"
+
+msgid "{size} came from other stations"
+msgstr "{size} はほかの端末から届きました"
 
 msgid "{size} left"
 msgstr "残り {size}"

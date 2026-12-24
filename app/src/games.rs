@@ -73,10 +73,18 @@ pub struct Wanted {
     pub updates: bool,
     /// Games by their titles that visitors are to see once they are installed.
     pub show: Vec<String>,
+    /// The games are sent from then on, in seconds since 1970.
+    pub after: Option<i64>,
+    /// It is being given everything, which is said in one line.
+    pub setup: bool,
 }
 impl Wanted {
+    /// When they are to be sent, while that is still to come.
+    pub fn waits(&self) -> Option<i64> {
+        self.after.filter(|t| !self.games.is_empty() && chrono::Local::now().timestamp() < *t)
+    }
     fn is_empty(&self) -> bool {
-        self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty()
+        self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty() && !self.setup
     }
 }
 
@@ -117,6 +125,8 @@ pub struct Games {
     held: HashMap<Public, Instant>,
     /// Since when games are looked for that visitors are to see.
     looked: HashMap<Public, Instant>,
+    /// When it was told to show some.
+    told: HashMap<Public, Instant>,
 }
 
 fn new_id() -> String {
@@ -190,7 +200,7 @@ impl Games {
             }),
             Err(_) => Kept::default(),
         };
-        Games { file, kept, adding: vec![], asked: HashMap::new(), sent: HashMap::new(), failed: HashMap::new(), held: HashMap::new(), looked: HashMap::new() }
+        Games { file, kept, adding: vec![], asked: HashMap::new(), sent: HashMap::new(), failed: HashMap::new(), held: HashMap::new(), looked: HashMap::new(), told: HashMap::new() }
     }
 
     fn save(&self) {
@@ -296,12 +306,21 @@ impl Games {
         self.save();
     }
 
+    /// Not before this. What was to be sent there anyway waits with it.
+    pub fn wait_until(&mut self, key: &Public, after: Option<i64>) {
+        if let Some(w) = self.kept.wanted.get_mut(&hex(key)) {
+            w.after = after;
+            self.save();
+        }
+    }
+
     /// Visitors there are to see the games in these bundles once they are installed.
     pub fn show(&mut self, key: &Public, bundles: &[String]) {
         let titles: Vec<String> = bundles.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).map(|g| g.title.clone()).collect();
         if !titles.is_empty() {
             self.kept.wanted.entry(hex(key)).or_default().show.extend(titles);
             self.looked.remove(key);
+            self.told.remove(key);
             self.save();
         }
     }
@@ -314,6 +333,7 @@ impl Games {
     pub fn forget_games(&mut self, key: &Public) {
         if let Some(w) = self.kept.wanted.get_mut(&hex(key)) {
             w.games.clear();
+            w.after = None;
         }
         self.looked.remove(key);
         self.failed.remove(key);
@@ -322,6 +342,9 @@ impl Games {
 
     /// How it is with games at a station, for its tile; "" when there is nothing to say.
     pub fn says(&self, v: &View) -> String {
+        if let Some(at) = self.wanted(&v.key).and_then(|w| w.waits()) {
+            return t!("Games come at {time}", time = clock(at));
+        }
         if self.held.get(&v.key).is_some_and(|t| t.elapsed() > HELD) { t!("Games wait for what they run on").into() } else { says(v) }
     }
 
@@ -333,6 +356,23 @@ impl Games {
             self.save();
         }
     }
+}
+
+/// The time of day of this moment, here.
+fn clock(at: i64) -> String {
+    chrono::DateTime::from_timestamp(at, 0).map(|t| t.with_timezone(&chrono::Local).format("%H:%M").to_string()).unwrap_or_default()
+}
+
+/// The next time that it is this hour here.
+pub fn next(hour: u32) -> Option<i64> {
+    use chrono::{Days, Local, TimeZone};
+    let now = Local::now();
+    (0..=2).find_map(|d| {
+        let day = now.date_naive().checked_add_days(Days::new(d))?;
+        // an hour that is left out when the clocks change is the next one
+        let at = (hour..24).find_map(|h| Local.from_local_datetime(&day.and_hms_opt(h, 0, 0)?).earliest())?.timestamp();
+        (at > now.timestamp()).then_some(at)
+    })
 }
 
 /// How it is with games at a station; "" when there is nothing to say.
@@ -385,6 +425,13 @@ impl App {
             if free { self.games.held.entry(v.key).or_insert_with(Instant::now); } else { self.games.held.remove(&v.key); }
             let Some(w) = self.games.wanted(&v.key).cloned().filter(|_| v.link == Link::Connected && v.takes_games()) else { continue };
             self.finish_games(ctx, &v, &w);
+            if w.setup && self.setting_up(&v).is_none() {
+                if let Some(w) = self.games.kept.wanted.get_mut(&hex(&v.key)) {
+                    w.setup = false;
+                }
+                self.games.save();
+                self.notice(ctx, false, t!("{name} is set up.", name = v.name));
+            }
             if w.games.is_empty() && !w.show.is_empty() {
                 self.show_games(&v, &w.show);
             }
@@ -424,17 +471,58 @@ impl App {
             }
             self.games.looked.remove(&v.key);
             self.games.save();
-        } else if !hidden.is_empty() && self.games.asked.get(&v.key).is_none_or(|t| t.elapsed() > AGAIN) {
+        } else if !hidden.is_empty() && self.games.told.get(&v.key).is_none_or(|t| t.elapsed() > AGAIN) {
             self.console.change(&v.key, Change::Show { games: hidden, shown: true });
-            self.games.asked.insert(v.key, Instant::now());
+            self.games.told.insert(v.key, Instant::now());
         }
+    }
+
+    /// Gives a station everything: settings, updates, files and games.
+    fn set_up(&mut self, key: &Public, games: &[String], settings: BTreeMap<String, Value>, show: bool) {
+        self.games.want(key, games, settings, true);
+        if show {
+            self.games.show(key, games);
+        }
+        if let Some(w) = self.games.kept.wanted.get_mut(&hex(key)) {
+            w.setup = true;
+        }
+        self.games.save();
+    }
+
+    /// The settings of another station, and those of its games that are on this computer. How many aren't.
+    pub(crate) fn set_up_like(&mut self, key: &Public, other: &View) -> usize {
+        let settings = other.settings.iter().flat_map(|s| s.iter()).filter(|s| crate::station::for_all(&s.name)).map(|s| (s.name.clone(), s.value.clone())).collect();
+        let theirs: Vec<&pogue_arcade_protocol::message::Game> = other.games.iter().flat_map(|g| g.iter()).collect();
+        let is = |h: &Have, t: &pogue_arcade_protocol::message::Game| h.games.iter().any(|g| g.title == t.title && g.kind == t.kind);
+        let (mut some, mut shown) = (vec![], vec![]);
+        for h in self.games.have() {
+            if let Some(t) = theirs.iter().find(|t| is(h, t)) {
+                some.push(h.sha256.clone());
+                if t.shown {
+                    shown.push(h.sha256.clone());
+                }
+            }
+        }
+        let not = theirs.iter().filter(|t| !self.games.have().iter().any(|h| is(h, t))).count();
+        self.set_up(key, &some, settings, false);
+        self.games.show(key, &shown);
+        not
+    }
+
+    /// How far a station is that is being given everything; None when it isn't, or has it all.
+    pub(crate) fn setting_up(&self, v: &View) -> Option<String> {
+        let w = self.games.wanted(&v.key).filter(|w| w.setup)?;
+        let files = v.sending_files || !crate::shared::says(v).is_empty();
+        let left = [!w.settings.is_empty(), w.updates && self.updates.looked().is_some() || self.updates.how(v).going() || matches!(self.updates.how(v), crate::updates::How::Installing), files, !w.games.is_empty() || !w.show.is_empty()];
+        let done = left.iter().filter(|l| !**l).count();
+        (done < left.len()).then(|| t!("Being set up: {n} of {all} done", n = done, all = left.len()))
     }
 
     /// The list of games of a station: sent when it hasn't got it, and forgotten once it is done.
     fn finish_games(&mut self, ctx: &egui::Context, v: &View, w: &Wanted) {
         let Some(c) = v.status.as_ref().and_then(|s| s.contents.as_ref()) else { return };
         let sent = self.games.sent.get(&v.key).filter(|s| s.0 == w.id).map(|s| s.1);
-        if w.games.is_empty() || (v.sending_games && sent.is_some()) {
+        if w.games.is_empty() || w.waits().is_some() || (v.sending_games && sent.is_some()) {
             return;
         }
         if c.plan == w.id && c.step == Step::Done {
@@ -509,10 +597,7 @@ impl App {
     /// A station that added itself gets what new ones get.
     pub(crate) fn joined(&mut self, ctx: &egui::Context, key: &Public, name: &str) {
         let new = self.games.new_ones().clone();
-        self.games.want(key, &new.games, new.settings, true);
-        if new.show {
-            self.games.show(key, &new.games);
-        }
+        self.set_up(key, &new.games, new.settings, new.show);
         self.notice(ctx, false, t!("{name} was added.", name));
     }
 }
@@ -544,5 +629,15 @@ mod tests {
             assert!(look(&f).is_err(), "{bad}");
         }
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_next_time_it_is_this_hour() {
+        let now = chrono::Local::now().timestamp();
+        for h in 0..24 {
+            let at = super::next(h).unwrap();
+            assert!(at > now && at <= now + 25 * 3600);
+            assert_eq!(super::clock(at).len(), 5);
+        }
     }
 }

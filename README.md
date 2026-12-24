@@ -52,6 +52,7 @@ Many games need more than Pogue: Microsoft's runtimes, for example, or a font fo
 - **What is on this computer already** isn't downloaded again: if Pogue is used on it, its files are taken from there.
 - **A game that needs something else** waits while its station asks the desk for it. The desk downloads it then, if it is a file that it knows.
 - **Every file is checked**, at the desk and again at the station, so a damaged one is never used.
+- **Many stations at once**: large files and games also go from station to station, so that fifty don't have to wait for one desk. Only stations of the same desk do this, over an encrypted connection, and each checks every piece that it gets. A station where somebody plays takes no part. It can be turned off in the same window.
 - **Later**: with **Keep them up to date and give them to every station** the desk looks for new files once a day, and new stations get all of them by themselves.
 
 ## Console files
@@ -70,9 +71,11 @@ Games from another computer come as `.pogue` bundles, one file with everything t
 
 - **Nobody who plays is interrupted.** A station with a visitor gets the files slowly, and installs the games after the session has ended.
 - **A station that is off** gets its games when it is back and this app is open.
+- **Not now but tonight**: choose **Send them at** and an hour. The app has to be open then.
 - **What visitors see**: click a station and open **Games and settings…**. Visitors see the games that are ticked. Games that came from a desk can be removed there too.
 - **Windows games are hidden at first**, because some of them keep what a visitor saved for the next one. Tick them at the station, or choose **Show the Windows games to visitors as soon as they are installed** when you send them.
 - **Settings**: the same window has the station's name, its language and look, whether visitors are asked for a name and can play together, what games made for the Xbox network may do, and the texts on the locked screen. **Set all stations like this** gives the others the same, except for the name and the gamertag.
+- **One station like another**: open its **Games and settings…**, choose **Set it up like…** and the other station. It gets the same settings, those of the games that are on the desk's computer, the files and the updates. One line on its tile says how far it is.
 - **The owner's code**, which opens the owner's menu at a station, can be set there for one station or for all that are connected.
 
 ## Many new stations at once

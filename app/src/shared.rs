@@ -101,6 +101,8 @@ struct Kept {
     off: BTreeSet<String>,
     looked: i64,
     items: Vec<Item>,
+    /// Stations don't pass files on to each other.
+    alone: bool,
 }
 
 #[derive(Default)]
@@ -776,6 +778,20 @@ impl App {
             }
         }
         let all: Vec<&View> = self.stations.iter().filter(|v| v.link == Link::Connected).collect();
+        let mut pass = !kept.alone;
+        if theme::check(ui, &mut pass, t!("Stations pass large files on to each other")).on_hover_text(t!("Files and games get to many stations sooner that way. A station where somebody plays takes no part.")).changed() {
+            self.shared.pass_on(pass);
+            self.console.pass_on(pass);
+        }
+        let near = || all.iter().filter_map(|v| v.status.as_ref()?.near.as_ref());
+        let took: u64 = near().map(|n| n.took).sum();
+        if took > 0 {
+            ui.label(RichText::new(t!("{size} came from other stations", size = megabytes(took))).color(theme::dim(ui)));
+        }
+        let wrong: Vec<&str> = self.stations.iter().filter(|v| near().any(|n| n.wrong.contains(&v.key))).map(|v| v.name.as_str()).collect();
+        if !wrong.is_empty() {
+            para(ui, RichText::new(t!("Left out, because what they sent other stations wasn't right: {names}", names = wrong.join(", "))).color(theme::warn(ui)));
+        }
         if !all.is_empty() {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("Stations")).bold());
@@ -831,6 +847,14 @@ fn state(v: &View, more: bool) -> (String, String) {
 }
 
 impl Shared {
+    pub fn passes_on(&self) -> bool {
+        !lock(&self.inner.now).kept.alone
+    }
+    fn pass_on(&self, on: bool) {
+        let mut n = lock(&self.inner.now);
+        n.kept.alone = !on;
+        self.inner.save(&n.kept);
+    }
     fn turn_on(&self, on: bool) {
         let mut n = lock(&self.inner.now);
         self.inner.net.stop(!on && n.fetching);

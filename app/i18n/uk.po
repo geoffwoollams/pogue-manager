@@ -127,6 +127,9 @@ msgstr "Початок"
 msgid "Begin a new session?"
 msgstr "Почати новий сеанс?"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "Налаштування: готово {n} із {all}"
+
 msgid "Buy content"
 msgstr "Купувати вміст"
 
@@ -274,6 +277,9 @@ msgstr "Усе"
 msgid "Everything that happened at the stations"
 msgstr "Усе, що відбувалося на станціях"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "Так файли та ігри швидше потрапляють на багато станцій. Станція, за якою грають, участі не бере."
+
 msgid "Files for games are coming: {percent} %"
 msgstr "Файли для ігор завантажуються: {percent} %"
 
@@ -324,6 +330,9 @@ msgstr "Ігри встановлюються"
 
 msgid "Games are coming: {percent} %"
 msgstr "Ігри завантажуються: {percent} %"
+
+msgid "Games come at {time}"
+msgstr "Ігри надійдуть о {time}"
 
 msgid "Games from Pogue on this computer"
 msgstr "Ігри з Pogue на цьому комп'ютері"
@@ -397,6 +406,9 @@ msgstr "Не вийшло: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Не розпізнає {file}"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "Вона отримає налаштування, ігри та файли, які має {name}."
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Його потрібно вводити щоразу під час запуску застосунку та після його блокування."
 
@@ -429,6 +441,9 @@ msgstr "Остання перевірка: {time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "Якщо залишити поле порожнім, буде текст Pogue."
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "Вилучено, бо надіслали іншим станціям неправильні дані: {names}"
 
 msgid "Light"
 msgstr "Світла"
@@ -676,6 +691,12 @@ msgstr "Надіслати ігри…"
 msgid "Send the message"
 msgstr "Надіслати повідомлення"
 
+msgid "Send them at"
+msgstr "Надіслати о"
+
+msgid "Send them now"
+msgstr "Надіслати зараз"
+
 msgid "Send to Pogue's developer"
 msgstr "Надіслати розробникові Pogue"
 
@@ -702,6 +723,9 @@ msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Задати на {n} підключеній станції"
 msgstr[1] "Задати на всіх {n} підключених станціях"
 msgstr[2] "Задати на всіх {n} підключених станціях"
+
+msgid "Set it up like…"
+msgstr "Налаштувати як…"
 
 msgid "Set the code"
 msgstr "Задати код"
@@ -774,6 +798,9 @@ msgstr "Станція"
 
 msgid "Stations"
 msgstr "Станції"
+
+msgid "Stations pass large files on to each other"
+msgstr "Станції передають великі файли одна одній"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Станції, додані з файлом налаштування, отримають ці налаштування."
@@ -957,6 +984,9 @@ msgstr "Вони отримають і оновлення, завантажен�
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Вони займуть до {size} на цьому комп'ютері. Вільно {room}."
+
+msgid "This app has to be open then."
+msgstr "У цей час програма має бути відкрита."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Цей комп'ютер відповідає, але більше не знає цього застосунку: аркадний режим там налаштували знову, або його адреса тепер в іншого комп'ютера. Додайте його ще раз із новим кодом."
@@ -1207,6 +1237,9 @@ msgstr "{name}: часу не залишилося. Додайте, щоб ро�
 msgid "{name} has the new code."
 msgstr "{name}: новий код задано."
 
+msgid "{name} is set up."
+msgstr "{name}: усе готово."
+
 msgid "{name} shows the message."
 msgstr "{name}: повідомлення на екрані."
 
@@ -1276,6 +1309,24 @@ msgstr[0] "Не встановлено {n} гру"
 msgstr[1] "Не встановлено {n} гри"
 msgstr[2] "Не встановлено {n} ігор"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "{n} гри з тієї станції немає на цьому комп'ютері, тому вона не надсилається."
+msgstr[1] "{n} ігор з тієї станції немає на цьому комп'ютері, тому вони не надсилаються."
+msgstr[2] "{n} ігор з тієї станції немає на цьому комп'ютері, тому вони не надсилаються."
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "На {n} станції була проблема"
+msgstr[1] "На {n} станціях були проблеми"
+msgstr[2] "На {n} станціях були проблеми"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n} станція ще чекає на ігри"
+msgstr[1] "{n} станції ще чекають на ігри"
+msgstr[2] "{n} станцій ще чекають на ігри"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "потім ще {n} гра"
@@ -1293,6 +1344,9 @@ msgid_plural "{n} of them aren't connected"
 msgstr[0] "{n} з них не підключена"
 msgstr[1] "{n} з них не підключені"
 msgstr[2] "{n} з них не підключені"
+
+msgid "{n} of {all} connected"
+msgstr "Підключено {n} із {all}"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1356,6 +1410,9 @@ msgstr "{player} відкликає запрошення для {others} до г
 
 msgid "{playing} playing, {free} free"
 msgstr "Грають: {playing}, вільні: {free}"
+
+msgid "{size} came from other stations"
+msgstr "{size} надійшло з інших станцій"
 
 msgid "{size} left"
 msgstr "Залишилося {size}"

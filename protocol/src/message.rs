@@ -1,4 +1,5 @@
 //! What is said once a connection is encrypted, as JSON.
+use crate::keys::{as_hex, Public};
 use serde::{Deserialize, Serialize};
 
 /// The most time one command may give, and a station may have left: a week.
@@ -123,6 +124,9 @@ pub struct Status {
     /// None: this station takes no files from a desk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files: Option<FilesStatus>,
+    /// The large files that this station can pass on to others of its desk; None when it doesn't do that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub near: Option<NearStatus>,
 }
 
 /// A game at a station.
@@ -212,6 +216,9 @@ pub struct ContentsStatus {
     /// The first twenty that couldn't be installed.
     pub failed: Vec<NotIn>,
     pub wants: Option<Wants>,
+    /// The same for a desk that gives bundles in pieces.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<Need>,
     /// Games that go once the station is free.
     pub removing: u32,
     /// Whether the station has a code of its owner's; None when it doesn't say.
@@ -288,6 +295,49 @@ pub struct FilesStatus {
     /// The owner's own files that are there.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub own: Vec<OwnFile>,
+}
+
+/// What a station has of the large files that are being handed out, for the others.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct NearStatus {
+    pub files: Vec<Holds>,
+    /// Stations that sent it something that wasn't what it should be. It has nothing to do with them any more.
+    #[serde(with = "keys_as_hex", skip_serializing_if = "Vec::is_empty")]
+    pub wrong: Vec<Public>,
+    /// Bytes that came from other stations, and that went to them, since its program was started.
+    pub took: u64,
+    pub gave: u64,
+}
+
+/// How many of a file's pieces a station has.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Holds {
+    pub sha256: String,
+    pub pieces: u32,
+    pub of: u32,
+}
+
+/// A station that another one is introduced to, and the files that they may give each other.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct Friend {
+    #[serde(with = "as_hex")]
+    pub key: Public,
+    pub addr: std::net::SocketAddr,
+    pub files: Vec<String>,
+}
+
+mod keys_as_hex {
+    use crate::keys::{as_hex, Public};
+    use serde::{Deserialize, Serialize};
+    #[derive(Serialize, Deserialize)]
+    struct Key(#[serde(with = "as_hex")] Public);
+    pub fn serialize<S: serde::Serializer>(k: &[Public], s: S) -> Result<S::Ok, S::Error> {
+        s.collect_seq(k.iter().map(|k| Key(*k)))
+    }
+    pub fn deserialize<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Public>, D::Error> {
+        Ok(Vec::<Key>::deserialize(d)?.into_iter().map(|k| k.0).collect())
+    }
 }
 
 /// Something that isn't to be read in a log.
@@ -496,7 +546,27 @@ pub(crate) enum Request {
     NoFiles { files: Vec<(String, Why)> },
     /// What happened after this number. The desk has all up to it on its disk.
     Events { era: String, after: u64 },
+    /// The stations that this one may get large files from, and give them to, for so many seconds and at most so many bytes a
+    /// second. Of the files in `wanted` some station lacks a part. It takes the place of what was said before.
+    Near { friends: Vec<Friend>, secs: u32, speed: u64, wanted: Vec<String>, at: Moment },
 }
+
+/// What a station asks another one that it was introduced to.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(tag = "ask", rename_all = "snake_case")]
+pub(crate) enum NearAsk {
+    /// The pieces it has of these.
+    Have { files: Vec<String> },
+    /// This piece. It comes as bytes: [`HERE`] and some of it, until all of it is there; or else [`NOT_HERE`].
+    Piece { sha256: String, n: u32 },
+}
+/// Of each file that it has something of, a bit for each piece, in hexadecimal digits.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub(crate) struct NearHas {
+    pub files: Vec<(String, String)>,
+}
+pub(crate) const NOT_HERE: u8 = 0;
+pub(crate) const HERE: u8 = 1;
 
 /// A list of bundles, or a part of one: these are number `from` and following of `of`. `at` as for an update.
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -506,6 +576,9 @@ pub(crate) struct SendList {
     pub of: u32,
     pub bundles: Vec<Bundle>,
     pub at: Moment,
+    /// The desk can give them in pieces, as files are.
+    #[serde(default)]
+    pub pieces: bool,
 }
 
 /// A list of files, or a part of one, as [`SendList`] is of bundles.

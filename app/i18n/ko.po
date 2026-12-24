@@ -121,6 +121,9 @@ msgstr "시작"
 msgid "Begin a new session?"
 msgstr "새 세션을 시작할까요?"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "준비 중: {all}개 중 {n}개 완료"
+
 msgid "Buy content"
 msgstr "콘텐츠 구매"
 
@@ -268,6 +271,9 @@ msgstr "전체"
 msgid "Everything that happened at the stations"
 msgstr "좌석에서 일어난 모든 일"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "이렇게 하면 파일과 게임이 여러 좌석에 더 빨리 전달됩니다. 누군가 플레이 중인 좌석은 참여하지 않습니다."
+
 msgid "Files for games are coming: {percent} %"
 msgstr "게임용 파일 받는 중: {percent} %"
 
@@ -318,6 +324,9 @@ msgstr "게임을 설치하는 중"
 
 msgid "Games are coming: {percent} %"
 msgstr "게임 받는 중: {percent} %"
+
+msgid "Games come at {time}"
+msgstr "게임은 {time}에 전송됩니다"
 
 msgid "Games from Pogue on this computer"
 msgstr "이 컴퓨터의 Pogue에 있는 게임"
@@ -391,6 +400,9 @@ msgstr "실패했습니다: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "{file}을(를) 인식하지 못합니다"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "{name}의 설정, 게임, 파일을 똑같이 받습니다."
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "앱을 시작할 때마다, 그리고 앱을 잠근 뒤에 입력해야 합니다."
 
@@ -423,6 +435,9 @@ msgstr "마지막 확인: {time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "비워 두면 Pogue의 문구가 쓰입니다."
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "다른 좌석에 보낸 내용이 올바르지 않아 제외됨: {names}"
 
 msgid "Light"
 msgstr "밝게"
@@ -664,6 +679,12 @@ msgstr "게임 보내기…"
 msgid "Send the message"
 msgstr "메시지 보내기"
 
+msgid "Send them at"
+msgstr "보낼 시각"
+
+msgid "Send them now"
+msgstr "지금 보내기"
+
 msgid "Send to Pogue's developer"
 msgstr "Pogue 개발자에게 보내기"
 
@@ -686,6 +707,9 @@ msgstr "모든 좌석을 이렇게 설정"
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "연결된 좌석 {n}개 모두에 설정"
+
+msgid "Set it up like…"
+msgstr "다른 좌석과 똑같이 설정…"
 
 msgid "Set the code"
 msgstr "코드 설정"
@@ -754,6 +778,9 @@ msgstr "좌석"
 
 msgid "Stations"
 msgstr "좌석"
+
+msgid "Stations pass large files on to each other"
+msgstr "좌석끼리 큰 파일을 서로 전달"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "설정 파일로 추가되는 좌석이 이 설정을 받습니다."
@@ -931,6 +958,9 @@ msgstr "여기에 다운로드된 업데이트도 받습니다."
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "이 컴퓨터에서 최대 {size}를 차지합니다. {room}가 비어 있습니다."
+
+msgid "This app has to be open then."
+msgstr "그때 이 앱이 열려 있어야 합니다."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "이 컴퓨터는 응답하지만 더 이상 이 앱을 알지 못합니다. 아케이드 모드를 다시 설정했거나 다른 컴퓨터가 그 주소를 쓰고 있습니다. 새 코드로 다시 추가하세요."
@@ -1179,6 +1209,9 @@ msgstr "{name}에 남은 시간이 없습니다. 잠금을 해제하려면 시�
 msgid "{name} has the new code."
 msgstr "{name}에 새 코드가 설정되었습니다."
 
+msgid "{name} is set up."
+msgstr "{name} 준비가 끝났습니다."
+
 msgid "{name} shows the message."
 msgstr "{name}에 메시지가 표시되었습니다."
 
@@ -1234,6 +1267,18 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "게임 {n}개가 설치되지 않음"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "그 좌석의 게임 {n}개는 이 컴퓨터에 없어서 보내지 않습니다."
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "{n}곳에 문제가 있었습니다"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n}곳이 아직 게임을 받아야 합니다"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "다음에 게임 {n}개 더"
@@ -1245,6 +1290,9 @@ msgstr[0] "새 좌석 {n}개 대기 중"
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "그중 {n}개가 연결되어 있지 않습니다"
+
+msgid "{n} of {all} connected"
+msgstr "{all}곳 중 {n}곳 연결됨"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1304,6 +1352,9 @@ msgstr "{player} 님이 {others} 님에게 보낸 {game} 초대를 취소했습�
 
 msgid "{playing} playing, {free} free"
 msgstr "플레이 중 {playing}, 비어 있음 {free}"
+
+msgid "{size} came from other stations"
+msgstr "{size}가 다른 좌석에서 왔습니다"
 
 msgid "{size} left"
 msgstr "{size} 남음"

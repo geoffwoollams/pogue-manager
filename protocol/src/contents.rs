@@ -3,6 +3,7 @@
 //!
 //! What a bundle is only the program knows. Here it is a file with a size and a SHA-256.
 use crate::events::What;
+use crate::files::{Files, Keep, Keeping, Look, Put};
 use crate::keys::{as_hex, Public};
 use crate::message::*;
 use crate::update::{free, sha256_unless};
@@ -101,6 +102,9 @@ struct Plan {
     #[serde(with = "as_hex")]
     by: Public,
     list: Vec<Entry>,
+    /// Its desk gives large ones in pieces.
+    #[serde(default)]
+    pieces: bool,
 }
 
 /// The games that came from desks, and those that are to go once the station is free.
@@ -122,6 +126,19 @@ struct Wanted {
     n: usize,
     have: u64,
     file: Option<File>,
+    /// It comes in pieces.
+    pieces: bool,
+}
+
+/// Where a bundle goes that came in pieces.
+struct ToHere(PathBuf);
+impl Files for ToHere {
+    fn look(&self, _: &SharedFile) -> Look {
+        Look::Lacking
+    }
+    fn take(&self, f: &SharedFile, path: &Path) -> Put {
+        std::fs::rename(path, self.0.join(&f.sha256)).map_or_else(|e| Put::Failed(e.to_string()), |_| Put::Done)
+    }
 }
 
 #[derive(Default)]
@@ -146,6 +163,8 @@ struct Held {
 pub(crate) struct Holder {
     dir: PathBuf,
     with: Arc<dyn Contents>,
+    /// The bundle that comes in pieces.
+    pub pieces: Keep,
     held: Mutex<Held>,
     shown: Mutex<ContentsStatus>,
     /// One change at a time.
@@ -189,7 +208,8 @@ fn page<T: Serialize>(all: impl Iterator<Item = T>) -> Vec<T> {
 impl Holder {
     pub fn open(h: Holding, tell: Box<dyn Fn(What) + Send + Sync>, is_owner: impl Fn(&Public) -> bool) -> Result<Holder, String> {
         store::folder(&h.dir)?;
-        let me = Holder { dir: h.dir, with: h.with, held: Mutex::default(), shown: Mutex::default(), doing: Mutex::default(), tell };
+        let pieces = Keep::open(Keeping { dir: h.dir.join("pieces"), with: Arc::new(ToHere(h.dir.clone())) })?;
+        let me = Holder { pieces, dir: h.dir, with: h.with, held: Mutex::default(), shown: Mutex::default(), doing: Mutex::default(), tell };
         let read = |e| {
             crate::log(e);
             None
@@ -230,7 +250,7 @@ impl Holder {
     }
 
     pub fn status(&self) -> ContentsStatus {
-        lock(&self.shown).clone()
+        ContentsStatus { needs: self.pieces.status().needs, ..lock(&self.shown).clone() }
     }
     /// The games or settings are others now.
     pub fn changed(&self) {
@@ -249,7 +269,7 @@ impl Holder {
         s.size = list.iter().map(|e| e.bundle.size).sum();
         s.have = list.iter().filter(|e| e.at != At::Coming).map(|e| e.bundle.size).sum::<u64>() + h.wanted.as_ref().map_or(0, |w| w.have);
         s.failed = list.iter().filter_map(|e| if let At::Failed(why) = e.at { Some(NotIn { title: e.bundle.title.clone(), why }) } else { None }).take(20).collect();
-        s.wants = h.wanted.as_ref().map(|w| (list[w.n].bundle.clone(), w.have)).filter(|(b, have)| *have < b.size).map(|(b, have)| Wants { sha256: b.sha256, have });
+        s.wants = h.wanted.as_ref().filter(|w| !w.pieces).map(|w| (list[w.n].bundle.clone(), w.have)).filter(|(b, have)| *have < b.size).map(|(b, have)| Wants { sha256: b.sha256, have });
         let over = list.iter().all(|e| matches!(e.at, At::In | At::Failed(_)));
         let here = list.iter().find(|e| e.at == At::Here);
         (s.step, s.title) = match (h.installing, &h.wanted) {
@@ -272,6 +292,7 @@ impl Holder {
                 let _ = std::fs::remove_file(f.path());
             }
         }
+        self.pieces.leave();
     }
 
     fn save(&self, h: &Held) -> Result<(), String> {
@@ -308,7 +329,7 @@ impl Holder {
     /// A part of a list from a desk, which begins with number `from` of `of` bundles. The whole of it takes the place of the
     /// last list; one of nothing only takes that back.
     pub fn plan(&self, by: &Public, m: SendList, at: u64, now: u64) -> Result<(), Why> {
-        let SendList { id, from, of, bundles, .. } = m;
+        let SendList { id, from, of, bundles, pieces, .. } = m;
         if id.is_empty() || id.len() > 80 || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
             return Err(Why::BadList);
         }
@@ -348,7 +369,8 @@ impl Holder {
             return Err(Why::BadList);
         }
         h.heard = Some(Instant::now());
-        if h.plan.as_ref().is_some_and(|p| p.by == *by && p.id == id && p.list.iter().map(|e| &e.bundle).eq(all.iter())) {
+        if let Some(p) = h.plan.as_mut().filter(|p| p.by == *by && p.id == id && p.list.iter().map(|e| &e.bundle).eq(all.iter())) {
+            p.pieces = pieces;
             return Ok(());
         }
         // what is here of the last list already is used
@@ -360,7 +382,7 @@ impl Holder {
             let at = if done.contains(bundle.sha256.as_str()) { At::In } else if here { At::Here } else { At::Coming };
             Entry { bundle, at, tries: 0, before: None }
         }).collect::<Vec<_>>();
-        h.plan = Some(Plan { id, by: *by, list }).filter(|p| !p.list.is_empty());
+        h.plan = Some(Plan { id, by: *by, list, pieces }).filter(|p| !p.list.is_empty());
         if self.save(h).is_err() {
             h.plan = before;
             return Err(Why::Disk);
@@ -368,6 +390,7 @@ impl Holder {
         (h.wanted, h.later) = (None, None);
         h.wrong.clear();
         h.turn += 1;
+        self.drop_pieces(h);
         self.tidy(h);
         self.show(h);
         Ok(())
@@ -421,11 +444,44 @@ impl Holder {
 
     /// Chooses the next bundle to come, and checks it when all of it is here. To be called often, from a thread of its own.
     pub fn receive(&self, ends: impl Fn() -> bool) {
+        self.pieces.work(&ends);
+        self.receive_next(ends);
+    }
+
+    /// Lets go of what is coming in pieces, unless the list still wants it.
+    fn drop_pieces(&self, h: &Held) {
+        let wanted = |sha: &str| h.plan.as_ref().is_some_and(|p| p.pieces && p.list.iter().any(|e| e.at == At::Coming && e.bundle.sha256 == sha));
+        if self.pieces.first().is_some_and(|sha| !wanted(&sha)) {
+            self.pieces.only(None);
+        }
+    }
+
+    fn receive_next(&self, ends: impl Fn() -> bool) {
         let (turn, n, bundle) = {
             let mut guard = lock(&self.held);
             let h = &mut *guard;
             let Some(p) = &h.plan else { return };
             match &mut h.wanted {
+                Some(w) if w.pieces => {
+                    let Some((have, over)) = self.pieces.one() else {
+                        // somebody has let go of it
+                        h.wanted = None;
+                        return self.show(h);
+                    };
+                    let (n, sha) = (w.n, p.list[w.n].bundle.sha256.clone());
+                    let new = std::mem::replace(&mut w.have, have) != have;
+                    let at = match over {
+                        None if new => return self.show(h),
+                        None => return,
+                        Some(Ok(())) => {
+                            h.checked.insert(sha, Instant::now());
+                            At::Here
+                        }
+                        Some(Err(why)) => At::Failed(why),
+                    };
+                    h.wanted = None;
+                    return self.set_at(h, n, at);
+                }
                 Some(w) if w.have < p.list[w.n].bundle.size => return,
                 Some(w) => {
                     // nothing more is written to it
@@ -435,24 +491,32 @@ impl Holder {
                     (h.turn, w.n, p.list[w.n].bundle.clone())
                 }
                 None => {
-                    let Some(n) = p.list.iter().position(|e| e.at == At::Coming) else { return };
+                    // the one that some of is here goes on
+                    let begun = self.pieces.first();
+                    let coming = |e: &Entry| e.at == At::Coming;
+                    let Some(n) = p.list.iter().position(|e| coming(e) && Some(&e.bundle.sha256) == begun.as_ref()).or_else(|| p.list.iter().position(coming)) else { return };
                     let b = &p.list[n].bundle;
+                    let pieces = p.pieces && b.size > CHUNK;
                     let part = self.part(&b.sha256);
-                    let have = match part.symlink_metadata() {
+                    let have = if pieces { self.pieces.room_of(&b.sha256).min(b.size) } else { match part.symlink_metadata() {
                         Ok(m) if m.is_file() && m.len() <= b.size => m.len(),
                         Ok(_) => {
                             let _ = std::fs::remove_file(&part);
                             0
                         }
                         Err(_) => 0,
-                    };
+                    } };
                     // each that waits here takes its room too
                     let room = |b: &Bundle| catch_unwind(AssertUnwindSafe(|| self.with.room(b.size))).unwrap_or(u64::MAX);
                     let waiting: Vec<&Entry> = p.list.iter().filter(|e| e.at == At::Here).collect();
                     let others = waiting.iter().fold(0u64, |s, e| s.saturating_add(room(&e.bundle)));
                     let needs = (b.size - have).saturating_add(room(b)).saturating_add(others).saturating_add(SPARE);
-                    if free(&self.dir) >= needs {
-                        h.wanted = Some(Wanted { n, have, file: None });
+                    if free(&self.dir) >= needs || self.pieces.make_room(needs) {
+                        if pieces {
+                            let file = SharedFile { sha256: b.sha256.clone(), size: b.size, name: "a game".into(), version: String::new(), kind: FileKind::Published };
+                            self.pieces.only(Some((p.by, file)));
+                        }
+                        h.wanted = Some(Wanted { n, have: if pieces { 0 } else { have }, file: None, pieces });
                         self.show(h);
                     } else if waiting.is_empty() {
                         self.set_at(h, n, At::Failed(Why::NoRoom));
@@ -699,6 +763,7 @@ impl Holder {
             }
             e.at = At::Failed(*why);
         }
+        self.drop_pieces(h);
         crate::log(format_args!("{} bundles won't come", bundles.len()));
         if let Err(e) = self.save(h) {
             crate::log(e);
@@ -790,6 +855,7 @@ impl Holder {
         }
         if h.plan.as_ref().is_some_and(|p| p.by == *key) {
             (h.plan, h.wanted) = (None, None);
+            self.drop_pieces(h);
             h.turn += 1;
             if let Err(e) = self.save(h) {
                 crate::log(e);

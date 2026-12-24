@@ -34,6 +34,10 @@ const MOST_NEEDS: usize = 32;
 const MOST_WRONG: u32 = 3;
 /// So many of the owner's own files are told of.
 const MOST_OWN: usize = 30;
+/// While others have given it something this lately, the desk isn't asked for what they have.
+const HELPED: Duration = Duration::from_secs(10);
+/// A piece that another station was asked for so long ago may be asked for again.
+const FLIES: Duration = Duration::from_secs(60);
 /// Files looked at before the others have their turn.
 const LOOKS: usize = 200;
 
@@ -126,6 +130,19 @@ struct Open {
     have: Vec<bool>,
 }
 
+/// A file that is in its place, and is kept a while for other stations. Mostly it is the same file on the disk, by another name.
+struct Seed {
+    size: u64,
+    sums: Vec<[u8; 32]>,
+}
+
+/// A piece that another station may have.
+pub(crate) struct Pick {
+    pub sha: String,
+    pub n: u32,
+    pub size: u64,
+}
+
 /// A piece on its way.
 struct Flight {
     sha: String,
@@ -149,6 +166,16 @@ struct Held {
     /// The owner's own that are here, and whether that is how it is now.
     own: Vec<OwnFile>,
     own_known: bool,
+    seeds: HashMap<String, Seed>,
+    /// What each of the other stations has.
+    near: HashMap<Public, HashMap<String, Vec<bool>>>,
+    /// In how many of them each piece is.
+    around: HashMap<String, Vec<u16>>,
+    /// The pieces that others were asked for.
+    flying: HashMap<(String, u32), Instant>,
+    helped: Option<Instant>,
+    /// It was introduced to other stations.
+    friends: bool,
     /// Another number with each list, for work that is done without the lock.
     turn: u64,
 }
@@ -158,6 +185,8 @@ pub(crate) struct Keep {
     with: Arc<dyn Files>,
     held: Mutex<Held>,
     shown: Mutex<FilesStatus>,
+    /// Each station takes the pieces in an order of its own, so that they have something to give each other.
+    salt: u64,
 }
 
 pub(crate) fn is_sha(s: &str) -> bool {
@@ -185,7 +214,12 @@ fn digest(b: &[u8]) -> [u8; 32] {
 impl Keep {
     pub fn open(k: Keeping) -> Result<Keep, String> {
         store::folder(&k.dir)?;
-        Ok(Keep { dir: k.dir, with: k.with, held: Mutex::default(), shown: Mutex::new(FilesStatus { version: crate::FILES, ..FilesStatus::default() }) })
+        for f in std::fs::read_dir(&k.dir).into_iter().flatten().flatten() {
+            if f.path().extension().is_some_and(|e| e == "seed") {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
+        Ok(Keep { salt: u64::from_le_bytes(crate::random()), dir: k.dir, with: k.with, held: Mutex::default(), shown: Mutex::new(FilesStatus { version: crate::FILES, ..FilesStatus::default() }) })
     }
 
     fn at(&self, sha: &str, what: &str) -> PathBuf {
@@ -246,6 +280,8 @@ impl Keep {
     /// The first pieces that are to come. Opens the files they belong to.
     fn needs(&self, h: &mut Held) -> Vec<Need> {
         let Some(l) = &mut h.list else { return vec![] };
+        h.flying.retain(|_, t| t.elapsed() < FLIES);
+        let helped = h.helped.is_some_and(|t| t.elapsed() < HELPED);
         let first: Vec<usize> = h.asked.iter().filter_map(|a| l.places.get(&a.0).copied()).collect();
         let of_first: HashSet<usize> = first.iter().copied().collect();
         let mut out: Vec<Need> = Vec::new();
@@ -277,7 +313,20 @@ impl Keep {
                 out.push(Need { sha256: sha.clone(), sums: true, pieces: vec![] });
                 continue;
             }
-            let some: Vec<u32> = (0..o.have.len()).filter(|p| !o.have[*p]).take(MOST_NEEDS - pieces_named).map(|p| p as u32).collect();
+            let left = MOST_NEEDS - pieces_named;
+            let missing = (0..o.have.len() as u32).filter(|p| !o.have[*p as usize]);
+            let some: Vec<u32> = match h.around.get(sha) {
+                None => missing.take(left).collect(),
+                Some(around) => {
+                    let mut all: Vec<(u16, u64, u32)> = missing.filter(|p| !h.flying.contains_key(&(sha.clone(), *p))).map(|p| (around[p as usize], self.mix(p), p)).filter(|p| !(helped && p.0 > 0)).collect();
+                    if all.len() > left {
+                        all.select_nth_unstable(left);
+                        all.truncate(left);
+                    }
+                    all.sort_unstable();
+                    all.into_iter().map(|p| p.2).collect()
+                }
+            };
             if !some.is_empty() {
                 pieces_named += some.len();
                 out.push(Need { sha256: sha.clone(), sums: false, pieces: some });
@@ -288,6 +337,11 @@ impl Keep {
 
     /// Opens a file that is to come, with what is there of it already.
     fn begin(&self, f: &SharedFile) -> Result<Open, Why> {
+        // it is taken away while it is empty
+        store::folder(&self.dir).map_err(|e| {
+            crate::log(e);
+            Why::Disk
+        })?;
         let part = self.at(&f.sha256, ".part");
         let of = pieces(f.size) as usize;
         let mut sums: Vec<[u8; 32]> = Vec::new();
@@ -305,7 +359,8 @@ impl Keep {
             }
         }
         let missing: u64 = (0..of).filter(|p| !have[*p]).map(|p| piece_size(f.size, p as u32)).sum();
-        if free(&self.dir) < missing.saturating_add(SPARE) {
+        let needed = missing.saturating_add(SPARE);
+        if free(&self.dir) < needed && !self.make_room(needed) {
             return Err(Why::NoRoom);
         }
         let go = || -> std::io::Result<File> {
@@ -378,7 +433,7 @@ impl Keep {
         for f in std::fs::read_dir(&self.dir).into_iter().flatten().flatten() {
             let name = f.file_name().to_string_lossy().to_string();
             let sha = name.split('.').next().unwrap_or("");
-            let needed = l.places.get(sha).is_some_and(|n| matches!(l.all[*n].at, At::New | At::Coming | At::Here(_)));
+            let needed = name.ends_with(".seed") && h.seeds.contains_key(sha) || !name.ends_with(".seed") && l.places.get(sha).is_some_and(|n| matches!(l.all[*n].at, At::New | At::Coming | At::Here(_)));
             if is_sha(sha) && !needed {
                 let _ = std::fs::remove_file(f.path());
             }
@@ -547,29 +602,236 @@ impl Keep {
         if digest(&data) != sum {
             return Took { have: 0, why: Some(Why::WrongFile) };
         }
+        match self.write(h, &sha, n, &data) {
+            Ok(()) => Took { have: whole, why: None },
+            Err(why) => Took { have: 0, why: Some(why) },
+        }
+    }
+
+    /// Puts a piece that is right into its file.
+    fn write(&self, h: &mut Held, sha: &str, n: u32, data: &[u8]) -> Result<(), Why> {
+        let Some(o) = h.open.get_mut(sha) else { return Ok(()) };
+        let of = o.have.len();
         let full = free(&self.dir) < SPARE;
-        let r = if full { Err(std::io::ErrorKind::StorageFull.into()) } else { o.file.write_all_at(&data, n as u64 * CHUNK) };
+        let r = if full { Err(std::io::ErrorKind::StorageFull.into()) } else { o.file.write_all_at(data, n as u64 * CHUNK) };
         if let Err(e) = r {
             crate::log(&e);
             let why = if full || e.kind() == std::io::ErrorKind::StorageFull { Why::NoRoom } else { Why::Disk };
-            self.fail(h, &sha, why);
-            return Took { have: 0, why: Some(why) };
+            self.fail(h, sha, why);
+            return Err(why);
         }
         o.have[n as usize] = true;
         if of > 1 {
             // only a help after a break: the whole is compared all the same
-            let _ = std::fs::write(self.at(&sha, ".have"), o.have.iter().map(|b| *b as u8).collect::<Vec<_>>());
+            let _ = std::fs::write(self.at(sha, ".have"), o.have.iter().map(|b| *b as u8).collect::<Vec<_>>());
         }
         if o.have.iter().all(|h| *h) {
-            h.open.remove(&sha);
+            h.open.remove(sha);
             if let Some(l) = &mut h.list {
-                let n = l.places[&sha];
+                let n = l.places[sha];
                 // a file of one piece was compared just now
                 l.all[n].at = At::Here(of == 1);
             }
         }
         self.show(h);
-        Took { have: whole, why: None }
+        Ok(())
+    }
+
+    // ------------------------------------------------------------------------------------- between stations of one desk
+
+    fn mix(&self, n: u32) -> u64 {
+        (n as u64 + 1).wrapping_mul(self.salt | 1).rotate_left(29).wrapping_mul(0x9e37_79b9_7f4a_7c15)
+    }
+
+    /// Lets go of what is only kept for others. Whether there is enough room now.
+    pub fn make_room(&self, needed: u64) -> bool {
+        for f in std::fs::read_dir(&self.dir).into_iter().flatten().flatten() {
+            if f.path().extension().is_some_and(|e| e == "seed") {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
+        free(&self.dir) >= needed
+    }
+
+    /// Of the files in several pieces: how much is here.
+    pub fn holds(&self) -> Vec<Holds> {
+        let h = lock(&self.held);
+        let all = |n: usize| n as u32;
+        let coming = h.open.iter().filter(|o| o.1.have.len() > 1).map(|(s, o)| Holds { sha256: s.clone(), pieces: all(o.have.iter().filter(|h| **h).count()), of: all(o.have.len()) });
+        coming.chain(h.seeds.iter().map(|(s, d)| Holds { sha256: s.clone(), pieces: all(d.sums.len()), of: all(d.sums.len()) })).collect()
+    }
+
+    /// The desk whose file this is, if there is something of it.
+    pub fn whose(&self, sha: &str) -> Option<Public> {
+        let h = lock(&self.held);
+        h.list.as_ref().filter(|l| l.places.contains_key(sha)).map(|l| l.by)
+    }
+
+    /// Which pieces of a file are here.
+    pub fn bits(&self, sha: &str) -> Option<Vec<bool>> {
+        let h = lock(&self.held);
+        h.open.get(sha).filter(|o| o.have.len() > 1).map(|o| o.have.clone()).or_else(|| h.seeds.get(sha).map(|s| vec![true; s.sums.len()]))
+    }
+
+    /// The files that others may have something of that is missing here.
+    pub fn lacks(&self) -> Vec<String> {
+        lock(&self.held).open.iter().filter(|o| !o.1.sums.is_empty()).map(|o| o.0.clone()).collect()
+    }
+
+    /// What another station has now; None when nothing is to be had from it any more.
+    pub fn heard_of(&self, who: &Public, has: Option<HashMap<String, Vec<bool>>>) {
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        let before = match has {
+            Some(has) => h.near.insert(*who, has),
+            None => h.near.remove(who),
+        };
+        if before.is_none() && !h.near.contains_key(who) {
+            return;
+        }
+        h.around.clear();
+        for (sha, bits) in h.near.values().flatten() {
+            let Some(of) = h.open.get(sha).map(|o| o.have.len()).filter(|of| *of == bits.len()) else { continue };
+            let n = h.around.entry(sha.clone()).or_insert_with(|| vec![0; of]);
+            n.iter_mut().zip(bits).for_each(|(n, b)| *n += *b as u16);
+        }
+        self.show(h);
+    }
+
+    /// The piece to ask this station for: the one that the fewest have.
+    pub fn pick(&self, who: &Public) -> Option<Pick> {
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        let mut best: Option<((u16, u64), Pick)> = None;
+        for (sha, bits) in h.near.get(who)? {
+            let (Some(o), Some(around)) = (h.open.get(sha), h.around.get(sha)) else { continue };
+            if o.sums.is_empty() || bits.len() != o.have.len() || around.len() != bits.len() {
+                continue;
+            }
+            let Some(size) = h.list.as_ref().and_then(|l| Some(l.all[*l.places.get(sha)?].file.size)) else { continue };
+            for n in (0..bits.len()).filter(|n| bits[*n] && !o.have[*n]) {
+                let (n, is) = (n as u32, (around[n], self.mix(n as u32)));
+                if best.as_ref().is_none_or(|b| is < b.0) && !h.flying.get(&(sha.clone(), n)).is_some_and(|t| t.elapsed() < FLIES) {
+                    best = Some((is, Pick { sha: sha.clone(), n, size: piece_size(size, n) }));
+                }
+            }
+        }
+        let (_, p) = best?;
+        h.flying.insert((p.sha.clone(), p.n), Instant::now());
+        Some(p)
+    }
+
+    /// What came of it: None when it didn't come. False when it isn't what it should be.
+    pub fn picked(&self, p: &Pick, data: Option<&[u8]>) -> bool {
+        // counted without the lock
+        let sum = data.map(digest);
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        h.flying.remove(&(p.sha.clone(), p.n));
+        let (Some(data), Some(sum)) = (data, sum) else { return true };
+        let Some(o) = h.open.get(&p.sha) else { return true };
+        if o.sums.get(p.n as usize).is_none_or(|s| *s != sum) {
+            // the list may be another one meanwhile, but then the file isn't open
+            return o.sums.is_empty();
+        }
+        h.helped = Some(Instant::now());
+        if !o.have[p.n as usize] {
+            let _ = self.write(h, &p.sha, p.n, data);
+        }
+        true
+    }
+
+    /// A piece for another station. It is compared with its checksum before: what is wrong here isn't given away.
+    pub fn piece(&self, sha: &str, n: u32) -> Option<Vec<u8>> {
+        let (file, sum, size) = {
+            let h = lock(&self.held);
+            if let Some(o) = h.open.get(sha) {
+                if !*o.have.get(n as usize)? {
+                    return None;
+                }
+                let size = h.list.as_ref().and_then(|l| Some(l.all[*l.places.get(sha)?].file.size))?;
+                (o.file.try_clone().ok()?, *o.sums.get(n as usize)?, size)
+            } else {
+                let s = h.seeds.get(sha)?;
+                (File::open(self.at(sha, ".seed")).ok()?, *s.sums.get(n as usize)?, s.size)
+            }
+        };
+        let mut b = vec![0; piece_size(size, n) as usize];
+        file.read_exact_at(&mut b, n as u64 * CHUNK).ok()?;
+        (digest(&b) == sum).then_some(b)
+    }
+
+    /// Lets go of the files that no station lacks.
+    pub fn seeds_for(&self, wanted: Option<&[String]>) {
+        let mut h = lock(&self.held);
+        h.friends = wanted.is_some();
+        let gone: Vec<String> = h.seeds.keys().filter(|s| !wanted.is_some_and(|w| w.contains(s))).cloned().collect();
+        for sha in gone {
+            h.seeds.remove(&sha);
+            let _ = std::fs::remove_file(self.at(&sha, ".seed"));
+        }
+    }
+
+    // -------------------------------------------------------------------------------- for the bundles, one after another
+
+    /// Takes the folder away when nothing is in it.
+    pub fn leave(&self) {
+        let _held = lock(&self.held);
+        let _ = std::fs::remove_dir(&self.dir);
+    }
+
+    /// This file is to come and nothing else is; None: nothing at all.
+    pub fn only(&self, by: Option<(Public, SharedFile)>) {
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        let same = match (&h.list, &by) {
+            (Some(l), Some((by, f))) => l.by == *by && l.all.len() == 1 && l.all[0].file == *f,
+            (None, None) => true,
+            _ => false,
+        };
+        if same {
+            return;
+        }
+        h.open.clear();
+        h.flights.clear();
+        (h.later, h.own_known) = (None, true);
+        h.turn += 1;
+        h.list = Some(match by {
+            Some((by, file)) => List { id: "one".into(), by, places: [(file.sha256.clone(), 0)].into(), all: vec![Entry { file, at: At::Coming, wrong: 0 }] },
+            None => List { id: String::new(), by: [0; 32], all: vec![], places: HashMap::new() },
+        });
+        self.tidy(h);
+        if h.list.as_ref().is_some_and(|l| l.all.is_empty()) {
+            h.list = None;
+        }
+        self.show(h);
+    }
+
+    /// Its SHA-256.
+    pub fn first(&self) -> Option<String> {
+        lock(&self.held).list.as_ref().and_then(|l| Some(l.all.first()?.file.sha256.clone()))
+    }
+
+    /// The room on the disk that some of a file takes already.
+    pub fn room_of(&self, sha: &str) -> u64 {
+        use std::os::unix::fs::MetadataExt;
+        self.at(sha, ".part").symlink_metadata().map_or(0, |m| m.blocks() * 512)
+    }
+
+    /// Of that one: how much is here, and whether it is through.
+    pub fn one(&self) -> Option<(u64, Option<Result<(), Why>>)> {
+        let h = lock(&self.held);
+        let e = h.list.as_ref()?.all.first()?;
+        Some(match e.at {
+            At::In => (e.file.size, Some(Ok(()))),
+            At::Failed(why) => (0, Some(Err(why))),
+            At::Here(_) => (e.file.size, None),
+            _ => (have_of(&h, &e.file.sha256, e.file.size), None),
+        })
+    }
+
+    pub fn has_open(&self, sha: &[u8]) -> bool {
+        lock(&self.held).open.contains_key(&crate::hex(sha))
     }
 
     /// Asks the program about new files, and gives it those that have come. To be called often, from a thread of its own.
@@ -650,7 +912,10 @@ impl Keep {
                 At::Failed(Why::Disk)
             }
             Ok(true) if from == &part && std::fs::rename(&part, &whole).is_err() => At::Failed(Why::Disk),
-            Ok(true) => match catch_unwind(AssertUnwindSafe(|| self.with.take(&file, &whole))).unwrap_or_else(|_| Put::Failed("it panicked".into())) {
+            Ok(true) => match {
+                self.keep_for_others(&file, &whole);
+                catch_unwind(AssertUnwindSafe(|| self.with.take(&file, &whole)))
+            }.unwrap_or_else(|_| Put::Failed("it panicked".into())) {
                 Put::Done => At::In,
                 Put::Later => At::Here(false),
                 Put::NoRoom => At::Failed(Why::NoRoom),
@@ -680,6 +945,9 @@ impl Keep {
             h.asked.retain(|a| a.0 != file.sha256);
         }
         let own = file.kind == FileKind::Own && at == At::In;
+        if matches!(at, At::Failed(_)) && h.seeds.remove(&file.sha256).is_some() {
+            let _ = std::fs::remove_file(self.at(&file.sha256, ".seed"));
+        }
         self.tidy_one(&file.sha256, at);
         self.show(h);
         if own {
@@ -688,6 +956,21 @@ impl Keep {
             self.ask_own();
         }
         true
+    }
+
+    /// It stays here by another name, while other stations may lack it.
+    fn keep_for_others(&self, f: &SharedFile, whole: &Path) {
+        let of = pieces(f.size) as usize;
+        let mut h = lock(&self.held);
+        if of < 2 || h.seeds.contains_key(&f.sha256) || !h.friends {
+            return;
+        }
+        let kept = std::fs::read(self.at(&f.sha256, ".sums")).unwrap_or_default();
+        let seed = self.at(&f.sha256, ".seed");
+        let _ = std::fs::remove_file(&seed);
+        if kept.len() == 32 * of && std::fs::hard_link(whole, &seed).is_ok() {
+            h.seeds.insert(f.sha256.clone(), Seed { size: f.size, sums: kept.chunks_exact(32).map(|c| c.try_into().expect("32 bytes")).collect() });
+        }
     }
 
     fn tidy_one(&self, sha: &str, at: At) {

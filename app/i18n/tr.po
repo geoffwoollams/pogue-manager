@@ -124,6 +124,9 @@ msgstr "Başladı"
 msgid "Begin a new session?"
 msgstr "Yeni bir oturum başlatılsın mı?"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "Hazırlanıyor: {all} adımdan {n} tanesi bitti"
+
 msgid "Buy content"
 msgstr "İçerik satın almak"
 
@@ -271,6 +274,9 @@ msgstr "Her şey"
 msgid "Everything that happened at the stations"
 msgstr "İstasyonlarda olan her şey"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "Böylece dosyalar ve oyunlar birçok istasyona daha çabuk ulaşır. Birinin oynadığı istasyon buna katılmaz."
+
 msgid "Files for games are coming: {percent} %"
 msgstr "Oyunlar için dosyalar geliyor: %{percent}"
 
@@ -321,6 +327,9 @@ msgstr "Oyunlar yükleniyor"
 
 msgid "Games are coming: {percent} %"
 msgstr "Oyunlar geliyor: %{percent}"
+
+msgid "Games come at {time}"
+msgstr "Oyunlar saat {time} için ayarlandı"
 
 msgid "Games from Pogue on this computer"
 msgstr "Bu bilgisayardaki Pogue'un oyunları"
@@ -394,6 +403,9 @@ msgstr "Olmadı: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "{file} dosyasını tanımıyor"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "{name} istasyonundaki ayarları, oyunları ve dosyaları alır."
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Uygulama her başladığında ve siz kilitledikten sonra istenir."
 
@@ -426,6 +438,9 @@ msgstr "Son arama: {time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "Pogue'un kendi metni için boş bırakın."
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "Diğer istasyonlara gönderdikleri doğru olmadığı için dışarıda bırakıldı: {names}"
 
 msgid "Light"
 msgstr "Açık"
@@ -670,6 +685,12 @@ msgstr "Oyun gönder…"
 msgid "Send the message"
 msgstr "Mesajı gönder"
 
+msgid "Send them at"
+msgstr "Şu saatte gönder"
+
+msgid "Send them now"
+msgstr "Şimdi gönder"
+
 msgid "Send to Pogue's developer"
 msgstr "Pogue'un geliştiricisine gönder"
 
@@ -694,6 +715,9 @@ msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Bağlı olan {n} istasyonda ayarla"
 msgstr[1] "Bağlı olan {n} istasyonun tümünde ayarla"
+
+msgid "Set it up like…"
+msgstr "Şunun gibi hazırla…"
 
 msgid "Set the code"
 msgstr "Kodu belirle"
@@ -764,6 +788,9 @@ msgstr "İstasyon"
 
 msgid "Stations"
 msgstr "İstasyonlar"
+
+msgid "Stations pass large files on to each other"
+msgstr "İstasyonlar büyük dosyaları birbirine aktarır"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Kurulum dosyasıyla eklenen istasyonlar bu ayarları alır."
@@ -944,6 +971,9 @@ msgstr "Buraya indirilmiş güncellemeleri de alırlar."
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Bu bilgisayarda en fazla {size} yer kaplarlar. {room} boş."
+
+msgid "This app has to be open then."
+msgstr "O saatte bu uygulama açık olmalıdır."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Bu bilgisayar yanıt veriyor ama artık bu uygulamayı tanımıyor: arcade modu orada yeniden kurulmuş veya adresini başka bir bilgisayar almış olabilir. Yeni bir kodla yeniden ekleyin."
@@ -1193,6 +1223,9 @@ msgstr "{name}: süre kalmadı. Kilidi açmak için süre ekleyin."
 msgid "{name} has the new code."
 msgstr "{name} yeni kodu aldı."
 
+msgid "{name} is set up."
+msgstr "{name} hazır."
+
 msgid "{name} shows the message."
 msgstr "{name} mesajı gösteriyor."
 
@@ -1255,6 +1288,21 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} oyun yüklü değil"
 msgstr[1] "{n} oyun yüklü değil"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "O istasyonun {n} oyunu bu bilgisayarda yok, bu yüzden gönderilmiyor."
+msgstr[1] "O istasyonun {n} oyunu bu bilgisayarda yok, bu yüzden gönderilmiyor."
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "{n} istasyonda sorun oldu"
+msgstr[1] "{n} istasyonda sorun oldu"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n} istasyon daha oyun alacak"
+msgstr[1] "{n} istasyon daha oyun alacak"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "ardından {n} oyun daha"
@@ -1269,6 +1317,9 @@ msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "Bunların {n} tanesi bağlı değil"
 msgstr[1] "Bunların {n} tanesi bağlı değil"
+
+msgid "{n} of {all} connected"
+msgstr "{all} istasyondan {n} tanesi bağlı"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1330,6 +1381,9 @@ msgstr "{player} daveti geri aldı: {game} (davet edilen: {others})"
 
 msgid "{playing} playing, {free} free"
 msgstr "{playing} oynuyor, {free} boş"
+
+msgid "{size} came from other stations"
+msgstr "{size} diğer istasyonlardan geldi"
 
 msgid "{size} left"
 msgstr "{size} kaldı"

@@ -19,6 +19,8 @@ pub struct Sending {
     ticked: HashSet<String>,
     /// Visitors see them as soon as they are installed.
     show: bool,
+    /// Not now but at this hour.
+    at: Option<u32>,
     picking: Option<Receiver<Option<Vec<PathBuf>>>>,
 }
 impl Sending {
@@ -170,6 +172,11 @@ fn small(ui: &mut Ui, text: impl Into<String>) {
     para(ui, RichText::new(text).size(13.0).color(c));
 }
 
+/// A setting that several stations can have alike: the gamertag is each one's own.
+pub(crate) fn for_all(name: &str) -> bool {
+    name != "gamertag" && setting(name).is_some()
+}
+
 impl App {
     // ------------------------------------------------------------------------------------------------- the games at the desk
 
@@ -212,9 +219,26 @@ impl App {
         }
         if !views.is_empty() {
             ui.add_space(8.0);
-            ui.label(RichText::new(t!("Stations")).bold());
+            let connected = views.iter().filter(|v| v.link == Link::Connected).count();
+            let troubled = |v: &View| self.games.failed.contains_key(&v.key);
+            let going = |v: &View| v.sending_games || self.games.wanted(&v.key).is_some_and(|w| !w.games.is_empty());
+            let (n, not) = (views.iter().filter(|v| going(v)).count(), views.iter().filter(|v| troubled(v)).count());
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(t!("Stations")).bold());
+                let mut say = vec![t!("{n} of {all} connected", n = connected, all = views.len())];
+                if n > 0 {
+                    say.push(tn!(n, "{n} is still to get games", "{n} are still to get games"));
+                }
+                ui.label(RichText::new(say.join(", ")).color(theme::dim(ui)));
+                if not > 0 {
+                    ui.label(RichText::new(tn!(not, "{n} had a problem", "{n} had problems")).color(theme::warn(ui)));
+                }
+            });
+            // those that need a look first, then those that are under way
+            let mut views: Vec<&View> = views.iter().collect();
+            views.sort_by_key(|v| if troubled(v) { 0 } else if going(v) { 1 } else { 2 });
             egui::ScrollArea::vertical().id_salt("to").max_height(150.0).auto_shrink([false, true]).show(ui, |ui| {
-                for v in &views {
+                for v in views {
                     ui.horizontal(|ui| {
                         cell(ui, 190.0, RichText::new(&v.name));
                         cell(ui, 400.0, RichText::new(self.games_at(v)));
@@ -227,6 +251,24 @@ impl App {
             small(ui, t!("Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."));
         }
         ui.add_space(8.0);
+        if !views.is_empty() && !open.ticked.is_empty() {
+            ui.horizontal(|ui| {
+                if ui.radio(open.at.is_none(), t!("Send them now")).clicked() {
+                    open.at = None;
+                }
+                if ui.radio(open.at.is_some(), t!("Send them at")).clicked() {
+                    open.at = open.at.or(Some(3));
+                }
+                if let Some(at) = &mut open.at {
+                    egui::ComboBox::from_id_salt("hour").width(80.0).selected_text(format!("{at:02}:00")).show_ui(ui, |ui| {
+                        for h in 0..24 {
+                            ui.selectable_value(at, h, format!("{h:02}:00"));
+                        }
+                    });
+                    ui.label(RichText::new(t!("This app has to be open then.")).color(theme::dim(ui)));
+                }
+            });
+        }
         ui.horizontal(|ui| {
             let to: Vec<Public> = views.iter().filter(|v| v.takes_games() || v.link != Link::Connected).map(|v| v.key).collect();
             let label = tn!(to.len(), "Send to {n} station", "Send to {n} stations");
@@ -235,6 +277,7 @@ impl App {
                 let games: Vec<String> = self.games.have().iter().map(|h| h.sha256.clone()).filter(|s| open.ticked.contains(s)).collect();
                 for k in &to {
                     self.games.want(k, &games, BTreeMap::new(), false);
+                    self.games.wait_until(k, open.at.and_then(crate::games::next));
                     if open.show {
                         self.games.show(k, &games);
                     }
@@ -335,6 +378,27 @@ impl App {
                 }
             }
         });
+        let others: Vec<View> = self.stations.iter().filter(|o| o.key != v.key && o.games.is_some() && o.settings.is_some()).cloned().collect();
+        if !others.is_empty() {
+            ui.menu_button(t!("Set it up like…"), |ui| {
+                egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
+                    for o in &others {
+                        if ui.button(&o.name).clicked() {
+                            let not = self.set_up_like(&v.key, o);
+                            let mut said = t!("It gets the settings, games and files that {name} has.", name = o.name);
+                            if not > 0 {
+                                said = format!("{said} {}", tn!(not, "{n} game of that station isn't on this computer, so it isn't sent.", "{n} games of that station aren't on this computer, so they aren't sent."));
+                            }
+                            open.said = Some(said);
+                            ui.close_menu();
+                        }
+                    }
+                });
+            });
+        }
+        if let Some(s) = self.setting_up(&v) {
+            ui.label(RichText::new(s).bold());
+        }
         ui.add_space(4.0);
         match open.page {
             Page::Games => self.station_games(ui, &v, open),
@@ -458,7 +522,7 @@ impl App {
         ui.add_space(8.0);
         // the gamertag is each station's own
         let everything = || -> BTreeMap<String, Value> {
-            all.iter().filter(|s| s.name != "gamertag" && setting(&s.name).is_some()).map(|s| (s.name.clone(), open.edits.get(&s.name).unwrap_or(&s.value).clone())).collect()
+            all.iter().filter(|s| for_all(&s.name)).map(|s| (s.name.clone(), open.edits.get(&s.name).unwrap_or(&s.value).clone())).collect()
         };
         ui.horizontal_wrapped(|ui| {
             if theme::colored(ui, !open.edits.is_empty() || renamed.is_some(), theme::GREEN, RichText::new(t!("Save")).bold(), egui::vec2(120.0, 32.0)).clicked() {

@@ -39,6 +39,15 @@ const BAD_FOR: Duration = Duration::from_secs(600);
 const LONGEST_VISIT: Duration = Duration::from_secs(60);
 /// Between two pieces of a report from a station where somebody plays.
 const GENTLY: Duration = Duration::from_millis(100);
+/// Stations are introduced to each other for so many seconds, and again before that is over.
+const INTRODUCED_FOR: u32 = 600;
+const TOLD_AGAIN: Duration = Duration::from_secs(120);
+const INTRODUCE_EVERY: Duration = Duration::from_secs(2);
+/// Files that a station is told are still wanted.
+const MOST_WANTED: usize = 500;
+/// Bytes a second that a station gives others, and takes from them; and while anybody plays.
+const NEAR_FAST: u64 = 80 << 20;
+const NEAR_GENTLE: u64 = 8 << 20;
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Kept {
@@ -98,6 +107,11 @@ pub(crate) struct Now {
     files_refused: Option<(String, Why)>,
     /// What it is to be told isn't here.
     not_here: Vec<(String, Why)>,
+    /// The large files that it was sent, or is, so that it may have them from others too.
+    given: HashSet<String>,
+    /// The stations it is introduced to, and when it was told; None: it is to be told.
+    near: Introduced,
+    near_told: Option<Instant>,
     kept: Kept,
     link: Link,
     status: Option<(Status, Instant)>,
@@ -114,6 +128,14 @@ pub(crate) struct Now {
     /// The update that the log has as installed.
     noted: String,
     asked: Option<Instant>,
+}
+
+/// What a station is told of the others: whom it may ask, how fast, and which files some station lacks.
+#[derive(Clone, Debug, PartialEq, Default)]
+struct Introduced {
+    friends: Vec<Friend>,
+    speed: u64,
+    wanted: Vec<String>,
 }
 
 pub(crate) struct Line {
@@ -356,6 +378,8 @@ pub(crate) struct Inner {
     setups_file: PathBuf,
     joining: Mutex<Joining>,
     closed: AtomicBool,
+    /// Stations aren't introduced to each other.
+    alone: AtomicBool,
     search: Search,
     pub wake: Arc<dyn Fn() + Send + Sync>,
 }
@@ -383,6 +407,7 @@ impl Console {
             joining: Mutex::new(Joining { made: store::read_json(&dir.join("setups.json")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default(), ..Joining::default() }),
             setups_file: dir.join("setups.json"),
             closed: AtomicBool::new(false),
+            alone: AtomicBool::new(false),
             file,
             saving: Mutex::default(),
             keys: Keys::load(&dir.join("owner.key"))?,
@@ -402,6 +427,8 @@ impl Console {
         std::thread::Builder::new().name("arcade-join".into()).spawn(move || Inner::keep_joining(weak)).map_err(|e| e.to_string())?;
         let weak = Arc::downgrade(&inner);
         std::thread::Builder::new().name("arcade-fetch".into()).spawn(move || Inner::keep_fetching(weak)).map_err(|e| e.to_string())?;
+        let weak = Arc::downgrade(&inner);
+        std::thread::Builder::new().name("arcade-introduce".into()).spawn(move || Inner::keep_introducing(weak)).map_err(|e| e.to_string())?;
         Ok(Console { inner, _alone: alone })
     }
 
@@ -503,6 +530,10 @@ impl Console {
     /// Takes the list back. What is in its place stays.
     pub fn stop_files(&self, key: &Public) -> bool {
         self.send_files(key, "none", Arc::default())
+    }
+    /// Whether stations give each other the large files that they are sent. They do, unless this says otherwise.
+    pub fn pass_on(&self, on: bool) {
+        self.inner.alone.store(!on, Ordering::SeqCst);
     }
     /// Tells a station that files which it wants aren't to be had here. False when it isn't connected.
     pub fn no_files(&self, key: &Public, files: &[(String, Why)]) -> bool {
@@ -658,6 +689,12 @@ fn tame(s: &mut Status) {
     if let Some(c) = &mut s.contents {
         (c.have, c.size, c.done) = (c.have.min(BYTES), c.size.min(BYTES), c.done.min(c.of));
     }
+    if let Some(n) = &mut s.near {
+        n.files.retain(|f| crate::files::is_sha(&f.sha256));
+        n.files.truncate(crate::near::MOST_FILES);
+        n.wrong.truncate(100);
+        (n.took, n.gave) = (n.took.min(BYTES), n.gave.min(BYTES));
+    }
     if let Some(f) = &mut s.files {
         (f.have, f.size) = (f.have.min(BYTES), f.size.min(BYTES));
     }
@@ -811,7 +848,7 @@ impl Inner {
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new() }),
+            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new(), given: HashSet::new(), near: Introduced::default(), near_told: Some(Instant::now()) }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
@@ -1107,6 +1144,96 @@ impl Inner {
         }
     }
 
+    /// Introduces stations that are to have the same large files to each other, so that they pass them on.
+    fn keep_introducing(me: Weak<Self>) {
+        loop {
+            std::thread::sleep(INTRODUCE_EVERY);
+            let Some(me) = me.upgrade().filter(|m| !m.closed()) else { return };
+            me.introduce();
+        }
+    }
+
+    fn introduce(&self) {
+        struct Seen {
+            key: Public,
+            addr: SocketAddr,
+            /// Whether anything may go to it or from it now.
+            free: bool,
+            /// What it is being sent, and what it has of it.
+            list: HashSet<String>,
+            holds: HashMap<String, bool>,
+            given: HashSet<String>,
+            wrong: Vec<Public>,
+        }
+        let lines: Vec<Arc<Line>> = lock(&self.lines).clone();
+        let seen: Vec<Seen> = lines.iter().filter_map(|l| {
+            let mut guard = lock(&l.now);
+            let n = &mut *guard;
+            let (s, near) = n.status.as_ref().filter(|_| n.link == Link::Connected).and_then(|s| Some((&s.0, s.0.near.as_ref()?)))?;
+            let list: HashSet<String> = n.files_run.iter().flat_map(|r| r.large()).chain(n.games_run.iter().flat_map(|r| r.large())).cloned().collect();
+            n.given.extend(list.iter().cloned());
+            Some(Seen {
+                key: n.kept.key,
+                addr: n.kept.addr?,
+                free: s.state != State::Playing,
+                holds: near.files.iter().filter(|f| n.given.contains(&f.sha256)).map(|f| (f.sha256.clone(), f.pieces >= f.of)).collect(),
+                list,
+                given: n.given.clone(),
+                wrong: near.wrong.clone(),
+            })
+        }).collect();
+        // one that two others had something wrong from
+        let blamed = |k: &Public| seen.iter().filter(|s| s.wrong.contains(k)).count() > 1;
+        let reachable = |s: &&Seen| s.free && !blamed(&s.key) && !matches!(s.addr.ip(), std::net::IpAddr::V6(a) if a.is_unicast_link_local());
+        let mut lacking: HashMap<&String, u32> = HashMap::new();
+        let mut wanted: HashSet<&String> = HashSet::new();
+        for s in &seen {
+            wanted.extend(s.list.iter().filter(|f| s.holds.get(*f) != Some(&true)));
+            for f in s.holds.iter().filter(|f| !f.1) {
+                *lacking.entry(f.0).or_default() += 1;
+            }
+        }
+        // those that most are waiting for first
+        let mut files: Vec<(&String, u32)> = lacking.into_iter().collect();
+        files.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        let mut wanted: Vec<String> = files.iter().map(|f| f.0).chain(wanted.iter().copied().filter(|w| !files.iter().any(|f| f.0 == *w))).cloned().collect();
+        wanted.truncate(MOST_WANTED);
+        let speed = if self.any_plays() { NEAR_GENTLE } else { NEAR_FAST };
+        let mut friends: HashMap<Public, Vec<Friend>> = HashMap::new();
+        for (f, _) in files.iter().filter(|_| !self.alone.load(Ordering::SeqCst)) {
+            let mut group: Vec<&Seen> = seen.iter().filter(reachable).filter(|s| s.holds.contains_key(*f) && s.given.contains(*f)).collect();
+            group.sort_by_key(|s| s.key);
+            let n = group.len();
+            for (i, a) in group.iter().enumerate() {
+                // the same two for each other
+                let others: std::collections::BTreeSet<usize> = [1, 2, 5].iter().flat_map(|d| [(i + d) % n, (i + n - d % n) % n]).filter(|j| *j != i).collect();
+                for b in others.into_iter().map(|j| group[j]).filter(|b| !a.wrong.contains(&b.key) && !b.wrong.contains(&a.key)) {
+                    let mine = friends.entry(a.key).or_default();
+                    if let Some(x) = mine.iter_mut().find(|x| x.key == b.key) {
+                        if x.files.len() < crate::near::MOST_FILES {
+                            x.files.push(f.to_string());
+                        }
+                    } else if mine.len() < crate::near::MOST_FRIENDS {
+                        mine.push(Friend { key: b.key, addr: b.addr, files: vec![f.to_string()] });
+                    }
+                }
+            }
+        }
+        for l in &lines {
+            let mut n = lock(&l.now);
+            let Some(s) = seen.iter().find(|s| s.key == n.kept.key) else { continue };
+            let mut wanted = wanted.clone();
+            wanted.retain(|w| s.given.contains(w));
+            let new = Introduced { friends: friends.remove(&s.key).unwrap_or_default(), speed, wanted };
+            let nothing = |i: &Introduced| i.friends.is_empty() && i.wanted.is_empty();
+            let same = n.near == new || nothing(&n.near) && nothing(&new);
+            if !same || !nothing(&new) && n.near_told.is_some_and(|t| t.elapsed() > TOLD_AGAIN) {
+                (n.near, n.near_told) = (new, None);
+                l.bell.notify_all();
+            }
+        }
+    }
+
     fn closed(&self) -> bool {
         self.closed.load(Ordering::SeqCst)
     }
@@ -1255,6 +1382,10 @@ impl Inner {
                 n.asked = Some(asked);
                 let done = |s: &Status| s.update.as_ref().map(|u| (u.plan.clone(), u.step == Step::Done));
                 let updated = n.status.as_ref().and_then(|s| done(&s.0)).zip(done(&a.status)).filter(|(a, b)| a.0 == b.0 && !a.1 && b.1 && b.0 != n.noted).map(|x| x.1.0);
+                if n.status.as_ref().is_some_and(|s| s.0.now.start != a.status.now.start) {
+                    // it was started again, and knows nobody
+                    n.near_told = None;
+                }
                 n.status = Some((a.status, Instant::now()));
                 if let Some(plan) = updated {
                     n.noted = plan;
@@ -1353,6 +1484,7 @@ impl Inner {
             Ask::Change(o) => Request::Change { id: o.id.clone(), by: o.by.clone(), what: o.what.clone() },
             Ask::Parts => Request::Parts,
             Ask::NotHere(files) => Request::NoFiles { files: files.clone() },
+            Ask::Near(i, at) => Request::Near { friends: i.friends.clone(), secs: INTRODUCED_FOR, speed: i.speed, wanted: i.wanted.clone(), at: at.clone() },
             Ask::Settings(..) => Request::Settings,
             Ask::Events(era, after, _) => Request::Events { era: era.clone(), after: *after },
             Ask::Games => Request::Games { from: asks.pages.as_ref().map_or(0, |p| p.2.len() as u32) },
@@ -1394,6 +1526,12 @@ impl Inner {
                 line.bell.notify_all();
             }
             (_, None) => {}
+            (Ask::Near(told, _), _) => {
+                let mut n = lock(&line.now);
+                if n.near == told {
+                    n.near_told = Some(Instant::now());
+                }
+            }
             (Ask::NotHere(told), _) => lock(&line.now).not_here.retain(|f| !told.contains(f)),
             (Ask::Parts, Some(a)) => {
                 let rev = a.status.update.as_ref().map_or(0, |u| u.rev);
@@ -1462,6 +1600,8 @@ enum Ask {
     Events(String, u64, bool),
     /// Files it wants and that aren't here.
     NotHere(Vec<(String, Why)>),
+    /// Who has what it lacks.
+    Near(Introduced, Moment),
 }
 
 /// What was asked there last.
@@ -1490,6 +1630,9 @@ impl Asks {
         }
         if !n.not_here.is_empty() {
             return Some(Ask::NotHere(n.not_here.clone()));
+        }
+        if let Some(s) = n.status.as_ref().filter(|s| n.near_told.is_none() && s.0.near.is_some()) {
+            return Some(Ask::Near(n.near.clone(), s.0.now.clone()));
         }
         // a station that changes all the time is asked now and then
         let again = |t: Option<Instant>| t.is_none_or(|t| t.elapsed() > ASK_EVERY);

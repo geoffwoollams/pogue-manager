@@ -121,6 +121,9 @@ msgstr "开始时间"
 msgid "Begin a new session?"
 msgstr "要开始新的会话吗？"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "正在设置：已完成 {n}/{all}"
+
 msgid "Buy content"
 msgstr "购买内容"
 
@@ -268,6 +271,9 @@ msgstr "全部"
 msgid "Everything that happened at the stations"
 msgstr "机位上发生的一切"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "这样文件和游戏能更快到达众多机位。有人正在玩的机位不参与。"
+
 msgid "Files for games are coming: {percent} %"
 msgstr "正在接收游戏所需文件：{percent} %"
 
@@ -318,6 +324,9 @@ msgstr "正在安装游戏"
 
 msgid "Games are coming: {percent} %"
 msgstr "正在接收游戏：{percent} %"
+
+msgid "Games come at {time}"
+msgstr "游戏将在 {time} 发送"
 
 msgid "Games from Pogue on this computer"
 msgstr "这台电脑上 Pogue 中的游戏"
@@ -391,6 +400,9 @@ msgstr "操作失败：{error}"
 msgid "It doesn't recognise {file}"
 msgstr "无法识别 {file}"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "它会获得 {name} 的设置、游戏和文件。"
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "每次启动应用时以及您将其锁定后都需要输入。"
 
@@ -423,6 +435,9 @@ msgstr "上次检查：{time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "留空则使用 Pogue 自带的文字。"
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "已排除，因为它们发给其他机位的内容不正确：{names}"
 
 msgid "Light"
 msgstr "浅色"
@@ -664,6 +679,12 @@ msgstr "发送游戏…"
 msgid "Send the message"
 msgstr "发送消息"
 
+msgid "Send them at"
+msgstr "定时发送"
+
+msgid "Send them now"
+msgstr "立即发送"
+
 msgid "Send to Pogue's developer"
 msgstr "发送给 Pogue 的开发者"
 
@@ -686,6 +707,9 @@ msgstr "将所有机位设为相同设置"
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "为全部 {n} 个已连接的机位设置"
+
+msgid "Set it up like…"
+msgstr "设置成与此相同…"
 
 msgid "Set the code"
 msgstr "设置密码"
@@ -754,6 +778,9 @@ msgstr "机位"
 
 msgid "Stations"
 msgstr "机位"
+
+msgid "Stations pass large files on to each other"
+msgstr "机位之间互相传递大文件"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "使用配置文件添加的机位会收到这些设置。"
@@ -931,6 +958,9 @@ msgstr "它们还会收到已下载到这里的更新。"
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "它们在这台电脑上最多占用 {size}，可用空间为 {room}。"
+
+msgid "This app has to be open then."
+msgstr "届时本应用必须处于打开状态。"
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "这台电脑有响应，但已不认识此应用：那里可能重新设置了街机模式，或者它的地址被另一台电脑占用。请用新的配对码重新添加。"
@@ -1179,6 +1209,9 @@ msgstr "{name} 没有剩余时间：请加时以解锁。"
 msgid "{name} has the new code."
 msgstr "{name} 已设置新密码。"
 
+msgid "{name} is set up."
+msgstr "{name} 已设置完毕。"
+
 msgid "{name} shows the message."
 msgstr "{name} 正在显示消息。"
 
@@ -1234,6 +1267,18 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} 个游戏未安装"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "该机位有 {n} 个游戏不在这台电脑上，因此不会发送。"
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "{n} 个机位出现问题"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "{n} 个机位仍待接收游戏"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "之后还有 {n} 个游戏"
@@ -1245,6 +1290,9 @@ msgstr[0] "{n} 个新机位在等待"
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "其中 {n} 个未连接"
+
+msgid "{n} of {all} connected"
+msgstr "已连接 {n}/{all}"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1304,6 +1352,9 @@ msgstr "{player} 撤回了对 {others} 的 {game} 邀请"
 
 msgid "{playing} playing, {free} free"
 msgstr "{playing} 个使用中，{free} 个空闲"
+
+msgid "{size} came from other stations"
+msgstr "{size} 来自其他机位"
 
 msgid "{size} left"
 msgstr "还剩 {size}"

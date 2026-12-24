@@ -411,7 +411,7 @@ impl Keeper {
             contents: None,
             player: None,
             events: None,
-            files: None,
+            files: None, near: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }

@@ -24,6 +24,12 @@ const MOST_LOST: u32 = 2;
 /// Bytes a second: to all together, the same while anybody plays, and to a station where somebody does.
 const FAST: u64 = 60 << 20;
 const GENTLE: u64 = 4 << 20;
+/// While anybody plays it goes faster and slower between these: answers that take longer than they could are a network that is
+/// filling up, and the games feel that first.
+const GENTLEST: u64 = 1 << 20;
+const LESS_GENTLE: u64 = 40 << 20;
+const LATE: Duration = Duration::from_millis(12);
+const JUDGED_EVERY: Duration = Duration::from_millis(500);
 const PLAYING: u64 = 1 << 20;
 const CONNECT: Duration = Duration::from_secs(2);
 const SLOW: Duration = Duration::from_secs(3);
@@ -60,6 +66,9 @@ pub struct GamesRun {
     stop: AtomicBool,
 }
 impl GamesRun {
+    pub fn large(&self) -> impl Iterator<Item = &String> {
+        self.files.iter().filter(|f| f.bundle.size > CHUNK).map(|f| &f.bundle.sha256)
+    }
     pub fn new(id: String, files: Vec<Load>) -> GamesRun {
         GamesRun { id, files, stop: AtomicBool::new(false) }
     }
@@ -91,6 +100,32 @@ pub struct Pace {
     next: Mutex<Option<Instant>>,
     line: Mutex<Queue>,
     bell: Condvar,
+    gentle: Mutex<Gentle>,
+}
+
+/// How fast it goes while somebody plays.
+struct Gentle {
+    rate: u64,
+    since: Instant,
+    good: u32,
+    late: u32,
+}
+impl Default for Gentle {
+    fn default() -> Gentle {
+        Gentle { rate: GENTLE, since: Instant::now(), good: 0, late: 0 }
+    }
+}
+impl Gentle {
+    fn judge(&mut self, late: bool, for_long: bool) {
+        if late { self.late += 1 } else { self.good += 1 }
+        let all = self.good + self.late;
+        if !for_long || all < 8 {
+            return;
+        }
+        // a station that writes to its disk is late now and then
+        self.rate = if self.late * 4 > all { self.rate * 7 / 10 } else { self.rate * 9 / 8 }.clamp(GENTLEST, LESS_GENTLE);
+        (self.good, self.late, self.since) = (0, 0, Instant::now());
+    }
 }
 
 #[derive(Default)]
@@ -152,8 +187,17 @@ impl Pace {
         out
     }
 
+    fn gentle(&self) -> u64 {
+        lock(&self.gentle).rate
+    }
+    fn answered(&self, late: bool) {
+        let mut g = lock(&self.gentle);
+        let for_long = g.since.elapsed() > JUDGED_EVERY;
+        g.judge(late, for_long);
+    }
+
     /// Waits until this many bytes may go.
-    fn wait(&self, bytes: u64, rate: u64) {
+    pub fn wait(&self, bytes: u64, rate: u64) {
         let until = {
             let mut n = lock(&self.next);
             let now = Instant::now();
@@ -186,11 +230,13 @@ struct Tap<'a> {
     mine: Instant,
     /// One that takes long to answer goes on beside the others, not in the place of one.
     slow: bool,
+    /// The quickest answer from there.
+    quickest: Duration,
 }
 
 impl<'a> Tap<'a> {
     fn new(inner: &'a Inner, line: &'a Line) -> Tap<'a> {
-        Tap { inner, line, turn: None, began: Instant::now(), in_turn: 0, rate: None, mine: Instant::now(), slow: false }
+        Tap { inner, line, turn: None, began: Instant::now(), in_turn: 0, rate: None, mine: Instant::now(), slow: false, quickest: ANSWER }
     }
 
     /// Whether something may be sent now. When it isn't, a turn was waited for, and it is to be asked again.
@@ -223,11 +269,16 @@ impl<'a> Tap<'a> {
             std::thread::sleep(self.mine.saturating_duration_since(Instant::now()));
             self.mine = self.mine.max(Instant::now()) + takes(n, PLAYING);
         }
-        self.inner.pace.wait(n, if any { GENTLE } else { FAST });
+        self.inner.pace.wait(n, if any { self.inner.pace.gentle() } else { FAST });
         c.send_bytes(m)?;
         let sent = Instant::now();
         let t = c.read(Instant::now() + ANSWER)?;
-        self.slow = sent.elapsed() > SLOW;
+        let took = sent.elapsed();
+        self.slow = took > SLOW;
+        self.quickest = self.quickest.min(took);
+        if any {
+            self.inner.pace.answered(took > self.quickest + LATE);
+        }
         self.in_turn += n;
         if self.slow {
             self.rest();
@@ -322,6 +373,10 @@ impl FilesRun {
 impl FilesRun {
     pub fn sends(&self) -> bool {
         self.sends.load(Ordering::SeqCst)
+    }
+    /// Those that go in several pieces.
+    pub fn large(&self) -> impl Iterator<Item = &String> {
+        self.files.iter().filter(|f| f.file.size > CHUNK).map(|f| &f.file.sha256)
     }
 }
 /// The files named in one message: with the longest names they fit.
@@ -492,7 +547,7 @@ impl Inner {
             }
             let bundles: Vec<Bundle> = run.files.iter().skip(from as usize).take(PAGE).map(|f| Bundle { title: crate::clean(&f.bundle.title, crate::contents::LONGEST), ..f.bundle.clone() }).collect();
             let n = bundles.len() as u32;
-            let a = ask(&mut c, &Request::Send(SendList { id: run.id.clone(), from, of, bundles, at: at.clone() }))?;
+            let a = ask(&mut c, &Request::Send(SendList { id: run.id.clone(), from, of, bundles, at: at.clone(), pieces: true }))?;
             if a.why.is_some() || a.refused.is_some() {
                 return Ok(Some(a.why.unwrap_or(Why::Unknown)));
             }
@@ -520,6 +575,8 @@ impl Inner {
         // how often each was sent, and turned away; none is sent for ever
         let mut tries: HashMap<String, (u32, u32)> = HashMap::new();
         let mut without: HashSet<String> = HashSet::new();
+        let mut tap = Tap::new(self, line);
+        let mut lost: HashMap<(String, u32), u32> = HashMap::new();
         while !run.stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.contents.unwrap_or_default();
             if s.plan != run.id {
@@ -529,7 +586,35 @@ impl Inner {
                 break;
             }
             // updates go first, and what games run on
-            let Some(w) = s.wants.filter(|_| !line.updates() && !line.files()) else {
+            let first = || line.updates() || line.files();
+            if !s.needs.is_empty() && !first() {
+                let mut gave = false;
+                for need in s.needs {
+                    let Some(l) = run.files.iter().find(|f| f.bundle.sha256 == need.sha256 && !without.contains(&need.sha256)) else { continue };
+                    gave = true;
+                    let file = SharedFile { sha256: l.bundle.sha256.clone(), size: l.bundle.size, name: String::new(), version: String::new(), kind: FileKind::Published };
+                    let f = Stock { file, path: l.file.clone() };
+                    let r = if need.sums { self.give_sums(&mut c, &f, &stopped) } else { self.give_pieces(&mut c, &mut tap, &f, &need.pieces, &mut lost, &|| stopped() || first()) };
+                    let not = match r {
+                        Ok(not) => not,
+                        Err(e) if e.kind() == ErrorKind::NotFound => {
+                            crate::log(e);
+                            Some(Why::Gone)
+                        }
+                        Err(e) => return Err(e),
+                    };
+                    if let Some(why) = not {
+                        without.insert(need.sha256.clone());
+                        ask(&mut c, &Request::Without { id: run.id.clone(), bundles: vec![(need.sha256, why)] })?;
+                    }
+                }
+                if gave {
+                    pause = Duration::from_millis(50);
+                    continue;
+                }
+            }
+            tap.rest();
+            let Some(w) = s.wants.filter(|_| !first()) else {
                 std::thread::sleep(pause);
                 pause = (pause * 2).min(Duration::from_secs(1));
                 continue;
@@ -539,7 +624,7 @@ impl Inner {
             if without.contains(&w.sha256) {
                 return Ok(Some(Why::WrongFile));
             }
-            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates() || line.files());
+            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || first());
             let n = tries.entry(w.sha256.clone()).or_default();
             let why = match sent {
                 Ok(Sent::Stopped) => None,
@@ -759,6 +844,19 @@ mod tests {
         drop(turns);
         let r = Run::new("y".into(), vec![], false);
         assert!(p.turn(&|| r.stopped(), || Ok(())).unwrap().is_some());
+    }
+
+    #[test]
+    fn as_fast_as_the_network_likes() {
+        let mut g = Gentle::default();
+        let mut some = |late: u32, of: u32| {
+            (0..of).for_each(|i| g.judge(i < late, i + 1 == of));
+            g.rate
+        };
+        assert!((0..40).map(|_| some(1, 10)).last() == Some(LESS_GENTLE));
+        assert!(some(5, 10) < LESS_GENTLE);
+        assert!((0..40).map(|_| some(10, 10)).last() == Some(GENTLEST));
+        assert!(some(0, 10) > GENTLEST);
     }
 
     #[test]

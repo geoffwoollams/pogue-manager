@@ -30,7 +30,7 @@ use pogue_arcade_protocol::owner::{Console, Event, Link, View};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use updates::How;
 
@@ -86,11 +86,13 @@ impl Default for Settings {
 struct Notice {
     text: String,
     bad: bool,
-    until: f64,
+    until: Instant,
 }
 
 pub struct App {
     dir: PathBuf,
+    /// When it last went on with everything.
+    went_on: Instant,
     console: Console,
     settings: Settings,
     log: log::Log,
@@ -248,6 +250,7 @@ impl App {
         // a test sees nothing of this computer's own
         let local = if updates.is_none() { shared::local() } else { vec![] };
         let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, move || wake.request_repaint());
+        console.pass_on(shared.passes_on());
         let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
         let wake = ctx.clone();
         let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
@@ -259,6 +262,7 @@ impl App {
         let logo = image::load_from_memory(include_bytes!("../icon.png")).map_err(|e| e.to_string())?.into_rgba8();
         let logo = image::imageops::resize(&logo, 80, 80, image::imageops::FilterType::Triangle);
         Ok(App {
+            went_on: Instant::now(),
             console,
             updates,
             doubted: HashSet::new(),
@@ -309,7 +313,8 @@ impl App {
     fn notice(&mut self, ctx: &egui::Context, bad: bool, text: impl Into<String>) {
         let text = text.into();
         self.notices.retain(|n| n.text != text);
-        let until = ctx.input(|i| i.time) + if bad { 20.0 } else { 5.0 };
+        let until = Instant::now() + Duration::from_secs(if bad { 20 } else { 5 });
+        ctx.request_repaint();
         self.notices.push(Notice { text, bad, until });
         if self.notices.len() > 5 {
             self.notices.remove(0);
@@ -350,7 +355,9 @@ impl App {
         }
     }
 
-    fn update(&mut self, ctx: &egui::Context) {
+    /// Goes on with everything that doesn't need the window.
+    fn go_on(&mut self, ctx: &egui::Context) {
+        self.went_on = Instant::now();
         self.stations = self.console.stations();
         self.stations.sort_by_cached_key(|v| (natural(&v.name), v.key));
         let keys: HashSet<Public> = self.stations.iter().map(|v| v.key).collect();
@@ -426,8 +433,7 @@ impl App {
                 _ => {}
             }
         }
-        let t = ctx.input(|i| i.time);
-        self.notices.retain(|n| n.until > t);
+        self.notices.retain(|n| n.until > Instant::now());
         ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
     }
 
@@ -454,7 +460,13 @@ impl App {
     /// What a station waits for or is given, for its tile.
     fn about(&self, v: &View) -> String {
         let files = shared::says(v);
-        if files.is_empty() { self.games.says(v) } else { files }
+        let now = if files.is_empty() { self.games.says(v) } else { files };
+        match self.setting_up(v) {
+            // what is coming now has its own percent
+            Some(all) if now.is_empty() => all,
+            Some(all) => format!("{all}. {now}"),
+            None => now,
+        }
     }
 
     /// Those of these stations that can be given an update now.
@@ -487,7 +499,7 @@ impl App {
 
     pub fn show(&mut self, ctx: &egui::Context) {
         fonts::find(ctx);
-        self.update(ctx);
+        self.go_on(ctx);
         if self.closed.is_some() {
             self.show_closed(ctx);
         } else {
@@ -657,9 +669,41 @@ impl App {
     }
 }
 
-impl eframe::App for App {
+/// The app and its window. A window that nobody can see isn't drawn, minimized or behind a dark screen, and the app goes on.
+pub struct Window(Arc<Mutex<App>>);
+
+/// Without a picture for this long, it goes on by itself.
+const UNSEEN: Duration = Duration::from_secs(2);
+
+impl Window {
+    pub fn new(app: App, ctx: &egui::Context) -> Window {
+        let app = Arc::new(Mutex::new(app));
+        let (weak, ctx) = (Arc::downgrade(&app), ctx.clone());
+        std::thread::spawn(move || {
+            while let Some(app) = weak.upgrade() {
+                let mut a = lock(&app);
+                if a.went_on.elapsed() > UNSEEN {
+                    a.go_on(&ctx);
+                }
+                drop(a);
+                drop(app);
+                std::thread::sleep(Duration::from_millis(500));
+            }
+        });
+        Window(app)
+    }
+    pub fn app(&self) -> MutexGuard<'_, App> {
+        lock(&self.0)
+    }
+}
+
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl eframe::App for Window {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
-        self.show(ctx);
+        self.app().show(ctx);
     }
 }
 

@@ -124,6 +124,9 @@ msgstr "I tīmata"
 msgid "Begin a new session?"
 msgstr "Me tīmata he wāhanga hou?"
 
+msgid "Being set up: {n} of {all} done"
+msgstr "E whakaritea ana: {n} o {all} kua oti"
+
 msgid "Buy content"
 msgstr "Te hoko ihirangi"
 
@@ -271,6 +274,9 @@ msgstr "Ngā mea katoa"
 msgid "Everything that happened at the stations"
 msgstr "Ngā mea katoa i pā ki ngā teihana"
 
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "Mā tēnei ka tere ake te tae o ngā kōnae me ngā kēmu ki ngā teihana maha. Ki te tākaro tētahi tangata i tētahi teihana, kāore taua teihana e whai wāhi."
+
 msgid "Files for games are coming: {percent} %"
 msgstr "E tae mai ana ngā kōnae mō ngā kēmu: {percent} %"
 
@@ -321,6 +327,9 @@ msgstr "E tāutahia ana ngā kēmu"
 
 msgid "Games are coming: {percent} %"
 msgstr "E tae mai ana ngā kēmu: {percent} %"
+
+msgid "Games come at {time}"
+msgstr "Ka tae mai ngā kēmu ā te {time}"
 
 msgid "Games from Pogue on this computer"
 msgstr "Ngā kēmu nō Pogue i tēnei rorohiko"
@@ -394,6 +403,9 @@ msgstr "Kāore i tutuki: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Kāore e mōhiotia ana i reira te kōnae {file}"
 
+msgid "It gets the settings, games and files that {name} has."
+msgstr "Ka whiwhi ia i ngā tautuhinga, ngā kēmu me ngā kōnae kei a {name}."
+
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Ka tonoa i ia tīmatanga o te taupānga, i muri hoki i tāu raka i a ia."
 
@@ -426,6 +438,9 @@ msgstr "Te rapunga whakamutunga: {time}"
 
 msgid "Leave one empty for Pogue's own text."
 msgstr "Waiho kia wātea tētahi mō te kupu ake a Pogue."
+
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "Kāore ēnei teihana e whai wāhi ana, nā te mea kāore i tika ngā mea i tukuna e rātou ki ētahi atu: {names}"
 
 msgid "Light"
 msgstr "Mārama"
@@ -670,8 +685,14 @@ msgstr "Tukua he kēmu…"
 msgid "Send the message"
 msgstr "Tukua te karere"
 
+msgid "Send them at"
+msgstr "Tukua ā te"
+
+msgid "Send them now"
+msgstr "Tukua ināianei"
+
 msgid "Send to Pogue's developer"
-msgstr "Tukuna ki te kaiwhakawhanake o Pogue"
+msgstr "Tukua ki te kaiwhakawhanake o Pogue"
 
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
@@ -694,6 +715,9 @@ msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Tautuhia ki te teihana kua tūhonoa ({n})"
 msgstr[1] "Tautuhia ki ngā teihana katoa e {n} kua tūhonoa"
+
+msgid "Set it up like…"
+msgstr "Whakaritea kia rite ki…"
 
 msgid "Set the code"
 msgstr "Tautuhia te waehere"
@@ -764,6 +788,9 @@ msgstr "Teihana"
 
 msgid "Stations"
 msgstr "Teihana"
+
+msgid "Stations pass large files on to each other"
+msgstr "Ka tuku ngā teihana i ngā kōnae nui tētahi ki tētahi"
 
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Ka whiwhi i ēnei tautuhinga ngā teihana ka tāpirihia mā te kōnae whakarite."
@@ -944,6 +971,9 @@ msgstr "Ka whiwhi hoki rātou i ngā whakahoutanga kua tikiakehia ki konei."
 
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "{size} te mōrahi ka pau i tēnei rorohiko. {room} te wāhi wātea."
+
+msgid "This app has to be open then."
+msgstr "Me tuwhera tēnei taupānga i taua wā."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "E whakautu ana tēnei rorohiko, engari kua kore e mōhio ki tēnei taupānga: i whakaritea anō te aratau ārakeiti i reira, kei tētahi atu rorohiko rānei tōna wāhitau. Tāpirihia anō mā tētahi waehere hou."
@@ -1193,6 +1223,9 @@ msgstr "Kāore he wā e toe ana mō {name}: tāpirihia he wā hei wetewete i te 
 msgid "{name} has the new code."
 msgstr "Kua tae te waehere hou ki a {name}."
 
+msgid "{name} is set up."
+msgstr "Kua rite a {name}."
+
 msgid "{name} shows the message."
 msgstr "E whakaatu ana a {name} i te karere."
 
@@ -1255,6 +1288,21 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "Kāore i tāutahia te kēmu ({n})"
 msgstr[1] "Kāore i tāutahia ngā kēmu e {n}"
 
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "Kāore tētahi kēmu ({n}) o taua teihana i tēnei rorohiko, nō reira kāore e tukuna."
+msgstr[1] "Kāore ētahi kēmu e {n} o taua teihana i tēnei rorohiko, nō reira kāore e tukuna."
+
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "I raru te teihana ({n})"
+msgstr[1] "I raru ngā teihana e {n}"
+
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "e tatari tonu ana te teihana ({n}) ki ngā kēmu"
+msgstr[1] "e tatari tonu ana ngā teihana e {n} ki ngā kēmu"
+
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "{n} anō te kēmu ka whai mai"
@@ -1269,6 +1317,9 @@ msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "{n} o ēnei kāore i te tūhono"
 msgstr[1] "{n} o ēnei kāore i te tūhono"
+
+msgid "{n} of {all} connected"
+msgstr "{n} o {all} kua tūhonoa"
 
 msgid "{n} station"
 msgid_plural "{n} stations"
@@ -1330,6 +1381,9 @@ msgstr "I unuhia e {player} te pōwhiri ki a {others} kia tākaro i a {game}"
 
 msgid "{playing} playing, {free} free"
 msgstr "{playing} e tākaro ana, {free} e wātea ana"
+
+msgid "{size} came from other stations"
+msgstr "{size} i tae mai i ētahi atu teihana"
 
 msgid "{size} left"
 msgstr "{size} e toe ana"
