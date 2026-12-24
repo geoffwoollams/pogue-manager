@@ -1,0 +1,15 @@
+[workspace]
+members = ["protocol"]
+default-members = ["protocol"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+repository = "https://github.com/geoffwoollams/pogue-arcade"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 4

@@ -1,0 +1,54 @@
+//! Small files, written whole or not at all, that only their owner can read.
+use serde::{de::DeserializeOwned, Serialize};
+use std::io::{Read, Write};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::Path;
+
+const LARGEST: u64 = 4 * 1024 * 1024;
+
+pub fn folder(dir: &Path) -> Result<(), String> {
+    std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir).map_err(|e| format!("{}: {e}", dir.display()))
+}
+
+pub fn write(file: &Path, data: &[u8]) -> Result<(), String> {
+    let tmp = file.with_extension("new");
+    let go = || -> std::io::Result<()> {
+        match std::fs::remove_file(&tmp) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+        std::fs::rename(&tmp, file)?;
+        // the new name has to survive a power cut too
+        if let Some(d) = file.parent() {
+            std::fs::File::open(d)?.sync_all()?;
+        }
+        Ok(())
+    };
+    go().map_err(|e| format!("{}: {e}", file.display()))
+}
+
+pub fn write_json<T: Serialize>(file: &Path, v: &T) -> Result<(), String> {
+    write(file, &serde_json::to_vec(v).map_err(|e| e.to_string())?)
+}
+
+/// None when there is no such file; an error when it can't be read or isn't what it should be.
+pub fn read(file: &Path) -> Result<Option<Vec<u8>>, String> {
+    let f = match std::fs::File::open(file) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("{}: {e}", file.display())),
+    };
+    let mut b = Vec::new();
+    f.take(LARGEST).read_to_end(&mut b).map_err(|e| format!("{}: {e}", file.display()))?;
+    Ok(Some(b))
+}
+
+pub fn read_json<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String> {
+    match read(file)? {
+        None => Ok(None),
+        Some(b) => serde_json::from_slice(&b).map(Some).map_err(|e| format!("{}: {e}", file.display())),
+    }
+}

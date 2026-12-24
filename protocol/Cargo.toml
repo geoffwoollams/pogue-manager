@@ -1,0 +1,18 @@
+[package]
+name = "pogue-arcade-protocol"
+description = "How pogue-arcade and the Pogues in arcade mode find, trust and talk to each other"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license = "LGPL-3.0-or-later"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+snow = "0.10"
+spake2 = "0.4.0"
+mdns-sd = "0.23.0"
+argon2 = { version = "0.5", features = ["std"] }
+getrandom = "0.3"
+rustix = { version = "1", features = ["time", "fs"] }
