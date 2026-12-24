@@ -4,7 +4,7 @@ use crate::lock;
 use crate::message::*;
 use crate::owner::{Inner, Line, Load, Package};
 use crate::wire::{self, Channel};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::{ErrorKind, Read, Seek, SeekFrom};
 use std::net::TcpStream;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -25,6 +25,11 @@ const FAST: u64 = 60 << 20;
 const GENTLE: u64 = 4 << 20;
 const PLAYING: u64 = 1 << 20;
 const CONNECT: Duration = Duration::from_secs(2);
+const SLOW: Duration = Duration::from_secs(3);
+/// A bundle is sent whole at most so often: an honest station asks for it once more when it came wrong.
+const MOST_WHOLE: u32 = 3;
+/// How often a station may turn one away.
+const MOST_NOT: u32 = 6;
 /// A station with a slow disk is given this long for an answer.
 const ANSWER: Duration = Duration::from_secs(30);
 
@@ -249,6 +254,8 @@ impl Inner {
         let mut turn_began = Instant::now();
         let (mut in_turn, mut rate_at) = (0, None::<(Instant, bool, bool)>);
         let mut mine = Instant::now();
+        // one that takes long to answer goes on beside the others, not in the place of one
+        let mut slow = false;
         let mut f = std::fs::File::open(file.path).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))?;
         f.seek(SeekFrom::Start(at))?;
         let mut sha = [0u8; 32];
@@ -259,7 +266,7 @@ impl Inner {
             if stopped() {
                 return Ok(Sent::Stopped);
             }
-            if turn.is_none() || in_turn >= TURN || turn_began.elapsed() > LONGEST_TURN {
+            if !slow && turn.is_none() || in_turn >= TURN || turn_began.elapsed() > LONGEST_TURN {
                 drop(turn.take());
                 in_turn = 0;
                 turn = self.pace.turn(stopped, || {
@@ -272,7 +279,7 @@ impl Inner {
             let mut m = vec![PIECE];
             m.extend(sha);
             m.extend(at.to_be_bytes());
-            let n = (&mut f).take((file.size - at).min(PIECE_SIZE as u64)).read_to_end(&mut m)? as u64;
+            let n = (&mut f).take((file.size - at).min(PIECE_SIZE as u64)).read_to_end(&mut m).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))? as u64;
             if n == 0 {
                 // shorter than it was
                 return Ok(Sent::Not(Why::WrongFile));
@@ -287,7 +294,13 @@ impl Inner {
             }
             self.pace.wait(n, if any { GENTLE } else { FAST });
             c.send_bytes(&m)?;
+            let sent = Instant::now();
             let t: Took = c.read(Instant::now() + ANSWER)?;
+            slow = sent.elapsed() > SLOW;
+            if slow {
+                drop(turn.take());
+                (in_turn, turn_began) = (0, Instant::now());
+            }
             if let Some(why) = t.why {
                 return Ok(Sent::Not(why));
             }
@@ -346,7 +359,7 @@ impl Inner {
             if run.stopped() {
                 return Ok(None);
             }
-            let bundles: Vec<Bundle> = run.files.iter().skip(from as usize).take(PAGE).map(|f| f.bundle.clone()).collect();
+            let bundles: Vec<Bundle> = run.files.iter().skip(from as usize).take(PAGE).map(|f| Bundle { title: crate::clean(&f.bundle.title, crate::contents::LONGEST), ..f.bundle.clone() }).collect();
             let n = bundles.len() as u32;
             let a = ask(&mut c, &Request::Send(SendList { id: run.id.clone(), from, of, bundles, at: at.clone() }))?;
             if a.why.is_some() || a.refused.is_some() {
@@ -359,8 +372,23 @@ impl Inner {
         }
         *wait = Duration::from_millis(500);
         let stopped = || run.stopped();
-        // one that a station turns away again and again isn't sent for ever
-        let mut turned_away: Option<(String, u32)> = None;
+        // those that aren't here, or aren't what they were: said at once, so that the others don't wait for them
+        let gone: Vec<(String, Why)> = run.files.iter().filter_map(|f| {
+            let why = match f.file.metadata() {
+                Ok(m) if m.is_file() && m.len() == f.bundle.size => return None,
+                Ok(_) => Why::WrongFile,
+                Err(_) => Why::Gone,
+            };
+            crate::log(format_args!("{}: {why:?}", f.file.display()));
+            Some((f.bundle.sha256.clone(), why))
+        }).collect();
+        for some in gone.chunks(500) {
+            ask(&mut c, &Request::Without { id: run.id.clone(), bundles: some.to_vec() })?;
+        }
+        let mut pause = Duration::from_millis(50);
+        // how often each was sent, and turned away; none is sent for ever
+        let mut tries: HashMap<String, (u32, u32)> = HashMap::new();
+        let mut without: HashSet<String> = HashSet::new();
         while !run.stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.contents.unwrap_or_default();
             if s.plan != run.id {
@@ -371,18 +399,39 @@ impl Inner {
             }
             // updates go first
             let Some(w) = s.wants.filter(|_| !line.updates()) else {
-                std::thread::sleep(Duration::from_secs(1));
+                std::thread::sleep(pause);
+                pause = (pause * 2).min(Duration::from_secs(1));
                 continue;
             };
+            pause = Duration::from_millis(50);
             let Some(f) = run.files.iter().find(|f| f.bundle.sha256 == w.sha256) else { return Ok(Some(Why::BadList)) };
-            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates())?;
-            if let Sent::Not(why) = sent {
-                let n = turned_away.take().filter(|t| t.0 == w.sha256).map_or(1, |t| t.1 + 1);
-                if n > 5 {
-                    return Ok(Some(why));
+            if without.contains(&w.sha256) {
+                return Ok(Some(Why::WrongFile));
+            }
+            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates());
+            let n = tries.entry(w.sha256.clone()).or_default();
+            let why = match sent {
+                Ok(Sent::Stopped) => None,
+                Ok(Sent::All) => {
+                    n.0 += 1;
+                    (n.0 >= MOST_WHOLE).then_some(Why::WrongFile)
                 }
-                turned_away = Some((w.sha256, n));
-                std::thread::sleep(Duration::from_secs(1));
+                Ok(Sent::Not(why)) => {
+                    n.1 += 1;
+                    std::thread::sleep(Duration::from_secs(1));
+                    (n.1 >= MOST_NOT).then_some(why)
+                }
+                // the file here
+                Err(e) if e.kind() == ErrorKind::NotFound => {
+                    crate::log(e);
+                    Some(Why::Gone)
+                }
+                Err(e) => return Err(e),
+            };
+            if let Some(why) = why {
+                // the station goes on with the next
+                without.insert(w.sha256.clone());
+                ask(&mut c, &Request::Without { id: run.id.clone(), bundles: vec![(w.sha256, why)] })?;
             }
         }
         Ok(None)

@@ -202,3 +202,38 @@ fn a_disk_copied_while_it_waits() {
     assert!(b.join(&one) && b.join(&two));
     until("both", || b.c.stations().iter().filter(|s| s.link == Link::Connected).count() == 2);
 }
+
+/// The desk ended between two writes: the station has its place, and gets in after all.
+#[test]
+fn a_place_is_a_stations_own() {
+    let b = bench(Some(1));
+    let s = b.waiting("PC 1");
+    // the list of stations can't be written
+    let list = b.d.0.join("desk/stations.json");
+    let _ = std::fs::remove_file(&list);
+    std::fs::create_dir_all(list.join("x")).unwrap();
+    for _ in 0..3 {
+        assert!(!b.join(&s));
+    }
+    assert_eq!((b.c.setups()[0].used, b.c.stations().len()), (1, 0));
+    std::fs::remove_dir_all(&list).unwrap();
+    let Bench { d, c, id, file } = b;
+    drop(c);
+    let b = Bench { c: desk(&d.0.join("desk")), d, id, file };
+    assert!(!b.join(&b.waiting("PC 2")), "the place is taken");
+    assert!(b.join(&s));
+    assert_eq!((b.c.setups()[0].used, b.c.stations().len()), (1, 1));
+}
+
+#[test]
+fn never_more_than_was_said() {
+    for _ in 0..10 {
+        let b = bench(Some(1));
+        let all: Vec<Arcade> = (0..4).map(|n| b.waiting(&format!("PC {n}"))).collect();
+        let added = std::thread::scope(|s| {
+            let all: Vec<_> = all.iter().map(|a| s.spawn(|| b.join(a))).collect();
+            all.into_iter().map(|t| t.join().unwrap()).filter(|x| *x).count()
+        });
+        assert_eq!((added, b.c.stations().len(), b.c.setups()[0].used), (1, 1, 1));
+    }
+}

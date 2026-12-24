@@ -9,7 +9,7 @@ use crate::setup::{self, Given, Setup};
 use crate::update::{Updater, Updating};
 use crate::{lock, store, wire};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicU8, AtomicUsize, Ordering};
@@ -107,7 +107,7 @@ const IDLE: Duration = Duration::from_secs(20);
 const MOST_STRANGERS: usize = 24;
 const MOST_STRANGERS_EACH: usize = 4;
 /// For commands, an update, games and reports, and one that is ending.
-const MOST_PER_OWNER: usize = 5;
+const MOST_PER_OWNER: usize = 10;
 /// New connections from one address in ten seconds.
 const MOST_NEW: u32 = 40;
 /// At most so many requests a second from one app.
@@ -161,6 +161,8 @@ struct Shared {
     reports: Shelf,
     /// Held while the reports are read: a disk that hangs keeps one connection waiting, and no more.
     reading: Mutex<()>,
+    /// The desks for which something is being done that may take long: one thing at a time for each.
+    long: Mutex<HashSet<Public>>,
     /// How many there are, as was last seen: the status never waits for the disk.
     waiting: AtomicU32,
     pair: Mutex<PairState>,
@@ -298,6 +300,7 @@ impl Arcade {
             announced: Mutex::new(None),
             reports: Shelf::new(&o.dir),
             reading: Mutex::new(()),
+            long: Mutex::default(),
             waiting: AtomicU32::new(0),
             pair: Mutex::default(),
             conns: Mutex::default(),
@@ -505,6 +508,13 @@ impl Drop for Arcade {
         for c in &lock(&self.shared.conns).open {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
+    }
+}
+
+struct Long<'a>(&'a Shared, Public);
+impl Drop for Long<'_> {
+    fn drop(&mut self) {
+        lock(&self.0.long).remove(&self.1);
     }
 }
 
@@ -747,13 +757,26 @@ impl Shared {
             match &piece {
                 Some(took) => c.send(took)?,
                 None if request.first() == Some(&REPORT) => c.send_bytes(&self.report(&request))?,
-                None => c.send(&self.answer(&c.remote, &request))?,
+                None => {
+                    let _one = match self.may_take_long(&c.remote, &request) {
+                        // the last one hangs: it is asked again later
+                        Some(None) => return Ok(()),
+                        one => one,
+                    };
+                    c.send(&self.answer(&c.remote, &request))?
+                }
             }
             request = c.read_bytes(Instant::now() + IDLE)?;
             if piece.is_none() {
                 std::thread::sleep(SHORTEST_GAP.saturating_sub(began.elapsed()));
             }
         }
+    }
+
+    /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
+    fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Without { .. } | Request::Change { .. }));
+        long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
     /// A piece of a file: of a bundle of games, or else of an update.
@@ -794,7 +817,7 @@ impl Shared {
                     all(Not::Failed)
                 }
             },
-            what => self.contents.as_ref().map(|h| h.change(id, what)).unwrap_or_else(|| all(Not::Unknown)),
+            what => self.contents.as_ref().map(|h| h.change(from, id, what, &|| self.is_owner(from))).unwrap_or_else(|| all(Not::Unknown)),
         }
     }
 
@@ -853,6 +876,10 @@ impl Shared {
                 if !self.is_owner(from) {
                     h.forget(from);
                 }
+                None
+            }
+            Ok(Request::Without { id, bundles }) if self.contents.is_some() => {
+                self.contents.as_ref().expect("there is one").without(from, &id, &bundles);
                 None
             }
             Ok(Request::Change { id, by, what }) => {

@@ -89,6 +89,9 @@ struct Entry {
     bundle: Bundle,
     at: At,
     tries: u32,
+    /// The games that were here before it was installed, from when that is begun until it is done.
+    #[serde(default)]
+    before: Option<Vec<String>>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -103,7 +106,14 @@ struct Plan {
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 struct Ours {
     games: Vec<String>,
-    removing: Vec<String>,
+    removing: Vec<Going>,
+}
+/// A game that is to go, and the desk that said so.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+struct Going {
+    id: String,
+    #[serde(with = "as_hex")]
+    by: Public,
 }
 
 /// The bundle that is coming.
@@ -281,6 +291,9 @@ impl Holder {
                 crate::log(format_args!("a bundle isn't installed: {why:?}"));
             }
             e.at = at;
+            if matches!(at, At::In | At::Failed(_)) {
+                e.before = None;
+            }
         }
         if let Err(e) = self.save(h) {
             crate::log(e);
@@ -342,7 +355,7 @@ impl Holder {
         let list = all.into_iter().map(|bundle| {
             let here = self.size(&bundle.sha256) == Some(bundle.size);
             let at = if done.contains(bundle.sha256.as_str()) { At::In } else if here { At::Here } else { At::Coming };
-            Entry { bundle, at, tries: 0 }
+            Entry { bundle, at, tries: 0, before: None }
         }).collect::<Vec<_>>();
         h.plan = Some(Plan { id, by: *by, list }).filter(|p| !p.list.is_empty());
         if self.save(h).is_err() {
@@ -549,21 +562,24 @@ impl Holder {
         if e.tries >= MOST_TRIES {
             return Some(At::Failed(Why::NotInstalled));
         }
-        let tries = |by: i32| {
+        // when the program ended in the middle of it, a game may be here that came with it
+        let before = e.before.clone().unwrap_or_else(|| self.games().into_iter().map(|g| g.id).collect());
+        let tries = |by: i32, before: Option<&Vec<String>>| {
             let mut h = lock(&self.held);
             if h.turn != turn {
                 return Err(());
             }
             if let Some(x) = h.plan.as_mut().and_then(|p| p.list.get_mut(n)) {
                 x.tries = x.tries.saturating_add_signed(by);
+                x.before = before.cloned();
             }
             self.save(&h).map_err(crate::log)
         };
-        if tries(1).is_err() {
+        if tries(1, Some(&before)).is_err() {
             let mut h = lock(&self.held);
             return if h.turn == turn { later(&mut h) } else { None };
         }
-        let before: HashSet<String> = self.games().into_iter().map(|g| g.id).collect();
+        let before: HashSet<String> = before.into_iter().collect();
         let got = catch_unwind(AssertUnwindSafe(|| self.with.install(&file, stop))).unwrap_or_else(|_| Got::Failed("it panicked".into()));
         self.changed();
         match got {
@@ -581,7 +597,7 @@ impl Holder {
                 Some(At::In)
             }
             Got::Later => {
-                let _ = tries(-1);
+                let _ = tries(-1, None);
                 let mut h = lock(&self.held);
                 later(&mut h)
             }
@@ -595,16 +611,20 @@ impl Holder {
 
     fn remove_some(&self, is_free: &impl Fn() -> bool) {
         let all = lock(&self.held).ours.removing.clone();
-        for id in all {
+        for Going { id, .. } in all {
             if !is_free() {
                 return;
             }
             let r = {
                 let _one = lock(&self.doing);
+                // its desk may have been unpaired meanwhile
+                if !lock(&self.held).ours.removing.iter().any(|x| x.id == id) {
+                    continue;
+                }
                 catch_unwind(AssertUnwindSafe(|| self.with.remove(&id))).unwrap_or_else(|_| Err("it panicked".into()))
             };
             let mut h = lock(&self.held);
-            h.ours.removing.retain(|x| *x != id);
+            h.ours.removing.retain(|x| x.id != id);
             match r {
                 Ok(()) => h.ours.games.retain(|x| *x != id),
                 Err(e) => crate::log(format_args!("a game wasn't removed: {e}")),
@@ -632,8 +652,17 @@ impl Holder {
 
     /// The games from number `from` on, and how many there are.
     pub fn games_page(&self, from: u32) -> Games {
-        let all = self.games();
         let ours = lock(&self.held).ours.games.iter().cloned().collect::<HashSet<_>>();
+        let all = self.games();
+        // one that was deleted here: another game by that id later isn't the desk's
+        let here: HashSet<&str> = all.iter().map(|g| g.id.as_str()).collect();
+        if from == 0 && !all.is_empty() && ours.iter().any(|o| !here.contains(o.as_str())) {
+            let mut h = lock(&self.held);
+            h.ours.games.retain(|g| !ours.contains(g) || here.contains(g.as_str()));
+            if let Err(e) = self.save_ours(&h) {
+                crate::log(e);
+            }
+        }
         let of = all.len() as u32;
         let list = page(all.into_iter().skip(from as usize).map(|g| Game {
             title: crate::clean(&g.title, LONGEST), kind: crate::clean(&g.kind, 40), sent: ours.contains(&g.id), ..g
@@ -644,8 +673,33 @@ impl Holder {
         page(self.settings().into_iter())
     }
 
-    /// Carries out what a desk changes, once however often it comes. What was refused, and why.
-    pub fn change(&self, id: &str, what: &Change) -> Vec<Refused> {
+    /// Bundles of the list that won't come.
+    pub fn without(&self, by: &Public, id: &str, bundles: &[(String, Why)]) {
+        let not: HashMap<&str, Why> = bundles.iter().map(|b| (b.0.as_str(), b.1)).collect();
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        let Some(p) = h.plan.as_mut().filter(|p| p.by == *by && p.id == id) else { return };
+        for (n, e) in p.list.iter_mut().enumerate() {
+            let Some(why) = not.get(e.bundle.sha256.as_str()).filter(|_| e.at == At::Coming) else { continue };
+            if let Some(w) = h.wanted.as_ref().filter(|w| w.n == n) {
+                if w.have >= e.bundle.size {
+                    // all of it is here after all, and is looked at
+                    continue;
+                }
+                h.wanted = None;
+            }
+            e.at = At::Failed(*why);
+        }
+        crate::log(format_args!("{} bundles won't come", bundles.len()));
+        if let Err(e) = self.save(h) {
+            crate::log(e);
+        }
+        self.tidy(h);
+        self.show(h);
+    }
+
+    /// Carries out what a desk changes, once however often it comes. What was refused, and why. `paired`: whether it still is.
+    pub fn change(&self, by: &Public, id: &str, what: &Change, paired: &dyn Fn() -> bool) -> Vec<Refused> {
         let mut done = lock(&self.doing);
         if let Some(d) = done.iter().find(|d| d.0 == id) {
             return d.1.clone();
@@ -663,13 +717,13 @@ impl Holder {
         match what {
             Change::Show { games, shown } => {
                 let here = self.games();
-                for g in games {
+                for g in games.iter().take_while(|_| paired()) {
                     say(g, if here.iter().any(|h| h.id == *g) { call(&|| self.with.show(g, *shown)) } else { Err(Not::Unknown) });
                 }
             }
             Change::Set { values } => {
                 let all = self.settings();
-                for (name, value) in values {
+                for (name, value) in values.iter().take_while(|_| paired()) {
                     say(name, match all.iter().find(|s| s.name == *name) {
                         None => Err(Not::Unknown),
                         Some(s) if !value.fits(&s.takes) => Err(Not::BadValue),
@@ -681,11 +735,11 @@ impl Holder {
                 let mut h = lock(&self.held);
                 let before = h.ours.clone();
                 let mut taken = Vec::new();
-                for g in games {
+                for g in games.iter().take_while(|_| paired()) {
                     if !h.ours.games.contains(g) {
                         say(g, Err(Not::NotSent));
-                    } else if !h.ours.removing.contains(g) {
-                        h.ours.removing.push(g.clone());
+                    } else if !h.ours.removing.iter().any(|x| x.id == *g) {
+                        h.ours.removing.push(Going { id: g.clone(), by: *by });
                         taken.push(g);
                     }
                 }
@@ -713,6 +767,15 @@ impl Holder {
         let mut guard = lock(&self.held);
         let h = &mut *guard;
         h.said.remove(key);
+        // what it wanted removed stays, but for what is being removed now
+        let removing = h.ours.removing.len();
+        h.ours.removing.retain(|x| x.by != *key);
+        if h.ours.removing.len() != removing {
+            if let Err(e) = self.save_ours(h) {
+                crate::log(e);
+            }
+            self.show(h);
+        }
         if h.pages.as_ref().is_some_and(|p| p.0 == *key) {
             h.pages = None;
         }

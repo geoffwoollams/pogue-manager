@@ -20,12 +20,22 @@ struct Pogue {
     room: AtomicU64,
     codes: Mutex<Vec<String>>,
     names: Mutex<Vec<String>>,
+    /// These calls hang for as long.
+    hangs: Mutex<Option<&'static str>>,
+}
+impl Pogue {
+    fn hang(&self, what: &str) {
+        while *self.hangs.lock().unwrap() == Some(what) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
 }
 fn game(id: &str) -> Game {
     Game { id: id.into(), title: format!("The {id}"), kind: "windows".into(), size: 5, shown: true, sent: true }
 }
 impl Contents for Pogue {
     fn games(&self) -> Vec<Game> {
+        self.hang("games");
         self.games.lock().unwrap().clone()
     }
     fn settings(&self) -> Vec<Setting> {
@@ -37,6 +47,7 @@ impl Contents for Pogue {
             of("gamertag", Value::Text("".into()), Takes::Text { longest: 5 }), of("n", Value::Number(1), Takes::Number { from: 0, to: 9 })]
     }
     fn room(&self, _: u64) -> u64 {
+        self.hang("room");
         self.room.load(SeqCst)
     }
     fn install(&self, bundle: &Path, stop: &dyn Fn() -> bool) -> Got {
@@ -45,7 +56,8 @@ impl Contents for Pogue {
             if stop() {
                 break Got::Later;
             }
-            if !self.slow.load(SeqCst) {
+            let waits = *self.hangs.lock().unwrap() == Some("two") && data.starts_with(b"two");
+            if !self.slow.load(SeqCst) && !waits {
                 let id = String::from_utf8_lossy(&data[..data.len().min(6)]).trim_end_matches('.').to_string();
                 if self.fails.load(SeqCst) {
                     break Got::Failed("no".into());
@@ -66,10 +78,12 @@ impl Contents for Pogue {
         Ok(())
     }
     fn remove(&self, id: &str) -> Result<(), String> {
+        self.hang("remove");
         self.games.lock().unwrap().retain(|g| g.id != id);
         Ok(())
     }
     fn set(&self, name: &str, value: &Value) -> Result<(), String> {
+        self.hang("set");
         self.settings.lock().unwrap().push((name.into(), value.clone()));
         Ok(())
     }
@@ -325,12 +339,14 @@ fn taken_back() {
 #[test]
 fn a_list_that_grows_under_way() {
     let b = Bench::new();
-    // the second one doesn't come before the list has grown: its file isn't there yet
+    // the second one takes its time
+    *b.p.hangs.lock().unwrap() = Some("two");
     let (one, two, three) = (b.load("one", 9), b.load("two", 9), b.load("three", 9));
-    let late = Load { file: b.dir.0.join("nothing"), ..two.clone() };
-    b.send("a", &[one.clone(), late]);
+    b.send("a", &[one.clone(), two.clone()]);
     until("the first", || b.now().done == 1);
     b.send("b", &[one.clone(), two, three]);
+    until("the longer list", || b.now().plan == "b");
+    *b.p.hangs.lock().unwrap() = None;
     until("all", || b.now().plan == "b" && b.now().step == Step::Done);
     assert_eq!((b.now().done, b.did().iter().filter(|g| **g == Got::Games(vec!["one".into()])).count()), (3, 1));
     // over, so it is meant when it is sent again
@@ -386,11 +402,130 @@ fn very_many() {
     let all: Vec<Load> = (0..1000).map(|n| Load { bundle: Bundle { sha256: format!("{n:064x}"), size: 5, title: "漢".repeat(200) }, file: "/nowhere".into() }).collect();
     b.send("a", &all);
     until("the list", || b.now().of == 1000);
-    until("told", || b.v().games_refused == Some(("a".into(), Why::Gone)));
+    until("none of them is at the desk", || b.now().step == Step::Done && b.now().failed.iter().all(|f| f.why == Why::Gone));
+    until("told", || !b.v().sending_games && b.v().games_refused.is_none());
     b.send("b", &[&all[..], &all[..1]].concat());
     until("too many", || b.v().games_refused == Some(("b".into(), Why::TooLarge)));
     assert_eq!(b.now().plan, "a");
     let ids: Vec<String> = (0..3000).map(|n| n.to_string()).collect();
     assert!(b.c.change(&b.v().key, Change::Show { games: ids, shown: false }));
     until("hidden", || b.p.games.lock().unwrap().iter().all(|g| !g.shown));
+}
+
+/// Whatever hangs at a station, its commands don't wait for it.
+#[test]
+fn a_disk_that_hangs() {
+    for what in ["set", "games", "room", "remove"] {
+        let b = Bench::new();
+        b.send("a", &[b.load("one", 9)]);
+        b.step(Step::Done);
+        until("known", || b.v().games.is_some_and(|g| g.len() == 1 && g[0].sent));
+        *b.p.hangs.lock().unwrap() = Some(what);
+        match what {
+            "remove" => assert!(b.c.change(&b.v().key, Change::Remove { games: vec!["one".into()] })),
+            "room" => b.send("b", &[b.load("two", 9)]),
+            _ => b.s().changed(),
+        }
+        std::thread::sleep(Duration::from_millis(500));
+        // for "remove" and "room" a change waits behind them
+        assert!(b.c.change(&b.v().key, Change::Set { values: vec![("tiles".into(), Value::On(false))] }));
+        std::thread::sleep(Duration::from_millis(1500));
+        for n in 0..20 {
+            let began = Instant::now();
+            assert!(b.c.give(&b.v().key, None, if n % 2 == 0 { Command::AddTime { secs: 60 } } else { Command::EndSession }), "{what}");
+            until("done", || b.c.events().iter().any(|e| matches!(e, Event::Done { refused: None, .. })));
+            assert!(began.elapsed() < Duration::from_secs(1), "{what}: {:?}", began.elapsed());
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        *b.p.hangs.lock().unwrap() = None;
+        until("and the change is done", || b.p.settings.lock().unwrap().iter().any(|s| s.0 == "tiles"));
+        assert_eq!(b.p.settings.lock().unwrap().len(), 1, "once");
+    }
+}
+
+#[test]
+fn a_file_that_is_gone_or_cut() {
+    let b = Bench::new();
+    let (gone, cut, good) = (b.load("gone", 500_000), b.load("cut", 500_000), b.load("good", 500_000));
+    std::fs::remove_file(&gone.file).unwrap();
+    std::fs::write(&cut.file, "short").unwrap();
+    b.send("a", &[gone, cut, good]);
+    b.step(Step::Done);
+    let s = b.now();
+    let failed: Vec<_> = s.failed.iter().map(|f| (f.title.as_str(), f.why)).collect();
+    assert_eq!((s.done, failed), (1, vec![("The gone", Why::Gone), ("The cut", Why::WrongFile)]));
+    until("over", || !b.v().sending_games);
+    assert_eq!(b.v().games_refused, None);
+}
+
+#[test]
+fn too_long_for_a_message() {
+    let b = Bench::new();
+    for c in [Change::Name { name: "x".repeat(70_000) }, Change::Code { code: Secret("x".repeat(70_000)) }, Change::Set { values: vec![("gamertag".into(), Value::Text("x".repeat(70_000)))] }] {
+        assert!(!b.c.change(&b.v().key, c));
+    }
+    let all: Vec<Load> = (0..60).map(|n| { let mut l = b.load(&format!("g{n}"), 9); l.bundle.title = "x".repeat(5000); l }).collect();
+    b.send("a", &all);
+    b.step(Step::Done);
+    assert_eq!((b.now().done, b.v().link), (60, Link::Connected));
+}
+
+/// What a desk ordered isn't begun once it is unpaired.
+#[test]
+fn unpaired_while_a_change_waits() {
+    let b = Bench::new();
+    b.send("a", &[b.load("one", 9), b.load("two", 9)]);
+    b.step(Step::Done);
+    until("known", || b.v().games.is_some_and(|g| g.len() == 2));
+    *b.p.hangs.lock().unwrap() = Some("remove");
+    assert!(b.c.change(&b.v().key, Change::Remove { games: vec!["one".into(), "two".into()] }));
+    until("begun", || b.now().removing == 2);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(b.c.change(&b.v().key, Change::Set { values: vec![("tiles".into(), Value::On(false))] }));
+    std::thread::sleep(Duration::from_millis(500));
+    b.s().forget(&b.s().owners()[0].key).unwrap();
+    *b.p.hangs.lock().unwrap() = None;
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(b.p.settings.lock().unwrap().len(), 0);
+    // the one that was being removed is gone, the next one isn't
+    assert_eq!(b.p.games.lock().unwrap().iter().map(|g| g.id.clone()).collect::<Vec<_>>(), ["two"]);
+}
+
+/// The program ends after a game was installed, and before that is written down.
+#[test]
+fn killed_before_it_was_noted() {
+    let mut b = Bench::new();
+    b.p.slow.store(true, SeqCst);
+    b.send("a", &[b.load("one", 9)]);
+    b.step(Step::Installing);
+    // as the disk is at that moment
+    let plan = std::fs::read(b.dir.station().join("games/plan.json")).unwrap();
+    let whole = b.files().into_iter().next().unwrap();
+    let data = std::fs::read(b.dir.station().join("games").join(&whole)).unwrap();
+    b.p.slow.store(false, SeqCst);
+    b.step(Step::Done);
+    b.s = None;
+    std::fs::write(b.dir.station().join("games/plan.json"), plan).unwrap();
+    std::fs::write(b.dir.station().join("games").join(&whole), data).unwrap();
+    let _ = std::fs::remove_file(b.dir.station().join("games/ours.json"));
+    b.s = Some(start(&b.dir, &b.p, b.port));
+    b.step(Step::Done);
+    until("it is the desk's", || b.v().games.is_some_and(|g| g.len() == 1 && g[0].sent));
+}
+
+#[test]
+fn another_game_by_the_same_id() {
+    let b = Bench::new();
+    b.send("a", &[b.load("one", 9), b.load("two", 9)]);
+    b.step(Step::Done);
+    let sent = |b: &Bench, id: &str| b.v().games.and_then(|g| g.iter().find(|g| g.id == id).map(|g| g.sent));
+    until("sent", || sent(&b, "one") == Some(true));
+    // deleted at the station
+    b.p.games.lock().unwrap().retain(|g| g.id != "one");
+    b.s().changed();
+    until("gone", || sent(&b, "one").is_none());
+    b.p.games.lock().unwrap().push(game("one"));
+    b.s().changed();
+    until("its own", || sent(&b, "one") == Some(false));
+    assert_eq!(sent(&b, "two"), Some(true));
 }

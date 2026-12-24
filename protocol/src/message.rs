@@ -382,6 +382,8 @@ pub(crate) enum Request {
     Settings,
     /// The bundles that are to be there.
     Send(SendList),
+    /// These bundles of that list, by their SHA-256, won't come, and why: the others do.
+    Without { id: String, bundles: Vec<(String, Why)> },
     /// `id` and `by` as for a command.
     Change { id: String, by: Moment, what: Change },
     /// The reports that wait.

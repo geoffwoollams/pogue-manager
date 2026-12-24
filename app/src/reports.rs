@@ -121,7 +121,7 @@ fn lines(report: &[u8]) -> Vec<String> {
             }).map_or(rest.len(), |e| e + 2);
             let text = &rest[..end];
             rest = &rest[end..];
-            if text.len() > DATA && !text.contains([' ', '\\']) {
+            if text.len() > DATA && text.is_ascii() && !text.contains([' ', '\\']) {
                 text.chars().take(80).for_each(|c| p.put(c));
                 format!("… ({} bytes)\"", text.len()).chars().for_each(|c| p.put(c)); // not translated: in the middle of data
                 continue;
