@@ -323,6 +323,23 @@ fn taken_back() {
 }
 
 #[test]
+fn a_list_that_grows_under_way() {
+    let b = Bench::new();
+    // the second one doesn't come before the list has grown: its file isn't there yet
+    let (one, two, three) = (b.load("one", 9), b.load("two", 9), b.load("three", 9));
+    let late = Load { file: b.dir.0.join("nothing"), ..two.clone() };
+    b.send("a", &[one.clone(), late]);
+    until("the first", || b.now().done == 1);
+    b.send("b", &[one.clone(), two, three]);
+    until("all", || b.now().plan == "b" && b.now().step == Step::Done);
+    assert_eq!((b.now().done, b.did().iter().filter(|g| **g == Got::Games(vec!["one".into()])).count()), (3, 1));
+    // over, so it is meant when it is sent again
+    b.send("c", &[one]);
+    until("again", || b.now().plan == "c" && b.now().step == Step::Done);
+    assert_eq!(b.did().iter().filter(|g| **g == Got::Games(vec!["one".into()])).count(), 2);
+}
+
+#[test]
 fn updates_go_first() {
     let b = Bench::new();
     play(&b, Command::AddTime { secs: 600 });

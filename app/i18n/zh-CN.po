@@ -10,6 +10,9 @@ msgstr "打开此应用的密码"
 msgid "A file arrived damaged. Try again."
 msgstr "有文件在传输中损坏。请重试。"
 
+msgid "A new setup file"
+msgstr "新的配置文件"
+
 msgid "A sound when a station's time is up"
 msgstr "机位时间用完时播放提示音"
 
@@ -19,6 +22,12 @@ msgstr "添加"
 msgid "Add a station"
 msgstr "添加机位"
 
+msgid "Add friends"
+msgstr "添加好友"
+
+msgid "Add games…"
+msgstr "添加游戏…"
+
 msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "增加 {n} 分钟"
@@ -26,14 +35,29 @@ msgstr[0] "增加 {n} 分钟"
 msgid "Address"
 msgstr "地址"
 
+msgid "After a restart"
+msgstr "重新启动后"
+
 msgid "Again"
 msgstr "再输一次"
+
+msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
+msgstr "除名称和玩家代号外的所有这些设置。关机的机位会在恢复连接后收到。"
+
+msgid "All stations get these settings."
+msgstr "所有机位都会收到这些设置。"
 
 msgid "Another desk is updating this station."
 msgstr "另一个前台正在更新这个机位。"
 
 msgid "Any number of minutes: click to type it"
 msgstr "任意分钟数：点击即可输入"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Ask me before each station is added"
+msgstr "添加每个机位前先询问我"
 
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "再次打开时需要输入密码。各机位照常运行。"
@@ -50,11 +74,17 @@ msgstr "开始时间"
 msgid "Begin a new session?"
 msgstr "要开始新的会话吗？"
 
+msgid "Buy content"
+msgstr "购买内容"
+
 msgid "Cancel"
 msgstr "取消"
 
 msgid "Change the code"
 msgstr "更改密码"
+
+msgid "Chat with other players"
+msgstr "与其他玩家聊天"
 
 msgid "Checking the update"
 msgstr "正在检查更新文件"
@@ -95,11 +125,17 @@ msgstr "密码"
 msgid "Connecting…"
 msgstr "正在连接…"
 
+msgid "Copy"
+msgstr "复制"
+
 msgid "Crash reports"
 msgstr "崩溃报告"
 
 msgid "DOS games"
 msgstr "DOS 游戏"
+
+msgid "Dark"
+msgstr "深色"
 
 msgid "Delete"
 msgstr "删除"
@@ -119,6 +155,9 @@ msgstr "销毁并开始"
 msgid "Destroy and end"
 msgstr "销毁并结束"
 
+msgid "Don't add it"
+msgstr "不添加"
+
 msgid "Download"
 msgstr "下载"
 
@@ -137,11 +176,20 @@ msgstr "清空列表…"
 msgid "End"
 msgstr "结束"
 
+msgid "End it"
+msgstr "停用"
+
 msgid "End session…"
 msgstr "结束会话…"
 
 msgid "End the session?"
 msgstr "要结束会话吗？"
+
+msgid "Ended"
+msgstr "已停用"
+
+msgid "Follow the desktop"
+msgstr "跟随桌面"
 
 msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
 msgstr "供下一位访客使用：关闭游戏，并销毁上一位访客保存的所有内容。"
@@ -164,14 +212,50 @@ msgstr "游戏"
 msgid "GameCube and Wii"
 msgstr "GameCube 和 Wii"
 
+msgid "Gamertag"
+msgstr "玩家代号"
+
+msgid "Games"
+msgstr "游戏"
+
+msgid "Games and settings…"
+msgstr "游戏和设置…"
+
+msgid "Games are being installed"
+msgstr "正在安装游戏"
+
+msgid "Games are coming: {percent} %"
+msgstr "正在接收游戏：{percent} %"
+
+msgid "Games on this computer, to send to the stations"
+msgstr "这台电脑上可发送到机位的游戏"
+
+msgid "Games that are installed already stay."
+msgstr "已安装的游戏会保留。"
+
 msgid "Games that crashed or didn't start at a station"
 msgstr "机位上崩溃或未能启动的游戏"
+
+msgid "Games wait until it is free"
+msgstr "游戏等待机位空闲"
+
+msgid "Games:"
+msgstr "游戏："
 
 msgid "Goes on with the time that is left."
 msgstr "用剩余的时间继续。"
 
+msgid "Good for"
+msgstr "有效期"
+
 msgid "Has to be added again"
 msgstr "需要重新添加"
+
+msgid "Heading"
+msgstr "标题"
+
+msgid "In Pogue on any computer, open a game's menu, choose \"Export as a .pogue bundle…\", and add the file here. The files stay where they are: this app only remembers them."
+msgstr "在任意一台电脑的 Pogue 中打开游戏的菜单，选择“导出为 .pogue 包…”，然后在这里添加该文件。文件会留在原处，本应用只记住它们的位置。"
 
 msgid "Install as soon as a station is free"
 msgstr "机位空闲后立即安装"
@@ -200,6 +284,18 @@ msgstr "操作失败：{error}"
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "每次启动应用时以及您将其锁定后都需要输入。"
 
+msgid "It is removed once nobody plays there."
+msgstr "那里无人游玩时即会移除。"
+
+msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
+msgstr "它用于在机位上打开店主菜单。请只发送给您确认属于自己的电脑：任何拥有配置文件的人都可能添加了别的电脑。"
+
+msgid "Its Pogue is too old for this. Update it first."
+msgstr "那里的 Pogue 版本太旧，请先更新。"
+
+msgid "Join parties"
+msgstr "加入派对"
+
 msgid "Kept on this computer only."
 msgstr "仅保存在这台电脑上。"
 
@@ -208,6 +304,15 @@ msgstr "语言"
 
 msgid "Last looked: {time}"
 msgstr "上次检查：{time}"
+
+msgid "Leave one empty for Pogue's own text."
+msgstr "留空则使用 Pogue 自带的文字。"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Live tiles"
+msgstr "动态磁贴"
 
 msgid "Lock"
 msgstr "锁定"
@@ -239,6 +344,9 @@ msgstr "分钟"
 msgid "Minutes given"
 msgstr "给予的分钟数"
 
+msgid "Name"
+msgstr "名称"
+
 msgid "New"
 msgstr "新内容"
 
@@ -249,11 +357,17 @@ msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新会话：{n} 分钟…"
 
+msgid "New stations get these settings."
+msgstr "新机位会收到这些设置。"
+
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "Pogue 和游戏所需组件的新版本，适用于所有机位"
 
 msgid "Nintendo and Sega"
 msgstr "任天堂和世嘉"
+
+msgid "No games here yet"
+msgstr "这里还没有游戏"
 
 msgid "No sessions yet"
 msgstr "还没有会话"
@@ -276,23 +390,72 @@ msgstr "无法连接，因此未对以下机位执行任何操作：{names}"
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "此地址没有响应。机位是否已开机并打开了街机模式？"
 
+msgid "Nothing is added with it any more. The stations that were stay."
+msgstr "此后无法再用它添加机位。已添加的机位会保留。"
+
+msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
+msgstr "在每台新电脑上放入 Pogue 和这个文件，并在顾客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
+
+msgid "Only for this many stations:"
+msgstr "限制机位数量："
+
 msgid "Open"
 msgstr "打开"
 
 msgid "Open without a code"
 msgstr "不使用密码"
 
+msgid "Play multiplayer games"
+msgstr "玩多人游戏"
+
 msgid "Playing"
 msgstr "使用中"
+
+msgid "Pogue's own settings instead"
+msgstr "改用 Pogue 自带的设置"
+
+msgid "Reading {n} file…"
+msgid_plural "Reading {n} files…"
+msgstr[0] "正在读取 {n} 个文件…"
 
 msgid "Receiving the update: {percent} %"
 msgstr "正在接收更新：{percent}%"
 
+msgid "Reduce motion"
+msgstr "减少动画"
+
+msgid "Remove it"
+msgstr "移除"
+
+msgid "Remove {title} from this station?"
+msgstr "要从此机位移除 {title} 吗？"
+
+msgid "Remove…"
+msgstr "移除…"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
+msgstr "保存一个配置文件，并把它放到每台新电脑上，例如通过脚本。这些电脑随后会自动添加到这里，无需配对码，并从这台电脑获取所需的一切。"
+
 msgid "Save as CSV…"
 msgstr "另存为 CSV…"
 
+msgid "Save the setup file…"
+msgstr "保存配置文件…"
+
 msgid "Saved as {file}"
 msgstr "已保存为 {file}"
+
+msgid "See content other players made"
+msgstr "查看其他玩家创作的内容"
+
+msgid "See other players' profiles"
+msgstr "查看其他玩家的个人资料"
+
+msgid "Send games…"
+msgstr "发送游戏…"
 
 msgid "Send the message"
 msgstr "发送消息"
@@ -300,11 +463,22 @@ msgstr "发送消息"
 msgid "Send to Pogue's developer"
 msgstr "发送给 Pogue 的开发者"
 
+msgid "Send to {n} station"
+msgid_plural "Send to {n} stations"
+msgstr[0] "发送到 {n} 个机位"
+
 msgid "Sending…"
 msgstr "正在发送…"
 
 msgid "Sessions"
 msgstr "会话"
+
+msgid "Set all stations like this"
+msgstr "将所有机位设为相同设置"
+
+msgid "Set it at the {n} station that is connected"
+msgid_plural "Set it at all {n} stations that are connected"
+msgstr[0] "为全部 {n} 个已连接的机位设置"
 
 msgid "Set the code"
 msgstr "设置密码"
@@ -313,14 +487,35 @@ msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "将剩余时间设为 {n} 分钟"
 
+msgid "Set up many at once"
+msgstr "批量设置"
+
+msgid "Set up many at once…"
+msgstr "批量设置…"
+
 msgid "Settings"
 msgstr "设置"
+
+msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
+msgstr "设置：Pogue 自带的设置。若要另选，请先设置好一个机位，在这里打开它的设置，然后点击“用于新机位”。"
+
+msgid "Settings: as at {name}"
+msgstr "设置：与 {name} 相同"
+
+msgid "Setup files"
+msgstr "配置文件"
+
+msgid "Share and broadcast"
+msgstr "分享和直播"
 
 msgid "Shown on the station's screen"
 msgstr "显示在机位的屏幕上"
 
 msgid "Start"
 msgstr "开始"
+
+msgid "Start games fullscreen while Pogue is fullscreen"
+msgstr "Pogue 全屏时以全屏启动游戏"
 
 msgid "Start with {n} minute"
 msgid_plural "Start with {n} minutes"
@@ -332,8 +527,14 @@ msgstr "机位"
 msgid "Stations"
 msgstr "机位"
 
+msgid "Stations that are added with a setup file get these settings."
+msgstr "使用配置文件添加的机位会收到这些设置。"
+
 msgid "Stop"
 msgstr "停止"
+
+msgid "Stop sending"
+msgstr "停止发送"
 
 msgid "Stop the updates"
 msgstr "停止更新"
@@ -341,11 +542,17 @@ msgstr "停止更新"
 msgid "Take it off"
 msgstr "移除"
 
+msgid "Take it off this list. The file stays."
+msgstr "从此列表中移除，文件会保留。"
+
 msgid "Take this station off the list…"
 msgstr "从列表中移除此机位…"
 
 msgid "Take {name} off the list?"
 msgstr "要从列表中移除 {name} 吗？"
+
+msgid "Texts on the locked screen"
+msgstr "锁定屏幕上的文字"
 
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "这不是该机位显示的配对码。请检查机位是否选对：输错三次后需要新的配对码。"
@@ -355,6 +562,9 @@ msgstr "密码不正确。"
 
 msgid "The code is set."
 msgstr "密码已设置。"
+
+msgid "The files of these games were moved or changed. Add them again: {names}"
+msgstr "以下游戏的文件已被移动或更改，请重新添加：{names}"
 
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
@@ -375,6 +585,9 @@ msgstr "新版本无法启动，已恢复旧版本。"
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "下一位访客将重新开始，共有 {n} 分钟。"
+
+msgid "The owner's code"
+msgstr "店主密码"
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "无法发送 {title} 的报告：{error}"
@@ -418,11 +631,17 @@ msgstr "两次输入不一致。"
 msgid "The update failed"
 msgstr "更新失败"
 
+msgid "There are no games at this station yet."
+msgstr "此机位还没有游戏。"
+
 msgid "There are none left."
 msgstr "没有报告了。"
 
 msgid "There isn't enough room on the station's disk."
 msgstr "机位的磁盘空间不足。"
+
+msgid "They also get the updates that were downloaded here."
+msgstr "它们还会收到已下载到这里的更新。"
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "这台电脑有响应，但已不认识此应用：那里可能重新设置了街机模式，或者它的地址被另一台电脑占用。请用新的配对码重新添加。"
@@ -432,6 +651,12 @@ msgstr "这台电脑没有适用于该语言的字体：{language}。请安装 N
 
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "将发送以下内容，以及游戏本次运行的完整日志："
+
+msgid "This station has none, so its owner's menu stays closed."
+msgstr "此机位没有店主密码，因此店主菜单无法打开。"
+
+msgid "This station has one."
+msgstr "此机位已有店主密码。"
 
 msgid "Time given"
 msgstr "给予的时间"
@@ -494,8 +719,26 @@ msgstr "更新：正在排队"
 msgid "Updates"
 msgstr "更新"
 
+msgid "Use for new stations"
+msgstr "用于新机位"
+
+msgid "Video chat"
+msgstr "视频聊天"
+
+msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
+msgstr "顾客能看到已勾选的游戏。从前台发送的游戏可以在这里移除，其他游戏请在机位上移除。"
+
+msgid "Waiting for its turn"
+msgstr "正在排队"
+
+msgid "Waiting for your answer"
+msgstr "等待您的答复"
+
 msgid "Web pages in Windows apps"
 msgstr "Windows 应用中的网页"
+
+msgid "What games made for the Xbox network may do"
+msgstr "为 Xbox 网络制作的游戏可以做什么"
 
 msgid "What happened"
 msgstr "发生了什么"
@@ -503,11 +746,26 @@ msgstr "发生了什么"
 msgid "What is being installed already is finished."
 msgstr "已经开始安装的会装完。"
 
+msgid "What new stations get"
+msgstr "新机位会收到什么"
+
 msgid "When"
 msgstr "时间"
 
 msgid "When each session began and ended, and the time given"
 msgstr "每个会话的开始和结束时间，以及给予的时间"
+
+msgid "When it was locked from the desk"
+msgstr "前台将其锁定时"
+
+msgid "When nobody plays"
+msgstr "没有人玩时"
+
+msgid "When the time is over"
+msgstr "时间用完时"
+
+msgid "Whoever has this file can add a computer here, and gets the games and settings for it. Keep it where visitors can't read it."
+msgstr "拥有此文件的人可以在这里添加电脑，并获得相应的游戏和设置。请把它保存在顾客无法读取的地方。"
 
 msgid "Windows games"
 msgstr "Windows 游戏"
@@ -515,14 +773,62 @@ msgstr "Windows 游戏"
 msgid "Without one, anyone at this computer can give time."
 msgstr "如果没有密码，任何使用这台电脑的人都可以加时。"
 
+msgid "another desk is sending games there"
+msgstr "另一个前台正在向那里发送游戏"
+
 msgid "goes on"
 msgstr "进行中"
+
+msgid "it arrived damaged"
+msgstr "收到的文件已损坏"
+
+msgid "it couldn't be installed"
+msgstr "无法安装"
+
+msgid "it is still being written"
+msgstr "文件仍在写入"
+
+msgid "it isn't a .pogue bundle"
+msgstr "这不是 .pogue 包"
+
+msgid "it was made by a newer Pogue"
+msgstr "它由更新版本的 Pogue 创建"
+
+msgid "its file isn't on this computer any more"
+msgstr "文件已不在这台电脑上"
 
 msgid "not known"
 msgstr "未知"
 
+msgid "there isn't enough room on its disk"
+msgstr "那里的磁盘空间不足"
+
+msgid "until {time}"
+msgstr "至 {time}"
+
+msgid "{file} wasn't added: {error}"
+msgstr "未添加 {file}：{error}"
+
+msgid "{name} couldn't change some of its games."
+msgstr "{name} 无法更改其部分游戏。"
+
+msgid "{name} couldn't save the code."
+msgstr "{name} 无法保存密码。"
+
+msgid "{name} didn't take these settings: {names}"
+msgstr "{name} 未接受这些设置：{names}"
+
+msgid "{name} doesn't take the games: {error}"
+msgstr "{name} 不接收游戏：{error}"
+
+msgid "{name} has its games."
+msgstr "{name} 的游戏已就绪。"
+
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name} 没有剩余时间：请加时以解锁。"
+
+msgid "{name} has the new code."
+msgstr "{name} 已设置新密码。"
 
 msgid "{name} shows the message."
 msgstr "{name} 正在显示消息。"
@@ -548,9 +854,29 @@ msgstr "{name}：未执行任何操作，因为那里的 Pogue 版本太旧。�
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}：未执行任何操作，因为机位无法保存。它的磁盘可能已满。"
 
+msgid "{name}: {n} game wasn't installed."
+msgid_plural "{name}: {n} games weren't installed."
+msgstr[0] "{name}：{n} 个游戏未能安装。"
+
 msgid "{n} crash report"
 msgid_plural "{n} crash reports"
 msgstr[0] "{n} 份崩溃报告"
+
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} 天"
+
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} 个游戏"
+
+msgid "{n} game isn't installed"
+msgid_plural "{n} games aren't installed"
+msgstr[0] "{n} 个游戏未安装"
+
+msgid "{n} new station waits"
+msgid_plural "{n} new stations wait"
+msgstr[0] "{n} 个新机位在等待"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
@@ -562,3 +888,10 @@ msgstr[0] "{n} 个机位"
 
 msgid "{playing} playing, {free} free"
 msgstr "{playing} 个使用中，{free} 个空闲"
+
+msgid "{state}: the games are sent when it is back"
+msgstr "{state}：恢复连接后会发送游戏"
+
+msgid "{used} of {n} station"
+msgid_plural "{used} of {n} stations"
+msgstr[0] "{used} / {n} 个机位"

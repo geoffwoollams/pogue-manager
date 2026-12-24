@@ -69,6 +69,10 @@ impl App {
                     if !how.is_empty() {
                         fact(t!("Updates"), how);
                     }
+                    let games = crate::games::says(v);
+                    if !games.is_empty() {
+                        fact(t!("Games"), games);
+                    }
                     if let Some(a) = v.addr {
                         fact(t!("Address"), a.ip().to_canonical().to_string());
                     }
@@ -148,6 +152,18 @@ impl App {
             let text = std::mem::take(&mut self.message);
             self.give(&ctx, &there, &Command::Message { text });
         }
+        ui.add_space(14.0);
+        ui.separator();
+        ui.horizontal_wrapped(|ui| {
+            if let [v] = &views[..] {
+                if ui.button(t!("Games and settings…")).clicked() {
+                    self.dialog = Some(Dialog::Station(crate::station::Open::of(v)));
+                }
+            }
+            if ui.button(t!("Send games…")).clicked() {
+                self.dialog = Some(Dialog::Games(crate::station::Sending::to(views.clone())));
+            }
+        });
         let new = self.can_update(&there);
         if !new.is_empty() {
             ui.add_space(14.0);

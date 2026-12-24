@@ -337,9 +337,12 @@ impl Holder {
         }
         // what is here of the last list already is used
         let before = h.plan.take();
+        // and what it has installed isn't installed again, when that desk only adds to it while it is under way
+        let done: HashSet<&str> = before.iter().filter(|p| p.by == *by && !over(p)).flat_map(|p| &p.list).filter(|e| matches!(e.at, At::In)).map(|e| e.bundle.sha256.as_str()).collect();
         let list = all.into_iter().map(|bundle| {
             let here = self.size(&bundle.sha256) == Some(bundle.size);
-            Entry { bundle, at: if here { At::Here } else { At::Coming }, tries: 0 }
+            let at = if done.contains(bundle.sha256.as_str()) { At::In } else if here { At::Here } else { At::Coming };
+            Entry { bundle, at, tries: 0 }
         }).collect::<Vec<_>>();
         h.plan = Some(Plan { id, by: *by, list }).filter(|p| !p.list.is_empty());
         if self.save(h).is_err() {

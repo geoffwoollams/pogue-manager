@@ -49,7 +49,7 @@ fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::s
     ui.fonts(|f| f.layout_job(job))
 }
 
-pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, chosen: bool, marked: bool) -> Clicked {
+pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, games: &str, chosen: bool, marked: bool) -> Clicked {
     let k = kind(v);
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
     let state = says(k);
@@ -77,7 +77,9 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, chosen: bool, marked: 
         let said = line(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
         p.galley(egui::pos2(x, rect.top() + 54.0), said, soft);
 
-        let update = how.text();
+        // games, unless there is something to say about updates
+        let quiet = matches!(how, How::UpToDate | How::Unknown | How::ByHand | How::New);
+        let update = if quiet && !games.is_empty() { games.to_string() } else { how.text() };
         let strip = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - STRIP), rect.max);
         if !update.is_empty() {
             let low = CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 };

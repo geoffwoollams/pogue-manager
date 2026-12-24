@@ -19,6 +19,9 @@ pub enum Dialog {
     Log { sure: bool },
     Updates,
     Reports(crate::reports::Open),
+    Games(crate::station::Sending),
+    Station(crate::station::Open),
+    Many(crate::station::Many),
     Settings { first: String, second: String, said: Option<String> },
 }
 
@@ -49,7 +52,10 @@ pub(crate) fn para(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
 }
 
 /// "12.3 MB"
-fn megabytes(b: u64) -> String {
+pub(crate) fn megabytes(b: u64) -> String {
+    if b >= 1_000_000_000 {
+        return format!("{:.1} GB", b as f64 / 1e9); // not translated: a number and its unit
+    }
     format!("{:.1} MB", (b as f64 / 1e6).max(0.1)) // not translated: a number and its unit
 }
 
@@ -80,7 +86,7 @@ impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
-            Dialog::Log { .. } | Dialog::Updates | Dialog::Reports(_) => 640.0,
+            Dialog::Log { .. } | Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             _ => 440.0,
         };
@@ -133,6 +139,9 @@ impl App {
                 }
                 Dialog::Updates => self.updates_dialog(ui),
                 Dialog::Reports(open) => self.reports_dialog(ui, open),
+                Dialog::Games(open) => self.games_dialog(ui, open),
+                Dialog::Station(open) => self.station_dialog(ui, open),
+                Dialog::Many(open) => self.many_dialog(ui, open),
                 Dialog::Log { sure } => self.log_dialog(ui, sure),
                 Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }
@@ -141,6 +150,9 @@ impl App {
         let busy = matches!(&d, Dialog::Pair { going: Some(_), .. });
         if matches!(m.inner, After::Stay) && (busy || !m.should_close()) {
             self.dialog = Some(d);
+        }
+        if let Some(next) = self.next.take() {
+            self.dialog = Some(next);
         }
     }
 
@@ -208,7 +220,7 @@ impl App {
             ui.colored_label(theme::red(ui), s.as_str());
         }
         ui.add_space(8.0);
-        let mut out = After::Stay;
+        let (mut out, mut many) = (After::Stay, false);
         ui.horizontal(|ui| {
             let ready = !busy && !address.trim().is_empty() && code.chars().filter(|c| c.is_ascii_digit()).count() == pogue_arcade_protocol::CODE_DIGITS;
             let go = theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Add")).bold(), egui::vec2(120.0, 34.0)).clicked();
@@ -222,7 +234,16 @@ impl App {
             if busy {
                 ui.spinner();
             }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.add_enabled(!busy, egui::Button::new(t!("Set up many at once…"))).clicked() {
+                    many = true;
+                }
+            });
         });
+        if many {
+            self.next = Some(Dialog::Many(Default::default()));
+            return After::Close;
+        }
         out
     }
 

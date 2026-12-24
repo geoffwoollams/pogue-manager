@@ -4,11 +4,13 @@
 pub mod i18n;
 mod dialogs;
 mod fonts;
+mod games;
 mod log;
 mod reports;
 mod shade;
 mod sidebar;
 mod sound;
+mod station;
 mod theme;
 mod tile;
 mod updates;
@@ -105,12 +107,20 @@ pub struct App {
     /// When time was last given: a double click isn't to give it twice.
     gave: Option<Instant>,
     dialog: Option<dialogs::Dialog>,
+    /// The one that comes in the place of the one that is open.
+    next: Option<dialogs::Dialog>,
     notices: Vec<Notice>,
     saving: Option<Saving>,
     /// Reports on crashed games that came from the stations.
     reports: Vec<pogue_arcade_protocol::owner::Received>,
     sending: Option<reports::Sending>,
     reports_to: reports::To,
+    games: games::Games,
+    /// New stations that wait for an answer.
+    asking: Vec<pogue_arcade_protocol::owner::Asking>,
+    /// The place chosen for a setup file.
+    placing: Option<station::Placing>,
+    saved_setup: Option<PathBuf>,
     shade: egui::TextureHandle,
     logo: egui::TextureHandle,
     /// The language chosen can't be drawn on this computer.
@@ -239,11 +249,16 @@ impl App {
             message: String::new(),
             gave: None,
             dialog: None,
+            next: None,
             notices: vec![],
             saving: None,
             reports: vec![],
             sending: None,
             reports_to,
+            games: games::Games::open(dir),
+            asking: vec![],
+            placing: None,
+            saved_setup: None,
             shade: shade::texture(ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
             no_font,
@@ -324,7 +339,17 @@ impl App {
             }
         }
         for e in self.console.events() {
-            let Event::Done { name, what, refused, .. } = e else { continue };
+            let (name, what, refused) = match e {
+                Event::Done { name, what, refused, .. } => (name, what, refused),
+                Event::Changed { key, name, what, refused } => {
+                    self.changed(ctx, &key, &name, &what, &refused);
+                    continue;
+                }
+                Event::Joined { key, name, .. } => {
+                    self.joined(ctx, &key, &name);
+                    continue;
+                }
+            };
             let text = match refused {
                 None => {
                     if matches!(what, Command::Message { .. }) {
@@ -343,6 +368,9 @@ impl App {
             self.notice(ctx, true, text);
         }
         self.go_on_updating();
+        self.go_on_with_games(ctx);
+        self.asking = self.console.asking();
+        self.save_setup(ctx);
         self.hear_sending(ctx);
         self.reports = self.console.reports();
         if let Some(r) = self.saving.as_ref().map(|s| s.try_recv()).filter(|r| *r != Err(std::sync::mpsc::TryRecvError::Empty)) {
@@ -448,6 +476,9 @@ impl App {
                     if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Updates);
                     }
+                    if ui.button(t!("Games")).on_hover_text(t!("Games on this computer, to send to the stations")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Games(station::Sending::to(self.chosen())));
+                    }
                     if ui.button(t!("Add a station")).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
                     }
@@ -493,6 +524,11 @@ impl App {
                     if theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add a station")).size(17.0), egui::vec2(200.0, 42.0)).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
                     }
+                    ui.add_space(6.0);
+                    if ui.button(t!("Set up many at once…")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Many(Default::default()));
+                    }
+                    self.asking_button(ui);
                     // from stations that were taken off the list
                     self.reports_button(ui);
                 });
@@ -517,6 +553,7 @@ impl App {
                 if !up.is_empty() && ui.button(t!("Choose those whose time is up")).clicked() {
                     self.chosen = up;
                 }
+                self.asking_button(ui);
                 self.reports_button(ui);
             });
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
@@ -531,7 +568,7 @@ impl App {
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
-                                let r = tile::show(ui, w, v, &self.updates.how(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                let r = tile::show(ui, w, v, &self.updates.how(v), &games::says(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
                                     self.choose(ui, v.key, r.toggled);
                                 }

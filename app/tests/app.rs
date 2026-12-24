@@ -389,3 +389,134 @@ fn a_crash_is_reported() {
     until(&mut h, "no button", |h| h.query_by_label_contains("crash report").is_none());
     assert!(!sent.exists());
 }
+
+/// A Pogue that takes games and settings.
+#[derive(Default)]
+struct Library(Mutex<Vec<Game>>, Mutex<Vec<(String, Value)>>, Mutex<Vec<String>>);
+impl pogue_arcade_protocol::contents::Contents for Library {
+    fn games(&self) -> Vec<Game> {
+        self.0.lock().unwrap().clone()
+    }
+    fn settings(&self) -> Vec<Setting> {
+        let is = |n: &str, v: Value| self.1.lock().unwrap().iter().rev().find(|s| s.0 == n).map_or(v, |s| s.1.clone());
+        vec![Setting { name: "live_tiles".into(), value: is("live_tiles", Value::On(true)), takes: Takes::OnOff },
+            Setting { name: "lock.title".into(), value: is("lock.title", Value::Text("".into())), takes: Takes::Text { longest: 200 } },
+            Setting { name: "something.new".into(), value: Value::On(true), takes: Takes::OnOff }]
+    }
+    fn install(&self, _: &std::path::Path, _: &dyn Fn() -> bool) -> pogue_arcade_protocol::contents::Got {
+        self.0.lock().unwrap().push(Game { id: "a".into(), title: "SuperTux".into(), kind: "linux".into(), size: 5, shown: true, ..Game::default() });
+        pogue_arcade_protocol::contents::Got::Games(vec!["a".into()])
+    }
+    fn show(&self, _: &str, shown: bool) -> Result<(), String> {
+        self.0.lock().unwrap()[0].shown = shown;
+        Ok(())
+    }
+    fn remove(&self, _: &str) -> Result<(), String> {
+        self.0.lock().unwrap().clear();
+        Ok(())
+    }
+    fn set(&self, name: &str, value: &Value) -> Result<(), String> {
+        self.1.lock().unwrap().push((name.into(), value.clone()));
+        Ok(())
+    }
+}
+struct WithCode(Arc<Library>);
+impl Station for WithCode {
+    fn begin(&self, _: &str, _: bool) {}
+    fn end(&self, _: &str) {}
+    fn lock(&self, _: State) {}
+    fn unlock(&self) {}
+    fn warn(&self, _: u64) {}
+    fn message(&self, _: &str) {}
+    fn game(&self) -> Option<String> {
+        None
+    }
+    fn code(&self, code: &str) -> Result<(), String> {
+        self.0 .2.lock().unwrap().push(code.into());
+        Ok(())
+    }
+}
+
+#[test]
+fn games_and_settings() {
+    let d = dir("games");
+    let file = d.0.join("tux.pogue");
+    std::fs::write(&file, "a bundle").unwrap();
+    let (sha, size) = sha256(&file).unwrap();
+    let changed = file.metadata().unwrap().modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+    let have = serde_json::json!({ "have": [{ "file": file, "sha256": sha, "size": size, "changed": changed, "games": [{ "title": "SuperTux", "kind": "linux" }] }] });
+    std::fs::write(d.0.join("app/games.json"), have.to_string()).unwrap();
+    let start = |name: &str| {
+        let l = Arc::new(Library::default());
+        let o = Options {
+            port: 0, announce: false,
+            contents: Some(pogue_arcade_protocol::contents::Holding { dir: d.0.join(name).join("games"), with: l.clone() }),
+            ..Options::new(d.0.join(name), name, "1")
+        };
+        (Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap(), l)
+    };
+    let ((one, lib), (two, lib2)) = (start("PC 1"), start("PC 2"));
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    pair(&mut h, &two);
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Games and settings…");
+    until(&mut h, "none yet", |h| h.query_by_label("There are no games at this station yet.").is_some());
+    click(&mut h, "Send games…");
+    click(&mut h, "SuperTux");
+    click(&mut h, "Send to 1 station");
+    until(&mut h, "installed", |_| lib.0.lock().unwrap().len() == 1);
+    until(&mut h, "told", |h| h.query_by_label("PC 1 has its games.").is_some());
+    click(&mut h, "Close");
+    assert!(lib2.0.lock().unwrap().is_empty());
+    // hidden from visitors, and removed: that is asked about
+    click(&mut h, "Games and settings…");
+    click(&mut h, "SuperTux");
+    until(&mut h, "hidden", |_| !lib.0.lock().unwrap()[0].shown);
+    click(&mut h, "Remove…");
+    click(&mut h, "Remove it");
+    until(&mut h, "removed", |_| lib.0.lock().unwrap().is_empty());
+    // settings: nothing is sent before it is saved, and what this app doesn't know isn't shown
+    click(&mut h, "Settings");
+    click(&mut h, "Live tiles");
+    write(&mut h, "Heading", "Closed");
+    assert!(lib.1.lock().unwrap().is_empty() && h.query_by_label_contains("something").is_none());
+    click(&mut h, "Save");
+    until(&mut h, "both", |_| *lib.1.lock().unwrap() == [("live_tiles".to_string(), Value::On(false)), ("lock.title".into(), Value::Text("Closed".into()))]);
+    // and the same for the others
+    std::thread::sleep(Duration::from_millis(1500));
+    click(&mut h, "Set all stations like this");
+    until(&mut h, "the other too", |_| lib2.1.lock().unwrap().iter().any(|s| *s == ("lock.title".to_string(), Value::Text("Closed".into()))));
+    click(&mut h, "The owner's code");
+    write(&mut h, "New code", "4711");
+    write(&mut h, "Again", "4712");
+    click(&mut h, "Set the code");
+    until(&mut h, "not the same", |h| h.query_by_label("The two aren't the same.").is_some());
+    assert!(lib.2.lock().unwrap().is_empty());
+}
+
+/// What a station is still to have is kept when this app is closed, and a file that was changed isn't sent.
+#[test]
+fn games_for_a_station_that_was_off() {
+    let d = dir("later");
+    let (one, _) = station(&d, "PC 1");
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    drop(h);
+    let stations: serde_json::Value = serde_json::from_slice(&std::fs::read(d.0.join("app/stations.json")).unwrap()).unwrap();
+    let key = stations[0]["key"].as_str().unwrap().to_string();
+    let file = d.0.join("tux.pogue");
+    std::fs::write(&file, "changed since").unwrap();
+    let kept = serde_json::json!({ "have": [{ "file": file, "sha256": "ab".repeat(32), "size": 5, "changed": 1, "games": [{ "title": "SuperTux", "kind": "linux" }] }],
+        "wanted": { key: { "id": "games-1", "games": ["ab".repeat(32)] } } });
+    std::fs::write(d.0.join("app/games.json"), kept.to_string()).unwrap();
+    let port = one.port();
+    drop(one);
+    let mut h = open(&d);
+    until(&mut h, "off", |h| h.query_by_label("PC 1: Not reachable").is_some());
+    let l = Arc::new(Library::default());
+    let o = Options { port, announce: false, contents: Some(pogue_arcade_protocol::contents::Holding { dir: d.0.join("g"), with: l.clone() }), ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    let _one = Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap();
+    until(&mut h, "told", |h| h.query_by_label_contains("were moved or changed").is_some());
+    assert!(l.0.lock().unwrap().is_empty());
+}

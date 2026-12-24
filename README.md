@@ -16,6 +16,9 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **A sound and a mark** when a station's time is up.
 - **A list of sessions**: station, start, minutes given and end. It is kept on the desk's computer only, and can be saved as CSV. It holds no names, prices or payments.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
+- **Games for every station**: send games from the desk, choose which ones visitors see, and remove them again.
+- **Settings for every station**: change one station's settings, and set all others the same.
+- **New stations that add themselves**: with one file and one command, a new computer joins the desk and gets its settings, updates and games from it.
 - **Crash reports**: when a game crashes or doesn't start at a station, the report comes to the desk. It goes to Pogue's developer only if you send it.
 - **A code to open the app**, if you want one.
 
@@ -38,6 +41,32 @@ A station in arcade mode doesn't look for updates itself. Pogue Manager does, wh
 - **A cable pulled out or a computer turned off** while the files are sent: the rest is sent when both are back.
 - **If a new version doesn't start**, the station goes back to the old one and the app tells you.
 - **"Update Pogue there by hand first"** means that the Pogue on this station is too old to be updated from the desk. Update it once at the station itself, in Pogue's settings.
+
+## Games and settings
+
+A game goes to the stations as a `.pogue` bundle, one file with everything the game needs. In Pogue on any computer, open the game's menu and choose **Export as a .pogue bundle…**. At the desk, open **Games**, choose **Add games…**, tick the games and send them, to all stations or to those you chose. The desk only remembers where the files are, so leave them there.
+
+- **Nobody who plays is interrupted.** A station with a visitor gets the files slowly, and installs the games after the session has ended.
+- **A station that is off** gets its games when it is back and this app is open.
+- **What visitors see**: click a station and open **Games and settings…**. Visitors see the games that are ticked. Games that came from a desk can be removed there too.
+- **Settings**: the same window has the station's name, its language and look, what games made for the Xbox network may do, and the texts on the locked screen. **Set all stations like this** gives the others the same, except for the name and the gamertag.
+- **The owner's code**, which opens the owner's menu at a station, can be set there for one station or for all that are connected.
+
+## Many new stations at once
+
+Choose **Add a station**, then **Set up many at once…**.
+
+1. Choose the games that new stations get. For the settings, set up one station the way you like it, open its settings here and choose **Use for new stations**.
+2. Choose how long the setup file is good for and for how many stations, and save it.
+3. Put Pogue and the file on each new computer, and run this once in the account that visitors use. The app shows the command with your desk's own letters and digits after `--desk`:
+
+```bash
+pogue --arcade-setup pogue-setup.json --desk XXXX-XXXX-XXXX-XXXX --name "PC 1"
+```
+
+It works in a script, too: it asks nothing, and ends with 0 when it is done, 2 when the file or the desk's letters and digits aren't right, 3 when the station belongs to another desk or already has a code, and 4 when it couldn't save. From the next login on, Pogue opens in arcade mode, locked. The station appears at the desk by itself when both are on the same network, and gets everything from there.
+
+Whoever has the setup file can add a computer to your desk and gets its games, so keep it where visitors can't read it, and delete it from the new computers when they are done. **End it** in the same window makes the file useless. With **Ask me before each station is added**, nothing is added without your click.
 
 ## Crash reports
 
@@ -132,7 +161,7 @@ done
 - **No other computer on the network can give a station time, or update it.** Only the desks you added it to can: the code for that works once and for five minutes, and everything a desk and a station say to each other is encrypted. A station's name and address are announced openly on the network.
 - **Forgotten the code to open the app?** Start it once with `--reset-code` in a terminal: `./pogue-manager-x86_64 --reset-code`. Anyone who can use the desk's account on that computer can do the same, so keep that account to yourself.
 - **A disk can be copied to several stations.** A copy notices the other computer by its network card, makes itself a new key and has to be added like any other station. So does a station whose network card was replaced.
-- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private. The files for the stations are in the folder `updates`, and are deleted when something newer is out.
+- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private. The updates for the stations are in the folder `updates`, and are deleted when something newer is out. Games stay where you keep them.
 - **Chinese, Japanese and Korean** need a font for them on the computer, such as Noto Sans CJK.
 
 ## Licence
