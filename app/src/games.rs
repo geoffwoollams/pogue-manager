@@ -3,7 +3,7 @@
 use crate::{hex, App};
 use eframe::egui;
 use pogue_arcade_protocol::keys::Public;
-use pogue_arcade_protocol::message::{Bundle, Change, Not, Refused, Step, Value, Why};
+use pogue_arcade_protocol::message::{Bundle, Change, Not, Refused, State, Step, Value, Why};
 use pogue_arcade_protocol::owner::{Link, Load, View};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
@@ -16,6 +16,10 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 const LONGEST: u64 = 8 << 20;
 /// What a station didn't answer isn't asked again before this.
 const AGAIN: Duration = Duration::from_secs(20);
+/// Games that wait this long at a free station wait for something else than a visitor.
+const HELD: Duration = Duration::from_secs(15);
+/// Games that aren't there so long after the list was done don't come.
+const SHOWN: Duration = Duration::from_secs(300);
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Game {
@@ -53,10 +57,12 @@ pub struct Wanted {
     pub settings: BTreeMap<String, Value>,
     /// What is new, too.
     pub updates: bool,
+    /// Games by their titles that visitors are to see once they are installed.
+    pub show: Vec<String>,
 }
 impl Wanted {
     fn is_empty(&self) -> bool {
-        self.games.is_empty() && self.settings.is_empty() && !self.updates
+        self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty()
     }
 }
 
@@ -68,6 +74,8 @@ pub struct New {
     pub settings: BTreeMap<String, Value>,
     /// The station the settings were taken from.
     pub from: String,
+    /// Visitors see the games as soon as they are installed.
+    pub show: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -90,6 +98,10 @@ pub struct Games {
     sent: HashMap<Public, (String, Instant)>,
     /// Lists that a station didn't take, or not all of: which, and why.
     pub failed: HashMap<Public, String>,
+    /// Free stations where games wait, and since when.
+    held: HashMap<Public, Instant>,
+    /// Since when games are looked for that visitors are to see.
+    looked: HashMap<Public, Instant>,
 }
 
 fn stamp(p: &Path) -> std::io::Result<(u64, u64)> {
@@ -159,7 +171,7 @@ impl Games {
             }),
             Err(_) => Kept::default(),
         };
-        Games { file, kept, adding: vec![], asked: HashMap::new(), sent: HashMap::new(), failed: HashMap::new() }
+        Games { file, kept, adding: vec![], asked: HashMap::new(), sent: HashMap::new(), failed: HashMap::new(), held: HashMap::new(), looked: HashMap::new() }
     }
 
     fn save(&self) {
@@ -231,13 +243,33 @@ impl Games {
         self.save();
     }
 
+    /// Visitors there are to see the games in these bundles once they are installed.
+    pub fn show(&mut self, key: &Public, bundles: &[String]) {
+        let titles: Vec<String> = bundles.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).map(|g| g.title.clone()).collect();
+        if !titles.is_empty() {
+            self.kept.wanted.entry(hex(key)).or_default().show.extend(titles);
+            self.looked.remove(key);
+            self.save();
+        }
+    }
+    /// Whether one of them is a game that a station hides at first.
+    pub fn some_hidden(&self, bundles: &std::collections::HashSet<String>) -> bool {
+        bundles.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).any(|g| matches!(g.kind.as_str(), "windows" | "win3x"))
+    }
+
     /// Nothing more is sent there.
     pub fn forget_games(&mut self, key: &Public) {
         if let Some(w) = self.kept.wanted.get_mut(&hex(key)) {
             w.games.clear();
         }
+        self.looked.remove(key);
         self.failed.remove(key);
         self.save();
+    }
+
+    /// How it is with games at a station, for its tile; "" when there is nothing to say.
+    pub fn says(&self, v: &View) -> String {
+        if self.held.get(&v.key).is_some_and(|t| t.elapsed() > HELD) { t!("Games wait for what they run on").into() } else { says(v) }
     }
 
     /// Only for stations that are still on the list.
@@ -250,8 +282,8 @@ impl Games {
     }
 }
 
-/// How it is with games at a station, for its tile; "" when there is nothing to say.
-pub fn says(v: &View) -> String {
+/// How it is with games at a station; "" when there is nothing to say.
+fn says(v: &View) -> String {
     let Some(c) = v.status.as_ref().filter(|_| v.link == Link::Connected).and_then(|s| s.contents.as_ref()) else { return String::new() };
     let percent = (c.have.min(c.size) * 100).checked_div(c.size).unwrap_or(0);
     match c.step {
@@ -291,8 +323,13 @@ impl App {
         }
         self.games.tidy(&self.stations);
         for v in self.stations.clone() {
+            let free = v.link == Link::Connected && v.status.as_ref().is_some_and(|s| s.state == State::Free && s.contents.as_ref().is_some_and(|c| c.step == Step::Waiting));
+            if free { self.games.held.entry(v.key).or_insert_with(Instant::now); } else { self.games.held.remove(&v.key); }
             let Some(w) = self.games.wanted(&v.key).cloned().filter(|_| v.link == Link::Connected && v.takes_games()) else { continue };
             self.finish_games(ctx, &v, &w);
+            if w.games.is_empty() && !w.show.is_empty() {
+                self.show_games(&v, &w.show);
+            }
             if self.games.asked.get(&v.key).is_some_and(|t| t.elapsed() < AGAIN) {
                 continue;
             }
@@ -313,6 +350,25 @@ impl App {
                 }
                 self.games.save();
             }
+        }
+    }
+
+    /// Lets visitors see the games that were sent for that, once they are there.
+    fn show_games(&mut self, v: &View, titles: &[String]) {
+        let Some(games) = &v.games else { return };
+        let since = *self.games.looked.entry(v.key).or_insert_with(Instant::now);
+        let there: Vec<_> = games.iter().filter(|g| g.sent && titles.contains(&g.title)).collect();
+        let hidden: Vec<String> = there.iter().filter(|g| !g.shown).map(|g| g.id.clone()).collect();
+        let all = titles.iter().all(|t| there.iter().any(|g| g.title == *t));
+        if hidden.is_empty() && all || since.elapsed() > SHOWN {
+            if let Some(w) = self.games.kept.wanted.get_mut(&hex(&v.key)) {
+                w.show.clear();
+            }
+            self.games.looked.remove(&v.key);
+            self.games.save();
+        } else if !hidden.is_empty() && self.games.asked.get(&v.key).is_none_or(|t| t.elapsed() > AGAIN) {
+            self.console.change(&v.key, Change::Show { games: hidden, shown: true });
+            self.games.asked.insert(v.key, Instant::now());
         }
     }
 
@@ -396,6 +452,9 @@ impl App {
     pub(crate) fn joined(&mut self, ctx: &egui::Context, key: &Public, name: &str) {
         let new = self.games.new_ones().clone();
         self.games.want(key, &new.games, new.settings, true);
+        if new.show {
+            self.games.show(key, &new.games);
+        }
         self.notice(ctx, false, t!("{name} was added.", name));
     }
 }

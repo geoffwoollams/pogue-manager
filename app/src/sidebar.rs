@@ -58,6 +58,9 @@ impl App {
                         ui.end_row();
                     };
                     if let Some(x) = &s.session {
+                        if let Some(p) = &s.player {
+                            fact(t!("Player"), if p.asks { t!("{name}, asked for a name now", name = p.name) } else { p.name.clone() });
+                        }
                         fact(t!("Time left"), clock(v.left_secs));
                         fact(t!("Time given"), clock(x.given_secs));
                         fact(t!("Began"), log::time(log::now() - x.age_secs as i64 - v.silent.map(|d| d.as_secs() as i64).unwrap_or(0)));
@@ -69,7 +72,7 @@ impl App {
                     if !how.is_empty() {
                         fact(t!("Updates"), how);
                     }
-                    let games = crate::games::says(v);
+                    let games = self.games.says(v);
                     if !games.is_empty() {
                         fact(t!("Games"), games);
                     }
@@ -105,6 +108,13 @@ impl App {
         let wide = egui::vec2(ui.available_width(), 42.0);
         ui.add_space(6.0);
 
+        // a name typed for one station isn't meant for another
+        if self.named != self.chosen {
+            (self.named, self.player) = (self.chosen.clone(), Default::default());
+        }
+        if let ([v], false) = (&there[..], with_session || views.len() > 1) {
+            self.name_field(ui, v);
+        }
         let on = !there.is_empty();
         let pause = self.gave.map(|t| std::time::Duration::from_secs(1).saturating_sub(t.elapsed())).filter(|d| !d.is_zero());
         if let Some(d) = pause {
@@ -113,7 +123,11 @@ impl App {
         let may_give = on && pause.is_none() && !there.iter().any(|v| v.waiting);
         let label = if with_session { tn!(n, "Add {n} minute", "Add {n} minutes") } else { tn!(n, "Start with {n} minute", "Start with {n} minutes") };
         if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
-            self.give(&ctx, &there, &Command::AddTime { secs });
+            if with_session {
+                self.give(&ctx, &there, &Command::AddTime { secs });
+            } else {
+                self.begin(&ctx, &there, secs, false);
+            }
         }
         explain(ui, if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });
 
@@ -139,6 +153,12 @@ impl App {
                 let v = there.iter().filter(|v| !session(v).is_empty()).cloned().collect();
                 self.dialog = Some(Dialog::End { views: v });
             }
+            if let ([v], true) = (&views[..], with_session) {
+                if crate::has_names(v) && ui.button(t!("Rename the player…")).clicked() {
+                    let p = v.status.as_ref().and_then(|s| s.player.clone()).unwrap_or_default();
+                    self.dialog = Some(Dialog::Rename { view: Box::new(v.clone()), name: p.name.chars().take(15).collect(), fixed: p.fixed });
+                }
+            }
             if with_session && ui.button(tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")).clicked() {
                 let v: Vec<_> = there.iter().filter(|v| !session(v).is_empty()).cloned().collect();
                 self.give(&ctx, &v, &Command::SetTime { secs });
@@ -158,6 +178,9 @@ impl App {
             if let [v] = &views[..] {
                 if ui.button(t!("Games and settings…")).clicked() {
                     self.dialog = Some(Dialog::Station(crate::station::Open::of(v)));
+                }
+                if ui.button(t!("Log…")).clicked() {
+                    self.dialog = Some(Dialog::Happened(Box::new(crate::happened::Open::at(v))));
                 }
             }
             if ui.button(t!("Send games…")).clicked() {

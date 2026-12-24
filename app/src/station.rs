@@ -17,6 +17,8 @@ pub struct Sending {
     /// Empty: to all.
     to: Vec<Public>,
     ticked: HashSet<String>,
+    /// Visitors see them as soon as they are installed.
+    show: bool,
     picking: Option<Receiver<Option<Vec<PathBuf>>>>,
 }
 impl Sending {
@@ -92,6 +94,8 @@ pub fn setting(name: &str) -> Option<&'static str> {
         "allow.friends" => t!("Add friends"),
         "allow.profiles" => t!("See other players' profiles"),
         "allow.sharing" => t!("Share and broadcast"),
+        "ask_name" => t!("Ask each visitor for a name"),
+        "play_together" => t!("Visitors can see, invite and join each other"),
         "lock.title" => t!("Heading"),
         "lock.free" => t!("When nobody plays"),
         "lock.time_up" => t!("When the time is over"),
@@ -102,12 +106,25 @@ pub fn setting(name: &str) -> Option<&'static str> {
 }
 
 /// The settings that belong together, with their heading.
-fn groups() -> [(&'static str, &'static [&'static str]); 3] {
+fn groups() -> [(&'static str, &'static [&'static str]); 4] {
     [
         ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag"]),
+        (t!("Players"), &["ask_name", "play_together"]),
         (t!("What games made for the Xbox network may do"), &["allow.multiplayer", "allow.parties", "allow.chat", "allow.video", "allow.ugc", "allow.purchases", "allow.friends", "allow.profiles", "allow.sharing"]),
         (t!("Texts on the locked screen"), &["lock.title", "lock.free", "lock.time_up", "lock.locked", "lock.restarted"]),
     ]
+}
+
+/// What Pogue shows itself when a text is left empty.
+fn own_text(name: &str) -> &'static str {
+    match name {
+        "lock.title" => t!("This computer is locked"),
+        "lock.free" => t!("Ask at the desk to play."),
+        "lock.time_up" => t!("Your time is over. You can get more at the desk."),
+        "lock.locked" => t!("It was locked from the desk."),
+        "lock.restarted" => t!("This computer was started again. Ask at the desk to go on."),
+        _ => "",
+    }
 }
 
 /// One of the values a setting can have, as people read it.
@@ -184,6 +201,9 @@ impl App {
         });
         let views: Vec<View> = self.stations.iter().filter(|v| open.to.is_empty() || open.to.contains(&v.key)).cloned().collect();
         let mut out = After::Stay;
+        if self.games.some_hidden(&open.ticked) {
+            self.show_them(ui, &mut open.show);
+        }
         if !views.is_empty() {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("Stations")).bold());
@@ -209,6 +229,9 @@ impl App {
                 let games: Vec<String> = self.games.have().iter().map(|h| h.sha256.clone()).filter(|s| open.ticked.contains(s)).collect();
                 for k in &to {
                     self.games.want(k, &games, BTreeMap::new(), false);
+                    if open.show {
+                        self.games.show(k, &games);
+                    }
                 }
                 open.ticked.clear();
             }
@@ -226,6 +249,13 @@ impl App {
             });
         });
         out
+    }
+
+    /// Whether visitors see games that a station hides at first.
+    fn show_them(&self, ui: &mut Ui, show: &mut bool) {
+        ui.add_space(4.0);
+        theme::check(ui, show, t!("Show the Windows games to visitors as soon as they are installed"));
+        small(ui, t!("Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."));
     }
 
     /// The bundles on this computer, to be ticked.
@@ -266,7 +296,7 @@ impl App {
     /// How it is with games there, in a few words.
     fn games_at(&self, v: &View) -> String {
         let wants = self.games.wanted(&v.key).is_some_and(|w| !w.games.is_empty());
-        let says = crate::games::says(v);
+        let says = self.games.says(v);
         if v.link != Link::Connected {
             let k = crate::tile::says(crate::kind(v));
             if wants { t!("{state}: the games are sent when it is back", state = k) } else { k.into() }
@@ -320,7 +350,7 @@ impl App {
     fn station_games(&mut self, ui: &mut Ui, v: &View, open: &mut Open) {
         let ctx = ui.ctx().clone();
         para(ui, t!("Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."));
-        let at = crate::games::says(v);
+        let at = self.games.says(v);
         if !at.is_empty() {
             ui.label(RichText::new(at).bold());
         }
@@ -443,7 +473,7 @@ impl App {
                 open.said = Some(t!("All stations get these settings.").into());
             }
             if ui.button(t!("Use for new stations")).on_hover_text(t!("Stations that are added with a setup file get these settings.")).clicked() {
-                let new = New { settings: everything(), from: v.name.clone(), games: self.games.new_ones().games.clone() };
+                let new = New { settings: everything(), from: v.name.clone(), ..self.games.new_ones().clone() };
                 self.games.set_new(new);
                 open.said = Some(t!("New stations get these settings.").into());
             }
@@ -471,7 +501,7 @@ impl App {
                 ui.horizontal(|ui| {
                     let l = before(ui, label);
                     let width = if *longest > 60 { 360.0 } else { 200.0 };
-                    ui.add(egui::TextEdit::singleline(t).desired_width(width).char_limit(*longest as usize)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(t).desired_width(width).char_limit(*longest as usize).hint_text(own_text(&s.name))).labelled_by(l.id);
                 });
             }
             (Takes::Number { from, to }, Value::Number(n)) => {
@@ -584,6 +614,13 @@ impl App {
             let games = self.games.have().iter().map(|h| h.sha256.clone()).filter(|s| ticked.contains(s)).collect();
             let new = New { games, ..self.games.new_ones().clone() };
             self.games.set_new(new);
+        }
+        if self.games.some_hidden(&ticked) {
+            let mut show = new.show;
+            self.show_them(ui, &mut show);
+            if show != new.show {
+                self.games.set_new(New { show, ..self.games.new_ones().clone() });
+            }
         }
         if ui.button(t!("Add games…")).clicked() {
             self.next = Some(Dialog::Games(Sending::default()));

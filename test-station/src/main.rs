@@ -105,6 +105,7 @@ impl Contents for Library {
             on("ask_name"), on("play_together"), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
         all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
+        all.extend(["title", "free", "time_up", "locked", "restarted"].map(|a| (format!("lock.{a}"), Value::Text(String::new()), Takes::Text { longest: 200 })));
         all.into_iter().map(|(name, value, takes)| Setting { value: is.get(&name).cloned().unwrap_or(value), name, takes }).collect()
     }
     fn install(&self, bundle: &Path, stop: &dyn Fn() -> bool) -> Got {
@@ -124,7 +125,7 @@ impl Contents for Library {
         }
         let mut all = self.games();
         all.retain(|g| g.id != sha);
-        all.push(Game { id: sha.clone(), title: format!("Game {sha}"), kind: "windows".into(), size, shown: true, ..Game::default() });
+        all.push(Game { id: sha.clone(), title: format!("Game {sha}"), kind: "windows".into(), size, shown: false, ..Game::default() });
         self.write("games.json", &all).map_or_else(Got::Failed, |_| Got::Games(vec![sha]))
     }
     fn show(&self, id: &str, shown: bool) -> Result<(), String> {

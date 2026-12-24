@@ -10,11 +10,22 @@ msgstr "Un código para abrir esta app"
 msgid "A file arrived damaged. Try again."
 msgstr "Un archivo llegó dañado. Inténtalo de nuevo."
 
+msgid "A message was sent to {station}"
+msgstr "Se envió un mensaje a {station}"
+
 msgid "A new setup file"
 msgstr "Un nuevo archivo de configuración"
 
+msgid "A session of {n} minute began at {station}"
+msgid_plural "A session of {n} minutes began at {station}"
+msgstr[0] "Empezó una sesión de {n} minuto en {station}"
+msgstr[1] "Empezó una sesión de {n} minutos en {station}"
+
 msgid "A sound when a station's time is up"
 msgstr "Un sonido cuando se acaba el tiempo de un puesto"
+
+msgid "A wrong code was typed at {station}"
+msgstr "Se escribió un código incorrecto en {station}"
 
 msgid "Add"
 msgstr "Añadir"
@@ -42,8 +53,17 @@ msgstr "Tras un reinicio"
 msgid "Again"
 msgstr "Otra vez"
 
+msgid "All games"
+msgstr "Todos los juegos"
+
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Toda esta configuración menos el nombre y el gamertag. Un puesto apagado la recibe cuando vuelve."
+
+msgid "All players"
+msgstr "Todos los jugadores"
+
+msgid "All stations"
+msgstr "Todos los puestos"
 
 msgid "All stations get these settings."
 msgstr "Todos los puestos reciben esta configuración."
@@ -56,6 +76,12 @@ msgstr "Cualquier número de minutos: haz clic para escribirlo"
 
 msgid "Appearance"
 msgstr "Apariencia"
+
+msgid "Ask at the desk to play."
+msgstr "Para jugar, pide tiempo en el mostrador."
+
+msgid "Ask each visitor for a name"
+msgstr "Preguntar el nombre a cada visitante"
 
 msgid "Ask me before each station is added"
 msgstr "Preguntarme antes de añadir cada puesto"
@@ -159,6 +185,9 @@ msgstr "Destruir y terminar"
 msgid "Don't add it"
 msgstr "No añadirlo"
 
+msgid "Done from the desk"
+msgstr "Hecho desde el mostrador"
+
 msgid "Download"
 msgstr "Descargar"
 
@@ -173,6 +202,12 @@ msgstr "¿Vaciar la lista?"
 
 msgid "Empty the list…"
 msgstr "Vaciar la lista…"
+
+msgid "Empty the log…"
+msgstr "Vaciar el registro…"
+
+msgid "Empty the whole log?"
+msgstr "¿Vaciar todo el registro?"
 
 msgid "End"
 msgstr "Fin"
@@ -189,6 +224,12 @@ msgstr "¿Terminar la sesión?"
 msgid "Ended"
 msgstr "Terminado"
 
+msgid "Everything"
+msgstr "Todo"
+
+msgid "Everything that happened at the stations"
+msgstr "Todo lo que ha pasado en los puestos"
+
 msgid "Follow the desktop"
 msgstr "Seguir al escritorio"
 
@@ -203,6 +244,9 @@ msgstr "Libre"
 
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Software libre bajo la GNU GPL, versión 3 o posterior, sin ninguna garantía."
+
+msgid "From"
+msgstr "Desde"
 
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "De juegos que se bloquearon o no se iniciaron en un puesto. Ninguno llega al desarrollador de Pogue si tú no lo envías."
@@ -231,11 +275,17 @@ msgstr "Llegan juegos: {percent} %"
 msgid "Games on this computer, to send to the stations"
 msgstr "Juegos de este ordenador, para enviarlos a los puestos"
 
+msgid "Games played"
+msgstr "Juegos jugados"
+
 msgid "Games that are installed already stay."
 msgstr "Los juegos ya instalados se quedan."
 
 msgid "Games that crashed or didn't start at a station"
 msgstr "Juegos que se bloquearon o no se iniciaron en un puesto"
+
+msgid "Games wait for what they run on"
+msgstr "Los juegos esperan lo que necesitan para funcionar"
 
 msgid "Games wait until it is free"
 msgstr "Los juegos esperan a que esté libre"
@@ -291,6 +341,9 @@ msgstr "Se quita en cuanto nadie juegue allí."
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "Abre el menú del encargado en un puesto. Envíalo solo a ordenadores que hayas comprobado que son tuyos: cualquiera con el archivo de configuración podría haber añadido otro."
 
+msgid "It was locked from the desk."
+msgstr "Se bloqueó desde el mostrador."
+
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Su Pogue es demasiado antiguo para esto. Actualízalo primero."
 
@@ -327,6 +380,12 @@ msgstr "Bloqueado"
 msgid "Locked: the computer was restarted"
 msgstr "Bloqueado: el equipo se reinició"
 
+msgid "Log"
+msgstr "Registro"
+
+msgid "Log…"
+msgstr "Registro…"
+
 msgid "Look now"
 msgstr "Buscar ahora"
 
@@ -347,6 +406,9 @@ msgstr "Minutos dados"
 
 msgid "Name"
 msgstr "Nombre"
+
+msgid "Name (optional)"
+msgstr "Nombre (opcional)"
 
 msgid "New"
 msgstr "Novedades"
@@ -392,8 +454,14 @@ msgstr "Sin conexión, así que allí no se hizo nada: {names}"
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "Nada responde en esta dirección. ¿Está encendido el puesto, con el modo arcade activado?"
 
+msgid "Nothing has happened yet"
+msgstr "Todavía no ha pasado nada"
+
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Ya no se añade nada con él. Los puestos ya añadidos se quedan."
+
+msgid "Nothing like that is in the log"
+msgstr "No hay nada así en el registro"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "En cada ordenador nuevo, pon Pogue y este archivo y ejecuta esto una vez, en la cuenta que usan los visitantes. El nombre lo eliges tú; sin él se usa el del ordenador."
@@ -407,11 +475,35 @@ msgstr "Abrir"
 msgid "Open without a code"
 msgstr "Abrir sin código"
 
+msgid "Opens the log"
+msgstr "Abre el registro"
+
+msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
+msgstr "Los demás ven este nombre cuando juegan juntos, y aparece en el registro. Los juegos abiertos lo toman cuando se inician de nuevo."
+
+msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
+msgstr "Si no, el puesto los oculta hasta que usted los marque en su lista de juegos: algunos juegos de Windows guardan para el visitante siguiente lo que guardó el anterior."
+
 msgid "Play multiplayer games"
 msgstr "Jugar juegos multijugador"
 
+msgid "Player"
+msgstr "Jugador"
+
+msgid "Players"
+msgstr "Jugadores"
+
 msgid "Playing"
 msgstr "Jugando"
+
+msgid "Playing together"
+msgstr "Jugar juntos"
+
+msgid "Pogue started at {station}"
+msgstr "Pogue se inició en {station}"
+
+msgid "Pogue was closed at {station}"
+msgstr "Pogue se cerró en {station}"
 
 msgid "Pogue's own settings instead"
 msgstr "Volver a la configuración de Pogue"
@@ -436,6 +528,15 @@ msgstr "¿Quitar {title} de este puesto?"
 msgid "Remove…"
 msgstr "Quitar…"
 
+msgid "Rename"
+msgstr "Cambiar"
+
+msgid "Rename the player"
+msgstr "Cambiar el nombre del jugador"
+
+msgid "Rename the player…"
+msgstr "Cambiar el nombre del jugador…"
+
 msgid "Save"
 msgstr "Guardar"
 
@@ -450,6 +551,12 @@ msgstr "Guardar el archivo de configuración…"
 
 msgid "Saved as {file}"
 msgstr "Guardado como {file}"
+
+msgid "Saves what is shown here."
+msgstr "Guarda lo que se muestra aquí."
+
+msgid "Search"
+msgstr "Buscar"
 
 msgid "See content other players made"
 msgstr "Ver contenido creado por otros jugadores"
@@ -477,6 +584,9 @@ msgstr "Enviando…"
 msgid "Sessions"
 msgstr "Sesiones"
 
+msgid "Sessions and time"
+msgstr "Sesiones y tiempo"
+
 msgid "Set all stations like this"
 msgstr "Configurar así todos los puestos"
 
@@ -502,6 +612,9 @@ msgstr "Configurar muchos a la vez…"
 msgid "Settings"
 msgstr "Configuración"
 
+msgid "Settings of {station} were changed: {names}"
+msgstr "Se cambiaron ajustes de {station}: {names}"
+
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Configuración: la de Pogue. Para elegir otra, configura un puesto, abre aquí su configuración y haz clic en «Usar para los puestos nuevos»."
 
@@ -514,8 +627,20 @@ msgstr "Archivos de configuración"
 msgid "Share and broadcast"
 msgstr "Compartir y retransmitir"
 
+msgid "Show all"
+msgstr "Mostrar todo"
+
+msgid "Show the Windows games to visitors as soon as they are installed"
+msgstr "Mostrar los juegos de Windows a los visitantes en cuanto estén instalados"
+
+msgid "Show the latest under the stations"
+msgstr "Mostrar lo último debajo de los puestos"
+
 msgid "Shown on the station's screen"
 msgstr "Se muestra en la pantalla del puesto"
+
+msgid "Something happened at {station} that this app doesn't know yet: {name}"
+msgstr "En {station} pasó algo que esta aplicación aún no conoce: {name}"
 
 msgid "Start"
 msgstr "Inicio"
@@ -570,8 +695,17 @@ msgstr "Ese no es el código."
 msgid "The code is set."
 msgstr "El código está establecido."
 
+msgid "The computers"
+msgstr "Los ordenadores"
+
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Los archivos de estos juegos se han movido o cambiado. Añádelos de nuevo: {names}"
+
+msgid "The games at {station} go on"
+msgstr "Los juegos de {station} continúan"
+
+msgid "The games at {station} were paused"
+msgstr "Los juegos de {station} se pausaron"
 
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
@@ -598,6 +732,15 @@ msgstr[1] "El siguiente visitante empieza de cero con {n} minutos."
 msgid "The owner's code"
 msgstr "Código del encargado"
 
+msgid "The owner's code of {station} was changed"
+msgstr "Se cambió el código del encargado de {station}"
+
+msgid "The owner's menu was closed at {station}"
+msgstr "Se cerró el menú del encargado en {station}"
+
+msgid "The owner's menu was opened at {station}"
+msgstr "Se abrió el menú del encargado en {station}"
+
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "No se pudo enviar el informe sobre {title}: {error}"
 
@@ -606,6 +749,9 @@ msgstr "El informe sobre {title} se envió y se eliminó de aquí."
 
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Sigue el mismo visitante: se conservan el juego y todo lo guardado."
+
+msgid "The session at {station} ended"
+msgstr "Terminó la sesión en {station}"
 
 msgid "The settings couldn't be saved: {error}"
 msgstr "No se pudo guardar la configuración: {error}"
@@ -631,6 +777,14 @@ msgstr "Los puestos tienen todas las novedades."
 msgid "The system's"
 msgstr "El del sistema"
 
+msgid "The time at {station} is up"
+msgstr "Se acabó el tiempo en {station}"
+
+msgid "The time left at {station} was set to {n} minute"
+msgid_plural "The time left at {station} was set to {n} minutes"
+msgstr[0] "El tiempo restante en {station} se fijó en {n} minuto"
+msgstr[1] "El tiempo restante en {station} se fijó en {n} minutos"
+
 msgid "The time stops, and is kept until you unlock it."
 msgstr "El tiempo se detiene y se conserva hasta que lo desbloquees."
 
@@ -639,6 +793,12 @@ msgstr "Los dos no son iguales."
 
 msgid "The update failed"
 msgstr "La actualización falló"
+
+msgid "The visitor can't change it"
+msgstr "El visitante no puede cambiarlo"
+
+msgid "The visitor can't change it again"
+msgstr "El visitante no puede volver a cambiarlo"
 
 msgid "There are no games at this station yet."
 msgstr "Todavía no hay juegos en este puesto."
@@ -658,6 +818,12 @@ msgstr "Este equipo responde, pero ya no conoce esta app: se volvió a configura
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "Este equipo no tiene una fuente para este idioma: {language}. Instala Noto Sans CJK y elígelo de nuevo."
 
+msgid "This computer is locked"
+msgstr "Este equipo está bloqueado"
+
+msgid "This computer was started again. Ask at the desk to go on."
+msgstr "Este equipo se reinició. Para continuar, pregunta en el mostrador."
+
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Esto es lo que se envía, junto con el registro completo de la ejecución del juego:"
 
@@ -666,6 +832,9 @@ msgstr "Este puesto no tiene ninguno, así que su menú del encargado permanece 
 
 msgid "This station has one."
 msgstr "Este puesto tiene uno."
+
+msgid "Time"
+msgstr "Hora"
 
 msgid "Time given"
 msgstr "Tiempo dado"
@@ -679,8 +848,14 @@ msgstr "Se acabó el tiempo"
 msgid "Time left"
 msgstr "Tiempo restante"
 
+msgid "To"
+msgstr "Hasta"
+
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Para volver a darle tiempo desde aquí tendrás que añadirlo con un código nuevo. Una sesión en curso sigue allí hasta que se acabe su tiempo."
+
+msgid "Today"
+msgstr "Hoy"
 
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
@@ -735,6 +910,9 @@ msgstr "Usar para los puestos nuevos"
 msgid "Video chat"
 msgstr "Videochat"
 
+msgid "Visitors can see, invite and join each other"
+msgstr "Los visitantes pueden verse, invitarse y unirse"
+
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Los visitantes ven los juegos marcados. Los que se enviaron desde un mostrador se pueden quitar desde aquí; los demás, en el propio puesto."
 
@@ -762,9 +940,6 @@ msgstr "Lo que reciben los puestos nuevos"
 msgid "When"
 msgstr "Cuándo"
 
-msgid "When each session began and ended, and the time given"
-msgstr "Cuándo empezó y terminó cada sesión, y el tiempo dado"
-
 msgid "When it was locked from the desk"
 msgstr "Cuando se bloqueó desde el mostrador"
 
@@ -783,8 +958,14 @@ msgstr "Juegos de Windows"
 msgid "Without one, anyone at this computer can give time."
 msgstr "Sin código, cualquiera en este equipo puede dar tiempo."
 
+msgid "Your time is over. You can get more at the desk."
+msgstr "Se acabó tu tiempo. Puedes pedir más en el mostrador."
+
 msgid "another desk is sending games there"
 msgstr "otro mostrador está enviando juegos allí"
+
+msgid "asked at the station"
+msgstr "se pregunta en el puesto"
 
 msgid "goes on"
 msgstr "en curso"
@@ -819,6 +1000,24 @@ msgstr "hasta {time}"
 msgid "{file} wasn't added: {error}"
 msgstr "No se añadió {file}: {error}"
 
+msgid "{from} took the name {to}"
+msgstr "{from} tomó el nombre {to}"
+
+msgid "{from} was given the name {to} from the desk"
+msgstr "{from} recibió el nombre {to} desde el mostrador"
+
+msgid "{game} crashed for {player}"
+msgstr "{game} falló con {player}"
+
+msgid "{game} didn't start for {player}"
+msgstr "{game} no se inició con {player}"
+
+msgid "{game} was installed at {station}"
+msgstr "{game} se instaló en {station}"
+
+msgid "{game} was removed from {station}"
+msgstr "{game} se quitó de {station}"
+
 msgid "{name} couldn't change some of its games."
 msgstr "{name} no pudo cambiar algunos de sus juegos."
 
@@ -845,6 +1044,9 @@ msgstr "{name} muestra el mensaje."
 
 msgid "{name} was added."
 msgstr "Se añadió {name}."
+
+msgid "{name}, asked for a name now"
+msgstr "{name}, se le está preguntando el nombre"
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: no se hizo nada, porque un puesto puede tener una semana como máximo."
@@ -904,11 +1106,93 @@ msgid_plural "{n} stations"
 msgstr[0] "{n} puesto"
 msgstr[1] "{n} puestos"
 
+msgid "{n} thing that happened at {station} is missing here"
+msgid_plural "{n} things that happened at {station} are missing here"
+msgstr[0] "Aquí falta {n} suceso de {station}"
+msgstr[1] "Aquí faltan {n} sucesos de {station}"
+
+msgid "{player} accepted the invitation from {others} to play {game}"
+msgstr "{player} aceptó la invitación de {others} para jugar a {game}"
+
+msgid "{player} closed the lobby for {game}"
+msgstr "{player} cerró la sala de {game}"
+
+msgid "{player} couldn't send {game} to {others}"
+msgstr "{player} no pudo enviar {game} a {others}"
+
+msgid "{player} declined the invitation from {others} to play {game}"
+msgstr "{player} rechazó la invitación de {others} para jugar a {game}"
+
+msgid "{player} didn't answer the invitation from {others} to play {game}"
+msgstr "{player} no respondió a la invitación de {others} para jugar a {game}"
+
+msgid "{player} invited {others} to play {game}"
+msgstr "{player} invitó a {others} a jugar a {game}"
+
+msgid "{player} is sending {game} to {others}"
+msgstr "{player} está enviando {game} a {others}"
+
+msgid "{player} joined {others} to play {game}"
+msgstr "{player} se unió a {others} para jugar a {game}"
+
+msgid "{player} left the lobby of {others} for {game}"
+msgstr "{player} dejó la sala de {others} para {game}"
+
+msgid "{player} opened a lobby for {game}"
+msgstr "{player} abrió una sala de {game}"
+
+msgid "{player} removed {others} from the lobby for {game}"
+msgstr "{player} echó a {others} de la sala de {game}"
+
+msgid "{player} sent {game} to {others}"
+msgstr "{player} envió {game} a {others}"
+
+msgid "{player} started {game}"
+msgstr "{player} inició {game}"
+
+msgid "{player} started {game} with {others}"
+msgstr "{player} inició {game} con {others}"
+
+msgid "{player} stopped playing {game} after {time}"
+msgstr "{player} dejó de jugar a {game} después de {time}"
+
+msgid "{player} took back the invitation to play {game} from {others}"
+msgstr "{player} retiró la invitación a {others} para jugar a {game}"
+
 msgid "{playing} playing, {free} free"
 msgstr "Jugando: {playing}, libres: {free}"
 
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: los juegos se envían cuando vuelva"
+
+msgid "{station} could be reached again"
+msgstr "Se pudo contactar de nuevo con {station}"
+
+msgid "{station} couldn't be reached any more"
+msgstr "Ya no se pudo contactar con {station}"
+
+msgid "{station} got {n} more minute"
+msgid_plural "{station} got {n} more minutes"
+msgstr[0] "{station} recibió {n} minuto más"
+msgstr[1] "{station} recibió {n} minutos más"
+
+msgid "{station} was added to the stations"
+msgstr "{station} se añadió a los puestos"
+
+msgid "{station} was given the name {to}"
+msgstr "{station} recibió el nombre {to}"
+
+msgid "{station} was locked"
+msgstr "{station} se bloqueó"
+
+msgid "{station} was taken off the list of stations"
+msgstr "{station} se quitó de la lista de puestos"
+
+msgid "{station} was unlocked"
+msgstr "{station} se desbloqueó"
+
+msgid "{station} was updated"
+msgstr "{station} se actualizó"
 
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"

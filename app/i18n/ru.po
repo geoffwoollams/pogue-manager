@@ -10,11 +10,23 @@ msgstr "Код для открытия этого приложения"
 msgid "A file arrived damaged. Try again."
 msgstr "Файл пришёл повреждённым. Попробуйте ещё раз."
 
+msgid "A message was sent to {station}"
+msgstr "На {station} отправлено сообщение"
+
 msgid "A new setup file"
 msgstr "Новый файл настройки"
 
+msgid "A session of {n} minute began at {station}"
+msgid_plural "A session of {n} minutes began at {station}"
+msgstr[0] "На {station} начался сеанс: {n} минута"
+msgstr[1] "На {station} начался сеанс: {n} минуты"
+msgstr[2] "На {station} начался сеанс: {n} минут"
+
 msgid "A sound when a station's time is up"
 msgstr "Звук, когда время станции вышло"
+
+msgid "A wrong code was typed at {station}"
+msgstr "На {station} введён неверный код"
 
 msgid "Add"
 msgstr "Добавить"
@@ -43,8 +55,17 @@ msgstr "После перезапуска"
 msgid "Again"
 msgstr "Ещё раз"
 
+msgid "All games"
+msgstr "Все игры"
+
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Все эти настройки, кроме имени и тега игрока. Выключенная станция получит их, когда снова будет на связи."
+
+msgid "All players"
+msgstr "Все игроки"
+
+msgid "All stations"
+msgstr "Все станции"
 
 msgid "All stations get these settings."
 msgstr "Все станции получат эти настройки."
@@ -57,6 +78,12 @@ msgstr "Любое число минут: нажмите, чтобы ввест�
 
 msgid "Appearance"
 msgstr "Внешний вид"
+
+msgid "Ask at the desk to play."
+msgstr "Чтобы поиграть, обратитесь к администратору."
+
+msgid "Ask each visitor for a name"
+msgstr "Спрашивать имя у каждого посетителя"
 
 msgid "Ask me before each station is added"
 msgstr "Спрашивать меня перед добавлением каждой станции"
@@ -160,6 +187,9 @@ msgstr "Уничтожить и завершить"
 msgid "Don't add it"
 msgstr "Не добавлять"
 
+msgid "Done from the desk"
+msgstr "Сделано со стойки"
+
 msgid "Download"
 msgstr "Скачать"
 
@@ -174,6 +204,12 @@ msgstr "Очистить список?"
 
 msgid "Empty the list…"
 msgstr "Очистить список…"
+
+msgid "Empty the log…"
+msgstr "Очистить журнал…"
+
+msgid "Empty the whole log?"
+msgstr "Очистить весь журнал?"
 
 msgid "End"
 msgstr "Конец"
@@ -190,6 +226,12 @@ msgstr "Завершить сеанс?"
 msgid "Ended"
 msgstr "Отключён"
 
+msgid "Everything"
+msgstr "Всё"
+
+msgid "Everything that happened at the stations"
+msgstr "Всё, что происходило на станциях"
+
 msgid "Follow the desktop"
 msgstr "Как на рабочем столе"
 
@@ -204,6 +246,9 @@ msgstr "Свободна"
 
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Свободная программа по лицензии GNU GPL версии 3 или новее, без каких-либо гарантий."
+
+msgid "From"
+msgstr "С"
 
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "Об играх, в которых на станции произошёл сбой или которые не запустились. Разработчику Pogue ничего не отправляется, пока вы не отправите это сами."
@@ -232,11 +277,17 @@ msgstr "Игры загружаются: {percent} %"
 msgid "Games on this computer, to send to the stations"
 msgstr "Игры на этом компьютере, которые можно отправить на станции"
 
+msgid "Games played"
+msgstr "Запуски игр"
+
 msgid "Games that are installed already stay."
 msgstr "Уже установленные игры останутся."
 
 msgid "Games that crashed or didn't start at a station"
 msgstr "Игры, в которых на станции произошёл сбой или которые не запустились"
+
+msgid "Games wait for what they run on"
+msgstr "Игры ждут то, на чём они работают"
 
 msgid "Games wait until it is free"
 msgstr "Игры ждут, пока станция освободится"
@@ -292,6 +343,9 @@ msgstr "Она будет удалена, как только там никто 
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "Он открывает меню владельца на станции. Отправляйте его только на компьютеры, о которых вы точно знаете, что они ваши: любой, у кого есть файл настройки, мог добавить другой."
 
+msgid "It was locked from the desk."
+msgstr "Его заблокировал администратор."
+
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Pogue там слишком старый для этого. Сначала обновите его."
 
@@ -328,6 +382,12 @@ msgstr "Заблокирована"
 msgid "Locked: the computer was restarted"
 msgstr "Заблокирована: компьютер перезапущен"
 
+msgid "Log"
+msgstr "Журнал"
+
+msgid "Log…"
+msgstr "Журнал…"
+
 msgid "Look now"
 msgstr "Проверить сейчас"
 
@@ -348,6 +408,9 @@ msgstr "Дано минут"
 
 msgid "Name"
 msgstr "Название"
+
+msgid "Name (optional)"
+msgstr "Имя (необязательно)"
 
 msgid "New"
 msgstr "Новое"
@@ -394,8 +457,14 @@ msgstr "Нет связи, поэтому там ничего не сделан�
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "По этому адресу никто не отвечает. Включена ли станция и аркадный режим на ней?"
 
+msgid "Nothing has happened yet"
+msgstr "Пока ничего не произошло"
+
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "С ним больше ничего нельзя добавить. Уже добавленные станции останутся."
+
+msgid "Nothing like that is in the log"
+msgstr "В журнале ничего такого нет"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "На каждый новый компьютер поместите Pogue и этот файл и выполните там эту команду один раз в учётной записи, которой пользуются посетители. Имя выберите сами; без него берётся имя компьютера."
@@ -409,11 +478,35 @@ msgstr "Открыть"
 msgid "Open without a code"
 msgstr "Открывать без кода"
 
+msgid "Opens the log"
+msgstr "Открывает журнал"
+
+msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
+msgstr "Это имя видят другие при совместной игре, и оно попадает в журнал. Открытые игры получат его при следующем запуске."
+
+msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
+msgstr "Иначе станция скрывает их, пока вы не отметите их в её списке игр: некоторые игры Windows сохраняют для следующего посетителя то, что записал предыдущий."
+
 msgid "Play multiplayer games"
 msgstr "Играть в сетевые игры"
 
+msgid "Player"
+msgstr "Игрок"
+
+msgid "Players"
+msgstr "Игроки"
+
 msgid "Playing"
 msgstr "Идёт игра"
+
+msgid "Playing together"
+msgstr "Совместная игра"
+
+msgid "Pogue started at {station}"
+msgstr "Pogue запущен на {station}"
+
+msgid "Pogue was closed at {station}"
+msgstr "Pogue закрыт на {station}"
 
 msgid "Pogue's own settings instead"
 msgstr "Вернуть собственные настройки Pogue"
@@ -439,6 +532,15 @@ msgstr "Удалить {title} с этой станции?"
 msgid "Remove…"
 msgstr "Удалить…"
 
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Rename the player"
+msgstr "Переименовать игрока"
+
+msgid "Rename the player…"
+msgstr "Переименовать игрока…"
+
 msgid "Save"
 msgstr "Сохранить"
 
@@ -453,6 +555,12 @@ msgstr "Сохранить файл настройки…"
 
 msgid "Saved as {file}"
 msgstr "Сохранено: {file}"
+
+msgid "Saves what is shown here."
+msgstr "Сохраняет то, что здесь показано."
+
+msgid "Search"
+msgstr "Поиск"
 
 msgid "See content other players made"
 msgstr "Видеть контент, созданный другими игроками"
@@ -481,6 +589,9 @@ msgstr "Отправка…"
 msgid "Sessions"
 msgstr "Сеансы"
 
+msgid "Sessions and time"
+msgstr "Сеансы и время"
+
 msgid "Set all stations like this"
 msgstr "Настроить так все станции"
 
@@ -508,6 +619,9 @@ msgstr "Настроить сразу много…"
 msgid "Settings"
 msgstr "Настройки"
 
+msgid "Settings of {station} were changed: {names}"
+msgstr "Изменены настройки {station}: {names}"
+
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Настройки: собственные настройки Pogue. Чтобы выбрать другие, настройте одну станцию, откройте здесь её настройки и нажмите «Использовать для новых станций»."
 
@@ -520,8 +634,20 @@ msgstr "Файлы настройки"
 msgid "Share and broadcast"
 msgstr "Делиться и транслировать"
 
+msgid "Show all"
+msgstr "Показать всё"
+
+msgid "Show the Windows games to visitors as soon as they are installed"
+msgstr "Показывать игры Windows посетителям сразу после установки"
+
+msgid "Show the latest under the stations"
+msgstr "Показывать последние события под станциями"
+
 msgid "Shown on the station's screen"
 msgstr "Появится на экране станции"
+
+msgid "Something happened at {station} that this app doesn't know yet: {name}"
+msgstr "На {station} произошло что-то, чего это приложение ещё не знает: {name}"
 
 msgid "Start"
 msgstr "Начало"
@@ -577,8 +703,17 @@ msgstr "Это не тот код."
 msgid "The code is set."
 msgstr "Код задан."
 
+msgid "The computers"
+msgstr "Компьютеры"
+
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Файлы этих игр перемещены или изменены. Добавьте их снова: {names}"
+
+msgid "The games at {station} go on"
+msgstr "Игры на {station} продолжаются"
+
+msgid "The games at {station} were paused"
+msgstr "Игры на {station} приостановлены"
 
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
@@ -607,6 +742,15 @@ msgstr[2] "Следующий посетитель начнёт с чистог�
 msgid "The owner's code"
 msgstr "Код владельца"
 
+msgid "The owner's code of {station} was changed"
+msgstr "Код владельца на {station} изменён"
+
+msgid "The owner's menu was closed at {station}"
+msgstr "Меню владельца на {station} закрыто"
+
+msgid "The owner's menu was opened at {station}"
+msgstr "Меню владельца на {station} открыто"
+
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "Не удалось отправить отчёт о {title}: {error}"
 
@@ -615,6 +759,9 @@ msgstr "Отчёт о {title} отправлен и удалён отсюда."
 
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Продолжает тот же посетитель: игра и всё сохранённое остаются."
+
+msgid "The session at {station} ended"
+msgstr "Сеанс на {station} завершён"
 
 msgid "The settings couldn't be saved: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
@@ -640,6 +787,15 @@ msgstr "На станциях уже есть всё новое."
 msgid "The system's"
 msgstr "Как в системе"
 
+msgid "The time at {station} is up"
+msgstr "Время на {station} вышло"
+
+msgid "The time left at {station} was set to {n} minute"
+msgid_plural "The time left at {station} was set to {n} minutes"
+msgstr[0] "Оставшееся время на {station}: установлена {n} минута"
+msgstr[1] "Оставшееся время на {station}: установлено {n} минуты"
+msgstr[2] "Оставшееся время на {station}: установлено {n} минут"
+
 msgid "The time stops, and is kept until you unlock it."
 msgstr "Время останавливается и сохраняется, пока вы не разблокируете станцию."
 
@@ -648,6 +804,12 @@ msgstr "Коды не совпадают."
 
 msgid "The update failed"
 msgstr "Не удалось обновить"
+
+msgid "The visitor can't change it"
+msgstr "Посетитель не может его изменить"
+
+msgid "The visitor can't change it again"
+msgstr "Посетитель не может снова его изменить"
 
 msgid "There are no games at this station yet."
 msgstr "На этой станции пока нет игр."
@@ -667,6 +829,12 @@ msgstr "Этот компьютер отвечает, но больше не з�
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "На этом компьютере нет шрифта для этого языка: {language}. Установите Noto Sans CJK и выберите язык снова."
 
+msgid "This computer is locked"
+msgstr "Этот компьютер заблокирован"
+
+msgid "This computer was started again. Ask at the desk to go on."
+msgstr "Этот компьютер был перезапущен. Чтобы продолжить, обратитесь к администратору."
+
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Вот что отправляется вместе с полным журналом запуска игры:"
 
@@ -675,6 +843,9 @@ msgstr "На этой станции его нет, поэтому меню вл
 
 msgid "This station has one."
 msgstr "На этой станции он есть."
+
+msgid "Time"
+msgstr "Время"
 
 msgid "Time given"
 msgstr "Дано времени"
@@ -688,8 +859,14 @@ msgstr "Время вышло"
 msgid "Time left"
 msgstr "Осталось"
 
+msgid "To"
+msgstr "По"
+
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Чтобы снова давать ей время отсюда, её придётся добавить с новым кодом. Идущий там сеанс продолжится, пока не выйдет его время."
+
+msgid "Today"
+msgstr "Сегодня"
 
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
@@ -745,6 +922,9 @@ msgstr "Использовать для новых станций"
 msgid "Video chat"
 msgstr "Видеочат"
 
+msgid "Visitors can see, invite and join each other"
+msgstr "Посетители могут видеть и приглашать друг друга и играть вместе"
+
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Посетители видят отмеченные игры. Игры, отправленные со стойки, можно удалить отсюда, остальные — на самой станции."
 
@@ -772,9 +952,6 @@ msgstr "Что получают новые станции"
 msgid "When"
 msgstr "Когда"
 
-msgid "When each session began and ended, and the time given"
-msgstr "Когда начался и закончился каждый сеанс и сколько времени дано"
-
 msgid "When it was locked from the desk"
 msgstr "Когда его заблокировал администратор"
 
@@ -793,8 +970,14 @@ msgstr "Игры для Windows"
 msgid "Without one, anyone at this computer can give time."
 msgstr "Без кода время может дать любой, кто сидит за этим компьютером."
 
+msgid "Your time is over. You can get more at the desk."
+msgstr "Ваше время вышло. Продлить его можно у администратора."
+
 msgid "another desk is sending games there"
 msgstr "другая стойка отправляет туда игры"
+
+msgid "asked at the station"
+msgstr "спросит станция"
 
 msgid "goes on"
 msgstr "идёт"
@@ -829,6 +1012,24 @@ msgstr "до {time}"
 msgid "{file} wasn't added: {error}"
 msgstr "Не удалось добавить {file}: {error}"
 
+msgid "{from} took the name {to}"
+msgstr "{from}: новое имя — {to}"
+
+msgid "{from} was given the name {to} from the desk"
+msgstr "{from}: со стойки дано имя {to}"
+
+msgid "{game} crashed for {player}"
+msgstr "{player}: игра {game} аварийно завершилась"
+
+msgid "{game} didn't start for {player}"
+msgstr "{player}: игра {game} не запустилась"
+
+msgid "{game} was installed at {station}"
+msgstr "{game}: установлено на {station}"
+
+msgid "{game} was removed from {station}"
+msgstr "{game}: удалено с {station}"
+
 msgid "{name} couldn't change some of its games."
 msgstr "{name}: не удалось изменить некоторые игры."
 
@@ -855,6 +1056,9 @@ msgstr "{name}: сообщение на экране."
 
 msgid "{name} was added."
 msgstr "Станция {name} добавлена."
+
+msgid "{name}, asked for a name now"
+msgstr "{name}, сейчас спрашивается имя"
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: ничего не сделано, потому что у станции может быть не больше недели."
@@ -922,11 +1126,95 @@ msgstr[0] "{n} станция"
 msgstr[1] "{n} станции"
 msgstr[2] "{n} станций"
 
+msgid "{n} thing that happened at {station} is missing here"
+msgid_plural "{n} things that happened at {station} are missing here"
+msgstr[0] "Здесь не хватает {n} события с {station}"
+msgstr[1] "Здесь не хватает {n} событий с {station}"
+msgstr[2] "Здесь не хватает {n} событий с {station}"
+
+msgid "{player} accepted the invitation from {others} to play {game}"
+msgstr "{player} принимает приглашение от {others} в игру {game}"
+
+msgid "{player} closed the lobby for {game}"
+msgstr "{player} закрывает лобби для {game}"
+
+msgid "{player} couldn't send {game} to {others}"
+msgstr "Не удалось отправить {game} от {player} к {others}"
+
+msgid "{player} declined the invitation from {others} to play {game}"
+msgstr "{player} отклоняет приглашение от {others} в игру {game}"
+
+msgid "{player} didn't answer the invitation from {others} to play {game}"
+msgstr "{player} не отвечает на приглашение от {others} в игру {game}"
+
+msgid "{player} invited {others} to play {game}"
+msgstr "{player} приглашает {others} в игру {game}"
+
+msgid "{player} is sending {game} to {others}"
+msgstr "{player} отправляет {game} игроку {others}"
+
+msgid "{player} joined {others} to play {game}"
+msgstr "{player} присоединяется к {others} в игре {game}"
+
+msgid "{player} left the lobby of {others} for {game}"
+msgstr "{player} покидает лобби {others} для {game}"
+
+msgid "{player} opened a lobby for {game}"
+msgstr "{player} открывает лобби для {game}"
+
+msgid "{player} removed {others} from the lobby for {game}"
+msgstr "{player} убирает {others} из лобби для {game}"
+
+msgid "{player} sent {game} to {others}"
+msgstr "Игра {game} отправлена от {player} к {others}"
+
+msgid "{player} started {game}"
+msgstr "{player} запускает {game}"
+
+msgid "{player} started {game} with {others}"
+msgstr "{player} запускает {game} вместе с {others}"
+
+msgid "{player} stopped playing {game} after {time}"
+msgstr "{player} заканчивает играть в {game}, время игры {time}"
+
+msgid "{player} took back the invitation to play {game} from {others}"
+msgstr "{player} отзывает приглашение для {others} в игру {game}"
+
 msgid "{playing} playing, {free} free"
 msgstr "Играют: {playing}, свободны: {free}"
 
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: игры будут отправлены, когда появится связь"
+
+msgid "{station} could be reached again"
+msgstr "{station} снова на связи"
+
+msgid "{station} couldn't be reached any more"
+msgstr "Связь с {station} пропала"
+
+msgid "{station} got {n} more minute"
+msgid_plural "{station} got {n} more minutes"
+msgstr[0] "{station}: добавлена {n} минута"
+msgstr[1] "{station}: добавлено {n} минуты"
+msgstr[2] "{station}: добавлено {n} минут"
+
+msgid "{station} was added to the stations"
+msgstr "Станция {station} добавлена"
+
+msgid "{station} was given the name {to}"
+msgstr "{station}: новое название — {to}"
+
+msgid "{station} was locked"
+msgstr "Станция {station} заблокирована"
+
+msgid "{station} was taken off the list of stations"
+msgstr "Станция {station} убрана из списка"
+
+msgid "{station} was unlocked"
+msgstr "Станция {station} разблокирована"
+
+msgid "{station} was updated"
+msgstr "Станция {station} обновлена"
 
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"

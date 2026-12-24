@@ -10,13 +10,18 @@ use pogue_arcade_protocol::message::Command;
 use pogue_arcade_protocol::owner::{PairFailed, View};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
+/// The longest name a player can be given here, in characters: as long as Pogue keeps it.
+const LONGEST_NAME: usize = 15;
+
 pub enum Dialog {
     Pair { address: String, code: String, going: Option<Receiver<Result<String, PairFailed>>>, said: Option<String> },
     /// `views` as they were when it was asked: the answer is meant for those sessions.
     New { views: Vec<View>, minutes: u64 },
     End { views: Vec<View> },
     Remove { key: Public, name: String },
-    Log { sure: bool },
+    Happened(Box<crate::happened::Open>),
+    /// Another name for the player of the session there is.
+    Rename { view: Box<View>, name: String, fixed: bool },
     Updates,
     Reports(crate::reports::Open),
     Games(crate::station::Sending),
@@ -86,7 +91,8 @@ impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
-            Dialog::Log { .. } | Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) => 640.0,
+            Dialog::Happened(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
+            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             _ => 440.0,
         };
@@ -100,9 +106,12 @@ impl App {
                     para(ui, tn!(views.len(), "The games there are closed and everything its last visitor saved is destroyed. This can't be undone.",
                                  "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."));
                     para(ui, tn!(*minutes, "The next visitor starts afresh with {n} minute.", "The next visitor starts afresh with {n} minutes."));
+                    if let [v] = &views[..] {
+                        self.name_field(ui, v);
+                    }
                     match answers(ui, t!("Destroy and begin")) {
                         Some(true) => {
-                            self.give(ctx, views, &Command::NewSession { secs: *minutes * 60 });
+                            self.begin(ctx, views, *minutes * 60, true);
                             After::Close
                         }
                         Some(false) => After::Close,
@@ -142,7 +151,8 @@ impl App {
                 Dialog::Games(open) => self.games_dialog(ui, open),
                 Dialog::Station(open) => self.station_dialog(ui, open),
                 Dialog::Many(open) => self.many_dialog(ui, open),
-                Dialog::Log { sure } => self.log_dialog(ui, sure),
+                Dialog::Happened(open) => self.happened_dialog(ui, open),
+                Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
                 Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }
         });
@@ -368,8 +378,48 @@ impl App {
         out
     }
 
-    fn log_dialog(&mut self, ui: &mut Ui, sure: &mut bool) -> After {
-        ui.label(RichText::new(t!("Sessions")).title().size(21.0));
+    /// The name of a new session's player, for a station that knows names.
+    pub(crate) fn name_field(&mut self, ui: &mut Ui, v: &View) {
+        if !crate::has_names(v) {
+            return;
+        }
+        ui.horizontal(|ui| {
+            let l = ui.label(t!("Name (optional)"));
+            let w = (ui.available_width() - 4.0).clamp(80.0, 180.0);
+            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(t!("asked at the station"))).labelled_by(l.id);
+        });
+        if !self.player.0.trim().is_empty() {
+            theme::check(ui, &mut self.player.1, t!("The visitor can't change it"));
+        }
+    }
+
+    fn rename_dialog(&mut self, ui: &mut Ui, view: &View, name: &mut String, fixed: &mut bool) -> After {
+        ui.label(RichText::new(t!("Rename the player")).title().size(21.0));
+        para(ui, RichText::new(&view.name).bold());
+        para(ui, t!("Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."));
+        let l = ui.label(t!("Name"));
+        let e = ui.add(egui::TextEdit::singleline(name).desired_width(240.0).char_limit(LONGEST_NAME)).labelled_by(l.id);
+        if ui.memory(|m| m.focused()).is_none() {
+            e.request_focus();
+        }
+        theme::check(ui, fixed, t!("The visitor can't change it again"));
+        ui.add_space(10.0);
+        let enter = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+        let mut out = After::Stay;
+        ui.horizontal(|ui| {
+            let ready = !name.trim().is_empty();
+            if (theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Rename")).bold(), egui::vec2(120.0, 34.0)).clicked() || enter) && ready {
+                self.give(&ui.ctx().clone(), std::slice::from_ref(view), &Command::Rename { name: name.trim().into(), fixed: *fixed });
+                out = After::Close;
+            }
+            if ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, 34.0))).clicked() {
+                out = After::Close;
+            }
+        });
+        out
+    }
+
+    pub(crate) fn log_dialog(&mut self, ui: &mut Ui, sure: &mut bool) -> After {
         para(ui, RichText::new(t!("Kept on this computer only.")).color(theme::dim(ui)));
         ui.add_space(4.0);
         let n = self.log.entries.len();
@@ -390,7 +440,7 @@ impl App {
                 });
             };
             row(ui, [t!("Station"), t!("Start"), t!("Minutes given"), t!("End")].map(|t| RichText::new(t).bold()));
-            egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 300.0).max(120.0)).auto_shrink([false, true]).show_rows(ui, 20.0, n, |ui, range| {
+            egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 310.0).max(120.0)).auto_shrink([false, true]).show_rows(ui, 20.0, n, |ui, range| {
                 for i in range {
                     // the newest first
                     let e = &self.log.entries[n - 1 - i];

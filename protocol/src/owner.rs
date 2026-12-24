@@ -1088,6 +1088,12 @@ impl Inner {
         Ok(SOON)
     }
 
+    /// Into the log, without waiting for this disk.
+    fn note_later(&self, key: &Public, name: &str, what: What) {
+        let (log, key, name, when) = (self.log.clone(), *key, name.to_string(), now_ms());
+        let _ = std::thread::Builder::new().name("arcade-note".into()).spawn(move || log.note(&key, &name, when, what));
+    }
+
     /// Asks a connected station how it is, and gives it its commands, until the connection breaks. Nothing else goes over this
     /// connection: whatever takes time at a station, its commands don't wait for it.
     fn stay(&self, line: &Line, mut c: Channel, addr: SocketAddr) -> std::io::Result<()> {
@@ -1127,7 +1133,12 @@ impl Inner {
                 n.kept.name = a.status.name.clone();
                 n.link = Link::Connected;
                 n.asked = Some(asked);
+                let done = |s: &Status| s.update.as_ref().map(|u| (u.plan.clone(), u.step == Step::Done));
+                let updated = n.status.as_ref().and_then(|s| done(&s.0)).zip(done(&a.status)).is_some_and(|(a, b)| a.0 == b.0 && !a.1 && b.1);
                 n.status = Some((a.status, Instant::now()));
+                if updated {
+                    self.note_later(&c.remote, &n.kept.name, What::Updated);
+                }
                 if order.is_some() {
                     n.orders.pop_front();
                 }
@@ -1143,9 +1154,7 @@ impl Inner {
             }
             if let Some(o) = order {
                 if a.refused.is_none() && matches!(o.what, Command::Message { .. }) {
-                    // commands don't wait for this disk either
-                    let (log, key, name) = (self.log.clone(), c.remote, name.clone());
-                    let _ = std::thread::Builder::new().name("arcade-note".into()).spawn(move || log.note(&key, &name, now_ms(), What::MessageSent));
+                    self.note_later(&c.remote, &name, What::MessageSent);
                 }
                 lock(&self.events).push_back(Event::Done { key: c.remote, name, what: o.what, refused: a.refused });
             }

@@ -5,6 +5,7 @@ pub mod i18n;
 mod dialogs;
 mod fonts;
 mod games;
+mod happened;
 mod log;
 mod reports;
 mod shade;
@@ -69,10 +70,12 @@ struct Settings {
     minutes: u64,
     /// Updates are installed as soon as a station is free, and not only sent.
     install: bool,
+    /// The last things that happened are shown under the stations.
+    latest: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { language: None, sound: true, minutes: 30, install: true }
+        Settings { language: None, sound: true, minutes: 30, install: true, latest: true }
     }
 }
 
@@ -104,6 +107,12 @@ pub struct App {
     /// What has rung: the session and the time it had been given.
     rung: HashMap<Public, (String, u64)>,
     message: String,
+    /// The name for the next session's player.
+    player: (String, bool),
+    /// The stations that was typed for.
+    named: HashSet<Public>,
+    /// The last things that happened, and the state of the log they are from.
+    last: (u64, Vec<Arc<pogue_arcade_protocol::journal::Entry>>),
     /// When time was last given: a double click isn't to give it twice.
     gave: Option<Instant>,
     dialog: Option<dialogs::Dialog>,
@@ -179,6 +188,11 @@ fn session(v: &View) -> &str {
     v.status.as_ref().and_then(|s| s.session.as_ref()).map(|s| s.id.as_str()).unwrap_or("")
 }
 
+/// Whether its players have names.
+fn has_names(v: &View) -> bool {
+    v.status.as_ref().is_some_and(|s| s.events.is_some())
+}
+
 /// "PC 2" before "PC 10".
 fn natural(s: &str) -> Vec<(u64, String)> {
     let mut out = Vec::new();
@@ -247,6 +261,9 @@ impl App {
             marked: HashSet::new(),
             rung: HashMap::new(),
             message: String::new(),
+            player: Default::default(),
+            named: HashSet::new(),
+            last: (0, vec![]),
             gave: None,
             dialog: None,
             next: None,
@@ -290,10 +307,21 @@ impl App {
         self.stations.iter().filter(|v| self.chosen.contains(&v.key)).cloned().collect()
     }
 
+    /// Begins a session: `new` destroys the one there is. One station alone can have its player's name with it.
+    fn begin(&mut self, ctx: &egui::Context, views: &[View], secs: u64, new: bool) {
+        let (name, fixed) = std::mem::take(&mut self.player);
+        let what = match views {
+            [v] if has_names(v) && !name.trim().is_empty() => Command::NewSessionFor { secs, name: name.trim().into(), fixed },
+            _ if new => Command::NewSession { secs },
+            _ => Command::AddTime { secs },
+        };
+        self.give(ctx, views, &what);
+    }
+
     /// Gives each its command, meant for the session it has in `views`.
     fn give(&mut self, ctx: &egui::Context, views: &[View], what: &Command) {
         let mut missed = Vec::new();
-        if matches!(what, Command::AddTime { .. } | Command::NewSession { .. }) {
+        if matches!(what, Command::AddTime { .. } | Command::NewSession { .. } | Command::NewSessionFor { .. }) {
             self.gave = Some(Instant::now());
         }
         for v in views {
@@ -435,6 +463,7 @@ impl App {
     }
 
     pub fn show(&mut self, ctx: &egui::Context) {
+        fonts::find(ctx);
         self.update(ctx);
         if self.closed.is_some() {
             self.show_closed(ctx);
@@ -442,6 +471,7 @@ impl App {
             self.top_bar(ctx);
             self.show_notices(ctx);
             self.sidebar(ctx);
+            self.latest(ctx);
             self.tiles(ctx);
             self.show_dialog(ctx);
         }
@@ -467,8 +497,8 @@ impl App {
                     if ui.button(t!("Settings")).clicked() {
                         self.dialog = Some(dialogs::Dialog::settings());
                     }
-                    if ui.button(t!("Sessions")).on_hover_text(t!("When each session began and ended, and the time given")).clicked() {
-                        self.dialog = Some(dialogs::Dialog::Log { sure: false });
+                    if ui.button(t!("Log")).on_hover_text(t!("Everything that happened at the stations")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Happened(Box::default()));
                     }
                     let new = !self.can_update(&self.stations).is_empty();
                     let text = RichText::new(t!("Updates"));
@@ -568,7 +598,7 @@ impl App {
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
-                                let r = tile::show(ui, w, v, &self.updates.how(v), &games::says(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                let r = tile::show(ui, w, v, &self.updates.how(v), &self.games.says(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
                                     self.choose(ui, v.key, r.toggled);
                                 }

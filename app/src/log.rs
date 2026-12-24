@@ -125,7 +125,7 @@ impl Log {
 }
 
 /// A CSV field; one that a spreadsheet would take for a formula is made text.
-fn field(s: &str) -> String {
+pub fn field(s: &str) -> String {
     let s = if s.starts_with(['=', '+', '-', '@', '\t']) { format!("'{s}") } else { s.to_string() };
     if s.contains([',', '"', '\n', '\r', ';']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s }
 }

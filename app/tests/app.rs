@@ -3,13 +3,14 @@ use eframe::egui;
 use egui::Key;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
+use pogue_arcade_protocol::events::{self, What};
 use pogue_arcade_protocol::{message::*, station::*, update::*};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 #[derive(Default)]
-struct Room(Mutex<Vec<String>>);
+struct Room(Mutex<Vec<String>>, Mutex<Option<Player>>);
 impl Station for Room {
     fn begin(&self, _: &str, _: bool) {}
     fn end(&self, _: &str) {}
@@ -21,6 +22,13 @@ impl Station for Room {
     }
     fn game(&self) -> Option<String> {
         None
+    }
+    fn player(&self) -> Option<Player> {
+        self.1.lock().unwrap().clone()
+    }
+    fn rename(&self, name: &str, fixed: bool) -> Result<String, String> {
+        *self.1.lock().unwrap() = Some(Player { name: name.into(), asks: false, fixed });
+        Ok(name.into())
     }
 }
 
@@ -404,7 +412,7 @@ impl pogue_arcade_protocol::contents::Contents for Library {
             Setting { name: "something.new".into(), value: Value::On(true), takes: Takes::OnOff }]
     }
     fn install(&self, _: &std::path::Path, _: &dyn Fn() -> bool) -> pogue_arcade_protocol::contents::Got {
-        self.0.lock().unwrap().push(Game { id: "a".into(), title: "SuperTux".into(), kind: "linux".into(), size: 5, shown: true, ..Game::default() });
+        self.0.lock().unwrap().push(Game { id: "a".into(), title: "SuperTux".into(), kind: "windows".into(), size: 5, shown: false, ..Game::default() });
         pogue_arcade_protocol::contents::Got::Games(vec!["a".into()])
     }
     fn show(&self, _: &str, shown: bool) -> Result<(), String> {
@@ -444,7 +452,7 @@ fn games_and_settings() {
     std::fs::write(&file, "a bundle").unwrap();
     let (sha, size) = sha256(&file).unwrap();
     let changed = file.metadata().unwrap().modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
-    let have = serde_json::json!({ "have": [{ "file": file, "sha256": sha, "size": size, "changed": changed, "games": [{ "title": "SuperTux", "kind": "linux" }] }] });
+    let have = serde_json::json!({ "have": [{ "file": file, "sha256": sha, "size": size, "changed": changed, "games": [{ "title": "SuperTux", "kind": "windows" }] }] });
     std::fs::write(d.0.join("app/games.json"), have.to_string()).unwrap();
     let start = |name: &str| {
         let l = Arc::new(Library::default());
@@ -464,13 +472,19 @@ fn games_and_settings() {
     until(&mut h, "none yet", |h| h.query_by_label("There are no games at this station yet.").is_some());
     click(&mut h, "Send games…");
     click(&mut h, "SuperTux");
+    click(&mut h, "Show the Windows games to visitors as soon as they are installed");
     click(&mut h, "Send to 1 station");
     until(&mut h, "installed", |_| lib.0.lock().unwrap().len() == 1);
     until(&mut h, "told", |h| h.query_by_label("PC 1 has its games.").is_some());
     click(&mut h, "Close");
     assert!(lib2.0.lock().unwrap().is_empty());
+    // the station hides such a game at first
+    until(&mut h, "shown", |_| lib.0.lock().unwrap()[0].shown);
     // hidden from visitors, and removed: that is asked about
     click(&mut h, "Games and settings…");
+    // the desk hears of it, too
+    let end = Instant::now() + Duration::from_secs(2);
+    until(&mut h, "heard", |_| Instant::now() > end);
     click(&mut h, "SuperTux");
     until(&mut h, "hidden", |_| !lib.0.lock().unwrap()[0].shown);
     click(&mut h, "Remove…");
@@ -519,4 +533,53 @@ fn games_for_a_station_that_was_off() {
     let _one = Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap();
     until(&mut h, "told", |h| h.query_by_label_contains("were moved or changed").is_some());
     assert!(l.0.lock().unwrap().is_empty());
+}
+
+#[test]
+fn names_and_the_log() {
+    let d = dir("log");
+    let mut h = open(&d);
+    let (one, room) = station(&d, "PC 1");
+    let (two, _) = station(&d, "PC 2");
+    pair(&mut h, &one);
+    pair(&mut h, &two);
+    click(&mut h, "PC 1: Free");
+    write(&mut h, "Name (optional)", "Alex");
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    assert_eq!(room.player(), Some(Player { name: "Alex".into(), asks: false, fixed: false }));
+    click(&mut h, "Rename the player…");
+    write(&mut h, "Name", "Sam");
+    click(&mut h, "The visitor can't change it again");
+    click(&mut h, "Rename");
+    until(&mut h, "renamed", |_| room.player().is_some_and(|p| p.name == "Sam" && p.fixed));
+    // what was typed for one isn't meant for another
+    click(&mut h, "PC 2: Free");
+    write(&mut h, "Name (optional)", "Zoe");
+    click(&mut h, "PC 1: Playing");
+    click(&mut h, "PC 2: Free");
+    std::thread::sleep(Duration::from_millis(1100));
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "playing", |h| h.query_by_label("PC 2: Playing").is_some());
+    let at = d.0.join("PC 1");
+    events::player(&at, "Sam").unwrap();
+    events::keep(&at, What::Invited { to: vec!["Zoe".into()], game: "Quake".into() }).unwrap();
+    // it comes by itself, also under the stations
+    let line = "Sam (PC 1) invited Zoe to play Quake";
+    until(&mut h, "the line", |h| h.query_all_by_label(line).next().is_some());
+    click(&mut h, "Log");
+    until(&mut h, "added", |h| h.query_all_by_label("PC 2 was added to the stations").count() == 2);
+    write(&mut h, "Search", "invited quake");
+    // the one that is left is under the stations
+    until(&mut h, "found", |h| h.query_all_by_label("PC 2 was added to the stations").count() == 1 && h.query_all_by_label(line).count() == 2);
+    click(&mut h, "Empty the log…");
+    click(&mut h, "Empty it");
+    click(&mut h, "Show all");
+    until(&mut h, "empty", |h| h.query_by_label("Nothing has happened yet").is_some());
+    click(&mut h, "Close");
+    // one station's own
+    events::keep(&at, What::WrongCode).unwrap();
+    click(&mut h, "PC 2: Playing");
+    click(&mut h, "Log…");
+    until(&mut h, "nothing there", |h| h.query_by_label("Nothing like that is in the log").is_some());
 }

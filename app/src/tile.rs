@@ -44,6 +44,7 @@ pub fn says(k: Kind) -> &'static str {
 
 /// The text cut to fit, on one line.
 fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    crate::fonts::want(ui.ctx(), text);
     let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, color);
     job.wrap = egui::text::TextWrapping::truncate_at_width(width);
     ui.fonts(|f| f.layout_job(job))
@@ -74,8 +75,15 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, games: &str, chosen: b
         let inner = rect.width() - 28.0;
         let name = line(ui, &v.name, FontId::new(17.0, family("bold")), white, inner - 30.0);
         p.galley(egui::pos2(x, top.center().y - name.size().y / 2.0), name, white);
+        let mut y = rect.top() + 54.0;
+        if let Some(n) = s.and_then(|s| s.player.as_ref()).filter(|n| had && !n.name.is_empty() && n.name != v.name) {
+            let n = line(ui, &n.name, FontId::new(15.0, family("bold")), white, inner);
+            y = rect.top() + 49.0 + n.size().y;
+            p.galley(egui::pos2(x, rect.top() + 49.0), n, white);
+        }
         let said = line(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
-        p.galley(egui::pos2(x, rect.top() + 54.0), said, soft);
+        let low = y + said.size().y;
+        p.galley(egui::pos2(x, y), said, soft);
 
         // games, unless there is something to say about updates
         let quiet = matches!(how, How::UpToDate | How::Unknown | How::ByHand | How::New);
@@ -101,7 +109,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, games: &str, chosen: b
             _ => clock(v.left_secs),
         };
         let faint = matches!(k, Kind::Free | Kind::Looking | Kind::Refused | Kind::Gone);
-        p.text(egui::pos2(x, rect.top() + 100.0), Align2::LEFT_CENTER, time, FontId::new(36.0, family("title")), if faint { Color32::from_white_alpha(170) } else { white });
+        p.text(egui::pos2(x, (rect.top() + 100.0).max(low + 19.0)), Align2::LEFT_CENTER, time, FontId::new(36.0, family("title")), if faint { Color32::from_white_alpha(170) } else { white });
         if let Some(g) = s.and_then(|s| s.game.as_deref()).filter(|_| had && k != Kind::Gone) {
             let g = line(ui, g, FontId::proportional(13.5), soft, inner);
             p.galley(egui::pos2(x, strip.top() - 8.0 - g.size().y), g, soft);

@@ -10,11 +10,21 @@ msgstr "打开此应用的密码"
 msgid "A file arrived damaged. Try again."
 msgstr "有文件在传输中损坏。请重试。"
 
+msgid "A message was sent to {station}"
+msgstr "已向 {station} 发送消息"
+
 msgid "A new setup file"
 msgstr "新的配置文件"
 
+msgid "A session of {n} minute began at {station}"
+msgid_plural "A session of {n} minutes began at {station}"
+msgstr[0] "{station} 开始了一个 {n} 分钟的会话"
+
 msgid "A sound when a station's time is up"
 msgstr "机位时间用完时播放提示音"
+
+msgid "A wrong code was typed at {station}"
+msgstr "有人在 {station} 输入了错误的密码"
 
 msgid "Add"
 msgstr "添加"
@@ -41,8 +51,17 @@ msgstr "重新启动后"
 msgid "Again"
 msgstr "再输一次"
 
+msgid "All games"
+msgstr "所有游戏"
+
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "除名称和玩家代号外的所有这些设置。关机的机位会在恢复连接后收到。"
+
+msgid "All players"
+msgstr "所有玩家"
+
+msgid "All stations"
+msgstr "所有机位"
 
 msgid "All stations get these settings."
 msgstr "所有机位都会收到这些设置。"
@@ -55,6 +74,12 @@ msgstr "任意分钟数：点击即可输入"
 
 msgid "Appearance"
 msgstr "外观"
+
+msgid "Ask at the desk to play."
+msgstr "想玩游戏，请到前台办理。"
+
+msgid "Ask each visitor for a name"
+msgstr "询问每位顾客的名字"
 
 msgid "Ask me before each station is added"
 msgstr "添加每个机位前先询问我"
@@ -158,6 +183,9 @@ msgstr "销毁并结束"
 msgid "Don't add it"
 msgstr "不添加"
 
+msgid "Done from the desk"
+msgstr "前台的操作"
+
 msgid "Download"
 msgstr "下载"
 
@@ -172,6 +200,12 @@ msgstr "要清空列表吗？"
 
 msgid "Empty the list…"
 msgstr "清空列表…"
+
+msgid "Empty the log…"
+msgstr "清空日志…"
+
+msgid "Empty the whole log?"
+msgstr "要清空全部日志吗？"
 
 msgid "End"
 msgstr "结束"
@@ -188,6 +222,12 @@ msgstr "要结束会话吗？"
 msgid "Ended"
 msgstr "已停用"
 
+msgid "Everything"
+msgstr "全部"
+
+msgid "Everything that happened at the stations"
+msgstr "机位上发生的一切"
+
 msgid "Follow the desktop"
 msgstr "跟随桌面"
 
@@ -202,6 +242,9 @@ msgstr "空闲"
 
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "自由软件，采用 GNU GPL 第 3 版或更高版本授权，不提供任何担保。"
+
+msgid "From"
+msgstr "从"
 
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "来自机位上崩溃或未能启动的游戏。除非您发送，否则不会发给 Pogue 的开发者。"
@@ -230,11 +273,17 @@ msgstr "正在接收游戏：{percent} %"
 msgid "Games on this computer, to send to the stations"
 msgstr "这台电脑上可发送到机位的游戏"
 
+msgid "Games played"
+msgstr "玩过的游戏"
+
 msgid "Games that are installed already stay."
 msgstr "已安装的游戏会保留。"
 
 msgid "Games that crashed or didn't start at a station"
 msgstr "机位上崩溃或未能启动的游戏"
+
+msgid "Games wait for what they run on"
+msgstr "游戏在等待运行所需的组件"
 
 msgid "Games wait until it is free"
 msgstr "游戏等待机位空闲"
@@ -290,6 +339,9 @@ msgstr "那里无人游玩时即会移除。"
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "它用于在机位上打开店主菜单。请只发送给您确认属于自己的电脑：任何拥有配置文件的人都可能添加了别的电脑。"
 
+msgid "It was locked from the desk."
+msgstr "前台已将这台电脑锁定。"
+
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "那里的 Pogue 版本太旧，请先更新。"
 
@@ -326,6 +378,12 @@ msgstr "已锁定"
 msgid "Locked: the computer was restarted"
 msgstr "已锁定：电脑重新启动过"
 
+msgid "Log"
+msgstr "日志"
+
+msgid "Log…"
+msgstr "日志…"
+
 msgid "Look now"
 msgstr "立即检查"
 
@@ -346,6 +404,9 @@ msgstr "给予的分钟数"
 
 msgid "Name"
 msgstr "名称"
+
+msgid "Name (optional)"
+msgstr "名字（可选）"
 
 msgid "New"
 msgstr "新内容"
@@ -390,8 +451,14 @@ msgstr "无法连接，因此未对以下机位执行任何操作：{names}"
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "此地址没有响应。机位是否已开机并打开了街机模式？"
 
+msgid "Nothing has happened yet"
+msgstr "还没有发生任何事"
+
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "此后无法再用它添加机位。已添加的机位会保留。"
+
+msgid "Nothing like that is in the log"
+msgstr "日志中没有这样的内容"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "在每台新电脑上放入 Pogue 和这个文件，并在顾客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
@@ -405,11 +472,35 @@ msgstr "打开"
 msgid "Open without a code"
 msgstr "不使用密码"
 
+msgid "Opens the log"
+msgstr "打开日志"
+
+msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
+msgstr "一起玩时其他人会看到这个名字，日志中也会记录。已打开的游戏在重新启动后使用新名字。"
+
+msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
+msgstr "否则机位会隐藏这些游戏，直到您在它的游戏列表中勾选：有些 Windows 游戏会把顾客保存的内容留给下一位顾客。"
+
 msgid "Play multiplayer games"
 msgstr "玩多人游戏"
 
+msgid "Player"
+msgstr "玩家"
+
+msgid "Players"
+msgstr "玩家"
+
 msgid "Playing"
 msgstr "使用中"
+
+msgid "Playing together"
+msgstr "一起玩"
+
+msgid "Pogue started at {station}"
+msgstr "Pogue 已在 {station} 启动"
+
+msgid "Pogue was closed at {station}"
+msgstr "Pogue 已在 {station} 关闭"
 
 msgid "Pogue's own settings instead"
 msgstr "改用 Pogue 自带的设置"
@@ -433,6 +524,15 @@ msgstr "要从此机位移除 {title} 吗？"
 msgid "Remove…"
 msgstr "移除…"
 
+msgid "Rename"
+msgstr "改名"
+
+msgid "Rename the player"
+msgstr "给玩家改名"
+
+msgid "Rename the player…"
+msgstr "给玩家改名…"
+
 msgid "Save"
 msgstr "保存"
 
@@ -447,6 +547,12 @@ msgstr "保存配置文件…"
 
 msgid "Saved as {file}"
 msgstr "已保存为 {file}"
+
+msgid "Saves what is shown here."
+msgstr "保存此处显示的内容。"
+
+msgid "Search"
+msgstr "搜索"
 
 msgid "See content other players made"
 msgstr "查看其他玩家创作的内容"
@@ -473,6 +579,9 @@ msgstr "正在发送…"
 msgid "Sessions"
 msgstr "会话"
 
+msgid "Sessions and time"
+msgstr "会话和时间"
+
 msgid "Set all stations like this"
 msgstr "将所有机位设为相同设置"
 
@@ -496,6 +605,9 @@ msgstr "批量设置…"
 msgid "Settings"
 msgstr "设置"
 
+msgid "Settings of {station} were changed: {names}"
+msgstr "{station} 的设置已更改：{names}"
+
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "设置：Pogue 自带的设置。若要另选，请先设置好一个机位，在这里打开它的设置，然后点击“用于新机位”。"
 
@@ -508,8 +620,20 @@ msgstr "配置文件"
 msgid "Share and broadcast"
 msgstr "分享和直播"
 
+msgid "Show all"
+msgstr "显示全部"
+
+msgid "Show the Windows games to visitors as soon as they are installed"
+msgstr "Windows 游戏安装好后立即向顾客显示"
+
+msgid "Show the latest under the stations"
+msgstr "在机位下方显示最新动态"
+
 msgid "Shown on the station's screen"
 msgstr "显示在机位的屏幕上"
+
+msgid "Something happened at {station} that this app doesn't know yet: {name}"
+msgstr "{station} 发生了此应用尚不了解的事：{name}"
 
 msgid "Start"
 msgstr "开始"
@@ -563,8 +687,17 @@ msgstr "密码不正确。"
 msgid "The code is set."
 msgstr "密码已设置。"
 
+msgid "The computers"
+msgstr "电脑"
+
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "以下游戏的文件已被移动或更改，请重新添加：{names}"
+
+msgid "The games at {station} go on"
+msgstr "{station} 上的游戏已继续"
+
+msgid "The games at {station} were paused"
+msgstr "{station} 上的游戏已暂停"
 
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
@@ -589,6 +722,15 @@ msgstr[0] "下一位访客将重新开始，共有 {n} 分钟。"
 msgid "The owner's code"
 msgstr "店主密码"
 
+msgid "The owner's code of {station} was changed"
+msgstr "{station} 的店主密码已更改"
+
+msgid "The owner's menu was closed at {station}"
+msgstr "{station} 的店主菜单已关闭"
+
+msgid "The owner's menu was opened at {station}"
+msgstr "{station} 的店主菜单已打开"
+
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "无法发送 {title} 的报告：{error}"
 
@@ -597,6 +739,9 @@ msgstr "{title} 的报告已发送，并已从这里删除。"
 
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "同一位访客继续使用：游戏和所有已保存的内容都会保留。"
+
+msgid "The session at {station} ended"
+msgstr "{station} 的会话已结束"
 
 msgid "The settings couldn't be saved: {error}"
 msgstr "无法保存设置：{error}"
@@ -622,6 +767,13 @@ msgstr "各机位都已是最新。"
 msgid "The system's"
 msgstr "跟随系统"
 
+msgid "The time at {station} is up"
+msgstr "{station} 的时间已用完"
+
+msgid "The time left at {station} was set to {n} minute"
+msgid_plural "The time left at {station} was set to {n} minutes"
+msgstr[0] "{station} 的剩余时间已设为 {n} 分钟"
+
 msgid "The time stops, and is kept until you unlock it."
 msgstr "计时停止，剩余时间会保留到您解锁为止。"
 
@@ -630,6 +782,12 @@ msgstr "两次输入不一致。"
 
 msgid "The update failed"
 msgstr "更新失败"
+
+msgid "The visitor can't change it"
+msgstr "顾客不能更改"
+
+msgid "The visitor can't change it again"
+msgstr "顾客不能再更改"
 
 msgid "There are no games at this station yet."
 msgstr "此机位还没有游戏。"
@@ -649,6 +807,12 @@ msgstr "这台电脑有响应，但已不认识此应用：那里可能重新设
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "这台电脑没有适用于该语言的字体：{language}。请安装 Noto Sans CJK，然后重新选择。"
 
+msgid "This computer is locked"
+msgstr "这台电脑已锁定"
+
+msgid "This computer was started again. Ask at the desk to go on."
+msgstr "这台电脑重新启动过。如需继续，请联系前台。"
+
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "将发送以下内容，以及游戏本次运行的完整日志："
 
@@ -657,6 +821,9 @@ msgstr "此机位没有店主密码，因此店主菜单无法打开。"
 
 msgid "This station has one."
 msgstr "此机位已有店主密码。"
+
+msgid "Time"
+msgstr "时间"
 
 msgid "Time given"
 msgstr "给予的时间"
@@ -670,8 +837,14 @@ msgstr "时间已用完"
 msgid "Time left"
 msgstr "剩余时间"
 
+msgid "To"
+msgstr "到"
+
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "要再次从这里为其加时，您需要用新的配对码重新添加。那里正在进行的会话会继续，直到时间用完。"
+
+msgid "Today"
+msgstr "今天"
 
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
@@ -725,6 +898,9 @@ msgstr "用于新机位"
 msgid "Video chat"
 msgstr "视频聊天"
 
+msgid "Visitors can see, invite and join each other"
+msgstr "顾客可以互相看到、邀请和加入"
+
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "顾客能看到已勾选的游戏。从前台发送的游戏可以在这里移除，其他游戏请在机位上移除。"
 
@@ -752,9 +928,6 @@ msgstr "新机位会收到什么"
 msgid "When"
 msgstr "时间"
 
-msgid "When each session began and ended, and the time given"
-msgstr "每个会话的开始和结束时间，以及给予的时间"
-
 msgid "When it was locked from the desk"
 msgstr "前台将其锁定时"
 
@@ -773,8 +946,14 @@ msgstr "Windows 游戏"
 msgid "Without one, anyone at this computer can give time."
 msgstr "如果没有密码，任何使用这台电脑的人都可以加时。"
 
+msgid "Your time is over. You can get more at the desk."
+msgstr "你的时间已用完。可以到前台加时。"
+
 msgid "another desk is sending games there"
 msgstr "另一个前台正在向那里发送游戏"
+
+msgid "asked at the station"
+msgstr "由机位询问"
 
 msgid "goes on"
 msgstr "进行中"
@@ -809,6 +988,24 @@ msgstr "至 {time}"
 msgid "{file} wasn't added: {error}"
 msgstr "未添加 {file}：{error}"
 
+msgid "{from} took the name {to}"
+msgstr "{from} 改名为 {to}"
+
+msgid "{from} was given the name {to} from the desk"
+msgstr "前台将 {from} 改名为 {to}"
+
+msgid "{game} crashed for {player}"
+msgstr "{player} 的 {game} 崩溃了"
+
+msgid "{game} didn't start for {player}"
+msgstr "{player} 的 {game} 未能启动"
+
+msgid "{game} was installed at {station}"
+msgstr "{game} 已安装到 {station}"
+
+msgid "{game} was removed from {station}"
+msgstr "{game} 已从 {station} 移除"
+
 msgid "{name} couldn't change some of its games."
 msgstr "{name} 无法更改其部分游戏。"
 
@@ -835,6 +1032,9 @@ msgstr "{name} 正在显示消息。"
 
 msgid "{name} was added."
 msgstr "已添加 {name}。"
+
+msgid "{name}, asked for a name now"
+msgstr "{name}，正在询问名字"
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}：未执行任何操作，因为一个机位最多只能有一周的时间。"
@@ -886,11 +1086,91 @@ msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} 个机位"
 
+msgid "{n} thing that happened at {station} is missing here"
+msgid_plural "{n} things that happened at {station} are missing here"
+msgstr[0] "此处缺少 {station} 的 {n} 条记录"
+
+msgid "{player} accepted the invitation from {others} to play {game}"
+msgstr "{player} 接受了 {others} 的 {game} 邀请"
+
+msgid "{player} closed the lobby for {game}"
+msgstr "{player} 关闭了 {game} 的房间"
+
+msgid "{player} couldn't send {game} to {others}"
+msgstr "{player} 未能将 {game} 发送给 {others}"
+
+msgid "{player} declined the invitation from {others} to play {game}"
+msgstr "{player} 拒绝了 {others} 的 {game} 邀请"
+
+msgid "{player} didn't answer the invitation from {others} to play {game}"
+msgstr "{player} 没有回应 {others} 的 {game} 邀请"
+
+msgid "{player} invited {others} to play {game}"
+msgstr "{player} 邀请 {others} 一起玩 {game}"
+
+msgid "{player} is sending {game} to {others}"
+msgstr "{player} 正在将 {game} 发送给 {others}"
+
+msgid "{player} joined {others} to play {game}"
+msgstr "{player} 加入了 {others} 的 {game}"
+
+msgid "{player} left the lobby of {others} for {game}"
+msgstr "{player} 离开了 {others} 的 {game} 房间"
+
+msgid "{player} opened a lobby for {game}"
+msgstr "{player} 开了 {game} 的房间"
+
+msgid "{player} removed {others} from the lobby for {game}"
+msgstr "{player} 将 {others} 移出了 {game} 的房间"
+
+msgid "{player} sent {game} to {others}"
+msgstr "{player} 已将 {game} 发送给 {others}"
+
+msgid "{player} started {game}"
+msgstr "{player} 启动了 {game}"
+
+msgid "{player} started {game} with {others}"
+msgstr "{player} 与 {others} 一起启动了 {game}"
+
+msgid "{player} stopped playing {game} after {time}"
+msgstr "{player} 玩了 {time} 后退出了 {game}"
+
+msgid "{player} took back the invitation to play {game} from {others}"
+msgstr "{player} 撤回了对 {others} 的 {game} 邀请"
+
 msgid "{playing} playing, {free} free"
 msgstr "{playing} 个使用中，{free} 个空闲"
 
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}：恢复连接后会发送游戏"
+
+msgid "{station} could be reached again"
+msgstr "{station} 已恢复连接"
+
+msgid "{station} couldn't be reached any more"
+msgstr "{station} 已无法连接"
+
+msgid "{station} got {n} more minute"
+msgid_plural "{station} got {n} more minutes"
+msgstr[0] "{station} 增加了 {n} 分钟"
+
+msgid "{station} was added to the stations"
+msgstr "{station} 已添加到机位"
+
+msgid "{station} was given the name {to}"
+msgstr "{station} 已改名为 {to}"
+
+msgid "{station} was locked"
+msgstr "{station} 已锁定"
+
+msgid "{station} was taken off the list of stations"
+msgstr "{station} 已从机位列表中移除"
+
+msgid "{station} was unlocked"
+msgstr "{station} 已解锁"
+
+msgid "{station} was updated"
+msgstr "{station} 已更新"
 
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"

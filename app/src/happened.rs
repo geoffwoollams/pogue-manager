@@ -1,0 +1,554 @@
+//! Everything that happened at the stations, the newest first: who started what, who invited whom, and what was done from here.
+use crate::dialogs::{para, After, Dialog};
+use crate::fonts::Weight;
+use crate::log::field;
+use crate::{clock, theme, App};
+use chrono::{Local, NaiveDate, TimeZone};
+use eframe::egui::{self, Color32, RichText, Ui};
+use pogue_arcade_protocol::events::What;
+use pogue_arcade_protocol::journal::{Entry, Journal};
+use pogue_arcade_protocol::keys::Public;
+use pogue_arcade_protocol::owner::View;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// The height of a line.
+const LINE: f32 = 24.0;
+/// So many lines are looked through for the station where a player was.
+const BEFORE: usize = 3000;
+/// The longest list of players or games to choose from: the search finds the others.
+const MOST_NAMES: usize = 300;
+/// The lines under the stations.
+const LATEST: usize = 4;
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Group {
+    Play,
+    Together,
+    Time,
+    Stations,
+    Desk,
+}
+impl Group {
+    const ALL: [Group; 5] = [Group::Play, Group::Together, Group::Time, Group::Stations, Group::Desk];
+    fn name(self) -> &'static str {
+        match self {
+            Group::Play => t!("Games played"),
+            Group::Together => t!("Playing together"),
+            Group::Time => t!("Sessions and time"),
+            Group::Stations => t!("The computers"),
+            Group::Desk => t!("Done from the desk"),
+        }
+    }
+}
+
+/// Its group, its icon and its colour.
+fn look(w: &What) -> (Group, &'static str, Color32) {
+    use What::*;
+    let (g, i, c) = match w {
+        Launched { .. } => (Group::Play, "▶", theme::GREEN),
+        Ended { .. } => (Group::Play, "⏹", theme::GREY),
+        Crashed { .. } | NotStarted { .. } => (Group::Play, "⚠", theme::RED),
+        Invited { .. } => (Group::Together, "✉", theme::BLUE),
+        Accepted { .. } | GameSent { .. } => (Group::Together, "✔", theme::GREEN),
+        Declined { .. } | GameNotSent { .. } | Removed { .. } => (Group::Together, "✖", theme::RED),
+        Expired { .. } | Withdrawn { .. } => (Group::Together, "✉", theme::GREY),
+        LobbyOpened { .. } | Joined { .. } => (Group::Together, "👥", theme::BLUE),
+        LobbyClosed { .. } | Left { .. } => (Group::Together, "👥", theme::GREY),
+        SendingGame { .. } => (Group::Together, "⬆", theme::BLUE),
+        Renamed { .. } => (Group::Together, "👤", theme::PURPLE),
+        SessionBegan { .. } => (Group::Time, "⏱", theme::GREEN),
+        TimeAdded { .. } | TimeSet { .. } => (Group::Time, "⏱", theme::BLUE),
+        TimeUp => (Group::Time, "⏱", theme::RED),
+        SessionEnded => (Group::Time, "⏹", theme::GREY),
+        Locked => (Group::Time, "🔒", theme::PURPLE),
+        Unlocked => (Group::Time, "🔓", theme::PURPLE),
+        Paused => (Group::Stations, "⏸", theme::GREY),
+        Resumed => (Group::Stations, "▶", theme::GREY),
+        Started | CameBack => (Group::Stations, "🖥", theme::GREEN),
+        Stopped => (Group::Stations, "🖥", theme::GREY),
+        WentAway => (Group::Stations, "🖥", theme::RED),
+        WrongCode => (Group::Stations, "🔑", theme::RED),
+        OwnerIn | OwnerOut => (Group::Stations, "🔑", theme::AMBER),
+        Lost { .. } | Other { .. } => (Group::Stations, "?", theme::GREY),
+        StationAdded => (Group::Desk, "➕", theme::GREEN),
+        StationRemoved => (Group::Desk, "➖", theme::GREY),
+        GameInstalled { .. } => (Group::Desk, "⬇", theme::GREEN),
+        GameRemoved { .. } => (Group::Desk, "🗑", theme::GREY),
+        MessageSent => (Group::Desk, "💬", theme::BLUE),
+        SettingsChanged { .. } | CodeChanged | NameChanged { .. } => (Group::Desk, "⚙", theme::BLUE),
+        Updated => (Group::Desk, "⬇", theme::BLUE),
+    };
+    (g, i, c)
+}
+
+/// The game it is about, and the other players.
+fn about(w: &What) -> (&str, &[String]) {
+    use What::*;
+    let one = std::slice::from_ref::<String>;
+    match w {
+        Launched { game, with, .. } => (game, with),
+        Ended { game, .. } | Crashed { game, .. } | NotStarted { game, .. } | LobbyOpened { game } | LobbyClosed { game } | GameInstalled { game } | GameRemoved { game } => (game, &[]),
+        Invited { to, game } | Withdrawn { to, game } => (game, to),
+        Accepted { from, game } | Declined { from, game } | Expired { from, game } => (game, one(from)),
+        Joined { host, game } | Left { host, game } => (game, one(host)),
+        Removed { who, game } => (game, one(who)),
+        SendingGame { to, game } | GameSent { to, game } | GameNotSent { to, game } => (game, one(to)),
+        Renamed { from, .. } => ("", one(from)),
+        _ => ("", &[]),
+    }
+}
+
+/// "Alex (PC 4)"; the station alone when there is no name, or it is the station's.
+fn who(player: &str, station: &str) -> String {
+    if player.is_empty() || player == station { station.into() } else { format!("{player} ({station})") }
+}
+
+/// The player at the other end, with the station where somebody of that name was last seen before this one.
+fn other(name: &str, all: &[Arc<Entry>], e: &Entry) -> String {
+    let end = all.partition_point(|x| x.when <= e.when);
+    let seen = all[..end].iter().rev().take(BEFORE).find(|x| x.player == name && x.key != e.key);
+    who(name, seen.map_or(name, |x| &x.station))
+}
+
+/// What happened, as a sentence.
+fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
+    use What::*;
+    let player = who(&e.player, &e.station);
+    // the station first, where it is about the station
+    let at = if e.player.is_empty() || e.player == e.station { e.station.clone() } else { format!("{} ({})", e.station, e.player) };
+    let station = &e.station;
+    let (game, names) = about(&e.what);
+    let others = names.iter().map(|n| other(n, all, e)).collect::<Vec<_>>().join(", ");
+    let minutes = |s: u64| crate::log::minutes(s);
+    match &e.what {
+        Launched { .. } if names.is_empty() => t!("{player} started {game}", player, game),
+        Launched { .. } => t!("{player} started {game} with {others}", player, game, others),
+        Ended { secs, .. } => t!("{player} stopped playing {game} after {time}", player, game, time = clock(*secs)),
+        Crashed { .. } => t!("{game} crashed for {player}", player, game),
+        NotStarted { .. } => t!("{game} didn't start for {player}", player, game),
+        Invited { .. } => t!("{player} invited {others} to play {game}", player, others, game),
+        Accepted { .. } => t!("{player} accepted the invitation from {others} to play {game}", player, others, game),
+        Declined { .. } => t!("{player} declined the invitation from {others} to play {game}", player, others, game),
+        Expired { .. } => t!("{player} didn't answer the invitation from {others} to play {game}", player, others, game),
+        Withdrawn { .. } => t!("{player} took back the invitation to play {game} from {others}", player, others, game),
+        LobbyOpened { .. } => t!("{player} opened a lobby for {game}", player, game),
+        LobbyClosed { .. } => t!("{player} closed the lobby for {game}", player, game),
+        Joined { .. } => t!("{player} joined {others} to play {game}", player, others, game),
+        Left { .. } => t!("{player} left the lobby of {others} for {game}", player, others, game),
+        Removed { .. } => t!("{player} removed {others} from the lobby for {game}", player, others, game),
+        SendingGame { .. } => t!("{player} is sending {game} to {others}", player, others, game),
+        GameSent { .. } => t!("{player} sent {game} to {others}", player, others, game),
+        GameNotSent { .. } => t!("{player} couldn't send {game} to {others}", player, others, game),
+        Renamed { from, to, by_desk } => {
+            let from = who(from, station);
+            if *by_desk { t!("{from} was given the name {to} from the desk", from, to) } else { t!("{from} took the name {to}", from, to) }
+        }
+        Paused => t!("The games at {station} were paused", station = at),
+        Resumed => t!("The games at {station} go on", station = at),
+        Started => t!("Pogue started at {station}", station),
+        Stopped => t!("Pogue was closed at {station}", station),
+        WrongCode => t!("A wrong code was typed at {station}", station = at),
+        OwnerIn => t!("The owner's menu was opened at {station}", station = at),
+        OwnerOut => t!("The owner's menu was closed at {station}", station = at),
+        SessionBegan { secs } => tn!(minutes(*secs), "A session of {n} minute began at {station}", "A session of {n} minutes began at {station}", station),
+        TimeAdded { secs } => tn!(minutes(*secs), "{station} got {n} more minute", "{station} got {n} more minutes", station = at),
+        TimeSet { secs } => tn!(minutes(*secs), "The time left at {station} was set to {n} minute", "The time left at {station} was set to {n} minutes", station = at),
+        TimeUp => t!("The time at {station} is up", station = at),
+        Locked => t!("{station} was locked", station = at),
+        Unlocked => t!("{station} was unlocked", station = at),
+        SessionEnded => t!("The session at {station} ended", station = at),
+        GameInstalled { .. } => t!("{game} was installed at {station}", game, station),
+        GameRemoved { .. } => t!("{game} was removed from {station}", game, station),
+        StationAdded => t!("{station} was added to the stations", station),
+        StationRemoved => t!("{station} was taken off the list of stations", station),
+        WentAway => t!("{station} couldn't be reached any more", station),
+        CameBack => t!("{station} could be reached again", station),
+        MessageSent => t!("A message was sent to {station}", station),
+        SettingsChanged { settings } => {
+            let names = settings.iter().map(|s| crate::station::setting(s).unwrap_or(s)).collect::<Vec<_>>().join(", ");
+            t!("Settings of {station} were changed: {names}", station, names)
+        }
+        CodeChanged => t!("The owner's code of {station} was changed", station),
+        NameChanged { to } => t!("{station} was given the name {to}", station, to),
+        Updated => t!("{station} was updated", station),
+        Lost { count } => tn!(*count, "{n} thing that happened at {station} is missing here", "{n} things that happened at {station} are missing here", station),
+        Other { name } => t!("Something happened at {station} that this app doesn't know yet: {name}", station, name),
+    }
+}
+
+fn moment(ms: u64, day: &str) -> String {
+    let Some(t) = Local.timestamp_millis_opt(ms as i64).single() else { return String::new() };
+    let t = t.format("%Y-%m-%d %H:%M:%S").to_string();
+    t.strip_prefix(day).map(|t| t.trim_start().to_string()).unwrap_or(t)
+}
+fn today() -> String {
+    Local::now().format("%Y-%m-%d").to_string()
+}
+
+/// The beginning of that day, or of the one after it. None: not a day.
+fn begins(day: &str, after: bool) -> Option<u64> {
+    let d = NaiveDate::parse_from_str(day.trim(), "%Y-%m-%d").ok()?;
+    let d = if after { d.succ_opt()? } else { d };
+    // where the clocks change at midnight the day begins an hour later
+    let t = (0..3).find_map(|h| Local.from_local_datetime(&d.and_hms_opt(h, 0, 0)?).earliest())?;
+    Some(t.timestamp_millis().max(0) as u64)
+}
+
+#[derive(Clone, PartialEq, Default)]
+struct Filter {
+    station: Option<Public>,
+    player: String,
+    game: String,
+    group: Option<Group>,
+    find: String,
+    from: String,
+    to: String,
+}
+impl Filter {
+    fn is_empty(&self) -> bool {
+        *self == Filter::default()
+    }
+
+    /// Those that pass, in the same order.
+    fn pick(&self, all: &[Arc<Entry>]) -> Vec<Arc<Entry>> {
+        if self.is_empty() {
+            return all.to_vec();
+        }
+        let from = begins(&self.from, false).map_or(0, |t| all.partition_point(|e| e.when < t));
+        let to = begins(&self.to, true).map_or(all.len(), |t| all.partition_point(|e| e.when < t));
+        let words: Vec<String> = self.find.to_lowercase().split_whitespace().map(String::from).collect();
+        // what a kind says without its names: the same for all of that kind
+        let mut said: HashMap<String, String> = HashMap::new();
+        let mut pass = |e: &Entry| {
+            let (game, others) = about(&e.what);
+            let is_new = |w: &What| if let What::Renamed { to, .. } = w { *to == self.player } else { false };
+            if self.station.is_some_and(|k| k != e.key)
+                || self.group.is_some_and(|g| g != look(&e.what).0)
+                || !self.game.is_empty() && self.game != game
+                || !self.player.is_empty() && self.player != e.player && !others.contains(&self.player) && !is_new(&e.what) {
+                return false;
+            }
+            if words.is_empty() {
+                return true;
+            }
+            let text = match &e.what {
+                // these have words of their own
+                What::Renamed { .. } | What::SettingsChanged { .. } | What::NameChanged { .. } | What::Other { .. } => sentence(e, &[]).to_lowercase(),
+                w => {
+                    let kind = format!("{:?}{}", std::mem::discriminant(w), others.is_empty());
+                    let kind = said.entry(kind).or_insert_with(|| {
+                        let (key, player, station) = (e.key, String::new(), String::new());
+                        let mut w = serde_json::to_value(w).unwrap_or_default();
+                        if let Some(g) = w.get_mut("game") {
+                            *g = "".into();
+                        }
+                        let what = serde_json::from_value(w).unwrap_or(What::Paused);
+                        sentence(&Entry { when: e.when, key, station, session: String::new(), player, what }, &[]).to_lowercase()
+                    });
+                    format!("{kind}\n{}\n{}\n{}\n{}", e.station, e.player, game, others.join("\n")).to_lowercase()
+                }
+            };
+            words.iter().all(|w| text.contains(w.as_str()))
+        };
+        all[from.min(to)..to].iter().filter(|e| pass(e)).cloned().collect()
+    }
+}
+
+#[derive(Default)]
+pub struct Open {
+    /// The list of sessions instead.
+    sessions: bool,
+    filter: Filter,
+    /// What the list below was made from.
+    made: Option<(u64, Filter, &'static str, Instant)>,
+    list: Vec<Arc<Entry>>,
+    stations: Vec<(Public, String)>,
+    players: Vec<String>,
+    games: Vec<String>,
+    pub sure: bool,
+}
+impl Open {
+    pub fn at(v: &View) -> Open {
+        Open { filter: Filter { station: Some(v.key), ..Filter::default() }, ..Open::default() }
+    }
+
+    fn make(&mut self, log: &Journal) {
+        let (rev, lang) = (log.rev(), crate::i18n::current().code);
+        if let Some((r, f, l, when)) = &self.made {
+            let same = *f == self.filter && *l == lang;
+            if same && (*r == rev || when.elapsed() < Duration::from_millis(400)) {
+                return;
+            }
+        }
+        // taken out first, so that nothing waits for the search
+        let all = log.read(|all| all.to_vec());
+        self.list = self.filter.pick(&all);
+        if self.made.as_ref().is_none_or(|m| m.0 != rev) {
+            let (mut stations, mut players, mut games) = (HashMap::new(), HashSet::new(), HashSet::new());
+            for e in all.iter().rev() {
+                stations.entry(e.key).or_insert(&e.station);
+                if players.len() < MOST_NAMES && !e.player.is_empty() {
+                    players.insert(&e.player);
+                }
+                let game = about(&e.what).0;
+                if games.len() < MOST_NAMES && !game.is_empty() {
+                    games.insert(game);
+                }
+            }
+            self.stations = stations.into_iter().map(|(k, n)| (k, n.clone())).collect();
+            self.stations.sort_by_cached_key(|s| (crate::natural(&s.1), s.0));
+            let sorted = |set: Vec<String>| {
+                let mut v = set;
+                v.sort_by_cached_key(|s| s.to_lowercase());
+                v
+            };
+            self.players = sorted(players.into_iter().cloned().collect());
+            self.games = sorted(games.into_iter().map(String::from).collect());
+        }
+        self.made = Some((rev, self.filter.clone(), lang, Instant::now()));
+    }
+}
+
+/// One of them, on one line. The whole of it is said when it is pointed at.
+fn row(ui: &mut Ui, e: &Entry, all: &Journal, day: &str, width: f32) {
+    let (_, icon, color) = look(&e.what);
+    let text = if about(&e.what).1.is_empty() { sentence(e, &[]) } else { all.read(|all| sentence(e, all)) };
+    crate::fonts::want(ui.ctx(), &text);
+    ui.spacing_mut().interact_size.y = LINE;
+    ui.horizontal(|ui| {
+        ui.allocate_ui_with_layout(egui::vec2(width, LINE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.set_min_width(width);
+            ui.add(egui::Label::new(RichText::new(moment(e.when, day)).size(13.0).color(theme::dim(ui))).truncate());
+        });
+        ui.allocate_ui_with_layout(egui::vec2(20.0, LINE), egui::Layout::centered_and_justified(egui::Direction::LeftToRight), |ui| {
+            let c = theme::mix(color, ui.visuals().text_color(), 0.35);
+            ui.add(egui::Label::new(RichText::new(icon).size(14.0).color(c)).selectable(false));
+        });
+        ui.add(egui::Label::new(text).truncate());
+    });
+}
+
+fn choose(ui: &mut Ui, id: &str, any: &str, names: &[String], now: &mut String) {
+    let shown = if now.is_empty() { any } else { now.as_str() }.to_string();
+    egui::ComboBox::from_id_salt(id).selected_text(shown).width(170.0).height(360.0).truncate().show_ui(ui, |ui| {
+        ui.selectable_value(now, String::new(), any);
+        for n in names {
+            ui.selectable_value(now, n.clone(), n);
+        }
+    });
+}
+
+fn csv(list: &[Arc<Entry>], all: &[Arc<Entry>]) -> String {
+    let mut o = String::from("\u{feff}");
+    o += &([t!("Time"), t!("Station"), t!("Player"), t!("What happened"), t!("Game")].map(field).join(",") + "\r\n");
+    for e in list {
+        o += &[moment(e.when, "-"), field(&e.station), field(&e.player), field(&sentence(e, all)), field(about(&e.what).0)].join(",");
+        o += "\r\n";
+    }
+    o
+}
+
+impl App {
+    pub(crate) fn happened_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(t!("Log")).title().size(21.0));
+            ui.add_space(10.0);
+            for (sessions, name) in [(false, t!("Everything")), (true, t!("Sessions"))] {
+                if ui.add(egui::Button::new(name).selected(open.sessions == sessions).corner_radius(8.0)).clicked() {
+                    (open.sessions, open.sure) = (sessions, false);
+                }
+            }
+        });
+        if open.sessions {
+            return self.log_dialog(ui, &mut open.sure);
+        }
+        let log = self.console.log().clone();
+        para(ui, RichText::new(t!("Kept on this computer only.")).color(theme::dim(ui)));
+        open.make(&log);
+        ui.add_space(4.0);
+        let f = &mut open.filter;
+        ui.horizontal_wrapped(|ui| {
+            let any = t!("All stations");
+            let shown = f.station.map_or(any, |k| open.stations.iter().find(|s| s.0 == k).map_or("–", |s| s.1.as_str()));
+            egui::ComboBox::from_id_salt("station").selected_text(shown).width(170.0).height(360.0).truncate().show_ui(ui, |ui| {
+                ui.selectable_value(&mut f.station, None, any);
+                for (k, n) in &open.stations {
+                    ui.selectable_value(&mut f.station, Some(*k), n);
+                }
+            });
+            choose(ui, "player", t!("All players"), &open.players, &mut f.player);
+            choose(ui, "game", t!("All games"), &open.games, &mut f.game);
+            egui::ComboBox::from_id_salt("kind").selected_text(f.group.map_or(t!("Everything"), Group::name)).width(170.0).truncate().show_ui(ui, |ui| {
+                ui.selectable_value(&mut f.group, None, t!("Everything"));
+                for g in Group::ALL {
+                    ui.selectable_value(&mut f.group, Some(g), g.name());
+                }
+            });
+        });
+        ui.horizontal_wrapped(|ui| {
+            let l = ui.label(t!("Search"));
+            ui.add(egui::TextEdit::singleline(&mut f.find).desired_width(210.0).char_limit(100)).labelled_by(l.id);
+            for (label, day) in [(t!("From"), &mut f.from), (t!("To"), &mut f.to)] {
+                let l = ui.label(label);
+                let wrong = !day.trim().is_empty() && begins(day, false).is_none();
+                let e = egui::TextEdit::singleline(day).desired_width(90.0).char_limit(10).hint_text("2026-12-31"); // not translated: a number
+                let e = if wrong { e.text_color(theme::red(ui)) } else { e };
+                ui.add(e).labelled_by(l.id);
+            }
+            if ui.button(t!("Today")).clicked() {
+                (f.from, f.to) = (today(), String::new());
+            }
+            if ui.add_enabled(!f.is_empty(), egui::Button::new(t!("Show all"))).clicked() {
+                *f = Filter::default();
+            }
+        });
+        open.make(&log);
+        ui.add_space(4.0);
+        let n = open.list.len();
+        let height = (ui.ctx().screen_rect().height() - 330.0).max(140.0);
+        if n == 0 {
+            ui.add_space(30.0);
+            ui.vertical_centered(|ui| {
+                if log.is_ready() {
+                    ui.label(if open.filter.is_empty() { t!("Nothing has happened yet") } else { t!("Nothing like that is in the log") })
+                } else {
+                    ui.spinner()
+                }
+            });
+            ui.add_space(30.0);
+        } else {
+            let day = today();
+            egui::ScrollArea::vertical().id_salt("happened").max_height(height).min_scrolled_height(height).auto_shrink([false, true]).show_rows(ui, LINE, n, |ui, range| {
+                for i in range {
+                    // the newest first
+                    row(ui, &open.list[n - 1 - i], &log, &day, 150.0);
+                }
+            });
+        }
+        ui.add_space(8.0);
+        if theme::check(ui, &mut self.settings.latest, t!("Show the latest under the stations")).changed() {
+            self.save_settings(&ui.ctx().clone());
+        }
+        let mut out = After::Stay;
+        ui.horizontal(|ui| {
+            if ui.add_enabled(n > 0 && self.saving.is_none(), egui::Button::new(t!("Save as CSV…"))).on_hover_text(t!("Saves what is shown here.")).clicked() {
+                let (list, ctx) = (open.list.clone(), ui.ctx().clone());
+                self.saving = Some(crate::later(move || {
+                    let r = rfd::FileDialog::new().set_file_name("log.csv").add_filter("CSV", &["csv"]).save_file();
+                    let r = r.map(|p| std::fs::write(&p, csv(&list, &log.read(|all| all.to_vec()))).map(|_| p).map_err(|e| e.to_string()));
+                    ctx.request_repaint();
+                    r
+                }));
+            }
+            if open.sure {
+                ui.label(t!("Empty the whole log?"));
+                if theme::colored(ui, true, theme::RED, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
+                    if let Err(error) = self.console.log().clear() {
+                        self.notice(&ui.ctx().clone(), true, t!("It didn't work: {error}", error));
+                    }
+                    open.sure = false;
+                }
+                if ui.button(t!("Cancel")).clicked() {
+                    open.sure = false;
+                }
+            } else if ui.add_enabled(!open.list.is_empty() || !open.filter.is_empty(), egui::Button::new(t!("Empty the log…"))).clicked() {
+                open.sure = true;
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(t!("Close")).clicked() {
+                    out = After::Close;
+                }
+            });
+        });
+        out
+    }
+
+    /// The last things that happened, under the stations.
+    pub(crate) fn latest(&mut self, ctx: &egui::Context) {
+        if !self.settings.latest || self.stations.is_empty() {
+            return;
+        }
+        let log = self.console.log().clone();
+        if self.last.0 != log.rev() {
+            self.last = (log.rev(), log.read(|all| all[all.len().saturating_sub(LATEST)..].to_vec()));
+        }
+        if self.last.1.is_empty() {
+            return;
+        }
+        let day = today();
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::bar(ctx)).inner_margin(egui::Margin::symmetric(12, 6));
+        let r = egui::TopBottomPanel::bottom("latest").frame(frame).exact_height(LINE * LATEST as f32 + 12.0).show(ctx, |ui| {
+            ui.spacing_mut().item_spacing.y = 0.0;
+            let width = if self.last.1.iter().all(|e| moment(e.when, &day).len() < 10) { 66.0 } else { 150.0 };
+            for e in self.last.1.iter().rev() {
+                row(ui, e, &log, &day, width);
+            }
+        });
+        let r = r.response.interact(egui::Sense::click()).on_hover_text(t!("Opens the log"));
+        if r.clicked() {
+            self.dialog = Some(Dialog::Happened(Box::default()));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(when: u64, key: u8, station: &str, player: &str, what: What) -> Arc<Entry> {
+        Arc::new(Entry { when, key: [key; 32], station: station.into(), session: String::new(), player: player.into(), what })
+    }
+
+    #[test]
+    fn what_it_says_and_what_is_found() {
+        let game = || "Quake, \"1\"".to_string();
+        let all = [
+            entry(1_000, 1, "PC 1", "PC 1", What::Launched { game: game(), kind: "dos".into(), with: vec![] }),
+            entry(2_000, 2, "PC 2", "Zoe", What::LobbyOpened { game: game() }),
+            entry(3_000, 1, "PC 1", "Alex", What::Invited { to: vec!["Zoe".into(), "=Ben".into()], game: game() }),
+            entry(4_000, 1, "PC 1", "Alex", What::Renamed { from: "Alex".into(), to: "Sam".into(), by_desk: true }),
+            entry(5_000, 1, "PC 1", "Sam", What::TimeAdded { secs: 60 }),
+            entry(6_000, 3, "PC 3", "", What::Lost { count: 7 }),
+        ];
+        let says: Vec<String> = all.iter().map(|e| sentence(e, &all)).collect();
+        assert_eq!(says, [
+            "PC 1 started Quake, \"1\"",
+            "Zoe (PC 2) opened a lobby for Quake, \"1\"",
+            "Alex (PC 1) invited Zoe (PC 2), =Ben to play Quake, \"1\"",
+            "Alex (PC 1) was given the name Sam from the desk",
+            "PC 1 (Sam) got 1 more minute",
+            "7 things that happened at PC 3 are missing here",
+        ]);
+        let found = |f: Filter| f.pick(&all).iter().map(|e| e.when / 1000).collect::<Vec<_>>();
+        let any = Filter::default;
+        assert_eq!(found(any()).len(), 6);
+        assert_eq!(found(Filter { station: Some([2; 32]), ..any() }), [2]);
+        assert_eq!(found(Filter { player: "Zoe".into(), ..any() }), [2, 3]);
+        assert_eq!(found(Filter { player: "Sam".into(), ..any() }), [4, 5]);
+        assert_eq!(found(Filter { game: game(), group: Some(Group::Together), ..any() }), [2, 3]);
+        assert_eq!(found(Filter { find: "INVITED  ben".into(), ..any() }), [3]);
+        assert_eq!(found(Filter { find: "sam".into(), ..any() }), [4, 5]);
+        assert_eq!(found(Filter { find: "invited started".into(), ..any() }), [0; 0]);
+        // a day that isn't one is no limit
+        assert_eq!(found(Filter { from: "2026-02-31".into(), ..any() }).len(), 6);
+        assert_eq!(found(Filter { from: "2001-01-01".into(), ..any() }).len(), 0);
+        assert_eq!(found(Filter { to: "2001-01-01".into(), ..any() }).len(), 6);
+        assert!(begins("2026-12-25", true).unwrap() - begins("2026-12-25", false).unwrap() == 24 * 3600 * 1000);
+        let c = csv(&all, &all);
+        assert!(c.lines().count() == 7 && c.contains(",\"Quake, \"\"1\"\"\"\r\n"), "{c}");
+        // a name at the beginning isn't a formula
+        assert!(csv(&[entry(1, 1, "=1+1", "@x", What::Started)], &[]).contains(",'=1+1,'@x,"));
+    }
+
+    /// Also with a full log it goes on smoothly.
+    #[test]
+    fn a_long_one() {
+        let all: Vec<_> = (0..200_000u64).map(|n| entry(n * 1000, (n % 50) as u8, &format!("PC {}", n % 50), &format!("Player {}", n % 997), What::Launched { game: format!("Game {}", n % 300), kind: "dos".into(), with: vec![] })).collect();
+        let t = Instant::now();
+        assert_eq!(Filter { find: "player 996 started".into(), ..Filter::default() }.pick(&all).len(), 200);
+        eprintln!("200,000 lines searched in {:?}", t.elapsed());
+        assert!(t.elapsed() < Duration::from_secs(4));
+    }
+}

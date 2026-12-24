@@ -14,7 +14,8 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **New session** for the next visitor: it closes the games and destroys what the last visitor saved. It asks first, and it can't be undone.
 - **Lock, unlock, send a message** to a station's screen, or end a session.
 - **A sound and a mark** when a station's time is up.
-- **A list of sessions**: station, start, minutes given and end. It is kept on the desk's computer only, and can be saved as CSV. It holds no names, prices or payments.
+- **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
+- **A log of everything that happens**: who started which game, who invited whom, when each session began and ended. It is kept on the desk's computer only, and can be searched and saved as CSV.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
 - **Games for every station**: send games from the desk, choose which ones visitors see, and remove them again.
 - **Settings for every station**: change one station's settings, and set all others the same.
@@ -49,7 +50,8 @@ A game goes to the stations as a `.pogue` bundle, one file with everything the g
 - **Nobody who plays is interrupted.** A station with a visitor gets the files slowly, and installs the games after the session has ended.
 - **A station that is off** gets its games when it is back and this app is open.
 - **What visitors see**: click a station and open **Games and settings…**. Visitors see the games that are ticked. Games that came from a desk can be removed there too.
-- **Settings**: the same window has the station's name, its language and look, what games made for the Xbox network may do, and the texts on the locked screen. **Set all stations like this** gives the others the same, except for the name and the gamertag.
+- **Windows games are hidden at first**, because some of them keep what a visitor saved for the next one. Tick them at the station, or choose **Show the Windows games to visitors as soon as they are installed** when you send them.
+- **Settings**: the same window has the station's name, its language and look, whether visitors are asked for a name and can play together, what games made for the Xbox network may do, and the texts on the locked screen. **Set all stations like this** gives the others the same, except for the name and the gamertag.
 - **The owner's code**, which opens the owner's menu at a station, can be set there for one station or for all that are connected.
 
 ## Many new stations at once
@@ -67,6 +69,20 @@ pogue --arcade-setup pogue-setup.json --desk XXXX-XXXX-XXXX-XXXX --name "PC 1"
 It works in a script, too: it asks nothing, and ends with 0 when it is done, 2 when the file or the desk's letters and digits aren't right, 3 when the station belongs to another desk or already has a code, and 4 when it couldn't save. From the next login on, Pogue opens in arcade mode, locked. The station appears at the desk by itself when both are on the same network, and gets everything from there.
 
 Whoever has the setup file can add a computer to your desk and gets its games, so keep it where visitors can't read it, and delete it from the new computers when they are done. **End it** in the same window makes the file useless. With **Ask me before each station is added**, nothing is added without your click.
+
+## Names and the log
+
+A station asks each new visitor for a name, with one filled in already, so nobody has to type. When you start a session at one station you can type the name at the desk instead. **Rename the player…** changes it while the session goes on, and can keep the visitor from changing it again. The name belongs to the session and goes with it.
+
+**Log** shows what happened at all stations, the newest first: games that were started, ended or crashed, invitations and who joined whom, sessions and time, wrong codes, and what was done from the desk. The last four lines are also under the stations; the log's window turns them off.
+
+- **Find something**: choose a station, a player, a game or a kind, type words to search for, or give the days. **Log…** beside a station opens its own.
+- **Nothing is missing after the desk was off.** The stations keep what happened, 5,000 things each, and hand it over when the desk is back.
+- **Not in it**: what people type or write to each other, files and folders, saves, codes, prices and payments. The names are those that players chose.
+- **Where it is**: in the folder `log` in this app's data on the desk's computer, and nowhere else. It holds the last 200,000 lines or so; then the oldest go. **Save as CSV…** saves the lines that are shown.
+- **Empty the log…** deletes it, and the stations don't send the old lines again. The list of sessions, in the same window, has a button of its own for that.
+
+Tell visitors that such a log is kept, with a sign for example, and don't keep it for longer than you need it.
 
 ## Crash reports
 
