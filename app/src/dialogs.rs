@@ -219,8 +219,11 @@ impl App {
         if let Some(s) = said {
             ui.colored_label(theme::red(ui), s.as_str());
         }
+        ui.add_space(4.0);
+        // a line of its own: in some languages it is too long to stand beside the others
+        let many = ui.add_enabled(!busy, egui::Button::new(t!("Set up many at once…"))).clicked();
         ui.add_space(8.0);
-        let (mut out, mut many) = (After::Stay, false);
+        let mut out = After::Stay;
         ui.horizontal(|ui| {
             let ready = !busy && !address.trim().is_empty() && code.chars().filter(|c| c.is_ascii_digit()).count() == pogue_arcade_protocol::CODE_DIGITS;
             let go = theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Add")).bold(), egui::vec2(120.0, 34.0)).clicked();
@@ -234,11 +237,6 @@ impl App {
             if busy {
                 ui.spinner();
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add_enabled(!busy, egui::Button::new(t!("Set up many at once…"))).clicked() {
-                    many = true;
-                }
-            });
         });
         if many {
             self.next = Some(Dialog::Many(Default::default()));
