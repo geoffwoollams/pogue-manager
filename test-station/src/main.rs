@@ -2,15 +2,20 @@
 //! orders from standard input, one on each line: code, nocode, status, game NAME, crash, save, forget, and time N, secs N, lock, unlock, new N, end
 //! as the owner standing at it. With a file FOLDER/parts.json ([{"name": "pogue", "version": "1"}]) it takes updates: they are "installed" into
 //! FOLDER/parts, a new "pogue" by starting again, and one whose file begins with "broken" doesn't start.
+//! It takes games and settings: a bundle is "installed" by listing it, which takes a second for each 100 MB, and one that begins with
+//! "broken" fails. FOLDER/games.json ([{"id": "a", "title": "A", "kind": "windows", "size": 1, "shown": true}]) has the games.
+//! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
+use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
 use pogue_arcade_protocol::{message::*, station::*};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 struct Screen {
     /// A folder for each visitor.
     saves: PathBuf,
     now: Mutex<(Option<String>, Option<String>)>,
+    has_code: std::sync::atomic::AtomicBool,
 }
 
 impl Station for Screen {
@@ -42,6 +47,78 @@ impl Station for Screen {
     }
     fn game(&self) -> Option<String> {
         self.now.lock().unwrap().1.clone()
+    }
+    fn named(&self, name: &str) {
+        println!("its name is {name}");
+    }
+    fn code(&self, code: &str) -> Result<(), String> {
+        println!("its code has {} characters", code.chars().count());
+        self.has_code.store(true, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+/// Games and settings, in a file each.
+struct Library(PathBuf);
+impl Library {
+    fn read<T: serde::de::DeserializeOwned + Default>(&self, name: &str) -> T {
+        std::fs::read(self.0.join(name)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    }
+    fn write(&self, name: &str, what: &impl serde::Serialize) -> Result<(), String> {
+        std::fs::write(self.0.join(name), serde_json::to_vec_pretty(what).expect("json")).map_err(|e| e.to_string())
+    }
+}
+impl Contents for Library {
+    fn games(&self) -> Vec<Game> {
+        self.read("games.json")
+    }
+    fn settings(&self) -> Vec<Setting> {
+        let is: std::collections::BTreeMap<String, Value> = self.read("settings.json");
+        let on = |name: &str| (name.to_string(), Value::On(true), Takes::OnOff);
+        let one_of = |name: &str, all: &[&str]| (name.to_string(), Value::Text(all[0].into()), Takes::OneOf(all.iter().map(|a| a.to_string()).collect()));
+        let mut all = vec![
+            one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
+            on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
+        ];
+        all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
+        all.into_iter().map(|(name, value, takes)| Setting { value: is.get(&name).cloned().unwrap_or(value), name, takes }).collect()
+    }
+    fn install(&self, bundle: &Path, stop: &dyn Fn() -> bool) -> Got {
+        let sha = bundle.file_name().map(|n| n.to_string_lossy()[..8].to_string()).unwrap_or_default();
+        let size = std::fs::metadata(bundle).map(|m| m.len()).unwrap_or(0);
+        println!("installing the game {sha}");
+        for _ in 0..size / 10_000_000 + 1 {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            if stop() {
+                println!("given up: somebody is here");
+                return Got::Later;
+            }
+        }
+        let mut head = [0; 6];
+        if std::fs::File::open(bundle).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head)).is_ok() && head == *b"broken" {
+            return Got::Failed("it is broken".into());
+        }
+        let mut all = self.games();
+        all.retain(|g| g.id != sha);
+        all.push(Game { id: sha.clone(), title: format!("Game {sha}"), kind: "windows".into(), size, shown: true, ..Game::default() });
+        self.write("games.json", &all).map_or_else(Got::Failed, |_| Got::Games(vec![sha]))
+    }
+    fn show(&self, id: &str, shown: bool) -> Result<(), String> {
+        let mut all = self.games();
+        all.iter_mut().filter(|g| g.id == id).for_each(|g| g.shown = shown);
+        self.write("games.json", &all)
+    }
+    fn remove(&self, id: &str) -> Result<(), String> {
+        println!("removing the game {id}");
+        let mut all = self.games();
+        all.retain(|g| g.id != id);
+        self.write("games.json", &all)
+    }
+    fn set(&self, name: &str, value: &Value) -> Result<(), String> {
+        println!("{name} is {value:?}");
+        let mut is: std::collections::BTreeMap<String, Value> = self.read("settings.json");
+        is.insert(name.into(), value.clone());
+        self.write("settings.json", &is)
     }
 }
 
@@ -95,7 +172,7 @@ fn main() {
         std::process::exit(2);
     };
     let dir = PathBuf::from(dir);
-    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default() });
+    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default() });
     let again = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let parts = Parts { dir: dir.clone(), again: again.clone() };
     let version = parts.parts().into_iter().find(|p| p.name == "pogue").map(|p| p.version).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
@@ -112,6 +189,12 @@ fn main() {
             eprintln!("{e}");
             std::process::exit(1);
         });
+    }
+    o.contents = Some(Holding { dir: dir.join("bundles"), with: Arc::new(Library(dir.clone())) });
+    let sc = screen.clone();
+    o.has_code = Some(Arc::new(move || sc.has_code.load(std::sync::atomic::Ordering::SeqCst)));
+    if dir.join("setup.json").exists() {
+        println!("{:?}", pogue_arcade_protocol::setup::take(&dir.join("arcade"), &dir.join("setup.json"), None));
     }
     if let Some(p) = a.get(2) {
         o.port = p.parse().expect("a port");

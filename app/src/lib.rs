@@ -110,6 +110,7 @@ pub struct App {
     /// Reports on crashed games that came from the stations.
     reports: Vec<pogue_arcade_protocol::owner::Received>,
     sending: Option<reports::Sending>,
+    reports_to: reports::To,
     shade: egui::TextureHandle,
     logo: egui::TextureHandle,
     /// The language chosen can't be drawn on this computer.
@@ -198,11 +199,18 @@ fn host_name() -> String {
 
 impl App {
     pub fn new(ctx: &egui::Context, dir: &Path) -> Result<App, String> {
-        App::with(ctx, dir, std::env::var("POGUE_MANAGER_UPDATES_FROM").ok().filter(|i| !i.is_empty()))
+        let set = |v: &str| std::env::var(v).ok().filter(|i| !i.is_empty());
+        App::with(ctx, dir, set("POGUE_MANAGER_UPDATES_FROM"), set("POGUE_MANAGER_REPORTS_TO"))
     }
 
-    /// With updates from another place than the internet: a folder that has "github.com/…" in it, or an address.
-    pub fn with(ctx: &egui::Context, dir: &Path, updates: Option<String>) -> Result<App, String> {
+    /// With updates from another place than the internet, and reports sent to another: a folder that has "github.com/…" in it, or
+    /// an address.
+    pub fn with(ctx: &egui::Context, dir: &Path, updates: Option<String>, reports: Option<String>) -> Result<App, String> {
+        let reports_to = match (reports, &updates) {
+            (Some(to), _) => reports::To::Instead(to),
+            (None, Some(_)) => reports::To::Nowhere,
+            (None, None) => reports::To::Developer,
+        };
         let wake = ctx.clone();
         let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint()))?;
         let wake = ctx.clone();
@@ -235,6 +243,7 @@ impl App {
             saving: None,
             reports: vec![],
             sending: None,
+            reports_to,
             shade: shade::texture(ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
             no_font,
@@ -314,7 +323,8 @@ impl App {
                 }
             }
         }
-        for Event::Done { name, what, refused, .. } in self.console.events() {
+        for e in self.console.events() {
+            let Event::Done { name, what, refused, .. } = e else { continue };
             let text = match refused {
                 None => {
                     if matches!(what, Command::Message { .. }) {

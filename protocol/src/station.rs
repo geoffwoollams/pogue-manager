@@ -3,14 +3,16 @@ use crate::clock::{Clock, SystemClock};
 use crate::keeper::{Effect, Keeper};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
+use crate::contents::{Holder, Holding};
 use crate::reports::Shelf;
+use crate::setup::{self, Given, Setup};
 use crate::update::{Updater, Updating};
 use crate::{lock, store, wire};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicU8, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -33,6 +35,12 @@ pub trait Station: Send + Sync + 'static {
     fn message(&self, text: &str);
     /// The name of the game that runs. Asked for often, from other threads: it answers at once.
     fn game(&self) -> Option<String>;
+    /// A desk gave this station another name, which is in use already: for the program to keep. From any thread.
+    fn named(&self, _name: &str) {}
+    /// A desk gave this station the code that opens its owner's menu. From any thread; never to be logged.
+    fn code(&self, _code: &str) -> Result<(), String> {
+        Err("codes aren't taken".into())
+    }
 }
 
 pub struct Options {
@@ -48,11 +56,15 @@ pub struct Options {
     pub clock: Arc<dyn Clock>,
     /// What takes updates from a desk; None: none are taken.
     pub updates: Option<Updating>,
+    /// What takes games and settings from a desk; None: none are taken.
+    pub contents: Option<Holding>,
+    /// Whether the owner's menu has a code. Asked for often: it answers at once.
+    pub has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
 }
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, has_code: None }
     }
 }
 
@@ -94,7 +106,8 @@ const HANDSHAKE: Duration = Duration::from_secs(5);
 const IDLE: Duration = Duration::from_secs(20);
 const MOST_STRANGERS: usize = 24;
 const MOST_STRANGERS_EACH: usize = 4;
-const MOST_PER_OWNER: usize = 3;
+/// For commands, an update, games and reports, and one that is ending.
+const MOST_PER_OWNER: usize = 5;
 /// New connections from one address in ten seconds.
 const MOST_NEW: u32 = 40;
 /// At most so many requests a second from one app.
@@ -137,7 +150,17 @@ struct Shared {
     owners: Mutex<Vec<Owner>>,
     keeper: Mutex<Keeper>,
     updater: Option<Updater>,
+    contents: Option<Holder>,
+    has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
+    /// What is being installed: nothing, an update, or games. Never two at once.
+    installs: AtomicU8,
+    /// The desk this station waits for, until that has spoken to it as its own.
+    setup: Mutex<Option<Given>>,
+    announce: bool,
+    announced: Mutex<Option<crate::discover::Announced>>,
     reports: Shelf,
+    /// Held while the reports are read: a disk that hangs keeps one connection waiting, and no more.
+    reading: Mutex<()>,
     /// How many there are, as was last seen: the status never waits for the disk.
     waiting: AtomicU32,
     pair: Mutex<PairState>,
@@ -170,7 +193,7 @@ fn network(ip: IpAddr) -> IpAddr {
 }
 
 /// One program only for each folder. One that is just ending is waited for.
-fn alone(dir: &Path) -> Result<std::fs::File, String> {
+pub(crate) fn alone(dir: &Path) -> Result<std::fs::File, String> {
     let f = std::fs::File::create(dir.join("lock")).map_err(|e| format!("{}: {e}", dir.display()))?;
     let end = Instant::now() + Duration::from_secs(8);
     while let Err(e) = rustix::fs::flock(&f, rustix::fs::FlockOperation::NonBlockingLockExclusive) {
@@ -210,6 +233,11 @@ fn begin_anew_on_a_copy(dir: &Path, cards: &[String]) -> Result<(), String> {
     store::write_json(&file, &cards)
 }
 
+/// What `Shared::installs` can be.
+const NOTHING: u8 = 0;
+const UPDATE: u8 = 1;
+const GAMES: u8 = 2;
+
 /// Runs a call of the program's, which may have a fault: whatever happens in it, the station still locks.
 fn guarded(f: impl FnOnce()) -> bool {
     let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).is_ok();
@@ -222,8 +250,6 @@ fn guarded(f: impl FnOnce()) -> bool {
 /// A station that is listening. Dropping it stops that; the session is kept.
 pub struct Arcade {
     shared: Arc<Shared>,
-    announce: bool,
-    announced: Mutex<Option<crate::discover::Announced>>,
 }
 
 fn thread(name: &str, f: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
@@ -245,6 +271,14 @@ impl Arcade {
         let updater = o.updates.and_then(|u| {
             Updater::open(u, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no updates are taken: {e}"))).ok()
         });
+        let contents = o.contents.and_then(|h| {
+            Holder::open(h, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
+        });
+        let mut setup = setup::kept(&o.dir);
+        if setup.as_ref().is_some_and(|s| !owners.is_empty() && !owners.iter().any(|o| o.key == s.desk)) {
+            setup = None;
+            let _ = std::fs::remove_file(o.dir.join(setup::FILE));
+        }
         let (tx, rx) = mpsc::channel();
         let undone = Arc::new(AtomicUsize::new(0));
         let shared = Arc::new(Shared {
@@ -256,7 +290,14 @@ impl Arcade {
             owners: Mutex::new(owners),
             keeper: Mutex::new(keeper),
             updater,
+            contents,
+            has_code: o.has_code,
+            installs: AtomicU8::new(NOTHING),
+            setup: Mutex::new(setup),
+            announce: o.announce,
+            announced: Mutex::new(None),
             reports: Shelf::new(&o.dir),
+            reading: Mutex::new(()),
             waiting: AtomicU32::new(0),
             pair: Mutex::default(),
             conns: Mutex::default(),
@@ -307,7 +348,24 @@ impl Arcade {
             thread("arcade-update", move || {
                 let ends = || s.stop.load(Ordering::SeqCst);
                 while let Some(u) = s.updater.as_ref().filter(|_| !ends()) {
-                    u.work(|k| s.is_owner(k), || s.hold(), || lock(&s.keeper).release(), ends);
+                    u.work(|k| s.is_owner(k), || s.hold(), || s.release(), ends);
+                    std::thread::sleep(Duration::from_millis(300));
+                }
+            }).map_err(|e| e.to_string())?;
+        }
+        if shared.contents.is_some() {
+            let s = shared.clone();
+            thread("arcade-receive", move || {
+                let ends = || s.stop.load(Ordering::SeqCst);
+                while let Some(h) = s.contents.as_ref().filter(|_| !ends()) {
+                    h.receive(ends);
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+            }).map_err(|e| e.to_string())?;
+            let s = shared.clone();
+            thread("arcade-games", move || {
+                while let Some(h) = s.contents.as_ref().filter(|_| !s.stop.load(Ordering::SeqCst)) {
+                    h.work(|| !s.update_waits() && s.claim(GAMES) && (s.is_free() || s.unclaim()), || { s.unclaim(); }, || s.is_free());
                     std::thread::sleep(Duration::from_millis(300));
                 }
             }).map_err(|e| e.to_string())?;
@@ -316,23 +374,18 @@ impl Arcade {
         thread("arcade-reports", move || {
             while !s.stop.load(Ordering::SeqCst) {
                 s.waiting.store(s.reports.names().len() as u32, Ordering::SeqCst);
-                std::thread::sleep(Duration::from_secs(1));
+                for _ in 0..10 {
+                    if !s.stop.load(Ordering::SeqCst) {
+                        std::thread::sleep(Duration::from_millis(100));
+                    }
+                }
             }
         }).map_err(|e| e.to_string())?;
         let listener = shared.listen();
         let s = shared.clone();
         thread("arcade-listen", move || s.accept(listener)).map_err(|e| e.to_string())?;
-        let a = Arcade { shared, announce: o.announce, announced: Mutex::new(None) };
-        a.announce();
-        Ok(a)
-    }
-
-    fn announce(&self) {
-        if self.announce {
-            let mut a = lock(&self.announced);
-            *a = None;
-            *a = crate::discover::announce(&self.name(), self.port()).map_err(|e| crate::log(format_args!("not announced: {e}"))).ok();
-        }
+        shared.announce();
+        Ok(Arcade { shared })
     }
 
     pub fn status(&self) -> Status {
@@ -342,6 +395,23 @@ impl Arcade {
     /// How an update from a desk is getting on, for the station's own screen.
     pub fn update(&self) -> Option<UpdateStatus> {
         self.shared.updater.as_ref().map(|u| u.status())
+    }
+
+    /// How games from a desk are getting on, for the station's own screen.
+    pub fn contents(&self) -> Option<ContentsStatus> {
+        self.shared.contents_status()
+    }
+    /// Games or settings were changed at the station: the desk asks for them again.
+    pub fn changed(&self) {
+        if let Some(h) = &self.shared.contents {
+            h.changed();
+        }
+    }
+
+    /// The desk this station waits for since it was given a setup file; None once it has been added there.
+    pub fn waiting(&self) -> Option<Setup> {
+        let s = lock(&self.shared.setup).as_ref().map(|s| (s.desk, s.shown()));
+        s.filter(|s| !self.shared.is_owner(&s.0)).map(|s| s.1)
     }
 
     /// The same commands, from the station itself: for its owner, behind the code.
@@ -356,11 +426,7 @@ impl Arcade {
         lock(&self.shared.name).clone()
     }
     pub fn set_name(&self, name: &str) {
-        let name = crate::clean_name(name);
-        if self.name() != name {
-            *lock(&self.shared.name) = name;
-            self.announce();
-        }
+        self.shared.set_name(name);
     }
     pub fn port(&self) -> u16 {
         self.shared.port.load(Ordering::SeqCst)
@@ -414,16 +480,17 @@ impl Arcade {
         store::write_json(&self.shared.owners_file, &left)?;
         *o = left;
         drop(o);
+        self.shared.end_setup(|s| s.desk == *key);
         // a command of its that is being carried out is done after this, and there is none later
         drop(lock(&self.shared.keeper));
         for c in lock(&self.shared.conns).open.iter().filter(|c| c.owner == Some(*key)) {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
-        if self.shared.updater.is_some() {
+        if self.shared.updater.is_some() || self.shared.contents.is_some() {
             // a disk that hangs doesn't keep the owner waiting
             let (s, key, (tx, rx)) = (self.shared.clone(), *key, mpsc::channel());
             let _ = thread("arcade-forget", move || {
-                s.updater.as_ref().expect("there is one").forget(&key);
+                s.forget_work_of(&key);
                 let _ = tx.send(());
             });
             let _ = rx.recv_timeout(Duration::from_secs(1));
@@ -452,8 +519,90 @@ impl Drop for Undone<'_> {
 impl Shared {
     /// Keeps sessions from beginning, if there is none and the last one is really over: its games closed and its saves destroyed.
     fn hold(&self) -> bool {
-        let mut k = lock(&self.keeper);
-        self.undone.load(Ordering::SeqCst) == 0 && k.hold()
+        self.claim(UPDATE) && {
+            let mut k = lock(&self.keeper);
+            self.undone.load(Ordering::SeqCst) == 0 && k.hold()
+        } || self.unclaim_if(UPDATE)
+    }
+    fn release(&self) {
+        lock(&self.keeper).release();
+        self.unclaim_if(UPDATE);
+    }
+
+    /// Whether nothing else is being installed, and nothing else is until `unclaim`.
+    fn claim(&self, what: u8) -> bool {
+        self.installs.compare_exchange(NOTHING, what, Ordering::SeqCst, Ordering::SeqCst).is_ok()
+    }
+    /// Always false, for the end of a condition.
+    fn unclaim_if(&self, what: u8) -> bool {
+        let _ = self.installs.compare_exchange(what, NOTHING, Ordering::SeqCst, Ordering::SeqCst);
+        false
+    }
+    fn unclaim(&self) -> bool {
+        self.unclaim_if(GAMES)
+    }
+
+    /// Updates go first.
+    fn update_waits(&self) -> bool {
+        self.updater.as_ref().is_some_and(|u| matches!(u.status().step, Step::Checking | Step::Waiting | Step::Installing))
+    }
+
+    /// Nobody is here, and the last session is really over.
+    fn is_free(&self) -> bool {
+        let free = {
+            let k = lock(&self.keeper);
+            k.is_free() && self.undone.load(Ordering::SeqCst) == 0
+        };
+        free && !self.stop.load(Ordering::SeqCst)
+    }
+
+    fn announce(&self) {
+        if self.announce {
+            let mut a = lock(&self.announced);
+            *a = None;
+            let (name, port) = (lock(&self.name).clone(), self.port.load(Ordering::SeqCst));
+            let tag = lock(&self.setup).as_ref().map(|s| setup::tag(&s.secret));
+            *a = crate::discover::announce(&name, port, tag).map_err(|e| crate::log(format_args!("not announced: {e}"))).ok();
+        }
+    }
+
+    /// Whether that changed it.
+    fn set_name(&self, name: &str) -> bool {
+        let name = crate::clean_name(name);
+        let new = std::mem::replace(&mut *lock(&self.name), name.clone()) != name;
+        if new {
+            self.announce();
+        }
+        new
+    }
+
+    /// Stops waiting for the desk of the setup file, if `f` says so of it.
+    fn end_setup(&self, f: impl Fn(&Given) -> bool) {
+        {
+            let mut s = lock(&self.setup);
+            if !s.as_ref().is_some_and(f) {
+                return;
+            }
+            *s = None;
+            if let Some(d) = self.owners_file.parent() {
+                let _ = std::fs::remove_file(d.join(setup::FILE));
+            }
+        }
+        self.announce();
+    }
+
+    fn forget_work_of(&self, key: &Public) {
+        if let Some(u) = &self.updater {
+            u.forget(key);
+        }
+        if let Some(h) = &self.contents {
+            h.forget(key);
+        }
+    }
+
+    fn contents_status(&self) -> Option<ContentsStatus> {
+        let code = self.has_code.as_ref().and_then(|f| std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())).ok());
+        self.contents.as_ref().map(|h| ContentsStatus { code, ..h.status() })
     }
 
     /// Called with the keeper's lock held, so that what is to be done stays in order.
@@ -473,7 +622,7 @@ impl Shared {
         let todo = k.tick(now);
         self.todo(todo);
         let update = self.updater.as_ref().map(|u| u.status());
-        Status { update, reports: self.waiting.load(Ordering::SeqCst), ..k.status(now, &name, &self.version, game) }
+        Status { update, contents: self.contents_status(), reports: self.waiting.load(Ordering::SeqCst), ..k.status(now, &name, &self.version, game) }
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -575,6 +724,7 @@ impl Shared {
         let by = Instant::now() + HANDSHAKE;
         let mut c = match wire::greeted(&mut s, by)? {
             wire::Wants::Pair => return self.pair(s, ip, by),
+            wire::Wants::Setup => return self.join(s, ip, by),
             wire::Wants::Talk => wire::answer_talk(s, &self.keys, |k| self.is_owner(k), by)?,
         };
         // Only a first request proves that the app is there now: the handshake's first message could be an old one sent again
@@ -583,6 +733,8 @@ impl Shared {
             return Ok(());
         }
         self.seen(&c.remote, ip);
+        // it has spoken as its owner: it knows that this station is its own
+        self.end_setup(|s| s.desk == c.remote);
         c.stream.set_write_timeout(Some(HANDSHAKE))?;
         loop {
             let began = Instant::now();
@@ -591,9 +743,9 @@ impl Shared {
                 return Ok(());
             }
             // the pieces of a file come as fast as they can be written
-            let piece = self.updater.as_ref().filter(|_| request.first() == Some(&PIECE));
-            match piece {
-                Some(u) => c.send(&u.piece(&c.remote, &request))?,
+            let piece = if request.first() == Some(&PIECE) { self.piece(&c.remote, &request) } else { None };
+            match &piece {
+                Some(took) => c.send(took)?,
                 None if request.first() == Some(&REPORT) => c.send_bytes(&self.report(&request))?,
                 None => c.send(&self.answer(&c.remote, &request))?,
             }
@@ -604,14 +756,58 @@ impl Shared {
         }
     }
 
+    /// A piece of a file: of a bundle of games, or else of an update.
+    fn piece(&self, from: &Public, b: &[u8]) -> Option<Took> {
+        let games = self.contents.as_ref().filter(|h| b.len() > PIECE_HEAD && h.wants(&b[1..33]));
+        games.map(|h| h.piece(from, b)).or_else(|| self.updater.as_ref().map(|u| u.piece(from, b)))
+            .or_else(|| self.contents.as_ref().map(|_| Took { have: 0, why: Some(Why::Overtaken) }))
+    }
+
+    /// Carries out what a desk changes.
+    fn change(&self, from: &Public, id: &str, by: &Moment, what: &Change) -> Vec<Refused> {
+        let all = |why| vec![Refused { what: String::new(), why }];
+        let now = self.status().now;
+        if by.start != now.start || now.ms > by.ms || by.ms - now.ms > 2 * GOOD_FOR_MS || id.len() > 64 {
+            return all(Not::Late);
+        }
+        if !self.is_owner(from) {
+            return all(Not::Unknown);
+        }
+        let guarded = |f: &dyn Fn() -> Result<(), String>| std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| Err("it panicked".into()));
+        match what {
+            Change::Name { name } if crate::clean_name(name).is_empty() => all(Not::BadValue),
+            Change::Name { name } => {
+                if self.set_name(name) {
+                    let name = crate::clean_name(name);
+                    let _ = guarded(&|| {
+                        self.station.named(&name);
+                        Ok(())
+                    });
+                }
+                vec![]
+            }
+            Change::Code { code } if code.0.is_empty() || code.0.chars().count() > 100 => all(Not::BadValue),
+            Change::Code { code } => match guarded(&|| self.station.code(&code.0)) {
+                Ok(()) => vec![],
+                Err(e) => {
+                    crate::log(format_args!("the code wasn't kept: {e}"));
+                    all(Not::Failed)
+                }
+            },
+            what => self.contents.as_ref().map(|h| h.change(id, what)).unwrap_or_else(|| all(Not::Unknown)),
+        }
+    }
+
     /// A piece of a report.
     fn report(&self, request: &[u8]) -> Vec<u8> {
         let Some((at, id)) = request[1..].split_first_chunk::<8>() else { return vec![] };
+        let Ok(_one) = self.reading.try_lock() else { return vec![] };
         std::str::from_utf8(id).map(|id| self.reports.piece(id, u64::from_be_bytes(*at), PIECE_SIZE)).unwrap_or_default()
     }
 
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
+        let (mut games, mut settings, mut changed) = (None, None, None);
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
             Ok(Request::Do { id, by, session, what }) => {
@@ -642,21 +838,46 @@ impl Shared {
                 }
                 None
             }
+            Ok(Request::Games { from }) if self.contents.is_some() => {
+                games = self.contents.as_ref().map(|h| h.games_page(from));
+                None
+            }
+            Ok(Request::Settings) if self.contents.is_some() => {
+                settings = self.contents.as_ref().map(|h| h.settings_page());
+                None
+            }
+            Ok(Request::Send(list)) if self.contents.is_some() => {
+                let (h, now) = (self.contents.as_ref().expect("there is one"), self.status().now);
+                let at = if list.at.start == now.start { list.at.ms } else { 0 };
+                why = h.plan(from, list, at, now.ms).err();
+                if !self.is_owner(from) {
+                    h.forget(from);
+                }
+                None
+            }
+            Ok(Request::Change { id, by, what }) => {
+                changed = Some(self.change(from, &id, &by, &what));
+                None
+            }
             Ok(Request::Reports) => {
-                let mut list: Vec<_> = self.reports.list().into_iter().map(|r| r.0).collect();
-                list.truncate(crate::reports::MOST);
-                reports = Some(list);
+                if let Ok(_one) = self.reading.try_lock() {
+                    let mut list: Vec<_> = self.reports.list().into_iter().map(|r| r.0).collect();
+                    list.truncate(crate::reports::MOST);
+                    reports = Some(list);
+                }
                 None
             }
             Ok(Request::DropReport { id }) => {
-                self.reports.drop(&id);
-                self.waiting.store(self.reports.names().len() as u32, Ordering::SeqCst);
+                if let Ok(_one) = self.reading.try_lock() {
+                    self.reports.drop(&id);
+                    self.waiting.store(self.reports.names().len() as u32, Ordering::SeqCst);
+                }
                 None
             }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { reports, parts, have, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, parts, have, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.
@@ -707,7 +928,28 @@ impl Shared {
             store::write_json(&self.owners_file, &list).map_err(std::io::Error::other)?;
             *owners = list;
         }
+        self.end_setup(|_| true);
         c.send(&Paired { protocol: crate::PROTOCOL, name: lock(&self.name).clone() })
+    }
+
+    /// The desk of the setup file adds this station. Its answer may not reach the desk, so it can come again until the desk has
+    /// spoken to this station as its owner.
+    fn join(&self, s: TcpStream, ip: IpAddr, by: Instant) -> std::io::Result<()> {
+        let Some(given) = lock(&self.setup).clone() else { return Ok(()) };
+        let name = lock(&self.name).clone();
+        let (mut c, _) = wire::answer_join(s, &self.keys, &setup::psk(&given.secret, &given.desk), &given.desk, &name, by)?;
+        {
+            let mut owners = lock(&self.owners);
+            // another desk may have been added meanwhile, or this one refused at the station
+            if owners.iter().any(|o| o.key != given.desk) || !lock(&self.setup).as_ref().is_some_and(|s| s.desk == given.desk) {
+                return Ok(());
+            }
+            let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let list = vec![Owner { key: given.desk, name: given.name, since, addr: Some(ip) }];
+            store::write_json(&self.owners_file, &list).map_err(std::io::Error::other)?;
+            *owners = list;
+        }
+        c.send(&Paired { protocol: crate::PROTOCOL, name })
     }
 }
 

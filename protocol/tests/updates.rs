@@ -490,7 +490,9 @@ fn the_desk_stays_quick_while_files_go() {
     let d = data(3_000_000, 1);
     let began = Instant::now();
     b.give("a", &[b.package("pogue", "2", &d)], false);
-    until("begun", || b.now().have > 0);
+    // slowly, while somebody plays
+    until("half of it", || b.now().have > 1_500_000);
+    assert!(began.elapsed() > Duration::from_millis(1200) && b.now().step == Step::Receiving, "{:?}", began.elapsed());
     let v = &b.desk.stations()[0];
     let t = Instant::now();
     assert!(b.desk.give(&v.key, None, Command::Lock));
@@ -498,7 +500,6 @@ fn the_desk_stays_quick_while_files_go() {
     assert!(t.elapsed() < Duration::from_millis(1000), "{:?}", t.elapsed());
     b.s().command(&Command::Unlock).unwrap();
     b.step(Step::Ready);
-    assert!(began.elapsed() > Duration::from_millis(1500));
 }
 
 #[test]

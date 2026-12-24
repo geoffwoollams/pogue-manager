@@ -12,6 +12,7 @@ const PAIR: &str = "Noise_XXpsk0_25519_ChaChaPoly_BLAKE2s";
 const GREETING: &[u8; 13] = b"POGUE-ARCADE\x01";
 const FOR_TALK: u8 = b'T';
 const FOR_PAIR: u8 = b'P';
+const FOR_SETUP: u8 = b'S';
 /// The longest message either way: Noise's own limit, with room for its tag.
 pub const LONGEST: usize = 65_000;
 const TAG: usize = 16;
@@ -142,6 +143,7 @@ pub fn talk(mut s: TcpStream, keys: &Keys, station: &Public, by: Instant) -> Res
 pub enum Wants {
     Talk,
     Pair,
+    Setup,
 }
 
 /// The station: what is this connection for? Nothing is sent back.
@@ -152,6 +154,7 @@ pub fn greeted(s: &mut TcpStream, by: Instant) -> Result<Wants> {
     match (g.strip_prefix(GREETING), g[GREETING.len()]) {
         (Some(_), FOR_TALK) => Ok(Wants::Talk),
         (Some(_), FOR_PAIR) => Ok(Wants::Pair),
+        (Some(_), FOR_SETUP) => Ok(Wants::Setup),
         _ => Err(bad("not for this")),
     }
 }
@@ -217,5 +220,33 @@ pub fn answer_pair(mut s: TcpStream, keys: &Keys, code: impl FnOnce() -> Option<
     read_step(&mut hs, &mut s, by)?;
     write_step(&mut hs, &mut s, &[])?;
     let name = read_step(&mut hs, &mut s, by)?;
+    Ok((Channel::new(s, hs)?, crate::clean_name(&String::from_utf8_lossy(&name))))
+}
+
+/// The owner's app: add a station that waits for it, with the key that both know from the setup file. `take` is given the
+/// station's key and name, and says whether it is to be added now. As with `pair`, the first message is still to be read.
+pub fn join(mut s: TcpStream, keys: &Keys, psk: &[u8; 32], my_name: &str, by: Instant, take: impl FnOnce(&Public, &str) -> bool) -> Result<Option<Channel>> {
+    prepare(&s, by)?;
+    s.write_all(GREETING)?;
+    s.write_all(&[FOR_SETUP])?;
+    let mut hs = builder(PAIR, keys)?.psk(0, psk).map_err(noise)?.build_initiator().map_err(noise)?;
+    write_step(&mut hs, &mut s, &[])?;
+    let name = read_step(&mut hs, &mut s, by)?;
+    if !take(&remote(&hs)?, &crate::clean_name(&String::from_utf8_lossy(&name))) {
+        return Ok(None);
+    }
+    write_step(&mut hs, &mut s, crate::clean_name(my_name).as_bytes())?;
+    Channel::new(s, hs).map(Some)
+}
+
+/// The station: an app that wants to add it. Only the one whose key the setup file has can.
+pub fn answer_join(mut s: TcpStream, keys: &Keys, psk: &[u8; 32], desk: &Public, my_name: &str, by: Instant) -> Result<(Channel, String)> {
+    let mut hs = builder(PAIR, keys)?.psk(0, psk).map_err(noise)?.build_responder().map_err(noise)?;
+    read_step(&mut hs, &mut s, by)?;
+    write_step(&mut hs, &mut s, crate::clean_name(my_name).as_bytes())?;
+    let name = read_step(&mut hs, &mut s, by)?;
+    if remote(&hs)? != *desk {
+        return Err(bad("another desk"));
+    }
     Ok((Channel::new(s, hs)?, crate::clean_name(&String::from_utf8_lossy(&name))))
 }

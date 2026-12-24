@@ -53,7 +53,7 @@ fn open(d: &Dir) -> Harness<'static> {
         // its fonts are there from the next frame on
         match &mut app {
             Some(a) => a.show(ctx),
-            None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone())).unwrap()),
+            None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone()), Some(from.clone())).unwrap()),
         }
     })
 }

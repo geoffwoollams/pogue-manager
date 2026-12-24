@@ -61,11 +61,12 @@ pub fn keep(dir: &Path, title: &str, crashed: bool, json: &[u8]) -> Result<(), S
     if crate::update::free(&shelf.0) < SPARE {
         return Err("the disk is full".into());
     }
-    // by its time first, so that they sort by it
-    let id = format!("{when:012}-{}", crate::hex(&crate::random::<8>()));
+    // by its time first, so that they sort by it; after the last one too when the clock was set back
+    let newest = shelf.names().last().and_then(|n| n.get(..12)?.parse().ok()).unwrap_or(0);
+    let id = format!("{:012}-{}", when.max(newest).min(999_999_999_999), crate::hex(&crate::random::<8>()));
     shelf.put(&id, &Head { title: crate::clean(title, 120), when, crashed, from: None }, json)?;
     let all = shelf.names();
-    for old in &all[..all.len().saturating_sub(MOST)] {
+    for old in all[..all.len().saturating_sub(MOST)].iter().filter(|n| **n != id) {
         shelf.drop(old);
     }
     Ok(())

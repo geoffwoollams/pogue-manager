@@ -13,6 +13,7 @@
 
 pub mod clock;
 pub mod code;
+pub mod contents;
 mod discover;
 mod keeper;
 pub mod keys;
@@ -20,6 +21,7 @@ pub mod message;
 pub mod owner;
 pub mod reports;
 mod sender;
+pub mod setup;
 pub mod station;
 mod store;
 pub mod update;
@@ -34,6 +36,8 @@ pub const SERVICE: &str = "_pogue-arcade._tcp.local.";
 pub const PROTOCOL: u32 = 1;
 /// How updates are given to a station. One that says nothing of it, or another number, takes none from here.
 pub const UPDATES: u32 = 1;
+/// The same for games and settings.
+pub const CONTENTS: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

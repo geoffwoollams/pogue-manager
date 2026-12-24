@@ -9,6 +9,25 @@ edition = "2021"
 rust-version = "1.88"
 repository = "https://github.com/geoffwoollams/pogue-manager"
 
+# unoptimised encryption is so slow on a busy computer that tests run into their time limits
+[profile.dev.package.snow]
+opt-level = 3
+
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.poly1305]
+opt-level = 3
+
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+
+[profile.dev.package.universal-hash]
+opt-level = 3
+
+[profile.dev.package.cipher]
+opt-level = 3
+
 [profile.release]
 strip = true
 lto = "thin"

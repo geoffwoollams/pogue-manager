@@ -2,7 +2,7 @@
 //! than leaves room on the network for the games.
 use crate::lock;
 use crate::message::*;
-use crate::owner::{Inner, Line, Package};
+use crate::owner::{Inner, Line, Load, Package};
 use crate::wire::{self, Channel};
 use std::collections::BTreeSet;
 use std::io::{ErrorKind, Read, Seek, SeekFrom};
@@ -47,6 +47,38 @@ impl Run {
     }
 }
 
+/// Bundles on their way to one station.
+pub struct GamesRun {
+    pub id: String,
+    files: Vec<Load>,
+    stop: AtomicBool,
+}
+impl GamesRun {
+    pub fn new(id: String, files: Vec<Load>) -> GamesRun {
+        GamesRun { id, files, stop: AtomicBool::new(false) }
+    }
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::SeqCst);
+    }
+    fn stopped(&self) -> bool {
+        self.stop.load(Ordering::SeqCst)
+    }
+}
+/// The bundles named in one message.
+const PAGE: usize = 50;
+
+struct File<'a> {
+    path: &'a std::path::Path,
+    sha256: &'a str,
+    size: u64,
+}
+enum Sent {
+    All,
+    Stopped,
+    /// The station won't have it.
+    Not(Why),
+}
+
 /// How fast everything goes together, and whose turn it is.
 #[derive(Default)]
 pub struct Pace {
@@ -78,14 +110,14 @@ fn takes(bytes: u64, rate: u64) -> Duration {
 
 impl Pace {
     /// Waits for a turn; None when the run was stopped. `heard` is called now and then meanwhile.
-    fn turn(&self, run: &Run, mut heard: impl FnMut() -> std::io::Result<()>) -> std::io::Result<Option<Turn<'_>>> {
+    fn turn(&self, stopped: &dyn Fn() -> bool, mut heard: impl FnMut() -> std::io::Result<()>) -> std::io::Result<Option<Turn<'_>>> {
         let mut q = lock(&self.line);
         q.last += 1;
         let me = q.last;
         q.waiting.insert(me);
         let mut last = Instant::now();
         let out = loop {
-            if run.stopped() {
+            if stopped() {
                 break Ok(None);
             }
             if q.busy < AT_ONCE && q.waiting.first() == Some(&me) {
@@ -188,68 +220,14 @@ impl Inner {
             (_, why) => return Ok(End::Over(Some(why.unwrap_or(Why::Unknown)))),
         };
         let resumed = have.iter().any(|h| *h > 0);
-        let mut turn = None;
-        let mut lost = 0;
-        let mut turn_began = Instant::now();
-        let (mut in_turn, mut rate_at) = (0, None::<(Instant, bool, bool)>);
-        let mut mine = Instant::now();
         for (p, have) in run.files.iter().zip(have) {
-            let mut at = have;
-            let mut f = std::fs::File::open(&p.file).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", p.file.display())))?;
-            f.seek(SeekFrom::Start(at))?;
-            let mut sha = [0u8; 32];
-            for (i, b) in sha.iter_mut().enumerate() {
-                *b = p.item.sha256.get(2 * i..2 * i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).unwrap_or(0);
-            }
-            while at < p.item.size {
-                if run.stopped() {
-                    return Ok(End::Over(None));
-                }
-                if turn.is_none() || in_turn >= TURN || turn_began.elapsed() > LONGEST_TURN {
-                    drop(turn.take());
-                    in_turn = 0;
-                    turn = self.pace.turn(run, || {
-                        c.send(&Request::Status)?;
-                        c.read::<Answer>(Instant::now() + ANSWER).map(|_| ())
-                    })?;
-                    turn_began = Instant::now();
-                    continue;
-                }
-                let mut m = vec![PIECE];
-                m.extend(sha);
-                m.extend(at.to_be_bytes());
-                let n = (&mut f).take((p.item.size - at).min(PIECE_SIZE as u64)).read_to_end(&mut m)? as u64;
-                if n == 0 {
-                    // shorter than it was
-                    return Ok(End::Over(Some(Why::WrongFile)));
-                }
-                let (_, any, here) = *rate_at.get_or_insert_with(|| (Instant::now(), self.any_plays(), line.plays()));
-                if rate_at.is_some_and(|r| r.0.elapsed() > Duration::from_millis(500)) {
-                    rate_at = None;
-                }
-                if here {
-                    std::thread::sleep(mine.saturating_duration_since(Instant::now()));
-                    mine = mine.max(Instant::now()) + takes(n, PLAYING);
-                }
-                self.pace.wait(n, if any { GENTLE } else { FAST });
-                c.send_bytes(&m)?;
-                let t: Took = c.read(Instant::now() + ANSWER)?;
-                if let Some(why) = t.why {
-                    return Ok(End::Over(Some(why)));
-                }
-                lost += (t.have < at + n) as u32;
-                if lost > MOST_LOST {
-                    return Ok(End::Over(Some(Why::WrongFile)));
-                }
-                in_turn += n;
-                at += n;
-                if t.have != at {
-                    at = t.have.min(p.item.size);
-                    f.seek(SeekFrom::Start(at))?;
-                }
+            let stopped = || run.stopped();
+            match self.send_file(line, &mut c, &File { path: &p.file, sha256: &p.item.sha256, size: p.item.size }, have, &stopped)? {
+                Sent::All => {}
+                Sent::Stopped => return Ok(End::Over(None)),
+                Sent::Not(why) => return Ok(End::Over(Some(why))),
             }
         }
-        drop(turn);
         // until it has looked at what came
         while !run.stopped() && !run.files.is_empty() {
             c.send(&Request::Status)?;
@@ -262,6 +240,152 @@ impl Inner {
             }
         }
         Ok(End::Over(None))
+    }
+
+    /// Sends a file from byte `at` on, in turns with the other stations, and slowly while somebody plays.
+    fn send_file(&self, line: &Line, c: &mut Channel, file: &File, mut at: u64, stopped: &dyn Fn() -> bool) -> std::io::Result<Sent> {
+        let mut turn = None;
+        let mut lost = 0;
+        let mut turn_began = Instant::now();
+        let (mut in_turn, mut rate_at) = (0, None::<(Instant, bool, bool)>);
+        let mut mine = Instant::now();
+        let mut f = std::fs::File::open(file.path).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))?;
+        f.seek(SeekFrom::Start(at))?;
+        let mut sha = [0u8; 32];
+        for (i, b) in sha.iter_mut().enumerate() {
+            *b = file.sha256.get(2 * i..2 * i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).unwrap_or(0);
+        }
+        while at < file.size {
+            if stopped() {
+                return Ok(Sent::Stopped);
+            }
+            if turn.is_none() || in_turn >= TURN || turn_began.elapsed() > LONGEST_TURN {
+                drop(turn.take());
+                in_turn = 0;
+                turn = self.pace.turn(stopped, || {
+                    c.send(&Request::Status)?;
+                    c.read::<Answer>(Instant::now() + ANSWER).map(|_| ())
+                })?;
+                turn_began = Instant::now();
+                continue;
+            }
+            let mut m = vec![PIECE];
+            m.extend(sha);
+            m.extend(at.to_be_bytes());
+            let n = (&mut f).take((file.size - at).min(PIECE_SIZE as u64)).read_to_end(&mut m)? as u64;
+            if n == 0 {
+                // shorter than it was
+                return Ok(Sent::Not(Why::WrongFile));
+            }
+            let (_, any, here) = *rate_at.get_or_insert_with(|| (Instant::now(), self.any_plays(), line.plays()));
+            if rate_at.is_some_and(|r| r.0.elapsed() > Duration::from_millis(500)) {
+                rate_at = None;
+            }
+            if here {
+                std::thread::sleep(mine.saturating_duration_since(Instant::now()));
+                mine = mine.max(Instant::now()) + takes(n, PLAYING);
+            }
+            self.pace.wait(n, if any { GENTLE } else { FAST });
+            c.send_bytes(&m)?;
+            let t: Took = c.read(Instant::now() + ANSWER)?;
+            if let Some(why) = t.why {
+                return Ok(Sent::Not(why));
+            }
+            lost += (t.have < at + n) as u32;
+            if lost > MOST_LOST {
+                return Ok(Sent::Not(Why::WrongFile));
+            }
+            in_turn += n;
+            at += n;
+            if t.have != at {
+                at = t.have.min(file.size);
+                f.seek(SeekFrom::Start(at))?;
+            }
+        }
+        Ok(Sent::All)
+    }
+
+    /// Gives a station its bundles, whichever it wants next, until it says that nothing is left to do.
+    pub fn send_games(&self, line: &Arc<Line>, run: &Arc<GamesRun>) {
+        let mut wait = Duration::from_millis(500);
+        while !run.stopped() {
+            match line.place() {
+                Err(()) => return,
+                Ok(None) => {}
+                Ok(Some((addr, key))) => {
+                    let c = TcpStream::connect_timeout(&addr, CONNECT).and_then(|s| wire::talk(s, &self.keys, &key, Instant::now() + ANSWER));
+                    match c.and_then(|c| self.send_list(line, run, c, &mut wait)) {
+                        Ok(why) => {
+                            line.sent_games(run, why);
+                            return (self.wake)();
+                        }
+                        Err(e) if e.kind() != ErrorKind::NotFound => {}
+                        Err(e) => {
+                            crate::log(e);
+                            line.sent_games(run, Some(Why::Gone));
+                            return (self.wake)();
+                        }
+                    }
+                }
+            }
+            std::thread::sleep(wait);
+            wait = (wait * 2).min(Duration::from_secs(4));
+        }
+    }
+
+    fn send_list(&self, line: &Line, run: &GamesRun, mut c: Channel, wait: &mut Duration) -> std::io::Result<Option<Why>> {
+        c.stream.set_write_timeout(Some(ANSWER))?;
+        let ask = |c: &mut Channel, r: &Request| -> std::io::Result<Answer> {
+            c.send(r)?;
+            c.read(Instant::now() + ANSWER)
+        };
+        let at = ask(&mut c, &Request::Status)?.status.now;
+        let of = run.files.len() as u32;
+        let mut from = 0;
+        loop {
+            if run.stopped() {
+                return Ok(None);
+            }
+            let bundles: Vec<Bundle> = run.files.iter().skip(from as usize).take(PAGE).map(|f| f.bundle.clone()).collect();
+            let n = bundles.len() as u32;
+            let a = ask(&mut c, &Request::Send(SendList { id: run.id.clone(), from, of, bundles, at: at.clone() }))?;
+            if a.why.is_some() || a.refused.is_some() {
+                return Ok(Some(a.why.unwrap_or(Why::Unknown)));
+            }
+            from += n;
+            if from >= of {
+                break;
+            }
+        }
+        *wait = Duration::from_millis(500);
+        let stopped = || run.stopped();
+        // one that a station turns away again and again isn't sent for ever
+        let mut turned_away: Option<(String, u32)> = None;
+        while !run.stopped() && of > 0 {
+            let s = ask(&mut c, &Request::Status)?.status.contents.unwrap_or_default();
+            if s.plan != run.id {
+                return Ok(Some(Why::Overtaken));
+            }
+            if s.step == Step::Done {
+                break;
+            }
+            // updates go first
+            let Some(w) = s.wants.filter(|_| !line.updates()) else {
+                std::thread::sleep(Duration::from_secs(1));
+                continue;
+            };
+            let Some(f) = run.files.iter().find(|f| f.bundle.sha256 == w.sha256) else { return Ok(Some(Why::BadList)) };
+            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates())?;
+            if let Sent::Not(why) = sent {
+                let n = turned_away.take().filter(|t| t.0 == w.sha256).map_or(1, |t| t.1 + 1);
+                if n > 5 {
+                    return Ok(Some(why));
+                }
+                turned_away = Some((w.sha256, n));
+                std::thread::sleep(Duration::from_secs(1));
+            }
+        }
+        Ok(None)
     }
 }
 
@@ -281,24 +405,23 @@ mod tests {
         // 2 MB at 4 MB a second, but for the last piece
         assert!(began.elapsed() >= Duration::from_millis(470));
         let r = Run::new("x".into(), vec![], false);
-        let turns: Vec<_> = (0..AT_ONCE).map(|_| p.turn(&r, || Ok(())).unwrap().unwrap()).collect();
+        let turns: Vec<_> = (0..AT_ONCE).map(|_| p.turn(&|| r.stopped(), || Ok(())).unwrap().unwrap()).collect();
         r.stop();
-        assert!(p.turn(&r, || Ok(())).unwrap().is_none());
+        assert!(p.turn(&|| r.stopped(), || Ok(())).unwrap().is_none());
         drop(turns);
         let r = Run::new("y".into(), vec![], false);
-        assert!(p.turn(&r, || Ok(())).unwrap().is_some());
+        assert!(p.turn(&|| r.stopped(), || Ok(())).unwrap().is_some());
     }
 
     #[test]
     fn a_silent_one_at_the_front() {
         let p = Arc::new(Pace::default());
-        let run = || Run::new("x".into(), vec![], false);
-        let turns: Vec<_> = (0..AT_ONCE).map(|_| p.turn(&run(), || Ok(())).unwrap().unwrap()).collect();
+        let turns: Vec<_> = (0..AT_ONCE).map(|_| p.turn(&|| false, || Ok(())).unwrap().unwrap()).collect();
         let began = Instant::now();
         let (a, b) = (p.clone(), p.clone());
-        let silent = std::thread::spawn(move || { let r = a.turn(&run(), || { std::thread::sleep(ANSWER); Err(ErrorKind::TimedOut.into()) }).map(|_| ()); r.is_err() });
+        let silent = std::thread::spawn(move || { let r = a.turn(&|| false, || { std::thread::sleep(ANSWER); Err(ErrorKind::TimedOut.into()) }).map(|_| ()); r.is_err() });
         std::thread::sleep(Duration::from_millis(300));
-        let good = std::thread::spawn(move || { let _t = b.turn(&run(), || Ok(())).unwrap().unwrap(); Instant::now() });
+        let good = std::thread::spawn(move || { let _t = b.turn(&|| false, || Ok(())).unwrap().unwrap(); Instant::now() });
         std::thread::sleep(Duration::from_millis(6000));
         drop(turns);
         let free = began.elapsed();

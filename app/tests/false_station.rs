@@ -53,7 +53,7 @@ fn run(name: &str, says: impl Fn(&Value, u32, &Mutex<String>) -> Value + Send + 
     let mut app: Option<pogue_manager::App> = None;
     let h = Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| match &mut app {
         Some(a) => a.show(ctx),
-        None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone())).unwrap()),
+        None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone()), Some(from.clone())).unwrap()),
     });
     (h, updates, d)
 }

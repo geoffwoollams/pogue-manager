@@ -213,3 +213,64 @@ fn nothing_else_can_be_read() {
     c.read_bytes(by()).unwrap();
     assert!(d.station().join("x.report").exists());
 }
+
+#[test]
+fn a_disk_that_hangs_holds_up_no_command() {
+    let d = Dir::new();
+    let s = station(&d.station(), 0);
+    let c = desk(&d.0.join("desk"));
+    pair(&s, s.port(), &c);
+    until("connected", || c.stations()[0].link == Link::Connected);
+    keep(&d.station(), "a", true, b"{}").unwrap();
+    until("the first", || c.reports().len() == 1 && there(&d.station()) == 0);
+    // reading this waits for ever
+    let pipe = d.station().join("reports/1.report");
+    rustix::fs::mknodat(rustix::fs::CWD, &pipe, rustix::fs::FileType::Fifo, rustix::fs::Mode::RWXU, 0).unwrap();
+    until("seen", || c.stations()[0].status.as_ref().is_some_and(|s| s.reports == 1));
+    for _ in 0..12 {
+        std::thread::sleep(Duration::from_secs(1));
+        s.command(&Command::SetTime { secs: 600 }).unwrap();
+        s.command(&Command::Unlock).unwrap();
+        assert!(c.stations()[0].link == Link::Connected && c.give(&c.stations()[0].key, None, Command::Lock));
+        let asked = Instant::now();
+        until("locked", || s.status().state == State::Locked);
+        assert!(asked.elapsed() < Duration::from_millis(500), "{:?}", asked.elapsed());
+    }
+    // so that the waiting thread ends
+    std::fs::OpenOptions::new().write(true).open(&pipe).unwrap();
+}
+
+#[test]
+fn none_comes_twice() {
+    let d = Dir::new();
+    let s = station(&d.station(), 0);
+    let c = desk(&d.0.join("desk"));
+    // as when the station never hears that it can go
+    keep(&d.station(), "a", true, b"{\"a\":1}").unwrap();
+    let name = std::fs::read_dir(d.station().join("reports")).unwrap().next().unwrap().unwrap().file_name();
+    let copy = d.0.join("copy");
+    std::fs::copy(d.station().join("reports").join(&name), &copy).unwrap();
+    pair(&s, s.port(), &c);
+    until("it", || c.reports().len() == 1);
+    c.drop_report(&c.reports()[0].report.id);
+    std::fs::copy(&copy, d.station().join("reports").join(&name)).unwrap();
+    until("deleted there again", || there(&d.station()) == 0);
+    drop(c);
+    let c = desk(&d.0.join("desk"));
+    // also when the desk was started again
+    std::fs::copy(&copy, d.station().join("reports").join(&name)).unwrap();
+    until("deleted there once more", || there(&d.station()) == 0);
+    assert!(c.reports().is_empty());
+}
+
+#[test]
+fn the_newest_is_kept_when_the_clock_was_set_back() {
+    let d = Dir::new();
+    std::fs::create_dir_all(d.station().join("reports")).unwrap();
+    for n in 0..MOST {
+        std::fs::write(d.station().join(format!("reports/0999{n:08}-ab.report")), b"{\"title\":\"old\",\"when\":1,\"crashed\":true}\n{}").unwrap();
+    }
+    keep(&d.station(), "new", true, b"{}").unwrap();
+    let all = std::fs::read_dir(d.station().join("reports")).unwrap().flatten().map(|f| std::fs::read_to_string(f.path()).unwrap());
+    assert!(all.filter(|t| t.contains("new")).count() == 1 && there(&d.station()) == MOST);
+}

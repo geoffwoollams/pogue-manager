@@ -29,12 +29,13 @@ fn label(name: &str) -> String {
     if n.trim().is_empty() { "Pogue".into() } else { n.trim().into() }
 }
 
-pub fn announce(name: &str, port: u16) -> Result<Announced, String> {
+/// `setup`: what a station says that waits to be added by a desk.
+pub fn announce(name: &str, port: u16, setup: Option<String>) -> Result<Announced, String> {
     let d = mdns_sd::ServiceDaemon::new().map_err(text)?;
     let a = Announced(d);
     // a new host name each time: it says nothing of the computer
     let host = format!("arcade-{}.local.", crate::hex(&crate::random::<6>()));
-    let info = mdns_sd::ServiceInfo::new(crate::SERVICE, &label(name), &host, "", port, None::<std::collections::HashMap<String, String>>).map_err(text)?;
+    let info = mdns_sd::ServiceInfo::new(crate::SERVICE, &label(name), &host, "", port, setup.map(|t| std::collections::HashMap::from([("setup".to_string(), t)]))).map_err(text)?;
     a.0.register(info.enable_addr_auto()).map_err(text)?;
     Ok(a)
 }
@@ -44,6 +45,8 @@ pub fn announce(name: &str, port: u16) -> Result<Announced, String> {
 pub struct Found {
     pub name: String,
     pub addrs: Vec<SocketAddr>,
+    /// It waits to be added by the desk whose setup file it was given.
+    pub setup: Option<String>,
 }
 
 /// The most kept: anyone can announce anything.
@@ -105,7 +108,8 @@ fn listen(list: &Mutex<List>, wanted: &Mutex<Vec<String>>, stop: &AtomicBool, ch
                 // IPv4 first, for people to read
                 addrs.sort_by_key(|a| (matches!(a.ip(), IpAddr::V6(_)), *a));
                 addrs.truncate(6);
-                keep(&mut l, &crate::lock(wanted), full, Found { name, addrs });
+                let setup = s.txt_properties.get_property_val_str("setup").filter(|t| t.len() == 16 && t.bytes().all(|b| b.is_ascii_hexdigit())).map(String::from);
+                keep(&mut l, &crate::lock(wanted), full, Found { name, addrs, setup });
                 true
             }
             Ok(mdns_sd::ServiceEvent::ServiceRemoved(_, full)) => {
@@ -177,7 +181,7 @@ mod tests {
     #[test]
     fn false_ones_keep_nobody_out() {
         let (mut l, wanted) = (List::new(), vec!["PC 1".to_string()]);
-        let add = |l: &mut List, name: &str| keep(l, &wanted, format!("{name}.x"), Found { name: name.into(), addrs: vec![] });
+        let add = |l: &mut List, name: &str| keep(l, &wanted, format!("{name}.x"), Found { name: name.into(), addrs: vec![], setup: None });
         let has = |l: &List, name: &str| l.iter().any(|x| x.1.name == name);
         (0..MOST).for_each(|i| add(&mut l, &format!("false {i}")));
         add(&mut l, "PC 2");

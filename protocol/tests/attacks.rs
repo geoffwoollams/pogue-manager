@@ -118,7 +118,7 @@ fn until(what: &str, f: impl Fn() -> bool) {
 fn result(c: &Console) -> Option<Refusal> {
     let got = Mutex::new(vec![]);
     until("an answer", || { got.lock().unwrap().extend(c.events()); !got.lock().unwrap().is_empty() });
-    let Event::Done { refused, .. } = got.lock().unwrap().remove(0);
+    let Event::Done { refused, .. } = got.lock().unwrap().remove(0) else { panic!("another event") };
     refused
 }
 
@@ -380,7 +380,8 @@ fn a_fault_in_the_program() {
     clock.forward(20);
     assert_eq!(a.status().state, State::Playing);
     clock.forward(400);
-    until("locked", || room.0.count("lock TimeUp") == 1);
+    // twice when the warning failed only now
+    until("locked", || room.0.count("lock TimeUp") >= 1);
     a.command(&Command::EndSession).unwrap();
     until("locked for the next", || room.0.count("lock Free") >= 2);
 }

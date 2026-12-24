@@ -94,6 +94,150 @@ pub struct Status {
     /// How many reports on crashed games wait to be fetched.
     #[serde(default, skip_serializing_if = "none")]
     pub reports: u32,
+    /// None: this station takes no games or settings from a desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contents: Option<ContentsStatus>,
+}
+
+/// A game at a station.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Game {
+    pub id: String,
+    pub title: String,
+    /// What it runs on: "windows", "ps2", ...
+    pub kind: String,
+    /// In bytes; 0 when it isn't known.
+    pub size: u64,
+    /// Offered to visitors.
+    pub shown: bool,
+    /// It came from a desk, and can be removed from one. A station's program leaves this alone.
+    pub sent: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(untagged)]
+pub enum Value {
+    On(bool),
+    Number(i64),
+    Text(String),
+}
+
+/// What a setting can be.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum Takes {
+    OnOff,
+    Number { from: i64, to: i64 },
+    OneOf(Vec<String>),
+    /// At most so many characters.
+    Text { longest: u32 },
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Setting {
+    pub name: String,
+    pub value: Value,
+    pub takes: Takes,
+}
+
+/// A file with games in it, as the station's program takes it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Bundle {
+    /// In small hexadecimal digits.
+    pub sha256: String,
+    pub size: u64,
+    pub title: String,
+}
+
+/// A bundle that isn't installed.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct NotIn {
+    pub title: String,
+    pub why: Why,
+}
+
+/// The bundle that is to be sent next, and how much of it is there.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Wants {
+    pub sha256: String,
+    pub have: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct ContentsStatus {
+    /// [`crate::CONTENTS`] of the station.
+    pub version: u32,
+    /// Another number when its games and settings are to be asked for again.
+    pub rev: u32,
+    /// Which list this is about, by the desk's own name for it.
+    pub plan: String,
+    /// `Done`: nothing of the list is left to do. `failed` says what isn't there all the same.
+    pub step: Step,
+    /// What is coming or being installed.
+    pub title: Option<String>,
+    /// Bytes that have come, and bytes in all.
+    pub have: u64,
+    pub size: u64,
+    /// Bundles that are installed, and bundles in all.
+    pub done: u32,
+    pub of: u32,
+    /// The first twenty that couldn't be installed.
+    pub failed: Vec<NotIn>,
+    pub wants: Option<Wants>,
+    /// Games that go once the station is free.
+    pub removing: u32,
+    /// Whether the station has a code of its owner's; None when it doesn't say.
+    pub code: Option<bool>,
+}
+
+/// Something that isn't to be read in a log.
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
+pub struct Secret(pub String);
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("…")
+    }
+}
+
+/// What a desk changes at a station.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "change", rename_all = "snake_case")]
+pub enum Change {
+    /// Offers games to visitors, or doesn't.
+    Show { games: Vec<String>, shown: bool },
+    /// Removes games that came from a desk, once the station is free.
+    Remove { games: Vec<String> },
+    Set { values: Vec<(String, Value)> },
+    /// The station's own name.
+    Name { name: String },
+    /// The code that opens the owner's menu there.
+    Code { code: Secret },
+    #[serde(other)]
+    Unknown,
+}
+
+/// Why something wasn't changed.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Not {
+    /// It came too late.
+    Late,
+    /// The station has no such game or setting, or doesn't know this change.
+    Unknown,
+    BadValue,
+    /// Not a game that came from a desk.
+    NotSent,
+    #[serde(other)]
+    Failed,
+}
+
+/// A game or setting that wasn't changed: its id or name, or nothing when it is about all.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Refused {
+    pub what: String,
+    pub why: Not,
 }
 
 fn none(n: &u32) -> bool {
@@ -233,10 +377,35 @@ pub(crate) enum Request {
     /// An update: what it is made of. The same one again changes only `install`; one of nothing takes the last one back.
     /// `at`: the station's time as it was said on this connection, so that an order which another one overtook isn't carried out.
     Update { id: String, items: Vec<Item>, install: bool, at: Moment },
+    /// The games that are there, from this number on.
+    Games { from: u32 },
+    Settings,
+    /// The bundles that are to be there.
+    Send(SendList),
+    /// `id` and `by` as for a command.
+    Change { id: String, by: Moment, what: Change },
     /// The reports that wait.
     Reports,
     /// The desk has this one.
     DropReport { id: String },
+}
+
+/// A list of bundles, or a part of one: these are number `from` and following of `of`. `at` as for an update.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub(crate) struct SendList {
+    pub id: String,
+    pub from: u32,
+    pub of: u32,
+    pub bundles: Vec<Bundle>,
+    pub at: Moment,
+}
+
+/// Some of a station's games.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub(crate) struct Games {
+    pub from: u32,
+    pub of: u32,
+    pub list: Vec<Game>,
 }
 
 /// A piece of a file comes as bytes, not as JSON: this one, the file's SHA-256, where in it the piece begins, and the piece.
@@ -259,6 +428,12 @@ pub(crate) struct Took {
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub(crate) struct Answer {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub games: Option<Games>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<Vec<Setting>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub changed: Option<Vec<Refused>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reports: Option<Vec<crate::reports::Report>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -9,6 +9,15 @@ use std::time::Duration;
 /// Where a report goes, as Pogue's own do. Never an address that a station names.
 const DEVELOPER: &str = "geoffwoollams.com/pogue_crash_report.php";
 
+#[derive(Clone)]
+pub enum To {
+    Developer,
+    /// A folder or an address in place of the internet.
+    Instead(String),
+    /// Updates come from a place made for a test, so nothing goes out either.
+    Nowhere,
+}
+
 /// The report that is on its way: its id, the game, and what came of it.
 pub type Sending = (String, String, Receiver<Result<(), String>>);
 
@@ -21,7 +30,7 @@ pub struct Open {
     sure: bool,
 }
 
-/// Sends a report as it is. `instead`: a folder or an address in place of the internet, as for updates.
+/// Sends a report as it is. `instead`: a folder or an address in place of the internet, for tests.
 fn send(instead: Option<&str>, report: &[u8]) -> Result<(), String> {
     let to = instead.map(|i| format!("{i}/{DEVELOPER}"));
     if let Some(file) = to.as_ref().filter(|p| p.starts_with('/')).map(std::path::Path::new) {
@@ -42,22 +51,124 @@ fn send(instead: Option<&str>, report: &[u8]) -> Result<(), String> {
     }
 }
 
-/// A report as text: what Pogue wrote about the crash, then all the rest that is sent. Whatever is in it is only shown.
-fn lines(report: &[u8]) -> Vec<String> {
-    let Ok(serde_json::Value::Object(mut all)) = serde_json::from_slice(report) else { return vec![] };
-    if let Some(serde_json::Value::String(log)) = all.get_mut("log_gz") {
-        *log = format!("({} bytes)", log.len()); // not translated: in the middle of data
+const MOST_LINES: usize = 20_000;
+const WIDTH: usize = 160;
+/// A text in a report that is longer than this and has no spaces is data, such as the log.
+const DATA: usize = 4000;
+
+/// Lines of text for the window, no longer than it can show, and with nothing in them that could hide something.
+#[derive(Default)]
+struct Page {
+    lines: Vec<String>,
+    line: String,
+    width: usize,
+}
+impl Page {
+    fn put(&mut self, c: char) {
+        if c == '\n' || self.width >= WIDTH {
+            self.lines.push(std::mem::take(&mut self.line));
+            self.width = 0;
+        }
+        match c {
+            '\n' => return,
+            '\t' => self.line.push_str("    "),
+            c if pogue_arcade_protocol::clean(&format!("a{c}b"), 9).chars().count() < 3 => self.line += &format!("\\u{{{:x}}}", c as u32),
+            c => self.line.push(c),
+        }
+        self.width += 1;
     }
-    let mut text = match all.remove("report") {
-        Some(serde_json::Value::String(s)) => s + "\n\n",
-        Some(other) => format!("{other:#}\n\n"),
-        None => String::new(),
+    fn full(&self) -> bool {
+        self.lines.len() >= MOST_LINES
+    }
+}
+
+/// A report as text: first what Pogue wrote about the crash, for reading, and then everything as it is sent, in its own order.
+/// What is left out is marked. Whatever is in a report, this takes neither long nor much room.
+fn lines(report: &[u8]) -> Vec<String> {
+    #[derive(serde::Deserialize)]
+    struct Text {
+        report: String,
+    }
+    let Ok(all) = std::str::from_utf8(report) else { return vec![] };
+    let mut p = Page::default();
+    if let Ok(t) = serde_json::from_slice::<Text>(report) {
+        for c in t.report.chars().chain("\n\n".chars()) {
+            if p.lines.len() >= MOST_LINES / 2 {
+                "…\n\n".chars().for_each(|c| p.put(c));
+                break;
+            }
+            p.put(c);
+        }
+    }
+    let indent = |p: &mut Page, depth: usize| {
+        p.put('\n');
+        (0..depth.min(8) * 2).for_each(|_| p.put(' '));
     };
-    text += &format!("{:#}", serde_json::Value::Object(all));
-    text.lines().map(|l| {
-        let indent = l.chars().take_while(|c| matches!(c, ' ' | '\t')).count().min(40);
-        " ".repeat(indent) + &pogue_arcade_protocol::clean(l, 1000)
-    }).collect()
+    let (mut depth, mut rest) = (0usize, all);
+    while let Some(c) = rest.chars().next() {
+        if p.full() {
+            p.put('\n');
+            format!("… ({} bytes)", rest.len()).chars().for_each(|c| p.put(c)); // not translated: in the middle of data
+            break;
+        }
+        if c == '"' {
+            // to its end
+            let mut escaped = false;
+            let end = rest[1..].find(|c| {
+                let end = c == '"' && !escaped;
+                escaped = c == '\\' && !escaped;
+                end
+            }).map_or(rest.len(), |e| e + 2);
+            let text = &rest[..end];
+            rest = &rest[end..];
+            if text.len() > DATA && !text.contains([' ', '\\']) {
+                text.chars().take(80).for_each(|c| p.put(c));
+                format!("… ({} bytes)\"", text.len()).chars().for_each(|c| p.put(c)); // not translated: in the middle of data
+                continue;
+            }
+            let mut chars = text.chars();
+            while let Some(c) = chars.next().filter(|_| !p.full()) {
+                p.put(c);
+                if c == '\\' {
+                    let next = chars.next().unwrap_or(' ');
+                    p.put(next);
+                    if next == 'n' {
+                        p.put('\n');
+                    }
+                }
+            }
+            // the page ended within it: what is left out is counted from there
+            let left = chars.as_str().len();
+            rest = &all[all.len() - rest.len() - left..];
+            continue;
+        }
+        rest = &rest[c.len_utf8()..];
+        match c {
+            '{' | '[' => {
+                p.put(c);
+                depth += 1;
+                if !rest.trim_start().starts_with(['}', ']']) {
+                    indent(&mut p, depth);
+                }
+            }
+            '}' | ']' => {
+                depth = depth.saturating_sub(1);
+                if !p.line.trim_end().ends_with(['{', '[']) {
+                    indent(&mut p, depth);
+                }
+                p.put(c);
+            }
+            ',' => {
+                p.put(c);
+                indent(&mut p, depth);
+            }
+            ':' => ": ".chars().for_each(|c| p.put(c)),
+            c if c.is_ascii_whitespace() => {}
+            c => p.put(c),
+        }
+    }
+    p.lines.push(p.line);
+    p.lines
 }
 
 impl App {
@@ -149,11 +260,15 @@ impl App {
             if let Some(r) = chosen {
                 let mine = self.sending.as_ref().is_some_and(|s| s.0 == r.report.id);
                 let text = if going { t!("Sending…") } else { t!("Send to Pogue's developer") };
-                if theme::colored(ui, !going, theme::BLUE, RichText::new(text).bold(), egui::vec2(0.0, 34.0)).clicked() {
+                if theme::colored(ui, !going && !open.lines.is_empty(), theme::BLUE, RichText::new(text).bold(), egui::vec2(0.0, 34.0)).clicked() {
                     if let Some(data) = self.console.report(&r.report.id) {
-                        let (instead, ctx) = (self.updates.instead(), ui.ctx().clone());
+                        let (instead, ctx) = (self.reports_to.clone(), ui.ctx().clone());
                         self.sending = Some((r.report.id.clone(), r.report.title.clone(), crate::later(move || {
-                            let r = send(instead.as_deref(), &data);
+                            let r = match &instead {
+                                To::Developer => send(None, &data),
+                                To::Instead(i) => send(Some(i), &data),
+                                To::Nowhere => Err("this is a test".into()),
+                            };
                             ctx.request_repaint();
                             r
                         })));
@@ -190,12 +305,36 @@ impl App {
 mod tests {
     use super::*;
 
+    /// The page without its spaces and line ends.
+    fn all(report: &str) -> String {
+        lines(report.as_bytes()).concat().replace(' ', "")
+    }
+
     #[test]
-    fn only_shown() {
-        let l = lines("{\"app\":\"a\",\"report\":\"one\\n  two\\u202e\\u0007\",\"log_gz\":\"QUJD\"}".as_bytes());
-        assert_eq!(l[..3], ["one", "  two", ""]);
-        assert!(l.iter().any(|l| l.contains("(4 bytes)")) && l.iter().any(|l| l.contains("\"app\": \"a\"")));
-        assert!(lines(b"[]").is_empty() && lines(b"{\"report\":5}")[0] == "5");
+    fn everything_that_is_sent_can_be_read() {
+        let l = lines("{\"app\":\"a\",\"x\":[],\"report\":\"one\\n  two\\u202e\u{202e}\"}".as_bytes());
+        assert_eq!(l[..4], ["one", "  two\\u{202e}\\u{202e}", "", "{"]);
+        assert!(l.contains(&"  \"x\": [],".to_string()), "{l:?}");
+        // the same name twice, a number that is too large, and lines without an end
+        assert!(all(r#"{"report":"SECRET","report":"innocent"}"#).contains("SECRET"));
+        assert!(all(r#"{"a":1e999}"#).contains("1e999"));
+        assert!(all(&format!("{{\"a\":\"{}SECRET\"}}", "x ".repeat(5000))).contains("SECRET"));
+        let deep = format!("{{\"a\":{}\"SECRET\"{}}}", "[".repeat(1000), "]".repeat(1000));
+        assert!(all(&deep).contains("SECRET"));
+        // data is left out, and its size is said
+        let log = format!("{{\"log_gz\":\"{}\",\"after\":1}}", "QUJD".repeat(50_000));
+        assert!(all(&log).contains("…(200002bytes)") && all(&log).contains("after") && lines(log.as_bytes()).len() < 9);
+        assert!(lines(b"\xff").is_empty());
+    }
+
+    #[test]
+    fn none_takes_long() {
+        let began = std::time::Instant::now();
+        for bad in [format!("{{\"a\":{}{}0{}}}", "[".repeat(120), "0,".repeat(2_000_000), "]".repeat(120)), "[".repeat(4_000_000), format!("{{\"report\":\"{}\"}}", "\\n".repeat(2_000_000)), "\"\\".repeat(2_000_000)] {
+            let l = lines(bad.as_bytes());
+            assert!(l.len() < MOST_LINES + 10 && l.iter().any(|l| l.contains("bytes)")) && l.iter().all(|l| l.len() < 2000));
+        }
+        assert!(began.elapsed() < Duration::from_secs(20), "{:?}", began.elapsed());
     }
 
     /// Only to an address in place of the developer's: a real one is never used here.

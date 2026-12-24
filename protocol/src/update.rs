@@ -127,6 +127,11 @@ pub fn is_version(s: &str) -> bool {
 
 /// The SHA-256 of a file and its length, as they are on the disk.
 pub fn sha256(file: &Path) -> std::io::Result<(String, u64)> {
+    sha256_unless(file, &|| false)
+}
+
+/// The same, given up with [`std::io::ErrorKind::Interrupted`] once `stop` says so.
+pub(crate) fn sha256_unless(file: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<(String, u64)> {
     let mut f = File::open(file)?;
     let (mut h, mut n, mut buf) = (Sha256::new(), 0, vec![0; 1 << 17]);
     loop {
@@ -135,6 +140,9 @@ pub fn sha256(file: &Path) -> std::io::Result<(String, u64)> {
             Ok(k) => {
                 h.update(&buf[..k]);
                 n += k as u64;
+                if n % (16 << 20) < k as u64 && stop() {
+                    return Err(std::io::ErrorKind::Interrupted.into());
+                }
             }
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
             Err(e) => return Err(e),

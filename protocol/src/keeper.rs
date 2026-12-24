@@ -346,6 +346,11 @@ impl Keeper {
         self.held = false;
     }
 
+    /// Nobody is here, and no session begins only because an update is installed.
+    pub fn is_free(&self) -> bool {
+        self.s.state == State::Free && self.s.session.is_none() && !self.held
+    }
+
     pub fn state(&self) -> State {
         self.s.state
     }
@@ -368,6 +373,7 @@ impl Keeper {
             previous: self.s.before.as_ref().map(|b| Ended { id: b.id.clone(), given_secs: b.given_ms / 1000, ago_secs: ago(b.stopped) }),
             update: None,
             reports: 0,
+            contents: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }
