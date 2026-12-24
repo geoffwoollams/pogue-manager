@@ -1,0 +1,128 @@
+//! A station as a large tile: its name, how it is, the time left and the game.
+use crate::fonts::family;
+use crate::{clock, kind, theme, Kind};
+use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui};
+use pogue_arcade_protocol::message::State;
+use pogue_arcade_protocol::owner::View;
+
+pub const WIDTH: f32 = 218.0;
+const HEIGHT: f32 = 164.0;
+
+pub struct Clicked {
+    pub clicked: bool,
+    /// On its box: chosen beside the others.
+    pub toggled: bool,
+}
+
+pub fn color(k: Kind) -> Color32 {
+    match k {
+        Kind::Playing => theme::GREEN,
+        Kind::Soon => theme::AMBER,
+        Kind::TimeUp => theme::RED,
+        Kind::Free => theme::BLUE,
+        Kind::Locked | Kind::Restarted => theme::PURPLE,
+        Kind::Looking | Kind::Gone | Kind::Refused => theme::GREY,
+    }
+}
+
+pub fn says(k: Kind) -> &'static str {
+    match k {
+        Kind::Looking => t!("Connecting…"),
+        Kind::Gone => t!("Not reachable"),
+        Kind::Refused => t!("Has to be added again"),
+        Kind::Free => t!("Free"),
+        Kind::Playing => t!("Playing"),
+        Kind::Soon => t!("Time is running out"),
+        Kind::TimeUp => t!("Time is up"),
+        Kind::Locked => t!("Locked"),
+        Kind::Restarted => t!("Locked: the computer was restarted"),
+    }
+}
+
+/// The text cut to fit, on one line.
+fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, color);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(width);
+    ui.fonts(|f| f.layout_job(job))
+}
+
+pub fn show(ui: &mut Ui, width: f32, v: &View, chosen: bool, marked: bool) -> Clicked {
+    let k = kind(v);
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
+    let state = says(k);
+    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, format!("{}: {state}", v.name)));
+    let dot = Rect::from_center_size(rect.right_top() + egui::vec2(-22.0, 22.0), egui::vec2(22.0, 22.0));
+    let b = ui.interact(dot.expand(8.0), r.id.with("box"), Sense::click());
+    b.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, chosen, t!("Choose {name}", name = v.name)));
+    let s = v.status.as_ref();
+    let had = s.is_some_and(|s| s.session.is_some());
+    if ui.is_rect_visible(rect) {
+        let p = ui.painter();
+        let base = color(k);
+        let lift = if r.hovered() || b.hovered() { 0.1 } else { 0.0 };
+        let round = CornerRadius::same(12);
+        // lighter at the top, as Pogue's tiles
+        p.rect_filled(rect, round, theme::mix(theme::mix(base, Color32::BLACK, 0.26), Color32::WHITE, lift));
+        let top = Rect::from_min_size(rect.min, egui::vec2(rect.width(), 44.0));
+        p.rect_filled(top, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, theme::mix(base, Color32::WHITE, 0.06 + lift));
+        let white = Color32::WHITE;
+        let soft = Color32::from_white_alpha(225);
+        let x = rect.left() + 14.0;
+        let inner = rect.width() - 28.0;
+        let name = line(ui, &v.name, FontId::new(17.0, family("bold")), white, inner - 30.0);
+        p.galley(egui::pos2(x, top.center().y - name.size().y / 2.0), name, white);
+        let said = line(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
+        p.galley(egui::pos2(x, rect.top() + 54.0), said, soft);
+
+        let time = match k {
+            Kind::Free | Kind::Looking | Kind::Refused => "–".into(),
+            Kind::Gone if !had => "–".into(),
+            Kind::Gone if s.is_some_and(|s| s.state == State::Playing) => format!("≈ {}", clock(v.left_secs)),
+            _ => clock(v.left_secs),
+        };
+        let faint = matches!(k, Kind::Free | Kind::Looking | Kind::Refused | Kind::Gone);
+        p.text(egui::pos2(x, rect.top() + 100.0), Align2::LEFT_CENTER, time, FontId::new(36.0, family("title")), if faint { Color32::from_white_alpha(170) } else { white });
+        if let Some(g) = s.and_then(|s| s.game.as_deref()).filter(|_| had && k != Kind::Gone) {
+            let g = line(ui, g, FontId::proportional(13.5), soft, inner);
+            p.galley(egui::pos2(x, rect.bottom() - 12.0 - g.size().y), g, soft);
+        }
+        if v.waiting {
+            // an answer hasn't come yet
+            let t = ui.input(|i| i.time) as f32 * 4.0;
+            for i in 0..3 {
+                let a = 0.35 + 0.6 * (t - i as f32 * 0.8).sin().max(0.0);
+                p.circle_filled(egui::pos2(rect.right() - 40.0 + 10.0 * i as f32, rect.bottom() - 18.0), 3.0, white.gamma_multiply(a));
+            }
+            ui.ctx().request_repaint();
+        }
+
+        p.rect_filled(dot, CornerRadius::same(5), if chosen { white } else { Color32::from_black_alpha(70) });
+        p.rect_stroke(dot, CornerRadius::same(5), Stroke::new(1.5_f32, Color32::from_white_alpha(if chosen { 255 } else { 150 })), StrokeKind::Inside);
+        if chosen {
+            let c = dot.center();
+            p.line(vec![c + egui::vec2(-5.5, 0.5), c + egui::vec2(-1.5, 4.5), c + egui::vec2(5.5, -4.5)], Stroke::new(2.6_f32, theme::mix(base, Color32::BLACK, 0.3)));
+        }
+        if marked {
+            // until somebody looks at it
+            let t = ui.input(|i| i.time) as f32;
+            let a = 0.45 + 0.55 * (t * 4.0).sin().abs();
+            p.rect_stroke(rect.expand(1.0), CornerRadius::same(13), Stroke::new(5.0_f32, Color32::from_rgb(255, 214, 64).gamma_multiply(a)), StrokeKind::Outside);
+            let c = egui::pos2(rect.right() - 26.0, rect.top() + 100.0);
+            p.circle_filled(c, 15.0, Color32::from_rgb(255, 214, 64));
+            p.text(c, Align2::CENTER_CENTER, "!", FontId::new(22.0, family("title")), Color32::from_rgb(90, 20, 20));
+        }
+        if chosen {
+            let c = if ui.visuals().dark_mode { white } else { Color32::from_gray(25) };
+            p.rect_stroke(rect.expand(1.5), CornerRadius::same(13), Stroke::new(3.0_f32, c), StrokeKind::Outside);
+        } else if r.has_focus() || b.has_focus() {
+            p.rect_stroke(rect.expand(1.5), CornerRadius::same(13), Stroke::new(2.0_f32, theme::warn(ui)), StrokeKind::Outside);
+        }
+    }
+    let why = match k {
+        Kind::Refused => Some(t!("This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code.")),
+        Kind::Gone if had => Some(t!("The station goes on counting by itself, and locks when its time is up.")),
+        _ => None,
+    };
+    let r = if let Some(w) = why { r.on_hover_text(w) } else { r };
+    Clicked { clicked: r.clicked(), toggled: b.clicked() }
+}

@@ -1,6 +1,6 @@
 [workspace]
-members = ["protocol"]
-default-members = ["protocol"]
+members = ["protocol", "app", "test-station"]
+default-members = ["protocol", "app", "test-station"]
 resolver = "3"
 
 [workspace.package]

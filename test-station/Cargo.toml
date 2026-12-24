@@ -1,0 +1,11 @@
+[package]
+name = "test-station"
+description = "Behaves like a Pogue in arcade mode, for trying pogue-arcade"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+pogue-arcade-protocol = { path = "../protocol" }

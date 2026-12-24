@@ -1,0 +1,458 @@
+//! The owner's app: all stations at a glance, and time for one or several of them.
+#![forbid(unsafe_code)]
+#[macro_use]
+pub mod i18n;
+mod dialogs;
+mod fonts;
+mod log;
+mod shade;
+mod sidebar;
+mod sound;
+mod theme;
+mod tile;
+
+use eframe::egui::{self, RichText};
+use fonts::Weight;
+use pogue_arcade_protocol::clock::SystemClock;
+use pogue_arcade_protocol::code::Code;
+use pogue_arcade_protocol::keys::Public;
+use pogue_arcade_protocol::message::{Command, Refusal, State};
+use pogue_arcade_protocol::owner::{Console, Event, Link, View};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::Duration;
+
+/// Where everything is kept.
+pub fn folder() -> PathBuf {
+    let set = |v: &str| std::env::var_os(v).map(PathBuf::from).filter(|p| p.is_absolute());
+    set("POGUE_ARCADE_DATA").or_else(|| set("XDG_CONFIG_HOME").map(|d| d.join("pogue-arcade")))
+        .unwrap_or_else(|| set("HOME").unwrap_or_else(|| "/".into()).join(".config/pogue-arcade"))
+}
+
+fn code(dir: &Path) -> Code {
+    Code::new(dir.join("code"), Arc::new(SystemClock::default()))
+}
+
+/// For an owner who has forgotten the code.
+pub fn reset_code() -> Result<(), String> {
+    code(&folder()).remove()
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(default)]
+struct Settings {
+    /// None: the system's.
+    language: Option<String>,
+    sound: bool,
+    minutes: u64,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Settings { language: None, sound: true, minutes: 30 }
+    }
+}
+
+struct Notice {
+    text: String,
+    bad: bool,
+    until: f64,
+}
+
+pub struct App {
+    dir: PathBuf,
+    console: Console,
+    settings: Settings,
+    log: log::Log,
+    code: Arc<Code>,
+    /// The code has to be typed in before anything is shown.
+    closed: Option<dialogs::Opening>,
+    stations: Vec<View>,
+    chosen: HashSet<Public>,
+    /// Where a choice with Shift goes on from.
+    last_chosen: Option<Public>,
+    /// Stations whose time ran out and that nobody has looked at since.
+    marked: HashSet<Public>,
+    /// What has rung: the session and the time it had been given.
+    rung: HashMap<Public, (String, u64)>,
+    message: String,
+    dialog: Option<dialogs::Dialog>,
+    notices: Vec<Notice>,
+    saving: Option<Saving>,
+    shade: egui::TextureHandle,
+    logo: egui::TextureHandle,
+    /// The language chosen can't be drawn on this computer.
+    no_font: bool,
+}
+
+/// Where a file was saved, or why not; None when it was cancelled.
+type Saving = std::sync::mpsc::Receiver<Option<Result<PathBuf, String>>>;
+
+/// Something slow, on a thread of its own.
+fn later<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> std::sync::mpsc::Receiver<T> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(f()));
+    rx
+}
+
+/// What a tile says of a station.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Kind {
+    Looking,
+    Gone,
+    Refused,
+    Free,
+    Playing,
+    /// Five minutes or less.
+    Soon,
+    TimeUp,
+    Locked,
+    Restarted,
+}
+
+fn kind(v: &View) -> Kind {
+    match (v.link, &v.status) {
+        (Link::Looking, _) | (Link::Connected, None) => Kind::Looking,
+        (Link::Gone, _) => Kind::Gone,
+        (Link::Refused, _) => Kind::Refused,
+        (Link::Connected, Some(s)) => match s.state {
+            State::Free => Kind::Free,
+            State::Playing if v.left_secs > 300 => Kind::Playing,
+            State::Playing => Kind::Soon,
+            State::TimeUp => Kind::TimeUp,
+            State::Locked => Kind::Locked,
+            State::Restarted => Kind::Restarted,
+        },
+    }
+}
+
+/// A station's session now: "" for none.
+fn session(v: &View) -> &str {
+    v.status.as_ref().and_then(|s| s.session.as_ref()).map(|s| s.id.as_str()).unwrap_or("")
+}
+
+/// "PC 2" before "PC 10".
+fn natural(s: &str) -> Vec<(u64, String)> {
+    let mut out = Vec::new();
+    let mut rest = s.to_lowercase();
+    while !rest.is_empty() {
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).take(18).collect();
+        let text: String = rest[digits.len()..].chars().take_while(|c| !c.is_ascii_digit()).collect();
+        rest = rest[digits.len() + text.len()..].to_string();
+        out.push((digits.parse().unwrap_or(0), text));
+    }
+    out
+}
+
+/// "1:05:09", "14:59".
+fn clock(secs: u64) -> String {
+    let (h, m, s) = (secs / 3600, secs / 60 % 60, secs % 60);
+    if h > 0 { format!("{h}:{m:02}:{s:02}") } else { format!("{m}:{s:02}") }
+}
+
+fn hex(k: &Public) -> String {
+    k.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn host_name() -> String {
+    std::fs::read_to_string("/proc/sys/kernel/hostname").map(|s| s.trim().split('.').next().unwrap_or("").to_string()).ok()
+        .filter(|s| !s.is_empty()).unwrap_or_else(|| "pogue-arcade".into())
+}
+
+impl App {
+    pub fn new(ctx: &egui::Context, dir: &Path) -> Result<App, String> {
+        let wake = ctx.clone();
+        let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint()))?;
+        let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        i18n::set(settings.language.as_deref());
+        theme::setup(ctx);
+        let no_font = !fonts::setup(ctx);
+        let code = Arc::new(code(dir));
+        let logo = image::load_from_memory(include_bytes!("../icon.png")).map_err(|e| e.to_string())?.into_rgba8();
+        let logo = image::imageops::resize(&logo, 80, 80, image::imageops::FilterType::Triangle);
+        Ok(App {
+            console,
+            settings,
+            log: log::Log::open(dir.join("sessions.json")),
+            closed: code.is_set().then(dialogs::Opening::default),
+            code,
+            stations: vec![],
+            chosen: HashSet::new(),
+            last_chosen: None,
+            marked: HashSet::new(),
+            rung: HashMap::new(),
+            message: String::new(),
+            dialog: None,
+            notices: vec![],
+            saving: None,
+            shade: shade::texture(ctx),
+            logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
+            no_font,
+            dir: dir.into(),
+        })
+    }
+
+    fn save_settings(&mut self, ctx: &egui::Context) {
+        let r = serde_json::to_vec_pretty(&self.settings).map_err(|e| e.to_string())
+            .and_then(|d| std::fs::write(self.dir.join("settings.json"), d).map_err(|e| e.to_string()));
+        if let Err(error) = r {
+            self.notice(ctx, true, t!("The settings couldn't be saved: {error}", error));
+        }
+    }
+
+    fn notice(&mut self, ctx: &egui::Context, bad: bool, text: impl Into<String>) {
+        let text = text.into();
+        self.notices.retain(|n| n.text != text);
+        let until = ctx.input(|i| i.time) + if bad { 20.0 } else { 5.0 };
+        self.notices.push(Notice { text, bad, until });
+        if self.notices.len() > 5 {
+            self.notices.remove(0);
+        }
+    }
+
+
+    /// The chosen stations, in their order.
+    fn chosen(&self) -> Vec<View> {
+        self.stations.iter().filter(|v| self.chosen.contains(&v.key)).cloned().collect()
+    }
+
+    /// Gives each its command, meant for the session it has in `views`.
+    fn give(&mut self, ctx: &egui::Context, views: &[View], what: &Command) {
+        let mut missed = Vec::new();
+        for v in views {
+            self.marked.remove(&v.key);
+            if !self.console.give(&v.key, Some(session(v)), what.clone()) {
+                missed.push(v.name.clone());
+            }
+        }
+        if !missed.is_empty() {
+            self.notice(ctx, true, t!("Not reachable, so nothing was done there: {names}", names = missed.join(", ")));
+        }
+    }
+
+    fn update(&mut self, ctx: &egui::Context) {
+        self.stations = self.console.stations();
+        self.stations.sort_by_cached_key(|v| (natural(&v.name), v.key));
+        let keys: HashSet<Public> = self.stations.iter().map(|v| v.key).collect();
+        self.chosen.retain(|k| keys.contains(k));
+        self.marked.retain(|k| keys.contains(k));
+        let now = log::now();
+        for v in &self.stations {
+            let (Some(s), Some(silent)) = (&v.status, v.silent) else { continue };
+            if v.link == Link::Connected {
+                self.log.see(&hex(&v.key), &v.name, s, now - silent.as_secs() as i64);
+            }
+            // counted here too, for a station that can't be reached
+            let out = s.session.as_ref().filter(|_| v.left_secs == 0 && matches!(s.state, State::TimeUp | State::Playing));
+            match out {
+                Some(x) => {
+                    let this = (x.id.clone(), x.given_secs);
+                    if self.rung.get(&v.key) != Some(&this) {
+                        self.rung.insert(v.key, this);
+                        self.marked.insert(v.key);
+                        if self.settings.sound {
+                            sound::play();
+                        }
+                        ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+                    }
+                }
+                None => {
+                    self.marked.remove(&v.key);
+                }
+            }
+        }
+        for Event::Done { name, what, refused, .. } in self.console.events() {
+            let text = match refused {
+                None => {
+                    if matches!(what, Command::Message { .. }) {
+                        self.notice(ctx, false, t!("{name} shows the message.", name));
+                    }
+                    continue;
+                }
+                Some(Refusal::Late) => t!("{name}: nothing was done, because it reached the station too late. Try again.", name),
+                Some(Refusal::OtherSession) => t!("{name}: nothing was done, because another session has begun or ended there meanwhile.", name),
+                Some(Refusal::NoTime) => t!("{name} has no time left: add some to unlock it.", name),
+                Some(Refusal::BadTime) => t!("{name}: nothing was done, because a station can have a week at most.", name),
+                Some(Refusal::NotSaved) => t!("{name}: nothing was done, because the station couldn't save it. Its disk may be full.", name),
+                Some(Refusal::Unknown) => t!("{name}: nothing was done, because its Pogue is too old for this. Update it.", name),
+            };
+            self.notice(ctx, true, text);
+        }
+        if let Some(r) = self.saving.as_ref().map(|s| s.try_recv()).filter(|r| *r != Err(std::sync::mpsc::TryRecvError::Empty)) {
+            self.saving = None;
+            match r {
+                Ok(Some(Ok(file))) => self.notice(ctx, false, t!("Saved as {file}", file = file.display())),
+                Ok(Some(Err(error))) => self.notice(ctx, true, t!("It couldn't be saved: {error}", error)),
+                _ => {}
+            }
+        }
+        let t = ctx.input(|i| i.time);
+        self.notices.retain(|n| n.until > t);
+        ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context) {
+        self.update(ctx);
+        if self.closed.is_some() {
+            self.show_closed(ctx);
+        } else {
+            self.top_bar(ctx);
+            self.show_notices(ctx);
+            self.sidebar(ctx);
+            self.tiles(ctx);
+            self.show_dialog(ctx);
+        }
+        shade::buttons(ctx, &self.shade);
+    }
+
+    fn top_bar(&mut self, ctx: &egui::Context) {
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::bar(ctx)).inner_margin(egui::Margin::symmetric(12, 8));
+        egui::TopBottomPanel::top("top").frame(frame).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(36.0, 36.0)));
+                ui.label(RichText::new("Pogue Arcade").title().size(20.0)); // not translated: its name
+                let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
+                let (playing, free) = (count(&[Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
+                if !self.stations.is_empty() && ui.available_width() > 640.0 {
+                    ui.add_space(8.0);
+                    ui.label(RichText::new(t!("{playing} playing, {free} free", playing, free)).color(theme::dim(ui)));
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if self.code.is_set() && ui.button(t!("Lock this app")).on_hover_text(t!("Asks for the code to open it again. The stations go on.")).clicked() {
+                        self.closed = Some(Default::default());
+                    }
+                    if ui.button(t!("Settings")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::settings());
+                    }
+                    if ui.button(t!("Sessions")).on_hover_text(t!("When each session began and ended, and the time given")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Log { sure: false });
+                    }
+                    if ui.button(t!("Add a station")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::pair());
+                    }
+                });
+            });
+        });
+    }
+
+    fn show_notices(&mut self, ctx: &egui::Context) {
+        if self.log.error.is_none() && self.notices.is_empty() {
+            return;
+        }
+        egui::TopBottomPanel::bottom("notices").show(ctx, |ui| {
+            if let Some(error) = &self.log.error {
+                ui.colored_label(theme::red(ui), t!("The list of sessions can't be read or saved: {error}", error));
+            }
+            let mut gone = None;
+            for (i, n) in self.notices.iter().enumerate() {
+                ui.horizontal(|ui| {
+                    if ui.small_button("×").clicked() {
+                        gone = Some(i);
+                    }
+                    let c = if n.bad { theme::warn(ui) } else { ui.visuals().text_color() };
+                    ui.add(egui::Label::new(RichText::new(&n.text).color(c)).wrap());
+                });
+            }
+            if let Some(i) = gone {
+                self.notices.remove(i);
+            }
+        });
+    }
+
+    fn tiles(&mut self, ctx: &egui::Context) {
+        let frame = egui::Frame::NONE.inner_margin(egui::Margin::same(12));
+        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
+            theme::backdrop(ui, ui.max_rect().expand(12.0));
+            if self.stations.is_empty() {
+                ui.vertical_centered(|ui| {
+                    ui.add_space(ui.available_height() * 0.28);
+                    ui.label(RichText::new(t!("No stations yet")).title().size(26.0));
+                    ui.label(t!("Turn on arcade mode in Pogue on each computer that visitors use, then add it here."));
+                    ui.add_space(10.0);
+                    if theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add a station")).size(17.0), egui::vec2(200.0, 42.0)).clicked() {
+                        self.dialog = Some(dialogs::Dialog::pair());
+                    }
+                });
+                return;
+            }
+            if self.dialog.is_none() && ctx.memory(|m| m.focused()).is_none() {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::A)) {
+                    self.chosen = self.stations.iter().map(|v| v.key).collect();
+                }
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+                    self.chosen.clear();
+                }
+            }
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(t!("Choose all")).clicked() {
+                    self.chosen = self.stations.iter().map(|v| v.key).collect();
+                }
+                if ui.add_enabled(!self.chosen.is_empty(), egui::Button::new(t!("Choose none"))).clicked() {
+                    self.chosen.clear();
+                }
+                let up: HashSet<Public> = self.stations.iter().filter(|v| kind(v) == Kind::TimeUp).map(|v| v.key).collect();
+                if !up.is_empty() && ui.button(t!("Choose those whose time is up")).clicked() {
+                    self.chosen = up;
+                }
+            });
+            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                // with room for the outlines
+                egui::Frame::NONE.inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+                    let gap = 12.0;
+                    let width = ui.available_width();
+                    let columns = ((width + gap) / (tile::WIDTH + gap)).floor().max(1.0);
+                    let w = ((width + gap) / columns - gap).min(tile::WIDTH * 1.45);
+                    ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
+                    let list = self.stations.clone();
+                    for row in list.chunks(columns as usize) {
+                        ui.horizontal(|ui| {
+                            for v in row {
+                                let r = tile::show(ui, w, v, self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                if r.toggled || r.clicked {
+                                    self.choose(ui, v.key, r.toggled);
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        });
+    }
+
+    fn choose(&mut self, ui: &egui::Ui, key: Public, toggle: bool) {
+        let m = ui.input(|i| i.modifiers);
+        let place = |k: Public| self.stations.iter().position(|v| v.key == k);
+        if let (true, Some(a), Some(b)) = (m.shift, self.last_chosen.and_then(place), place(key)) {
+            self.chosen.extend(self.stations[a.min(b)..=a.max(b)].iter().map(|v| v.key));
+        } else if toggle || m.command {
+            if !self.chosen.remove(&key) {
+                self.chosen.insert(key);
+            }
+        } else {
+            self.chosen = [key].into();
+        }
+        self.last_chosen = Some(key);
+        for k in &self.chosen {
+            self.marked.remove(k);
+        }
+    }
+}
+
+impl eframe::App for App {
+    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.show(ctx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn names_and_times() {
+        let mut v = ["PC 10", "pc 2", "Kiosk", "PC 1"];
+        v.sort_by_key(|s| super::natural(s));
+        assert_eq!(v, ["Kiosk", "PC 1", "pc 2", "PC 10"]);
+        super::natural("99999999999999999999999999 ā9");
+        assert_eq!((super::clock(3909), super::clock(59)), ("1:05:09".into(), "0:59".into()));
+    }
+}

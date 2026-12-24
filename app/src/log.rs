@@ -1,0 +1,187 @@
+//! The log of sessions: the station, when one began and ended, and the minutes given. Kept on this computer only.
+use chrono::TimeZone;
+use pogue_arcade_protocol::message::Status;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+const MOST: usize = 50_000;
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Entry {
+    /// The session's name, which says nothing of the visitor.
+    pub id: String,
+    pub station: String,
+    /// The station's key: two may have the same name.
+    pub key: String,
+    /// In seconds since 1970.
+    pub start: i64,
+    pub given_secs: u64,
+    /// When its visitor last played; none while it goes on.
+    pub end: Option<i64>,
+    /// Over, also when `end` isn't known because it and the next one ended while this app was closed.
+    #[serde(default)]
+    pub over: bool,
+}
+
+pub struct Log {
+    file: PathBuf,
+    pub entries: Vec<Entry>,
+    /// Why it couldn't be read or written.
+    pub error: Option<String>,
+    /// Damaged: nothing is written over it.
+    broken: bool,
+}
+
+fn write(file: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let tmp = file.with_extension("new");
+    let mut f = std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&tmp)?;
+    f.write_all(data)?;
+    f.sync_all()?;
+    std::fs::rename(tmp, file)
+}
+
+impl Log {
+    pub fn open(file: PathBuf) -> Log {
+        let (entries, error) = match std::fs::read(&file) {
+            Ok(b) => match serde_json::from_slice(&b) {
+                Ok(e) => (e, None),
+                Err(e) => (vec![], Some(e.to_string())),
+            },
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (vec![], None),
+            Err(e) => (vec![], Some(e.to_string())),
+        };
+        Log { file, entries, broken: error.is_some(), error }
+    }
+
+    fn save(&mut self) {
+        if self.broken {
+            // it is kept beside the new one
+            if let Err(e) = std::fs::rename(&self.file, self.file.with_extension("damaged")) {
+                self.error = Some(e.to_string());
+                return;
+            }
+            self.broken = false;
+        }
+        let r = serde_json::to_vec(&self.entries).map_err(|e| e.to_string()).and_then(|d| write(&self.file, &d).map_err(|e| e.to_string()));
+        self.error = r.err();
+    }
+
+    /// Takes in what a station says of itself, at `now`.
+    pub fn see(&mut self, key: &str, station: &str, s: &Status, now: i64) {
+        let mut changed = false;
+        if let Some(p) = &s.previous {
+            if let Some(e) = self.entries.iter_mut().rev().find(|e| e.id == p.id && !e.over) {
+                e.end = Some((now - p.ago_secs as i64).max(e.start));
+                e.given_secs = p.given_secs;
+                e.over = true;
+                changed = true;
+            }
+        }
+        let here = s.session.as_ref().map(|x| x.id.as_str()).unwrap_or("");
+        for e in self.entries.iter_mut().filter(|e| !e.over && e.key == key && e.id != here) {
+            e.over = true;
+            changed = true;
+        }
+        if let Some(x) = &s.session {
+            match self.entries.iter_mut().rev().find(|e| e.id == x.id) {
+                Some(e) => {
+                    if e.given_secs != x.given_secs || e.station != station {
+                        e.given_secs = x.given_secs;
+                        e.station = station.into();
+                        changed = true;
+                    }
+                }
+                None => {
+                    self.entries.push(Entry { id: x.id.clone(), station: station.into(), key: key.into(), start: now - x.age_secs as i64, given_secs: x.given_secs, end: None, over: false });
+                    if self.entries.len() > MOST {
+                        self.entries.remove(0);
+                    }
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.save();
+        }
+    }
+
+    /// Empties it, but for the sessions that go on.
+    pub fn clear(&mut self) {
+        self.entries.retain(|e| !e.over);
+        self.save();
+    }
+
+    pub fn csv(&self) -> String {
+        let mut o = String::from("\u{feff}");
+        let head = [t!("Station"), t!("Start"), t!("Minutes given"), t!("End")];
+        o += &(head.map(field).join(",") + "\r\n");
+        for e in &self.entries {
+            o += &format!("{},{},{},{}\r\n", field(&e.station), time(e.start), minutes(e.given_secs), e.end.map(time).unwrap_or_default());
+        }
+        o
+    }
+}
+
+/// A CSV field; one that a spreadsheet would take for a formula is made text.
+fn field(s: &str) -> String {
+    let s = if s.starts_with(['=', '+', '-', '@', '\t']) { format!("'{s}") } else { s.to_string() };
+    if s.contains([',', '"', '\n', '\r', ';']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s }
+}
+
+pub fn minutes(secs: u64) -> u64 {
+    (secs + 30) / 60
+}
+
+pub fn time(t: i64) -> String {
+    chrono::Local.timestamp_opt(t, 0).single().map(|t| t.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
+}
+
+pub fn now() -> i64 {
+    chrono::Utc::now().timestamp()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pogue_arcade_protocol::message::*;
+
+    fn status(session: Option<(&str, u64, u64)>, previous: Option<(&str, u64, u64)>) -> Status {
+        Status {
+            protocol: 1, name: "a".into(), version: "1".into(), state: State::Playing, left_secs: 1, game: None,
+            session: session.map(|(id, age_secs, given_secs)| SessionInfo { id: id.into(), age_secs, given_secs, idle_secs: 0 }),
+            previous: previous.map(|(id, given_secs, ago_secs)| Ended { id: id.into(), given_secs, ago_secs }),
+            now: Moment::default(),
+        }
+    }
+
+    #[test]
+    fn sessions() {
+        let f = std::env::temp_dir().join(format!("pogue-arcade-log-{}", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        let mut l = Log::open(f.clone());
+        l.see("k", "PC 1", &status(Some(("a", 10, 900)), None), 1000);
+        l.see("k", "PC 1", &status(Some(("a", 70, 1800)), None), 1060);
+        // ended while the app was closed
+        let mut l = Log::open(f.clone());
+        assert_eq!(l.entries, [Entry { id: "a".into(), station: "PC 1".into(), key: "k".into(), start: 990, given_secs: 1800, end: None, over: false }]);
+        l.see("k", "=PC, 1", &status(Some(("b", 5, 60)), Some(("a", 2700, 300))), 5000);
+        assert_eq!((l.entries[0].end, l.entries[0].given_secs), (Some(4700), 2700));
+        let csv = l.csv();
+        assert!(csv.lines().count() == 3 && csv.contains(",45,") && csv.contains("\"'=PC, 1\""), "{csv}");
+        l.clear();
+        assert_eq!(l.entries.len(), 1);
+        // b and another ended unseen
+        l.see("k", "PC 1", &status(Some(("d", 0, 60)), Some(("c", 60, 5))), 9000);
+        assert!(l.entries[0].over && l.entries[0].end.is_none() && !l.entries[1].over);
+        // a damaged one isn't written over
+        std::fs::write(&f, b"[{").unwrap();
+        let mut l = Log::open(f.clone());
+        assert!(l.error.is_some());
+        l.see("k", "PC 1", &status(Some(("c", 0, 60)), None), 1);
+        assert_eq!(std::fs::read(f.with_extension("damaged")).unwrap(), b"[{");
+        let _ = std::fs::remove_file(f.with_extension("damaged"));
+        let _ = std::fs::remove_file(f);
+    }
+}

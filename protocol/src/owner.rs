@@ -166,6 +166,17 @@ impl Console {
         self.inner.pair(address, code)
     }
 
+    /// The same on a thread of its own.
+    pub fn pair_later(&self, address: String, code: String) -> std::sync::mpsc::Receiver<Result<String, PairFailed>> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let inner = self.inner.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(inner.pair(&address, &code));
+            (inner.wake)();
+        });
+        rx
+    }
+
     /// Takes a station off the list. It still knows this app until it is unpaired there too.
     pub fn remove(&self, key: &Public) -> Result<(), String> {
         let mut lines = lock(&self.inner.lines);
