@@ -610,6 +610,11 @@ impl How {
 }
 
 impl Updates {
+    /// The folder or address that is used in place of the internet.
+    pub fn instead(&self) -> Option<String> {
+        self.0.instead.clone()
+    }
+
     pub fn open(dir: &Path, instead: Option<String>, wake: impl Fn() + Send + Sync + 'static) -> Updates {
         if let Err(e) = std::fs::create_dir_all(dir) {
             eprintln!("pogue-manager: {}: {e}", dir.display());

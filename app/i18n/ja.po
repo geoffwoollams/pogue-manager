@@ -68,6 +68,9 @@ msgstr "すべて選択"
 msgid "Choose none"
 msgstr "選択を解除"
 
+msgid "Choose one to read it."
+msgstr "選ぶと内容を読めます。"
+
 msgid "Choose those whose time is up"
 msgstr "時間切れの端末を選択"
 
@@ -92,8 +95,23 @@ msgstr "コード"
 msgid "Connecting…"
 msgstr "接続中…"
 
+msgid "Crash reports"
+msgstr "クラッシュレポート"
+
 msgid "DOS games"
 msgstr "DOS ゲーム"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Delete all reports?"
+msgstr "レポートをすべて削除しますか？"
+
+msgid "Delete all…"
+msgstr "すべて削除…"
+
+msgid "Delete them"
+msgstr "すべて削除"
 
 msgid "Destroy and begin"
 msgstr "破棄して始める"
@@ -137,11 +155,17 @@ msgstr "空き"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL バージョン 3 以降で提供されるフリーソフトウェアです。いかなる保証もありません。"
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "端末でクラッシュした、または起動しなかったゲームのレポートです。ここから送信しない限り、Pogue の開発者には届きません。"
+
 msgid "Game"
 msgstr "ゲーム"
 
 msgid "GameCube and Wii"
 msgstr "ゲームキューブと Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "端末でクラッシュした、または起動しなかったゲーム"
 
 msgid "Goes on with the time that is left."
 msgstr "残り時間で再開します。"
@@ -163,6 +187,12 @@ msgstr "インストールできませんでした。古いバージョンはそ
 
 msgid "It couldn't be saved: {error}"
 msgstr "保存できませんでした：{error}"
+
+msgid "It crashed"
+msgstr "クラッシュした"
+
+msgid "It didn't start"
+msgstr "起動しなかった"
 
 msgid "It didn't work: {error}"
 msgstr "うまくいきませんでした：{error}"
@@ -267,6 +297,12 @@ msgstr "{file} として保存しました"
 msgid "Send the message"
 msgstr "メッセージを送信"
 
+msgid "Send to Pogue's developer"
+msgstr "Pogue の開発者に送信"
+
+msgid "Sending…"
+msgstr "送信中…"
+
 msgid "Sessions"
 msgstr "セッション"
 
@@ -340,6 +376,12 @@ msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "次の利用者は {n} 分で最初から始めます。"
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "{title} のレポートを送信できませんでした: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "{title} のレポートを送信し、ここから削除しました。"
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "同じ利用者が続けます。ゲームも保存したものもそのまま残ります。"
 
@@ -376,6 +418,9 @@ msgstr "2 つが一致しません。"
 msgid "The update failed"
 msgstr "更新に失敗しました"
 
+msgid "There are none left."
+msgstr "もうありません。"
+
 msgid "There isn't enough room on the station's disk."
 msgstr "端末のディスクの空きが足りません。"
 
@@ -384,6 +429,9 @@ msgstr "このコンピューターは応答しますが、このアプリを認
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "このコンピューターにはこの言語のフォントがありません：{language}。Noto Sans CJK をインストールして、もう一度選んでください。"
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "送信される内容です。ゲームの実行ログ全体も一緒に送信されます:"
 
 msgid "Time given"
 msgstr "追加した時間"
@@ -449,8 +497,14 @@ msgstr "更新"
 msgid "Web pages in Windows apps"
 msgstr "Windows アプリ内のウェブページ"
 
+msgid "What happened"
+msgstr "状況"
+
 msgid "What is being installed already is finished."
 msgstr "すでに始まっているインストールは最後まで行われます。"
+
+msgid "When"
+msgstr "日時"
 
 msgid "When each session began and ended, and the time given"
 msgstr "各セッションの開始と終了、追加した時間"
@@ -493,6 +547,10 @@ msgstr "{name}：端末の Pogue が古すぎるため、何も行われませ�
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}：端末で保存できなかったため、何も行われませんでした。ディスクがいっぱいかもしれません。"
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "クラッシュレポート {n} 件"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

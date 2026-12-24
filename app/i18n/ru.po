@@ -70,6 +70,9 @@ msgstr "Выбрать все"
 msgid "Choose none"
 msgstr "Снять выбор"
 
+msgid "Choose one to read it."
+msgstr "Выберите отчёт, чтобы прочитать его."
+
 msgid "Choose those whose time is up"
 msgstr "Выбрать те, где время вышло"
 
@@ -94,8 +97,23 @@ msgstr "Код"
 msgid "Connecting…"
 msgstr "Подключение…"
 
+msgid "Crash reports"
+msgstr "Отчёты о сбоях"
+
 msgid "DOS games"
 msgstr "Игры для DOS"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete all reports?"
+msgstr "Удалить все отчёты?"
+
+msgid "Delete all…"
+msgstr "Удалить все…"
+
+msgid "Delete them"
+msgstr "Удалить их"
 
 msgid "Destroy and begin"
 msgstr "Уничтожить и начать"
@@ -139,11 +157,17 @@ msgstr "Свободна"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Свободная программа по лицензии GNU GPL версии 3 или новее, без каких-либо гарантий."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "Об играх, в которых на станции произошёл сбой или которые не запустились. Разработчику Pogue ничего не отправляется, пока вы не отправите это сами."
+
 msgid "Game"
 msgstr "Игра"
 
 msgid "GameCube and Wii"
 msgstr "GameCube и Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "Игры, в которых на станции произошёл сбой или которые не запустились"
 
 msgid "Goes on with the time that is left."
 msgstr "Продолжает с оставшимся временем."
@@ -165,6 +189,12 @@ msgstr "Не удалось установить. Старая версия ос
 
 msgid "It couldn't be saved: {error}"
 msgstr "Не удалось сохранить: {error}"
+
+msgid "It crashed"
+msgstr "Сбой"
+
+msgid "It didn't start"
+msgstr "Не запустилась"
 
 msgid "It didn't work: {error}"
 msgstr "Не получилось: {error}"
@@ -271,6 +301,12 @@ msgstr "Сохранено: {file}"
 msgid "Send the message"
 msgstr "Отправить сообщение"
 
+msgid "Send to Pogue's developer"
+msgstr "Отправить разработчику Pogue"
+
+msgid "Sending…"
+msgstr "Отправка…"
+
 msgid "Sessions"
 msgstr "Сеансы"
 
@@ -352,6 +388,12 @@ msgstr[0] "Следующий посетитель начнёт с чистог�
 msgstr[1] "Следующий посетитель начнёт с чистого листа: у него {n} минуты."
 msgstr[2] "Следующий посетитель начнёт с чистого листа: у него {n} минут."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "Не удалось отправить отчёт о {title}: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "Отчёт о {title} отправлен и удалён отсюда."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Продолжает тот же посетитель: игра и всё сохранённое остаются."
 
@@ -388,6 +430,9 @@ msgstr "Коды не совпадают."
 msgid "The update failed"
 msgstr "Не удалось обновить"
 
+msgid "There are none left."
+msgstr "Отчётов больше нет."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "На диске станции недостаточно места."
 
@@ -396,6 +441,9 @@ msgstr "Этот компьютер отвечает, но больше не з�
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "На этом компьютере нет шрифта для этого языка: {language}. Установите Noto Sans CJK и выберите язык снова."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "Вот что отправляется вместе с полным журналом запуска игры:"
 
 msgid "Time given"
 msgstr "Дано времени"
@@ -463,8 +511,14 @@ msgstr "Обновления"
 msgid "Web pages in Windows apps"
 msgstr "Веб-страницы в приложениях Windows"
 
+msgid "What happened"
+msgstr "Что произошло"
+
 msgid "What is being installed already is finished."
 msgstr "То, что уже устанавливается, будет завершено."
+
+msgid "When"
+msgstr "Когда"
 
 msgid "When each session began and ended, and the time given"
 msgstr "Когда начался и закончился каждый сеанс и сколько времени дано"
@@ -507,6 +561,12 @@ msgstr "{name}: ничего не сделано, потому что Pogue та
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: ничего не сделано, потому что станция не смогла это сохранить. Возможно, её диск заполнен."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} отчёт о сбое"
+msgstr[1] "{n} отчёта о сбоях"
+msgstr[2] "{n} отчётов о сбоях"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

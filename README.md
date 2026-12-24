@@ -16,6 +16,7 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **A sound and a mark** when a station's time is up.
 - **A list of sessions**: station, start, minutes given and end. It is kept on the desk's computer only, and can be saved as CSV. It holds no names, prices or payments.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
+- **Crash reports**: when a game crashes or doesn't start at a station, the report comes to the desk. It goes to Pogue's developer only if you send it.
 - **A code to open the app**, if you want one.
 
 It is in English, Māori, Chinese, French, Russian, Spanish, Portuguese, German, Japanese, Korean, Italian, Polish, Ukrainian, Turkish and Pirate.
@@ -37,6 +38,15 @@ A station in arcade mode doesn't look for updates itself. Pogue Manager does, wh
 - **A cable pulled out or a computer turned off** while the files are sent: the rest is sent when both are back.
 - **If a new version doesn't start**, the station goes back to the old one and the app tells you.
 - **"Update Pogue there by hand first"** means that the Pogue on this station is too old to be updated from the desk. Update it once at the station itself, in Pogue's settings.
+
+## Crash reports
+
+When a game crashes or doesn't start at a station, Pogue writes a report on it and hands it to Pogue Manager. Stations never send one to anybody else. As soon as there are any, a button above the stations says how many: open it and choose a report to read it.
+
+- **Send to Pogue's developer** sends the report you chose over the internet, as you see it, with the log of the game's run. It helps to get the game fixed.
+- **Delete** throws it away. Nothing is sent.
+
+If the desk's computer is off, the reports wait at the station, the last 20 of them.
 
 ## Keeping visitors in the games
 

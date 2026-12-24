@@ -68,6 +68,9 @@ msgstr "全选"
 msgid "Choose none"
 msgstr "全不选"
 
+msgid "Choose one to read it."
+msgstr "选择一份即可阅读。"
+
 msgid "Choose those whose time is up"
 msgstr "选择时间已用完的机位"
 
@@ -92,8 +95,23 @@ msgstr "密码"
 msgid "Connecting…"
 msgstr "正在连接…"
 
+msgid "Crash reports"
+msgstr "崩溃报告"
+
 msgid "DOS games"
 msgstr "DOS 游戏"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete all reports?"
+msgstr "删除所有报告？"
+
+msgid "Delete all…"
+msgstr "全部删除…"
+
+msgid "Delete them"
+msgstr "全部删除"
 
 msgid "Destroy and begin"
 msgstr "销毁并开始"
@@ -137,11 +155,17 @@ msgstr "空闲"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "自由软件，采用 GNU GPL 第 3 版或更高版本授权，不提供任何担保。"
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "来自机位上崩溃或未能启动的游戏。除非您发送，否则不会发给 Pogue 的开发者。"
+
 msgid "Game"
 msgstr "游戏"
 
 msgid "GameCube and Wii"
 msgstr "GameCube 和 Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "机位上崩溃或未能启动的游戏"
 
 msgid "Goes on with the time that is left."
 msgstr "用剩余的时间继续。"
@@ -163,6 +187,12 @@ msgstr "无法安装。旧版本仍然保留。"
 
 msgid "It couldn't be saved: {error}"
 msgstr "无法保存：{error}"
+
+msgid "It crashed"
+msgstr "崩溃了"
+
+msgid "It didn't start"
+msgstr "未能启动"
 
 msgid "It didn't work: {error}"
 msgstr "操作失败：{error}"
@@ -267,6 +297,12 @@ msgstr "已保存为 {file}"
 msgid "Send the message"
 msgstr "发送消息"
 
+msgid "Send to Pogue's developer"
+msgstr "发送给 Pogue 的开发者"
+
+msgid "Sending…"
+msgstr "正在发送…"
+
 msgid "Sessions"
 msgstr "会话"
 
@@ -340,6 +376,12 @@ msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "下一位访客将重新开始，共有 {n} 分钟。"
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "无法发送 {title} 的报告：{error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "{title} 的报告已发送，并已从这里删除。"
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "同一位访客继续使用：游戏和所有已保存的内容都会保留。"
 
@@ -376,6 +418,9 @@ msgstr "两次输入不一致。"
 msgid "The update failed"
 msgstr "更新失败"
 
+msgid "There are none left."
+msgstr "没有报告了。"
+
 msgid "There isn't enough room on the station's disk."
 msgstr "机位的磁盘空间不足。"
 
@@ -384,6 +429,9 @@ msgstr "这台电脑有响应，但已不认识此应用：那里可能重新设
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "这台电脑没有适用于该语言的字体：{language}。请安装 Noto Sans CJK，然后重新选择。"
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "将发送以下内容，以及游戏本次运行的完整日志："
 
 msgid "Time given"
 msgstr "给予的时间"
@@ -449,8 +497,14 @@ msgstr "更新"
 msgid "Web pages in Windows apps"
 msgstr "Windows 应用中的网页"
 
+msgid "What happened"
+msgstr "发生了什么"
+
 msgid "What is being installed already is finished."
 msgstr "已经开始安装的会装完。"
+
+msgid "When"
+msgstr "时间"
 
 msgid "When each session began and ended, and the time given"
 msgstr "每个会话的开始和结束时间，以及给予的时间"
@@ -493,6 +547,10 @@ msgstr "{name}：未执行任何操作，因为那里的 Pogue 版本太旧。�
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}：未执行任何操作，因为机位无法保存。它的磁盘可能已满。"
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} 份崩溃报告"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

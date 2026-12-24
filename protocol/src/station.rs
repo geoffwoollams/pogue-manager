@@ -3,13 +3,14 @@ use crate::clock::{Clock, SystemClock};
 use crate::keeper::{Effect, Keeper};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
+use crate::reports::Shelf;
 use crate::update::{Updater, Updating};
 use crate::{lock, store, wire};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU16, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -136,6 +137,9 @@ struct Shared {
     owners: Mutex<Vec<Owner>>,
     keeper: Mutex<Keeper>,
     updater: Option<Updater>,
+    reports: Shelf,
+    /// How many there are, as was last seen: the status never waits for the disk.
+    waiting: AtomicU32,
     pair: Mutex<PairState>,
     conns: Mutex<Conns>,
     todo: Mutex<mpsc::Sender<Effect>>,
@@ -200,6 +204,8 @@ fn begin_anew_on_a_copy(dir: &Path, cards: &[String]) -> Result<(), String> {
                 _ => {}
             }
         }
+        // the other computer's
+        let _ = std::fs::remove_dir_all(dir.join("reports"));
     }
     store::write_json(&file, &cards)
 }
@@ -250,6 +256,8 @@ impl Arcade {
             owners: Mutex::new(owners),
             keeper: Mutex::new(keeper),
             updater,
+            reports: Shelf::new(&o.dir),
+            waiting: AtomicU32::new(0),
             pair: Mutex::default(),
             conns: Mutex::default(),
             todo: Mutex::new(tx),
@@ -304,6 +312,13 @@ impl Arcade {
                 }
             }).map_err(|e| e.to_string())?;
         }
+        let s = shared.clone();
+        thread("arcade-reports", move || {
+            while !s.stop.load(Ordering::SeqCst) {
+                s.waiting.store(s.reports.names().len() as u32, Ordering::SeqCst);
+                std::thread::sleep(Duration::from_secs(1));
+            }
+        }).map_err(|e| e.to_string())?;
         let listener = shared.listen();
         let s = shared.clone();
         thread("arcade-listen", move || s.accept(listener)).map_err(|e| e.to_string())?;
@@ -458,7 +473,7 @@ impl Shared {
         let todo = k.tick(now);
         self.todo(todo);
         let update = self.updater.as_ref().map(|u| u.status());
-        Status { update, ..k.status(now, &name, &self.version, game) }
+        Status { update, reports: self.waiting.load(Ordering::SeqCst), ..k.status(now, &name, &self.version, game) }
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -579,6 +594,7 @@ impl Shared {
             let piece = self.updater.as_ref().filter(|_| request.first() == Some(&PIECE));
             match piece {
                 Some(u) => c.send(&u.piece(&c.remote, &request))?,
+                None if request.first() == Some(&REPORT) => c.send_bytes(&self.report(&request))?,
                 None => c.send(&self.answer(&c.remote, &request))?,
             }
             request = c.read_bytes(Instant::now() + IDLE)?;
@@ -588,8 +604,14 @@ impl Shared {
         }
     }
 
+    /// A piece of a report.
+    fn report(&self, request: &[u8]) -> Vec<u8> {
+        let Some((at, id)) = request[1..].split_first_chunk::<8>() else { return vec![] };
+        std::str::from_utf8(id).map(|id| self.reports.piece(id, u64::from_be_bytes(*at), PIECE_SIZE)).unwrap_or_default()
+    }
+
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
-        let (mut parts, mut have, mut why) = (None, None, None);
+        let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
             Ok(Request::Do { id, by, session, what }) => {
@@ -620,10 +642,21 @@ impl Shared {
                 }
                 None
             }
+            Ok(Request::Reports) => {
+                let mut list: Vec<_> = self.reports.list().into_iter().map(|r| r.0).collect();
+                list.truncate(crate::reports::MOST);
+                reports = Some(list);
+                None
+            }
+            Ok(Request::DropReport { id }) => {
+                self.reports.drop(&id);
+                self.waiting.store(self.reports.names().len() as u32, Ordering::SeqCst);
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { parts, have, why, refused, status: self.status() }
+        Answer { reports, parts, have, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.

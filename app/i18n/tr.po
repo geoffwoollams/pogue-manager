@@ -69,6 +69,9 @@ msgstr "Tümünü seç"
 msgid "Choose none"
 msgstr "Hiçbirini seçme"
 
+msgid "Choose one to read it."
+msgstr "Okumak için birini seçin."
+
 msgid "Choose those whose time is up"
 msgstr "Süresi dolanları seç"
 
@@ -93,8 +96,23 @@ msgstr "Kod"
 msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
+msgid "Crash reports"
+msgstr "Çökme raporları"
+
 msgid "DOS games"
 msgstr "DOS oyunları"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Delete all reports?"
+msgstr "Tüm raporlar silinsin mi?"
+
+msgid "Delete all…"
+msgstr "Tümünü sil…"
+
+msgid "Delete them"
+msgstr "Sil"
 
 msgid "Destroy and begin"
 msgstr "Yok et ve başlat"
@@ -138,11 +156,17 @@ msgstr "Boş"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL sürüm 3 veya sonrası altında özgür yazılım, hiçbir garantisi yoktur."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "Bir istasyonda çöken veya başlamayan oyunlardan. Siz göndermedikçe hiçbiri Pogue'un geliştiricisine gitmez."
+
 msgid "Game"
 msgstr "Oyun"
 
 msgid "GameCube and Wii"
 msgstr "GameCube ve Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "Bir istasyonda çöken veya başlamayan oyunlar"
 
 msgid "Goes on with the time that is left."
 msgstr "Kalan süreyle devam eder."
@@ -164,6 +188,12 @@ msgstr "Yüklenemedi. Eski sürüm hâlâ orada."
 
 msgid "It couldn't be saved: {error}"
 msgstr "Kaydedilemedi: {error}"
+
+msgid "It crashed"
+msgstr "Çöktü"
+
+msgid "It didn't start"
+msgstr "Başlamadı"
 
 msgid "It didn't work: {error}"
 msgstr "Olmadı: {error}"
@@ -269,6 +299,12 @@ msgstr "{file} olarak kaydedildi"
 msgid "Send the message"
 msgstr "Mesajı gönder"
 
+msgid "Send to Pogue's developer"
+msgstr "Pogue'un geliştiricisine gönder"
+
+msgid "Sending…"
+msgstr "Gönderiliyor…"
+
 msgid "Sessions"
 msgstr "Oturumlar"
 
@@ -346,6 +382,12 @@ msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "Sonraki ziyaretçi {n} dakikayla sıfırdan başlar."
 msgstr[1] "Sonraki ziyaretçi {n} dakikayla sıfırdan başlar."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "{title} raporu gönderilemedi: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "{title} raporu gönderildi ve buradan silindi."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Aynı ziyaretçi devam eder: oyun ve kaydedilen her şey korunur."
 
@@ -382,6 +424,9 @@ msgstr "İkisi aynı değil."
 msgid "The update failed"
 msgstr "Güncelleme başarısız oldu"
 
+msgid "There are none left."
+msgstr "Hiç rapor kalmadı."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "İstasyonun diskinde yeterli yer yok."
 
@@ -390,6 +435,9 @@ msgstr "Bu bilgisayar yanıt veriyor ama artık bu uygulamayı tanımıyor: arca
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "Bu bilgisayarda bu dil için yazı tipi yok: {language}. Noto Sans CJK'yi yükleyip dili yeniden seçin."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "Oyunun bu çalışmasının tüm günlüğüyle birlikte gönderilecek olan budur:"
 
 msgid "Time given"
 msgstr "Verilen süre"
@@ -456,8 +504,14 @@ msgstr "Güncellemeler"
 msgid "Web pages in Windows apps"
 msgstr "Windows uygulamalarındaki web sayfaları"
 
+msgid "What happened"
+msgstr "Ne oldu"
+
 msgid "What is being installed already is finished."
 msgstr "Yüklenmekte olanlar tamamlanır."
+
+msgid "When"
+msgstr "Ne zaman"
 
 msgid "When each session began and ended, and the time given"
 msgstr "Her oturumun ne zaman başlayıp bittiği ve verilen süre"
@@ -500,6 +554,11 @@ msgstr "{name}: hiçbir şey yapılmadı, çünkü oradaki Pogue bunun için ço
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü istasyon bunu kaydedemedi. Diski dolu olabilir."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} çökme raporu"
+msgstr[1] "{n} çökme raporu"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

@@ -18,6 +18,7 @@ mod keeper;
 pub mod keys;
 pub mod message;
 pub mod owner;
+pub mod reports;
 mod sender;
 pub mod station;
 mod store;

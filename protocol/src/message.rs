@@ -91,6 +91,13 @@ pub struct Status {
     /// None: this station takes no updates from a desk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update: Option<UpdateStatus>,
+    /// How many reports on crashed games wait to be fetched.
+    #[serde(default, skip_serializing_if = "none")]
+    pub reports: u32,
+}
+
+fn none(n: &u32) -> bool {
+    *n == 0
 }
 
 /// Why a command wasn't carried out.
@@ -226,6 +233,10 @@ pub(crate) enum Request {
     /// An update: what it is made of. The same one again changes only `install`; one of nothing takes the last one back.
     /// `at`: the station's time as it was said on this connection, so that an order which another one overtook isn't carried out.
     Update { id: String, items: Vec<Item>, install: bool, at: Moment },
+    /// The reports that wait.
+    Reports,
+    /// The desk has this one.
+    DropReport { id: String },
 }
 
 /// A piece of a file comes as bytes, not as JSON: this one, the file's SHA-256, where in it the piece begins, and the piece.
@@ -233,6 +244,9 @@ pub(crate) const PIECE: u8 = 1;
 pub(crate) const PIECE_HEAD: usize = 1 + 32 + 8;
 /// The bytes of a file sent at once.
 pub(crate) const PIECE_SIZE: usize = 60_000;
+
+/// Asks for a piece of a report, which is the whole answer: this one, where the piece begins, and the report's id.
+pub(crate) const REPORT: u8 = 2;
 
 /// The answer to a piece.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -245,6 +259,8 @@ pub(crate) struct Took {
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub(crate) struct Answer {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reports: Option<Vec<crate::reports::Report>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parts: Option<Vec<Part>>,
     /// Of each file of the update, how much is there.

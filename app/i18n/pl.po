@@ -70,6 +70,9 @@ msgstr "Wybierz wszystkie"
 msgid "Choose none"
 msgstr "Nie wybieraj żadnego"
 
+msgid "Choose one to read it."
+msgstr "Wybierz raport, aby go przeczytać."
+
 msgid "Choose those whose time is up"
 msgstr "Wybierz te, na których skończył się czas"
 
@@ -94,8 +97,23 @@ msgstr "Kod"
 msgid "Connecting…"
 msgstr "Łączenie…"
 
+msgid "Crash reports"
+msgstr "Raporty o awariach"
+
 msgid "DOS games"
 msgstr "Gry DOS"
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "Delete all reports?"
+msgstr "Usunąć wszystkie raporty?"
+
+msgid "Delete all…"
+msgstr "Usuń wszystkie…"
+
+msgid "Delete them"
+msgstr "Usuń je"
 
 msgid "Destroy and begin"
 msgstr "Zniszcz i rozpocznij"
@@ -139,11 +157,17 @@ msgstr "Wolne"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Wolne oprogramowanie na licencji GNU GPL w wersji 3 lub nowszej, bez żadnej gwarancji."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "Dotyczą gier, które uległy awarii lub nie uruchomiły się na stanowisku. Żaden nie trafi do twórcy Pogue, jeśli go nie wyślesz."
+
 msgid "Game"
 msgstr "Gra"
 
 msgid "GameCube and Wii"
 msgstr "GameCube i Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "Gry, które uległy awarii lub nie uruchomiły się na stanowisku"
 
 msgid "Goes on with the time that is left."
 msgstr "Wznawia z pozostałym czasem."
@@ -165,6 +189,12 @@ msgstr "Nie udało się zainstalować. Stara wersja nadal tam jest."
 
 msgid "It couldn't be saved: {error}"
 msgstr "Nie udało się zapisać: {error}"
+
+msgid "It crashed"
+msgstr "Awaria"
+
+msgid "It didn't start"
+msgstr "Brak uruchomienia"
 
 msgid "It didn't work: {error}"
 msgstr "Nie udało się: {error}"
@@ -271,6 +301,12 @@ msgstr "Zapisano jako {file}"
 msgid "Send the message"
 msgstr "Wyślij wiadomość"
 
+msgid "Send to Pogue's developer"
+msgstr "Wyślij do twórcy Pogue"
+
+msgid "Sending…"
+msgstr "Wysyłanie…"
+
 msgid "Sessions"
 msgstr "Sesje"
 
@@ -352,6 +388,12 @@ msgstr[0] "Następny gość zaczyna od nowa z {n} minutą."
 msgstr[1] "Następny gość zaczyna od nowa z {n} minutami."
 msgstr[2] "Następny gość zaczyna od nowa z {n} minutami."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "Nie udało się wysłać raportu o {title}: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "Raport o {title} został wysłany i usunięty stąd."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Ten sam gość gra dalej: gra i wszystko, co zapisano, zostają."
 
@@ -388,6 +430,9 @@ msgstr "Kody nie są takie same."
 msgid "The update failed"
 msgstr "Aktualizacja się nie powiodła"
 
+msgid "There are none left."
+msgstr "Nie ma już żadnych."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "Na dysku stanowiska jest za mało miejsca."
 
@@ -396,6 +441,9 @@ msgstr "Ten komputer odpowiada, ale nie zna już tej aplikacji: tryb arcade skon
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "Ten komputer nie ma czcionki dla tego języka: {language}. Zainstaluj Noto Sans CJK i wybierz go ponownie."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "To zostanie wysłane, razem z całym dziennikiem uruchomienia gry:"
 
 msgid "Time given"
 msgstr "Dany czas"
@@ -463,8 +511,14 @@ msgstr "Aktualizacje"
 msgid "Web pages in Windows apps"
 msgstr "Strony internetowe w aplikacjach Windows"
 
+msgid "What happened"
+msgstr "Co się stało"
+
 msgid "What is being installed already is finished."
 msgstr "To, co już się instaluje, zostanie dokończone."
+
+msgid "When"
+msgstr "Kiedy"
 
 msgid "When each session began and ended, and the time given"
 msgstr "Kiedy każda sesja się zaczęła i skończyła oraz dany czas"
@@ -507,6 +561,12 @@ msgstr "{name}: nic nie zrobiono, bo tamtejszy Pogue jest na to za stary. Zaktua
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: nic nie zrobiono, bo stanowisko nie mogło tego zapisać. Może mieć pełny dysk."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} raport o awarii"
+msgstr[1] "{n} raporty o awariach"
+msgstr[2] "{n} raportów o awariach"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

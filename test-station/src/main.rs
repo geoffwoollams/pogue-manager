@@ -1,5 +1,5 @@
 //! Behaves like a Pogue in arcade mode: test-station FOLDER NAME [PORT]. What it would show goes to standard output, and it takes
-//! orders from standard input, one on each line: code, nocode, status, game NAME, save, forget, and time N, secs N, lock, unlock, new N, end
+//! orders from standard input, one on each line: code, nocode, status, game NAME, crash, save, forget, and time N, secs N, lock, unlock, new N, end
 //! as the owner standing at it. With a file FOLDER/parts.json ([{"name": "pogue", "version": "1"}]) it takes updates: they are "installed" into
 //! FOLDER/parts, a new "pogue" by starting again, and one whose file begins with "broken" doesn't start.
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
@@ -142,6 +142,13 @@ fn main() {
             }
             "game" => {
                 screen.now.lock().unwrap().1 = Some(rest.to_string()).filter(|g| !g.is_empty());
+                continue;
+            }
+            "crash" => {
+                let title = screen.now.lock().unwrap().1.clone().unwrap_or_else(|| "a game".into());
+                let report = format!("{title} crashed.\nUnhandled exception: page fault on read access to 0x0000000000000010\nBacktrace:\n=>0 0x00000001400a1b2c in game (+0xa1b2c)\n  1 0x0000000140001a40 in game (+0x1a40)\n");
+                let json = serde_json::json!({ "report_version": 5, "app": title, "kind": "crash", "report": report, "log_gz": "H4sIAAAAAAAA", "system": { "ram_mb": 16000 } });
+                println!("{:?}", pogue_arcade_protocol::reports::keep(&dir.join("arcade"), &title, rest != "start", json.to_string().as_bytes()));
                 continue;
             }
             "save" => {

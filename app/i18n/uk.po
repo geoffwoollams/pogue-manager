@@ -70,6 +70,9 @@ msgstr "Вибрати всі"
 msgid "Choose none"
 msgstr "Зняти вибір"
 
+msgid "Choose one to read it."
+msgstr "Виберіть звіт, щоб прочитати його."
+
 msgid "Choose those whose time is up"
 msgstr "Вибрати ті, де час вийшов"
 
@@ -94,8 +97,23 @@ msgstr "Код"
 msgid "Connecting…"
 msgstr "Підключення…"
 
+msgid "Crash reports"
+msgstr "Звіти про збої"
+
 msgid "DOS games"
 msgstr "Ігри для DOS"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Delete all reports?"
+msgstr "Видалити всі звіти?"
+
+msgid "Delete all…"
+msgstr "Видалити всі…"
+
+msgid "Delete them"
+msgstr "Видалити їх"
 
 msgid "Destroy and begin"
 msgstr "Знищити й почати"
@@ -139,11 +157,17 @@ msgstr "Вільна"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Вільна програма за ліцензією GNU GPL версії 3 або новішої, без жодних гарантій."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "Про ігри, у яких на станції стався збій або які не запустилися. Розробникові Pogue нічого не надсилається, доки ви не надішлете це самі."
+
 msgid "Game"
 msgstr "Гра"
 
 msgid "GameCube and Wii"
 msgstr "GameCube і Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "Ігри, у яких на станції стався збій або які не запустилися"
 
 msgid "Goes on with the time that is left."
 msgstr "Продовжує з часом, що залишився."
@@ -165,6 +189,12 @@ msgstr "Не вдалося встановити. Стара версія зал
 
 msgid "It couldn't be saved: {error}"
 msgstr "Не вдалося зберегти: {error}"
+
+msgid "It crashed"
+msgstr "Збій"
+
+msgid "It didn't start"
+msgstr "Не запустилася"
 
 msgid "It didn't work: {error}"
 msgstr "Не вийшло: {error}"
@@ -271,6 +301,12 @@ msgstr "Збережено: {file}"
 msgid "Send the message"
 msgstr "Надіслати повідомлення"
 
+msgid "Send to Pogue's developer"
+msgstr "Надіслати розробникові Pogue"
+
+msgid "Sending…"
+msgstr "Надсилання…"
+
 msgid "Sessions"
 msgstr "Сеанси"
 
@@ -352,6 +388,12 @@ msgstr[0] "Наступний відвідувач почне з чистого 
 msgstr[1] "Наступний відвідувач почне з чистого аркуша: у нього {n} хвилини."
 msgstr[2] "Наступний відвідувач почне з чистого аркуша: у нього {n} хвилин."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "Не вдалося надіслати звіт про {title}: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "Звіт про {title} надіслано й видалено звідси."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Продовжує той самий відвідувач: гра й усе збережене залишаються."
 
@@ -388,6 +430,9 @@ msgstr "Коди не збігаються."
 msgid "The update failed"
 msgstr "Не вдалося оновити"
 
+msgid "There are none left."
+msgstr "Звітів більше немає."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "На диску станції недостатньо місця."
 
@@ -396,6 +441,9 @@ msgstr "Цей комп'ютер відповідає, але більше не 
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "На цьому комп'ютері немає шрифту для цієї мови: {language}. Установіть Noto Sans CJK і виберіть мову знову."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "Ось що надсилається разом із повним журналом запуску гри:"
 
 msgid "Time given"
 msgstr "Дано часу"
@@ -463,8 +511,14 @@ msgstr "Оновлення"
 msgid "Web pages in Windows apps"
 msgstr "Вебсторінки в застосунках Windows"
 
+msgid "What happened"
+msgstr "Що сталося"
+
 msgid "What is being installed already is finished."
 msgstr "Те, що вже встановлюється, буде завершено."
+
+msgid "When"
+msgstr "Коли"
 
 msgid "When each session began and ended, and the time given"
 msgstr "Коли почався й закінчився кожен сеанс і скільки часу дано"
@@ -507,6 +561,12 @@ msgstr "{name}: нічого не зроблено, бо Pogue там заста
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: нічого не зроблено, бо станція не змогла це зберегти. Можливо, її диск заповнений."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} звіт про збій"
+msgstr[1] "{n} звіти про збої"
+msgstr[2] "{n} звітів про збої"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

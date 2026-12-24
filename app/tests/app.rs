@@ -361,3 +361,31 @@ fn half_of_it_failed() {
     click(&mut h, "Look now");
     until(&mut h, "something newer", |h| h.query_by_label(why).is_none() && h.query_by_label("Update available").is_some());
 }
+
+/// A game crashes at a station: nothing leaves the desk until somebody there sends it.
+#[test]
+fn a_crash_is_reported() {
+    let d = dir("crash");
+    let (s, _) = station(&d, "PC 1");
+    let mut h = open(&d);
+    pair(&mut h, &s);
+    let crash = |title: &str, json: &str| pogue_arcade_protocol::reports::keep(&d.0.join("PC 1"), title, true, json.as_bytes()).unwrap();
+    crash("SuperTux", r#"{ "app":"SuperTux",  "report":"page fault" }"#);
+    until(&mut h, "it came", |h| h.query_by_label("1 crash report").is_some());
+    crash("Xonotic", "{}");
+    click(&mut h, "2 crash reports");
+    click(&mut h, "PC 1: SuperTux");
+    until(&mut h, "its text", |h| h.query_by_label("page fault").is_some());
+    let sent = d.0.join("net/geoffwoollams.com/pogue_crash_report.php");
+    assert!(!sent.exists());
+    click(&mut h, "Send to Pogue's developer");
+    until(&mut h, "sent", |h| h.query_by_label("The report on SuperTux was sent, and deleted here.").is_some());
+    assert_eq!(std::fs::read_to_string(&sent).unwrap(), r#"{ "app":"SuperTux",  "report":"page fault" }"#);
+    std::fs::remove_file(&sent).unwrap();
+    click(&mut h, "PC 1: Xonotic");
+    click(&mut h, "Delete");
+    until(&mut h, "none left", |h| h.query_by_label("There are none left.").is_some());
+    click(&mut h, "Close");
+    until(&mut h, "no button", |h| h.query_by_label_contains("crash report").is_none());
+    assert!(!sent.exists());
+}

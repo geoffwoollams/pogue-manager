@@ -5,6 +5,7 @@ pub mod i18n;
 mod dialogs;
 mod fonts;
 mod log;
+mod reports;
 mod shade;
 mod sidebar;
 mod sound;
@@ -106,6 +107,9 @@ pub struct App {
     dialog: Option<dialogs::Dialog>,
     notices: Vec<Notice>,
     saving: Option<Saving>,
+    /// Reports on crashed games that came from the stations.
+    reports: Vec<pogue_arcade_protocol::owner::Received>,
+    sending: Option<reports::Sending>,
     shade: egui::TextureHandle,
     logo: egui::TextureHandle,
     /// The language chosen can't be drawn on this computer.
@@ -229,6 +233,8 @@ impl App {
             dialog: None,
             notices: vec![],
             saving: None,
+            reports: vec![],
+            sending: None,
             shade: shade::texture(ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
             no_font,
@@ -327,6 +333,8 @@ impl App {
             self.notice(ctx, true, text);
         }
         self.go_on_updating();
+        self.hear_sending(ctx);
+        self.reports = self.console.reports();
         if let Some(r) = self.saving.as_ref().map(|s| s.try_recv()).filter(|r| *r != Err(std::sync::mpsc::TryRecvError::Empty)) {
             self.saving = None;
             match r {
@@ -475,6 +483,8 @@ impl App {
                     if theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add a station")).size(17.0), egui::vec2(200.0, 42.0)).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
                     }
+                    // from stations that were taken off the list
+                    self.reports_button(ui);
                 });
                 return;
             }
@@ -497,6 +507,7 @@ impl App {
                 if !up.is_empty() && ui.button(t!("Choose those whose time is up")).clicked() {
                     self.chosen = up;
                 }
+                self.reports_button(ui);
             });
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                 // with room for the outlines

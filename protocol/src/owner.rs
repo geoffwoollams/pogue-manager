@@ -2,6 +2,7 @@
 use crate::discover::Search;
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
+use crate::reports::{self, From, Head, Report, Shelf};
 use crate::sender::{Pace, Run};
 use crate::wire::{self, Channel, PairError};
 use crate::{lock, store};
@@ -21,6 +22,15 @@ const ANSWER: Duration = Duration::from_secs(5);
 /// Addresses tried in one round beside the last one that was right: anyone can announce stations that don't exist.
 const OTHERS_EACH_ROUND: usize = 4;
 const MOST_WAITING: usize = 20;
+/// Reports kept here of one station; more stay there.
+const MOST_REPORTS: usize = 40;
+/// Left free on this computer's disk by reports.
+const SPARE: u64 = 1 << 30;
+/// When there was nothing to fetch after all, and when something was wrong.
+const SOON: Duration = Duration::from_secs(5);
+const LATER: Duration = Duration::from_secs(60);
+/// Between two pieces of a report from a station where somebody plays.
+const GENTLY: Duration = Duration::from_millis(100);
 
 #[derive(Serialize, Deserialize, Clone)]
 struct Kept {
@@ -108,6 +118,34 @@ pub struct Package {
     pub file: PathBuf,
 }
 
+/// A report that came from a station. Its `id` is this desk's own.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Received {
+    pub key: Public,
+    /// The station's name when it came.
+    pub station: String,
+    pub report: Report,
+}
+
+/// The report that is being fetched over a connection.
+#[derive(Default)]
+struct Fetching {
+    now: Option<(Report, Vec<u8>)>,
+    /// One that is here, and can go there.
+    drop: Option<String>,
+    /// Nothing is asked for before this.
+    after: Option<Instant>,
+}
+impl Fetching {
+    fn pause(&mut self, t: Duration) {
+        self.now = None;
+        self.after = Some(Instant::now() + t);
+    }
+    fn going(&self) -> bool {
+        self.now.is_some() || self.drop.is_some()
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum Event {
     /// What became of a command.
@@ -132,6 +170,8 @@ pub(crate) struct Inner {
     name: String,
     lines: Mutex<Vec<Arc<Line>>>,
     events: Mutex<VecDeque<Event>>,
+    shelf: Shelf,
+    received: Mutex<Vec<Received>>,
     search: Search,
     pub wake: Arc<dyn Fn() + Send + Sync>,
 }
@@ -146,7 +186,11 @@ impl Console {
         store::folder(dir)?;
         let file = dir.join("stations.json");
         let kept = store::read_json::<Vec<Kept>>(&file)?.unwrap_or_default();
+        let shelf = Shelf::new(dir);
+        let received = shelf.list().into_iter().filter_map(|(report, h)| h.from.map(|f| Received { key: f.key, station: f.name, report })).collect();
         let inner = Arc::new(Inner {
+            shelf,
+            received: Mutex::new(received),
             file,
             keys: Keys::load(&dir.join("owner.key"))?,
             pace: Pace::default(),
@@ -212,6 +256,19 @@ impl Console {
     /// Takes the update of a station back, unless it is being installed.
     pub fn stop_update(&self, key: &Public) -> bool {
         self.update(key, "none", vec![], false)
+    }
+
+    /// The reports that came, the oldest first. They stay until they are deleted here.
+    pub fn reports(&self) -> Vec<Received> {
+        lock(&self.inner.received).clone()
+    }
+    /// One of them, exactly as the station wrote it.
+    pub fn report(&self, id: &str) -> Option<Vec<u8>> {
+        Some(self.inner.shelf.piece(id, 0, reports::LARGEST)).filter(|b| !b.is_empty())
+    }
+    pub fn drop_report(&self, id: &str) {
+        lock(&self.inner.received).retain(|r| r.report.id != id);
+        self.inner.shelf.drop(id);
     }
 
     /// What happened since this was last asked.
@@ -462,15 +519,91 @@ impl Inner {
         Err(link)
     }
 
+    fn report_id(key: &Public, id: &str) -> String {
+        format!("{}-{id}", &crate::hex(key)[..16])
+    }
+
+    /// The next one to fetch of those that wait at a station.
+    fn choose_report(&self, key: &Public, list: Vec<Report>, f: &mut Fetching) {
+        f.pause(if list.is_empty() { SOON } else { LATER });
+        let good = |r: &Report| reports::is_id(&r.id) && r.id.len() <= 60 && (2..=reports::LARGEST as u64).contains(&r.size);
+        let Some(mut r) = list.into_iter().find(good) else { return };
+        let here = lock(&self.received);
+        if here.iter().any(|h| h.report.id == Self::report_id(key, &r.id)) {
+            f.pause(SOON);
+            f.drop = Some(r.id);
+        } else if here.iter().filter(|h| h.key == *key).count() < MOST_REPORTS {
+            r.title = crate::clean(&r.title, 120);
+            f.now = Some((r, Vec::new()));
+        }
+    }
+
+    /// The next piece of a report. Once all of it is on the disk here, the station may delete it.
+    fn fetch(&self, line: &Line, c: &mut Channel, f: &mut Fetching) -> std::io::Result<()> {
+        let Some((r, data)) = &mut f.now else { return Ok(()) };
+        let mut ask = vec![REPORT];
+        ask.extend((data.len() as u64).to_be_bytes());
+        ask.extend(r.id.as_bytes());
+        c.send_bytes(&ask)?;
+        let b = c.read_bytes(Instant::now() + ANSWER)?;
+        if b.is_empty() || (data.len() + b.len()) as u64 > r.size {
+            // the station has deleted it meanwhile
+            f.pause(SOON);
+            return Ok(());
+        }
+        data.extend(b);
+        if (data.len() as u64) < r.size {
+            return Ok(());
+        }
+        let (mut r, data) = f.now.take().expect("looked at above");
+        if !reports::is_object(&data) {
+            crate::log("a report that isn't one is left out");
+            f.drop = Some(r.id);
+            return Ok(());
+        }
+        let there = std::mem::take(&mut r.id);
+        r.id = Self::report_id(&c.remote, &there);
+        let station = lock(&line.now).kept.name.clone();
+        let head = Head { title: r.title.clone(), when: r.when, crashed: r.crashed, from: Some(From { key: c.remote, name: station.clone() }) };
+        let dir = self.file.parent().unwrap_or(Path::new("/"));
+        let saved = if crate::update::free(dir) < SPARE { Err("reports stay at the stations: the disk is nearly full".into()) } else { store::folder(&dir.join("reports")).and_then(|_| self.shelf.put(&r.id, &head, &data)) };
+        if let Err(e) = saved {
+            crate::log(e);
+            f.pause(LATER);
+            return Ok(());
+        }
+        lock(&self.received).push(Received { key: c.remote, station, report: r });
+        f.drop = Some(there);
+        f.after = None;
+        (self.wake)();
+        Ok(())
+    }
+
     /// Asks a connected station how it is, and gives it its commands, until the connection breaks.
     fn stay(&self, line: &Line, mut c: Channel, addr: SocketAddr) -> std::io::Result<()> {
         c.stream.set_write_timeout(Some(ANSWER))?;
+        let mut fetching = Fetching::default();
+        let mut waiting = 0;
         loop {
             // one that was given before and has no answer is given again as it was: the station does it once
             let order = lock(&line.now).orders.front().cloned();
             let ask_parts = order.is_none() && lock(&line.now).asks_parts();
+            if order.is_none() && !ask_parts && fetching.now.is_some() && lock(&line.now).asked.is_some_and(|t| t.elapsed() < ASK_EVERY) {
+                self.fetch(line, &mut c, &mut fetching)?;
+                let mut n = lock(&line.now);
+                if n.orders.is_empty() && !n.removed && n.status.as_ref().is_some_and(|s| s.0.state == State::Playing) {
+                    n = line.sleep(n, GENTLY);
+                }
+                if n.removed {
+                    return Ok(());
+                }
+                continue;
+            }
+            let ask_reports = !fetching.going() && waiting > 0 && fetching.after.is_none_or(|t| Instant::now() > t);
             let request = match &order {
                 None if ask_parts => Request::Parts,
+                None if fetching.drop.is_some() => Request::DropReport { id: fetching.drop.take().expect("there is one") },
+                None if ask_reports => Request::Reports,
                 Some(o) => Request::Do { id: o.id.clone(), by: o.by.clone(), session: o.session.clone(), what: o.what.clone() },
                 None => Request::Status,
             };
@@ -485,6 +618,10 @@ impl Inner {
                 u.part = u.part.take().map(|p| crate::clean(&p, 80));
             }
             let again = a.parts.is_none();
+            waiting = a.status.reports;
+            if let Some(list) = a.reports.take() {
+                self.choose_report(&c.remote, list, &mut fetching);
+            }
             let (name, changed) = {
                 let mut n = lock(&line.now);
                 let changed = n.kept.addr != Some(addr) || n.kept.name != a.status.name;
@@ -518,7 +655,7 @@ impl Inner {
             }
             (self.wake)();
             let mut n = lock(&line.now);
-            if n.orders.is_empty() && !n.removed && !(n.asks_parts() && again) {
+            if n.orders.is_empty() && !n.removed && !(n.asks_parts() && again) && !fetching.going() {
                 n = line.sleep(n, ASK_EVERY);
             }
             if n.removed {

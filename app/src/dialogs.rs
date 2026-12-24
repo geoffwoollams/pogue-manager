@@ -18,6 +18,7 @@ pub enum Dialog {
     Remove { key: Public, name: String },
     Log { sure: bool },
     Updates,
+    Reports(crate::reports::Open),
     Settings { first: String, second: String, said: Option<String> },
 }
 
@@ -38,12 +39,12 @@ pub struct Opening {
     wrong: bool,
 }
 
-enum After {
+pub(crate) enum After {
     Stay,
     Close,
 }
 
-fn para(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
+pub(crate) fn para(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
     ui.add(egui::Label::new(text).wrap());
 }
 
@@ -79,7 +80,7 @@ impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
-            Dialog::Log { .. } | Dialog::Updates => 640.0,
+            Dialog::Log { .. } | Dialog::Updates | Dialog::Reports(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             _ => 440.0,
         };
@@ -131,6 +132,7 @@ impl App {
                     }
                 }
                 Dialog::Updates => self.updates_dialog(ui),
+                Dialog::Reports(open) => self.reports_dialog(ui, open),
                 Dialog::Log { sure } => self.log_dialog(ui, sure),
                 Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }

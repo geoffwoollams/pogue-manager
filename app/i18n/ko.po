@@ -68,6 +68,9 @@ msgstr "모두 선택"
 msgid "Choose none"
 msgstr "선택 해제"
 
+msgid "Choose one to read it."
+msgstr "읽으려면 하나를 선택하세요."
+
 msgid "Choose those whose time is up"
 msgstr "시간이 다 된 좌석 선택"
 
@@ -92,8 +95,23 @@ msgstr "코드"
 msgid "Connecting…"
 msgstr "연결 중…"
 
+msgid "Crash reports"
+msgstr "충돌 보고서"
+
 msgid "DOS games"
 msgstr "DOS 게임"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Delete all reports?"
+msgstr "보고서를 모두 삭제할까요?"
+
+msgid "Delete all…"
+msgstr "모두 삭제…"
+
+msgid "Delete them"
+msgstr "모두 삭제"
 
 msgid "Destroy and begin"
 msgstr "삭제하고 시작"
@@ -137,11 +155,17 @@ msgstr "비어 있음"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL 버전 3 이상에 따른 자유 소프트웨어이며, 어떠한 보증도 없습니다."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "좌석에서 충돌했거나 시작되지 않은 게임의 보고서입니다. 직접 보내지 않으면 Pogue 개발자에게 전달되지 않습니다."
+
 msgid "Game"
 msgstr "게임"
 
 msgid "GameCube and Wii"
 msgstr "게임큐브와 Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "좌석에서 충돌했거나 시작되지 않은 게임"
 
 msgid "Goes on with the time that is left."
 msgstr "남은 시간으로 계속합니다."
@@ -163,6 +187,12 @@ msgstr "설치하지 못했습니다. 이전 버전은 그대로 있습니다."
 
 msgid "It couldn't be saved: {error}"
 msgstr "저장하지 못했습니다: {error}"
+
+msgid "It crashed"
+msgstr "충돌함"
+
+msgid "It didn't start"
+msgstr "시작되지 않음"
 
 msgid "It didn't work: {error}"
 msgstr "실패했습니다: {error}"
@@ -267,6 +297,12 @@ msgstr "{file}(으)로 저장했습니다"
 msgid "Send the message"
 msgstr "메시지 보내기"
 
+msgid "Send to Pogue's developer"
+msgstr "Pogue 개발자에게 보내기"
+
+msgid "Sending…"
+msgstr "보내는 중…"
+
 msgid "Sessions"
 msgstr "세션"
 
@@ -340,6 +376,12 @@ msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "다음 방문자는 {n}분으로 처음부터 시작합니다."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "{title} 보고서를 보내지 못했습니다: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "{title} 보고서를 보내고 여기에서 삭제했습니다."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "같은 방문자가 계속합니다. 게임과 저장한 내용이 모두 유지됩니다."
 
@@ -376,6 +418,9 @@ msgstr "두 코드가 서로 다릅니다."
 msgid "The update failed"
 msgstr "업데이트 실패"
 
+msgid "There are none left."
+msgstr "남은 보고서가 없습니다."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "좌석의 디스크 공간이 부족합니다."
 
@@ -384,6 +429,9 @@ msgstr "이 컴퓨터는 응답하지만 더 이상 이 앱을 알지 못합니�
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "이 컴퓨터에는 이 언어의 글꼴이 없습니다: {language}. Noto Sans CJK를 설치하고 다시 선택하세요."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "다음 내용이 게임의 전체 실행 로그와 함께 전송됩니다:"
 
 msgid "Time given"
 msgstr "제공한 시간"
@@ -449,8 +497,14 @@ msgstr "업데이트"
 msgid "Web pages in Windows apps"
 msgstr "Windows 앱의 웹 페이지"
 
+msgid "What happened"
+msgstr "발생한 일"
+
 msgid "What is being installed already is finished."
 msgstr "이미 설치 중인 것은 끝까지 설치됩니다."
+
+msgid "When"
+msgstr "시각"
 
 msgid "When each session began and ended, and the time given"
 msgstr "각 세션의 시작과 종료, 제공한 시간"
@@ -493,6 +547,10 @@ msgstr "{name}: 좌석의 Pogue가 너무 오래되어 아무 작업도 하지 �
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: 좌석에서 저장하지 못해 아무 작업도 하지 않았습니다. 디스크가 가득 찼을 수 있습니다."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "충돌 보고서 {n}개"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

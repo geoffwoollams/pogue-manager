@@ -69,6 +69,9 @@ msgstr "Kōwhiria te katoa"
 msgid "Choose none"
 msgstr "Whakakorea ngā kōwhiringa"
 
+msgid "Choose one to read it."
+msgstr "Kōwhiria tētahi hei pānui."
+
 msgid "Choose those whose time is up"
 msgstr "Kōwhiria ngā teihana kua pau te wā"
 
@@ -93,8 +96,23 @@ msgstr "Waehere"
 msgid "Connecting…"
 msgstr "E tūhono ana…"
 
+msgid "Crash reports"
+msgstr "Pūrongo hinganga"
+
 msgid "DOS games"
 msgstr "Kēmu DOS"
+
+msgid "Delete"
+msgstr "Muku"
+
+msgid "Delete all reports?"
+msgstr "Me muku ngā pūrongo katoa?"
+
+msgid "Delete all…"
+msgstr "Mukua te katoa…"
+
+msgid "Delete them"
+msgstr "Mukua"
 
 msgid "Destroy and begin"
 msgstr "Whakangaromia, ka tīmata ai"
@@ -138,11 +156,17 @@ msgstr "Wātea"
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "He pūmanawa herekore i raro i te raihana GNU GPL, putanga 3, tētahi putanga rānei o muri mai, kāore he kī taurangi."
 
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "Nō ngā kēmu i hinga, kāore rānei i tīmata i tētahi teihana. Kāore he pūrongo e tukuna ki te kaiwhakawhanake o Pogue ki te kore e tukuna e koe."
+
 msgid "Game"
 msgstr "Kēmu"
 
 msgid "GameCube and Wii"
 msgstr "GameCube me Wii"
+
+msgid "Games that crashed or didn't start at a station"
+msgstr "Ngā kēmu i hinga, kāore rānei i tīmata i tētahi teihana"
 
 msgid "Goes on with the time that is left."
 msgstr "Ka haere tonu me te wā e toe ana."
@@ -164,6 +188,12 @@ msgstr "Kāore i taea te tāuta. Kei reira tonu te putanga tawhito."
 
 msgid "It couldn't be saved: {error}"
 msgstr "Kāore i taea te tiaki: {error}"
+
+msgid "It crashed"
+msgstr "I hinga"
+
+msgid "It didn't start"
+msgstr "Kāore i tīmata"
 
 msgid "It didn't work: {error}"
 msgstr "Kāore i tutuki: {error}"
@@ -269,6 +299,12 @@ msgstr "Kua tiakina ki te kōnae {file}"
 msgid "Send the message"
 msgstr "Tukua te karere"
 
+msgid "Send to Pogue's developer"
+msgstr "Tukuna ki te kaiwhakawhanake o Pogue"
+
+msgid "Sending…"
+msgstr "E tuku ana…"
+
 msgid "Sessions"
 msgstr "Wāhanga"
 
@@ -346,6 +382,12 @@ msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "Ka tīmata hou te manuhiri e whai ake nei me te {n} meneti."
 msgstr[1] "Ka tīmata hou te manuhiri e whai ake nei me ngā meneti e {n}."
 
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "Kāore i taea te tuku i te pūrongo mō {title}: {error}"
+
+msgid "The report on {title} was sent, and deleted here."
+msgstr "Kua tukuna te pūrongo mō {title}, kua mukua hoki i konei."
+
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Ka haere tonu taua manuhiri anō: ka noho tonu te kēmu me ngā mea katoa i tiakina."
 
@@ -382,6 +424,9 @@ msgstr "Kāore e ōrite ngā waehere e rua."
 msgid "The update failed"
 msgstr "Kāore i tutuki te whakahoutanga"
 
+msgid "There are none left."
+msgstr "Kāore he pūrongo e toe ana."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "Kāore i te rawaka te wāhi wātea i te kōpae o te teihana."
 
@@ -390,6 +435,9 @@ msgstr "E whakautu ana tēnei rorohiko, engari kua kore e mōhio ki tēnei taup�
 
 msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
 msgstr "Kāore he momotuhi o tēnei rorohiko mō te reo {language}. Tāutahia a Noto Sans CJK, ka kōwhiri anō ai i taua reo."
+
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "Koinei ngā mea ka tukuna, me te rangitaki katoa o te whakahaeretanga o te kēmu:"
 
 msgid "Time given"
 msgstr "Te wā i hoatu"
@@ -456,8 +504,14 @@ msgstr "Whakahoutanga"
 msgid "Web pages in Windows apps"
 msgstr "Tukutuku i ngā taupānga Windows"
 
+msgid "What happened"
+msgstr "I aha"
+
 msgid "What is being installed already is finished."
 msgstr "Ka whakaotia ngā mea e tāutahia ana ināianei."
+
+msgid "When"
+msgstr "Nōnahea"
 
 msgid "When each session began and ended, and the time given"
 msgstr "Te tīmatanga me te mutunga o ia wāhanga, me te wā i hoatu"
@@ -500,6 +554,11 @@ msgstr "{name}: kāore he mahi i oti, nā te mea he tawhito rawa tōna Pogue mō
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: kāore he mahi i oti, nā te mea kāore i taea e te teihana te tiaki. Kua kī pea tōna kōpae."
+
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "{n} pūrongo hinganga"
+msgstr[1] "{n} pūrongo hinganga"
 
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"

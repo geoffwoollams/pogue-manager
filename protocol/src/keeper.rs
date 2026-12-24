@@ -367,6 +367,7 @@ impl Keeper {
             }),
             previous: self.s.before.as_ref().map(|b| Ended { id: b.id.clone(), given_secs: b.given_ms / 1000, ago_secs: ago(b.stopped) }),
             update: None,
+            reports: 0,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }
