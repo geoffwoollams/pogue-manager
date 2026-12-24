@@ -3,13 +3,12 @@
 //! Every file is compared with its SHA-256 before a station is offered it, and the station compares it again. What Pogue calls its parts, and where they come from, is the list below.
 use pogue_arcade_protocol::message::{Item, Part, State, Step, Why};
 use pogue_arcade_protocol::owner::{Link, Package, View};
-use pogue_arcade_protocol::update::{free, is_name, is_version, newer, sha256, LARGEST, MOST_ITEMS};
+use pogue_arcade_protocol::update::{is_name, is_version, newer, sha256, LARGEST, MOST_ITEMS};
+use crate::net::{Failed, Net};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
-use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
@@ -19,14 +18,11 @@ const EVERY: i64 = 24 * 3600;
 const AGAIN: Duration = Duration::from_secs(1800);
 /// So many updates that were sent are remembered.
 const REMEMBERED: usize = 50;
-const LONGEST_LIST: u64 = 8 << 20;
-const SPARE: u64 = 256 << 20;
-/// For one list, and for all of them.
-const LIST_TIME: Duration = Duration::from_secs(60);
+/// For all lists.
 const LOOK_TIME: Duration = Duration::from_secs(300);
 
 /// Where a part, or a console's parts, come from.
-enum From {
+pub(crate) enum From {
     /// A project's latest release: the file in it, beside its ".sha256".
     Release { repo: &'static str, file: &'static str },
     /// A list of downloads: name, version, SHA-256, the oldest version that can use it, and addresses.
@@ -35,7 +31,7 @@ enum From {
     File { repo: &'static str, file: &'static str },
 }
 
-const SOURCES: &[(&str, From)] = &[
+pub(crate) const SOURCES: &[(&str, From)] = &[
     ("pogue", From::Release { repo: "pogue", file: "pogue-x86_64" }),
     ("wine-pogue", From::Release { repo: "wine-pogue", file: "wine-pogue-runner-x86_64.tar.xz" }),
     ("knownapps", From::File { repo: "pogue-data", file: "knownapps.json" }),
@@ -137,116 +133,26 @@ struct Now {
 
 struct Inner {
     dir: PathBuf,
-    /// Instead of the internet: a folder, or an address, with "github.com/…" in it.
-    instead: Option<String>,
+    net: Net,
     now: Mutex<Now>,
-    stop: AtomicBool,
     wake: Box<dyn Fn() + Send + Sync>,
 }
 
 pub struct Updates(Arc<Inner>);
 
-fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-fn is_sum(s: &str) -> bool {
+pub(crate) fn is_sum(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-fn hex(b: &[u8]) -> String {
+pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-enum Failed {
-    /// There is no such file.
-    Nothing,
-    /// Why, without the address, as the owner may read it.
-    Other(String),
-}
-impl Failed {
-    fn text(self) -> String {
-        match self {
-            Failed::Nothing => "it isn't there".into(),
-            Failed::Other(e) => e,
-        }
-    }
-}
-
-/// What comes from an address, from byte `at` on if the server does that, and the size of the whole when it says so.
-struct Coming {
-    body: Box<dyn Read>,
-    at: u64,
-    size: Option<u64>,
-}
-
 impl Inner {
-    fn get(&self, url: &str, at: u64) -> Result<Coming, Failed> {
-        let other = |e: &dyn std::fmt::Display| {
-            eprintln!("pogue-manager: {url}: {e}");
-            Failed::Other(e.to_string())
-        };
-        let path = url.strip_prefix("https://").ok_or_else(|| other(&"not an https address"))?; // not translated: for the log and the reason
-        let instead = self.instead.as_deref().map(|i| format!("{i}/{path}"));
-        if let Some(p) = instead.as_ref().filter(|p| p.starts_with('/')) {
-            let mut f = std::fs::File::open(p).map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { Failed::Nothing } else { other(&e) })?;
-            let size = f.metadata().map_err(|e| other(&e))?.len();
-            let at = if at < size { at } else { 0 };
-            f.seek(SeekFrom::Start(at)).map_err(|e| other(&e))?;
-            return Ok(Coming { body: Box::new(f), at, size: Some(size) });
-        }
-        let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(60))
-            .user_agent("pogue-manager").https_only(instead.is_none()).try_proxy_from_env(true).build();
-        let mut q = agent.get(instead.as_deref().unwrap_or(url));
-        if path.starts_with("api.github.com/") {
-            q = q.set("Accept", "application/vnd.github+json");
-        }
-        if at > 0 {
-            q = q.set("Range", &format!("bytes={at}-"));
-        }
-        match q.call() {
-            Ok(r) => {
-                let length = r.header("Content-Length").and_then(|l| l.parse::<u64>().ok());
-                let from = r.header("Content-Range").and_then(|c| c.strip_prefix("bytes ")?.split('-').next()?.parse::<u64>().ok());
-                if r.status() == 206 && from != Some(at) {
-                    // another part than was asked for: all of it, then
-                    return if at > 0 { self.get(url, 0) } else { Err(other(&"another part of the file came")) };
-                }
-                let at = if r.status() == 206 { at } else { 0 };
-                Ok(Coming { at, size: length.map(|l| l.saturating_add(at)), body: Box::new(r.into_reader()) })
-            }
-            Err(ureq::Error::Status(404, _)) => Err(Failed::Nothing),
-            // more was asked for than there is
-            Err(ureq::Error::Status(416, _)) if at > 0 => self.get(url, 0),
-            Err(ureq::Error::Status(n, _)) => Err(other(&format!("HTTP {n}"))),
-            Err(ureq::Error::Transport(t)) => {
-                eprintln!("pogue-manager: {t}");
-                Err(Failed::Other(t.kind().to_string()))
-            }
-        }
-    }
-
-    fn read(&self, url: &str) -> Result<Vec<u8>, Failed> {
-        let mut b = Vec::new();
-        let mut body = self.get(url, 0)?.body;
-        let (end, mut buf) = (Instant::now() + LIST_TIME, [0; 1 << 14]);
-        let other = |e: &dyn std::fmt::Display| Failed::Other(e.to_string());
-        loop {
-            match body.read(&mut buf) {
-                Ok(0) => return Ok(b),
-                Ok(k) => b.extend(&buf[..k]),
-                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                Err(e) => return Err(other(&e)),
-            }
-            if b.len() as u64 > LONGEST_LIST {
-                return Err(other(&"too long"));
-            }
-            if Instant::now() > end || self.stop.load(Ordering::SeqCst) {
-                return Err(other(&"it took too long"));
-            }
-        }
-    }
-
     fn file(&self, sha: &str) -> PathBuf {
         self.dir.join(sha)
     }
@@ -267,10 +173,10 @@ impl Inner {
                     tag_name: String,
                     assets: Vec<Asset>,
                 }
-                let r: Release = serde_json::from_slice(&self.read(&format!("https://api.github.com/repos/geoffwoollams/{repo}/releases/latest"))?).map_err(|e| other(&e))?;
+                let r: Release = serde_json::from_slice(&self.net.read(&format!("https://api.github.com/repos/geoffwoollams/{repo}/releases/latest"))?).map_err(|e| other(&e))?;
                 let asset = |n: &str| r.assets.iter().find(|a| a.name == n).map(|a| a.browser_download_url.clone());
                 let (Some(url), Some(sum)) = (asset(file), asset(&format!("{file}.sha256"))) else { return Err(Failed::Nothing) };
-                let sum = String::from_utf8_lossy(&self.read(&sum)?).split_whitespace().next().unwrap_or("").to_lowercase();
+                let sum = String::from_utf8_lossy(&self.net.read(&sum)?).split_whitespace().next().unwrap_or("").to_lowercase();
                 if !is_sum(&sum) {
                     return Err(other(&"its checksum can't be read"));
                 }
@@ -282,12 +188,12 @@ impl Inner {
             }
             From::File { repo, file } => {
                 let url = raw(repo, file);
-                let b = self.read(&url)?;
+                let b = self.net.read(&url)?;
                 serde_json::from_slice::<serde::de::IgnoredAny>(&b).map_err(|e| other(&e))?;
                 let sum = hex(&Sha256::digest(&b));
                 Ok(vec![Found { part: group.into(), version: sum[..12].into(), sha256: sum, min: String::new(), from: vec![url] }])
             }
-            From::List { repo, file } => Ok(list(group, &String::from_utf8_lossy(&self.read(&raw(repo, file))?))),
+            From::List { repo, file } => Ok(list(group, &String::from_utf8_lossy(&self.net.read(&raw(repo, file))?))),
         }
     }
 
@@ -371,7 +277,7 @@ impl Inner {
                     }
                 }
             }
-            if self.stop.load(Ordering::SeqCst) {
+            if self.net.stopped() {
                 break;
             }
         }
@@ -381,70 +287,24 @@ impl Inner {
     fn fetch_from(&self, f: &Found, url: &str) -> Result<(), (bool, String)> {
         let part = self.dir.join(format!("{}.part", f.sha256));
         let had = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
-        let mut c = self.get(url, had).map_err(|e| (false, e.text()))?;
-        let no = |e: &dyn std::fmt::Display| (false, e.to_string());
-        let size = c.size.unwrap_or(0);
-        if size > LARGEST {
-            let _ = std::fs::remove_file(&part);
-            return Err(no(&"it is too large"));
-        }
-        if free(&self.dir) < (size - c.at.min(size)).saturating_add(SPARE) {
-            return Err(no(&"there isn't enough room on the disk"));
-        }
-        // what is too much isn't kept
-        let too_much = |e: &'static str| {
-            let _ = std::fs::remove_file(&part);
-            no(&e)
-        };
-        let mut out = std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(&part).map_err(|e| no(&e))?;
-        out.set_len(c.at).and_then(|_| out.seek(SeekFrom::End(0))).map_err(|e| no(&e))?;
-        let (mut have, mut buf, mut told) = (c.at, vec![0; 1 << 16], None::<Instant>);
-        let mut looked = have;
-        loop {
-            if self.stop.load(Ordering::SeqCst) {
-                return Err(no(&"stopped"));
-            }
-            if told.is_none_or(|t| t.elapsed() > Duration::from_millis(200)) {
-                told = Some(Instant::now());
-                lock(&self.now).busy = Busy::Fetching { part: f.part.clone(), have, size };
-                (self.wake)();
-            }
-            let k = match c.body.read(&mut buf) {
-                Ok(0) => break,
-                Ok(k) => k,
-                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
-                Err(e) => return Err(no(&e)),
-            };
-            have += k as u64;
-            if have > LARGEST {
-                return Err(too_much("it is too large"));
-            }
-            if have - looked > 8 << 20 {
-                looked = have;
-                if free(&self.dir) < SPARE {
-                    return Err(too_much("there isn't enough room on the disk"));
-                }
-            }
-            out.write_all(&buf[..k]).map_err(|e| no(&e))?;
-        }
-        out.sync_all().map_err(|e| no(&e))?;
-        if have < size {
-            return Err(no(&"the connection ended before all of it came"));
-        }
+        self.net.download(url, &part, LARGEST, &mut |have, size| {
+            lock(&self.now).busy = Busy::Fetching { part: f.part.clone(), have, size };
+            (self.wake)();
+        }).map_err(|e| (false, e))?;
         match sha256(&part) {
-            Ok((sum, _)) if sum == f.sha256 => std::fs::rename(&part, self.file(&f.sha256)).map_err(|e| no(&e)),
+            Ok((sum, _)) if sum == f.sha256 => std::fs::rename(&part, self.file(&f.sha256)).map_err(|e| (false, e.to_string())),
             Ok(_) => {
                 let _ = std::fs::remove_file(&part);
                 Err((had > 0, "what came isn't the file that was published".into()))
             }
-            Err(e) => Err(no(&e)),
+            Err(e) => Err((false, e.to_string())),
         }
     }
 
     /// A file that has no list of its own may have changed since it was looked up: what is out now, if it is another one.
     fn changed_since(&self, f: &Found) -> Option<Found> {
         let (_, from) = SOURCES.iter().find(|(g, from)| *g == f.part && matches!(from, From::File { .. }))?;
-        if self.stop.load(Ordering::SeqCst) {
+        if self.net.stopped() {
             return None;
         }
         let new = self.look(&f.part, from).ok()?.pop().filter(|n| n.sha256 != f.sha256)?;
@@ -470,7 +330,7 @@ impl Inner {
                 }
             }
             self.tidy();
-            if self.stop.load(Ordering::SeqCst) {
+            if self.net.stopped() {
                 error = None;
                 break;
             }
@@ -492,7 +352,7 @@ fn list(of: &str, text: &str) -> Vec<Found> {
             ("dosbox-x", "dosbox-x") => "dosbox-x".to_string(),
             ("electron", "electron/x64") => "electron".to_string(),
             ("dosbox-x" | "electron", _) => continue,
-            // not handed out by the desk
+            // no part of a runner: one of the files for the stations
             ("ps3", "firmware") => continue,
             (_, n) if n.ends_with("/arm64") => continue,
             (_, n) => format!("{of}/{n}"),
@@ -615,8 +475,7 @@ impl Updates {
             eprintln!("pogue-manager: {}: {e}", dir.display());
         }
         let known: Known = std::fs::read(dir.join("found.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        let instead = instead.map(|i| i.trim_end_matches('/').to_string());
-        let u = Updates(Arc::new(Inner { dir: dir.into(), instead, now: Mutex::new(Now { known, ..Now::default() }), stop: AtomicBool::new(false), wake: Box::new(wake) }));
+        let u = Updates(Arc::new(Inner { dir: dir.into(), net: Net::new(instead), now: Mutex::new(Now { known, ..Now::default() }), wake: Box::new(wake) }));
         u.0.tidy();
         // once at each start
         lock(&u.0.now).known.groups.clear();
@@ -631,7 +490,7 @@ impl Updates {
             }
             (n.busy, n.error) = (busy, None);
         }
-        self.0.stop.store(false, Ordering::SeqCst);
+        self.0.net.stop(false);
         let me = self.0.clone();
         std::thread::spawn(move || {
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| what(&me))).is_err() {
@@ -662,7 +521,7 @@ impl Updates {
         self.start(Busy::Fetching { part: String::new(), have: 0, size: 0 }, move |i| i.fetch_all(&files));
     }
     pub fn stop(&self) {
-        self.0.stop.store(true, Ordering::SeqCst);
+        self.0.net.stop(true);
     }
     pub fn busy(&self) -> Busy {
         lock(&self.0.now).busy.clone()
@@ -790,7 +649,7 @@ impl Updates {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader};
+    use std::io::{BufRead, BufReader, Write};
 
     struct Dir(PathBuf);
     impl Dir {

@@ -53,9 +53,11 @@ fn station(d: &Dir, name: &str) -> (Arcade, Arc<Room>) {
 }
 
 fn open(d: &Dir) -> Harness<'static> {
-    let folder = d.0.join("app");
     // never the internet
-    let from = d.0.join("net").display().to_string();
+    open_with(d, d.0.join("net").display().to_string())
+}
+fn open_with(d: &Dir, from: String) -> Harness<'static> {
+    let folder = d.0.join("app");
     let mut app: Option<pogue_manager::App> = None;
     Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| {
         // its fonts are there from the next frame on
@@ -582,4 +584,109 @@ fn names_and_the_log() {
     click(&mut h, "PC 2: Playing");
     click(&mut h, "Log…");
     until(&mut h, "nothing there", |h| h.query_by_label("Nothing like that is in the log").is_some());
+}
+
+/// Where a station puts the files that games run on.
+struct Stock(PathBuf);
+impl pogue_arcade_protocol::files::Files for Stock {
+    fn look(&self, f: &SharedFile) -> pogue_arcade_protocol::files::Look {
+        use pogue_arcade_protocol::files::Look;
+        if self.0.join(&f.sha256).exists() { Look::Here } else { Look::Lacking }
+    }
+    fn take(&self, f: &SharedFile, path: &std::path::Path) -> pogue_arcade_protocol::files::Put {
+        std::fs::rename(path, self.0.join(&f.sha256)).unwrap();
+        pogue_arcade_protocol::files::Put::Done
+    }
+}
+
+/// An internet of these files that counts what it is asked for.
+fn internet(files: std::collections::HashMap<String, Vec<u8>>) -> (String, Arc<Mutex<Vec<String>>>) {
+    use std::io::{BufRead, BufReader, Write};
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let from = format!("http://{}", l.local_addr().unwrap());
+    let asked = Arc::new(Mutex::new(vec![]));
+    let (a, files) = (asked.clone(), Arc::new(files));
+    std::thread::spawn(move || for mut s in l.incoming().flatten() {
+        let (a, files) = (a.clone(), files.clone());
+        std::thread::spawn(move || {
+            let head: Vec<String> = BufReader::new(s.try_clone().unwrap()).lines().map_while(Result::ok).take_while(|l| !l.is_empty()).collect();
+            let path = head[0].split(' ').nth(1).unwrap().trim_start_matches('/').to_string();
+            let _ = match files.get(&path) {
+                Some(b) => {
+                    a.lock().unwrap().push(path);
+                    write!(s, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", b.len()).and_then(|_| s.write_all(b))
+                }
+                None => write!(s, "HTTP/1.1 404 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
+            };
+        });
+    });
+    (from, asked)
+}
+
+#[test]
+fn files_for_the_stations() {
+    use pogue_arcade_protocol::files::{Asked, Keeping};
+    use std::io::Write;
+    let d = dir("files");
+    let sum = |b: &[u8]| {
+        std::fs::write(d.0.join("sum"), b).unwrap();
+        sha256(&d.0.join("sum")).unwrap().0
+    };
+    let (x64, x86, old, picture) = (b"a framework".repeat(500_000), b"another one".to_vec(), b"a runtime".to_vec(), b"a picture".to_vec());
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+    for (name, data) in [("in it/x64 one.appx", &x64), ("x86.appx", &x86)] {
+        z.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(data).unwrap();
+    }
+    let raw = "raw.githubusercontent.com/geoffwoollams/pogue-data/main";
+    let list = format!("# a comment\nframework/One/x64 1.0 {} 0 https://example.org/all.zip#in%20it/x64%20one.appx\nframework/One/x86 1.0 {} 0 https://example.org/gone https://example.org/all.zip#x86.appx\nold.exe 1 {} 0 https://example.org/old\ndosbox-x 1 {} 0 https://example.org/not-this\ncodec/x 1 {} 0 https://example.org/not-this\n",
+        sum(&x64), sum(&x86), sum(&old), "1".repeat(64), "2".repeat(64));
+    let known = format!(r#"{{"apps":[{{"cover":{{"file":"art/a.png","sha256":"{}"}}}}]}}"#, sum(&picture));
+    let (from, asked) = internet([
+        (format!("{raw}/downloads.txt"), list.clone().into_bytes()), (format!("{raw}/knownapps.json"), known.into_bytes()), (format!("{raw}/art/a.png"), picture.clone()),
+        ("example.org/all.zip".into(), z.finish().unwrap().into_inner()), ("example.org/old".into(), old.clone()), ("example.org/not-this".into(), b"no".to_vec()),
+    ].into());
+    let take = |name: &str| {
+        let have = d.0.join(name).join("have");
+        std::fs::create_dir_all(&have).unwrap();
+        let files = Some(Keeping { dir: d.0.join(name).join("coming"), with: Arc::new(Stock(have.clone())) });
+        let o = Options { port: 0, announce: false, files, ..Options::new(d.0.join(name), name, "1") };
+        (Arcade::start(o, Arc::new(Room::default())).unwrap(), have)
+    };
+    let all: Vec<_> = ["PC 1", "PC 2", "PC 3"].into_iter().map(take).collect();
+    let mut h = open_with(&d, from);
+    for s in &all {
+        pair(&mut h, &s.0);
+    }
+    click(&mut h, "Updates");
+    click(&mut h, "Files for the stations");
+    until(&mut h, "it knows what there is", |h| h.query_by_label("Pictures of known games").is_some());
+    assert_eq!(asked.lock().unwrap().len(), 2, "nothing is downloaded before the owner says so");
+    click(&mut h, "Pictures of known games");
+    until(&mut h, "its size", |h| h.query_by_label_contains("Download ").is_some());
+    let size = h.query_all_by_label_contains("Download ").next().unwrap();
+    size.click();
+    h.step();
+    let has = |i: usize, b: &[u8], s: &str| std::fs::read(all[i].1.join(s)).is_ok_and(|r| r == b);
+    let (s64, s86, so, sp) = (sum(&x64), sum(&x86), sum(&old), sum(&picture));
+    until(&mut h, "all have them", |_| (0..3).all(|i| has(i, &x64, &s64) && has(i, &x86, &s86) && has(i, &old, &so) && has(i, list.as_bytes(), &sum(list.as_bytes()))));
+    // what is built in isn't on this internet
+    until(&mut h, "it says so", |h| h.query_all_by_label("Has what is here so far").count() == 3 && h.query_by_label_contains("files couldn't be downloaded").is_some());
+    let count = |p: &str| asked.lock().unwrap().iter().filter(|a| a.ends_with(p)).count();
+    assert_eq!((count("all.zip"), count("old"), count("a.png"), count("not-this")), (1, 1, 0, 0));
+    // a game at one of them needs what the owner left out
+    assert!(all[1].0.ask_file(&sp));
+    until(&mut h, "it comes", |_| has(1, &picture, &sp) && all[1].0.asked_file(&sp) == Asked::Done);
+    assert_eq!(count("a.png"), 1);
+    // and one a file that is in no list
+    assert!(all[2].0.ask_file(&"ab".repeat(32)));
+    until(&mut h, "not here", |_| all[2].0.asked_file(&"ab".repeat(32)) == Asked::Not(Why::Gone));
+    // everything is still known after a start, and nothing is fetched again
+    drop(h);
+    let before = asked.lock().unwrap().iter().filter(|a| a.starts_with("example.org")).count();
+    std::fs::remove_file(all[0].1.join(&so)).unwrap();
+    assert!(all[0].0.ask_file(&so));
+    let mut h = open(&d);
+    until(&mut h, "again", |_| has(0, &old, &so));
+    assert_eq!(asked.lock().unwrap().iter().filter(|a| a.starts_with("example.org")).count(), before);
 }

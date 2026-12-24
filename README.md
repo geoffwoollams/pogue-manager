@@ -17,6 +17,7 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
 - **A log of everything that happens**: who started which game, who invited whom, when each session began and ended. It is kept on the desk's computer only, and can be searched and saved as CSV.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
+- **What games run on, for every station**: runtimes for Windows games, a font, pictures and more are downloaded once, to the desk's computer, and every station gets what it lacks from there.
 - **Games for every station**: send games from the desk, choose which ones visitors see, and remove them again.
 - **Settings for every station**: change one station's settings, and set all others the same.
 - **New stations that add themselves**: with one file and one command, a new computer joins the desk and gets its settings, updates and games from it.
@@ -42,6 +43,16 @@ A station in arcade mode doesn't look for updates itself. Pogue Manager does, wh
 - **A cable pulled out or a computer turned off** while the files are sent: the rest is sent when both are back.
 - **If a new version doesn't start**, the station goes back to the old one and the app tells you.
 - **"Update Pogue there by hand first"** means that the Pogue on this station is too old to be updated from the desk. Update it once at the station itself, in Pogue's settings.
+
+## Files that games run on
+
+Many games need more than Pogue: Microsoft's runtimes, for example, or a font for Chinese, Japanese and Korean. So that not every station downloads the same files, the desk can hand them out. Open **Updates**, then **Files for the stations**. It shows what there is and how large it is, and downloads nothing before you choose **Download**.
+
+- **Everything**, or only the kinds you tick, or **Only what my games need**, which goes by the games in the list at the desk and at the stations.
+- **What is on this computer already** isn't downloaded again: if Pogue is used on it, its files are taken from there.
+- **A game that needs something else** waits while its station asks the desk for it. The desk downloads it then, if it is a file that it knows.
+- **Every file is checked**, at the desk and again at the station, so a damaged one is never used.
+- **Later**: with **Keep them up to date and give them to every station** the desk looks for new files once a day, and new stations get all of them by themselves.
 
 ## Games and settings
 
@@ -177,7 +188,7 @@ done
 - **No other computer on the network can give a station time, or update it.** Only the desks you added it to can: the code for that works once and for five minutes, and everything a desk and a station say to each other is encrypted. A station's name and address are announced openly on the network.
 - **Forgotten the code to open the app?** Start it once with `--reset-code` in a terminal: `./pogue-manager-x86_64 --reset-code`. Anyone who can use the desk's account on that computer can do the same, so keep that account to yourself.
 - **A disk can be copied to several stations.** A copy notices the other computer by its network card, makes itself a new key and has to be added like any other station. So does a station whose network card was replaced.
-- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private. The updates for the stations are in the folder `updates`, and are deleted when something newer is out. Games stay where you keep them.
+- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private. The updates for the stations are in the folder `updates`, and are deleted when something newer is out. The files that games run on are in the folder `files`. Games stay where you keep them.
 - **Chinese, Japanese and Korean** need a font for them on the computer, such as Noto Sans CJK.
 
 ## Licence

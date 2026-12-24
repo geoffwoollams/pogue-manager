@@ -14,6 +14,8 @@ mod sound;
 mod station;
 mod theme;
 mod tile;
+mod net;
+mod shared;
 mod updates;
 
 use eframe::egui::{self, RichText};
@@ -125,6 +127,7 @@ pub struct App {
     sending: Option<reports::Sending>,
     reports_to: reports::To,
     games: games::Games,
+    shared: shared::Shared,
     /// New stations that wait for an answer.
     asking: Vec<pogue_arcade_protocol::owner::Asking>,
     /// The place chosen for a setup file.
@@ -238,6 +241,10 @@ impl App {
         let wake = ctx.clone();
         let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint()))?;
         let wake = ctx.clone();
+        // a test sees nothing of this computer's own
+        let local = if updates.is_none() { shared::local() } else { vec![] };
+        let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, move || wake.request_repaint());
+        let wake = ctx.clone();
         let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         i18n::set(settings.language.as_deref());
@@ -273,6 +280,7 @@ impl App {
             sending: None,
             reports_to,
             games: games::Games::open(dir),
+            shared,
             asking: vec![],
             placing: None,
             saved_setup: None,
@@ -396,6 +404,7 @@ impl App {
             self.notice(ctx, true, text);
         }
         self.go_on_updating();
+        self.go_on_with_files();
         self.go_on_with_games(ctx);
         self.asking = self.console.asking();
         self.save_setup(ctx);
@@ -432,6 +441,12 @@ impl App {
                 }
             }
         }
+    }
+
+    /// What a station waits for or is given, for its tile.
+    fn about(&self, v: &View) -> String {
+        let files = shared::says(v);
+        if files.is_empty() { self.games.says(v) } else { files }
     }
 
     /// Those of these stations that can be given an update now.
@@ -500,7 +515,7 @@ impl App {
                     if ui.button(t!("Log")).on_hover_text(t!("Everything that happened at the stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Happened(Box::default()));
                     }
-                    let new = !self.can_update(&self.stations).is_empty();
+                    let new = !self.can_update(&self.stations).is_empty() || self.files_unasked();
                     let text = RichText::new(t!("Updates"));
                     let r = if new { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
                     if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
@@ -598,7 +613,7 @@ impl App {
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
-                                let r = tile::show(ui, w, v, &self.updates.how(v), &self.games.says(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                let r = tile::show(ui, w, v, &self.updates.how(v), &self.about(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
                                     self.choose(ui, v.key, r.toggled);
                                 }

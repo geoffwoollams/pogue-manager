@@ -23,6 +23,7 @@ pub enum Dialog {
     /// Another name for the player of the session there is.
     Rename { view: Box<View>, name: String, fixed: bool },
     Updates,
+    Files,
     Reports(crate::reports::Open),
     Games(crate::station::Sending),
     Station(crate::station::Open),
@@ -147,6 +148,7 @@ impl App {
                     }
                 }
                 Dialog::Updates => self.updates_dialog(ui),
+                Dialog::Files => self.files_dialog(ui),
                 Dialog::Reports(open) => self.reports_dialog(ui, open),
                 Dialog::Games(open) => self.games_dialog(ui, open),
                 Dialog::Station(open) => self.station_dialog(ui, open),
@@ -371,6 +373,12 @@ impl App {
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(t!("Close")).clicked() {
+                    out = After::Close;
+                }
+                let text = RichText::new(t!("Files for the stations"));
+                let r = if self.files_unasked() { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
+                if r.on_hover_text(t!("What games run on besides Pogue itself")).clicked() {
+                    self.next = Some(Dialog::Files);
                     out = After::Close;
                 }
             });

@@ -10,6 +10,9 @@ msgstr "打开此应用的密码"
 msgid "A file arrived damaged. Try again."
 msgstr "有文件在传输中损坏。请重试。"
 
+msgid "A game waits for a file"
+msgstr "有游戏在等待文件"
+
 msgid "A message was sent to {station}"
 msgstr "已向 {station} 发送消息"
 
@@ -114,6 +117,9 @@ msgstr "与其他玩家聊天"
 msgid "Checking the update"
 msgstr "正在检查更新文件"
 
+msgid "Chinese, Japanese and Korean text"
+msgstr "中文、日文和韩文文字"
+
 msgid "Choose a station"
 msgstr "请选择机位"
 
@@ -189,6 +195,9 @@ msgstr "前台的操作"
 msgid "Download"
 msgstr "下载"
 
+msgid "Download {size}"
+msgstr "下载 {size}"
+
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "每个文件只下载一次，存到这台电脑，各机位从这里获取。"
 
@@ -227,6 +236,12 @@ msgstr "全部"
 
 msgid "Everything that happened at the stations"
 msgstr "机位上发生的一切"
+
+msgid "Files for games are coming: {percent} %"
+msgstr "正在接收游戏所需文件：{percent} %"
+
+msgid "Files for the stations"
+msgstr "机位所需文件"
 
 msgid "Follow the desktop"
 msgstr "跟随桌面"
@@ -297,11 +312,20 @@ msgstr "用剩余的时间继续。"
 msgid "Good for"
 msgstr "有效期"
 
+msgid "Has everything"
+msgstr "已齐全"
+
 msgid "Has to be added again"
 msgstr "需要重新添加"
 
+msgid "Has what is here so far"
+msgstr "已有这里目前的全部文件"
+
 msgid "Heading"
 msgstr "标题"
+
+msgid "Here"
+msgstr "已有"
 
 msgid "In Pogue on any computer, open a game's menu, choose \"Export as a .pogue bundle…\", and add the file here. The files stay where they are: this app only remembers them."
 msgstr "在任意一台电脑的 Pogue 中打开游戏的菜单，选择“导出为 .pogue 包…”，然后在这里添加该文件。文件会留在原处，本应用只记住它们的位置。"
@@ -348,6 +372,9 @@ msgstr "那里的 Pogue 版本太旧，请先更新。"
 msgid "Join parties"
 msgstr "加入派对"
 
+msgid "Keep them up to date and give them to every station"
+msgstr "保持最新并发给每个机位"
+
 msgid "Kept on this computer only."
 msgstr "仅保存在这台电脑上。"
 
@@ -392,6 +419,12 @@ msgstr "正在网络中查找机位…"
 
 msgid "Looking for updates…"
 msgstr "正在查找更新…"
+
+msgid "Looking what there is…"
+msgstr "正在查看有哪些文件…"
+
+msgid "Looking what this computer has already…"
+msgstr "正在查看这台电脑已有的文件…"
 
 msgid "Message"
 msgstr "消息"
@@ -460,11 +493,17 @@ msgstr "此后无法再用它添加机位。已添加的机位会保留。"
 msgid "Nothing like that is in the log"
 msgstr "日志中没有这样的内容"
 
+msgid "Nothing yet"
+msgstr "还没有"
+
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "在每台新电脑上放入 Pogue 和这个文件，并在顾客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
 
 msgid "Only for this many stations:"
 msgstr "限制机位数量："
+
+msgid "Only what my games need"
+msgstr "只要我的游戏需要的"
 
 msgid "Open"
 msgstr "打开"
@@ -480,6 +519,9 @@ msgstr "一起玩时其他人会看到这个名字，日志中也会记录。已
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "否则机位会隐藏这些游戏，直到您在它的游戏列表中勾选：有些 Windows 游戏会把顾客保存的内容留给下一位顾客。"
+
+msgid "Pictures of known games"
+msgstr "已知游戏的图片"
 
 msgid "Play multiplayer games"
 msgstr "玩多人游戏"
@@ -663,6 +705,9 @@ msgstr "停止发送"
 msgid "Stop the updates"
 msgstr "停止更新"
 
+msgid "Store apps"
+msgstr "商店应用"
+
 msgid "Take it off"
 msgstr "移除"
 
@@ -698,6 +743,9 @@ msgstr "{station} 上的游戏已继续"
 
 msgid "The games at {station} were paused"
 msgstr "{station} 上的游戏已暂停"
+
+msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
+msgstr "按这里的列表和各机位上的游戏来定。如果游戏还需要别的文件，机位会提出请求，到时再下载。"
 
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
@@ -871,6 +919,9 @@ msgstr "更新"
 msgid "Update Pogue there by hand first"
 msgstr "请先在那里手动更新 Pogue"
 
+msgid "Update Pogue there first"
+msgstr "请先更新那里的 Pogue"
+
 msgid "Update all"
 msgstr "全部更新"
 
@@ -913,8 +964,17 @@ msgstr "等待您的答复"
 msgid "Web pages in Windows apps"
 msgstr "Windows 应用中的网页"
 
+msgid "What Pogue on this computer has already is taken from there."
+msgstr "这台电脑上的 Pogue 已有的文件会直接取用。"
+
 msgid "What games made for the Xbox network may do"
 msgstr "为 Xbox 网络制作的游戏可以做什么"
+
+msgid "What games run on besides Pogue itself"
+msgstr "除 Pogue 本身外，游戏运行所需的文件"
+
+msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
+msgstr "除 Pogue 本身外，游戏运行所需的文件。只下载一次，存到这台电脑，各机位从这里获取自己缺少的文件。"
 
 msgid "What happened"
 msgstr "发生了什么"
@@ -939,6 +999,9 @@ msgstr "时间用完时"
 
 msgid "Whoever has this file can add a computer here, and gets the games and settings for it. Keep it where visitors can't read it."
 msgstr "拥有此文件的人可以在这里添加电脑，并获得相应的游戏和设置。请把它保存在顾客无法读取的地方。"
+
+msgid "Windows 3.x games"
+msgstr "Windows 3.x 游戏"
 
 msgid "Windows games"
 msgstr "Windows 游戏"
@@ -1006,6 +1069,9 @@ msgstr "{game} 已安装到 {station}"
 msgid "{game} was removed from {station}"
 msgstr "{game} 已从 {station} 移除"
 
+msgid "{here} of {files} are here"
+msgstr "{files} 个中已有 {here} 个"
+
 msgid "{name} couldn't change some of its games."
 msgstr "{name} 无法更改其部分游戏。"
 
@@ -1065,6 +1131,14 @@ msgstr[0] "{n} 份崩溃报告"
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} 天"
+
+msgid "{n} file couldn't be downloaded"
+msgid_plural "{n} files couldn't be downloaded"
+msgstr[0] "有 {n} 个文件无法下载"
+
+msgid "{n} file is missing"
+msgid_plural "{n} files are missing"
+msgstr[0] "缺少 {n} 个文件"
 
 msgid "{n} game"
 msgid_plural "{n} games"
@@ -1140,6 +1214,9 @@ msgstr "{player} 撤回了对 {others} 的 {game} 邀请"
 
 msgid "{playing} playing, {free} free"
 msgstr "{playing} 个使用中，{free} 个空闲"
+
+msgid "{size} left"
+msgstr "还剩 {size}"
 
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}：恢复连接后会发送游戏"
