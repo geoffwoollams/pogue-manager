@@ -6,7 +6,7 @@ use crate::journal::{now_ms, Journal};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::reports::{self, From, Head, Report, Shelf};
-use crate::sender::{GamesRun, Pace, Run};
+use crate::sender::{FilesRun, GamesRun, Pace, Run, Sums};
 use crate::setup::{self, Given};
 use crate::wire::{self, Channel, PairError};
 use crate::{lock, store};
@@ -93,6 +93,11 @@ pub(crate) struct Now {
     /// The bundles that are being sent.
     games_run: Option<Arc<GamesRun>>,
     games_refused: Option<(String, Why)>,
+    /// The files that are being sent.
+    files_run: Option<Arc<FilesRun>>,
+    files_refused: Option<(String, Why)>,
+    /// What it is to be told isn't here.
+    not_here: Vec<(String, Why)>,
     kept: Kept,
     link: Link,
     status: Option<(Status, Instant)>,
@@ -142,9 +147,17 @@ pub struct View {
     pub sending_games: bool,
     /// The last list of games it didn't take, by the name it was given, and why.
     pub games_refused: Option<(String, Why)>,
+    /// Files are being sent there.
+    pub sending_files: bool,
+    /// The last list of files it didn't take, by the name it was given, and why.
+    pub files_refused: Option<(String, Why)>,
 }
 
 impl View {
+    /// Whether it takes files the way this app gives them.
+    pub fn takes_files(&self) -> bool {
+        self.status.as_ref().and_then(|s| s.files.as_ref()).is_some_and(|f| f.version == crate::FILES)
+    }
     /// Whether it takes games and settings the way this app gives them.
     pub fn takes_games(&self) -> bool {
         self.status.as_ref().and_then(|s| s.contents.as_ref()).is_some_and(|c| c.version == crate::CONTENTS)
@@ -167,6 +180,13 @@ pub struct Package {
 pub struct Load {
     pub bundle: Bundle,
     pub file: PathBuf,
+}
+
+/// A file for the stations, as it is here.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stock {
+    pub file: SharedFile,
+    pub path: PathBuf,
 }
 
 /// A setup file that this desk made, as it is kept.
@@ -319,6 +339,7 @@ pub(crate) struct Inner {
     file: PathBuf,
     pub keys: Keys,
     pub pace: Pace,
+    pub sums: Sums,
     name: String,
     lines: Mutex<Vec<Arc<Line>>>,
     events: Mutex<VecDeque<Event>>,
@@ -359,6 +380,7 @@ impl Console {
             file,
             keys: Keys::load(&dir.join("owner.key"))?,
             pace: Pace::default(),
+            sums: Sums::default(),
             name: name.into(),
             lines: Mutex::default(),
             events: Mutex::default(),
@@ -450,6 +472,42 @@ impl Console {
     /// Takes the list back. What is installed stays.
     pub fn stop_games(&self, key: &Public) -> bool {
         self.send_games(key, "none", vec![])
+    }
+
+    /// Gives a station what it lacks of these files, in the background: the list takes the place of the last one. What a game waits
+    /// for goes first. False when there is no such station.
+    pub fn send_files(&self, key: &Public, id: &str, files: Arc<Vec<Stock>>) -> bool {
+        let Some(line) = self.inner.line(key) else { return false };
+        let run = Arc::new(FilesRun::new(id.into(), files));
+        {
+            let mut n = lock(&line.now);
+            n.files_refused = None;
+            if let Some(old) = n.files_run.replace(run.clone()) {
+                old.stop();
+            }
+        }
+        let (inner, l, r) = (self.inner.clone(), line.clone(), run.clone());
+        let started = std::thread::Builder::new().name("arcade-files".into()).spawn(move || inner.send_files(&l, &r)).is_ok();
+        if !started {
+            lock(&line.now).files_run = None;
+        }
+        started
+    }
+    /// Takes the list back. What is in its place stays.
+    pub fn stop_files(&self, key: &Public) -> bool {
+        self.send_files(key, "none", Arc::default())
+    }
+    /// Tells a station that files which it wants aren't to be had here. False when it isn't connected.
+    pub fn no_files(&self, key: &Public, files: &[(String, Why)]) -> bool {
+        let Some(line) = self.inner.line(key) else { return false };
+        let mut n = lock(&line.now);
+        if n.link != Link::Connected || n.not_here.len() > 200 {
+            return false;
+        }
+        let new: Vec<_> = files.iter().filter(|f| !n.not_here.iter().any(|x| x.0 == f.0)).cloned().collect();
+        n.not_here.extend(new);
+        line.bell.notify_all();
+        true
     }
 
     /// Changes something at a station. False when it isn't connected, or there is too much of it: nothing is kept for later.
@@ -604,6 +662,9 @@ impl Line {
         if let Some(r) = n.games_run.take() {
             r.stop();
         }
+        if let Some(r) = n.files_run.take() {
+            r.stop();
+        }
         drop(n);
         self.bell.notify_all();
     }
@@ -630,6 +691,20 @@ impl Line {
         if n.games_run.as_ref().is_some_and(|r| Arc::ptr_eq(r, run)) {
             n.games_run = None;
             n.games_refused = why.map(|w| (run.id.clone(), w));
+        }
+    }
+
+    /// Files that games run on are being sent there: the games come after them.
+    pub fn files(&self) -> bool {
+        lock(&self.now).files_run.as_ref().is_some_and(|r| r.sends())
+    }
+
+    /// The list of files is done with, or won't be taken.
+    pub fn sent_files(&self, run: &Arc<FilesRun>, why: Option<Why>) {
+        let mut n = lock(&self.now);
+        if n.files_run.as_ref().is_some_and(|r| Arc::ptr_eq(r, run)) {
+            n.files_run = None;
+            n.files_refused = why.map(|w| (run.id.clone(), w));
         }
     }
 
@@ -667,6 +742,8 @@ impl Line {
             settings: n.settings.as_ref().map(|k| k.list.clone()),
             sending_games: n.games_run.is_some(),
             games_refused: n.games_refused.clone(),
+            sending_files: n.files_run.is_some(),
+            files_refused: n.files_refused.clone(),
         }
     }
 
@@ -701,7 +778,7 @@ impl Inner {
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None }),
+            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new() }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
@@ -1126,6 +1203,13 @@ impl Inner {
                 c.failed.truncate(20);
                 c.failed.iter_mut().for_each(|f| f.title = crate::clean(&f.title, 200));
             }
+            if let Some(f) = &mut a.status.files {
+                (f.plan, f.title) = (crate::clean(&f.plan, 80), f.title.take().map(|t| crate::clean(&t, 200)));
+                f.failed.truncate(20);
+                f.failed.iter_mut().for_each(|x| x.title = crate::clean(&x.title, 200));
+                f.wanted.retain(|w| crate::files::is_sha(w));
+                f.wanted.truncate(crate::files::MOST_ASKED);
+            }
             let (name, changed) = {
                 let mut n = lock(&line.now);
                 let changed = n.kept.addr != Some(addr) || n.kept.name != a.status.name;
@@ -1232,6 +1316,7 @@ impl Inner {
         let request = match &ask {
             Ask::Change(o) => Request::Change { id: o.id.clone(), by: o.by.clone(), what: o.what.clone() },
             Ask::Parts => Request::Parts,
+            Ask::NotHere(files) => Request::NoFiles { files: files.clone() },
             Ask::Settings(..) => Request::Settings,
             Ask::Events(era, after, _) => Request::Events { era: era.clone(), after: *after },
             Ask::Games => Request::Games { from: asks.pages.as_ref().map_or(0, |p| p.2.len() as u32) },
@@ -1273,6 +1358,7 @@ impl Inner {
                 line.bell.notify_all();
             }
             (_, None) => {}
+            (Ask::NotHere(told), _) => lock(&line.now).not_here.retain(|f| !told.contains(f)),
             (Ask::Parts, Some(a)) => {
                 let rev = a.status.update.as_ref().map_or(0, |u| u.rev);
                 let mut parts = a.parts.unwrap_or_default();
@@ -1338,6 +1424,8 @@ enum Ask {
     /// What happened after this number, in this numbering.
     /// `true`: only so that the station knows that they are here.
     Events(String, u64, bool),
+    /// Files it wants and that aren't here.
+    NotHere(Vec<(String, Why)>),
 }
 
 /// What was asked there last.
@@ -1363,6 +1451,9 @@ impl Asks {
         // a change that was given before and has no answer is given again as it was: the station does it once
         if let Some(c) = n.changes.front() {
             return Some(Ask::Change(c.clone()));
+        }
+        if !n.not_here.is_empty() {
+            return Some(Ask::NotHere(n.not_here.clone()));
         }
         // a station that changes all the time is asked now and then
         let again = |t: Option<Instant>| t.is_none_or(|t| t.elapsed() > ASK_EVERY);

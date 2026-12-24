@@ -16,6 +16,7 @@ pub mod code;
 pub mod contents;
 mod discover;
 pub mod events;
+pub mod files;
 mod keeper;
 pub mod journal;
 pub mod keys;
@@ -40,6 +41,8 @@ pub const PROTOCOL: u32 = 1;
 pub const UPDATES: u32 = 1;
 /// The same for games and settings.
 pub const CONTENTS: u32 = 1;
+/// The same for the files that games run on.
+pub const FILES: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

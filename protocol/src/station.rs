@@ -5,6 +5,7 @@ use crate::keeper::{Effect, Keeper};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::contents::{Holder, Holding};
+use crate::files::{Asked, Keep, Keeping};
 use crate::reports::Shelf;
 use crate::setup::{self, Given, Setup};
 use crate::update::{Updater, Updating};
@@ -68,13 +69,15 @@ pub struct Options {
     pub updates: Option<Updating>,
     /// What takes games and settings from a desk; None: none are taken.
     pub contents: Option<Holding>,
+    /// What takes the files that games run on from a desk; None: none are taken.
+    pub files: Option<Keeping>,
     /// Whether the owner's menu has a code. Asked for often: it answers at once.
     pub has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
 }
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, has_code: None }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, has_code: None }
     }
 }
 
@@ -161,6 +164,7 @@ struct Shared {
     keeper: Mutex<Keeper>,
     updater: Option<Updater>,
     contents: Option<Holder>,
+    files: Option<Keep>,
     has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// What is being installed: nothing, an update, or games. Never two at once.
     installs: AtomicU8,
@@ -306,6 +310,7 @@ impl Arcade {
         let contents = o.contents.and_then(|h| {
             Holder::open(h, tell, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
         });
+        let files = o.files.and_then(|k| Keep::open(k).map_err(|e| crate::log(format_args!("no files are taken: {e}"))).ok());
         let mut setup = setup::kept(&o.dir);
         if setup.as_ref().is_some_and(|s| !owners.is_empty() && !owners.iter().any(|o| o.key == s.desk)) {
             setup = None;
@@ -323,6 +328,7 @@ impl Arcade {
             keeper: Mutex::new(keeper),
             updater,
             contents,
+            files,
             has_code: o.has_code,
             installs: AtomicU8::new(NOTHING),
             setup: Mutex::new(setup),
@@ -453,6 +459,16 @@ impl Arcade {
                 }
             }).map_err(|e| e.to_string())?;
         }
+        if shared.files.is_some() {
+            let s = shared.clone();
+            thread("arcade-files", move || {
+                let ends = || s.stop.load(Ordering::SeqCst);
+                while let Some(k) = s.files.as_ref().filter(|_| !ends()) {
+                    k.work(ends);
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+            }).map_err(|e| e.to_string())?;
+        }
         let s = shared.clone();
         thread("arcade-reports", move || {
             while !s.stop.load(Ordering::SeqCst) {
@@ -483,6 +499,20 @@ impl Arcade {
     /// How games from a desk are getting on, for the station's own screen.
     pub fn contents(&self) -> Option<ContentsStatus> {
         self.shared.contents_status()
+    }
+    /// How the files from a desk are getting on, for the station's own screen.
+    pub fn files(&self) -> Option<FilesStatus> {
+        self.shared.files.as_ref().map(|k| k.status())
+    }
+    /// Asks the desk for a file that is needed now, by its SHA-256: it comes before all others, and the program is given it with
+    /// [`crate::files::Files::take`]. To be asked again now and then while somebody waits for it. False when there is no desk
+    /// that could have it, or too much was asked for already.
+    pub fn ask_file(&self, sha256: &str) -> bool {
+        !lock(&self.shared.owners).is_empty() && self.shared.files.as_ref().is_some_and(|k| k.ask(sha256))
+    }
+    /// How a file is that was asked for.
+    pub fn asked_file(&self, sha256: &str) -> Asked {
+        self.shared.files.as_ref().map_or(Asked::No, |k| k.asked(sha256))
     }
     /// Games or settings were changed at the station: the desk asks for them again.
     pub fn changed(&self) {
@@ -569,7 +599,7 @@ impl Arcade {
         for c in lock(&self.shared.conns).open.iter().filter(|c| c.owner == Some(*key)) {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
-        if self.shared.updater.is_some() || self.shared.contents.is_some() {
+        if self.shared.updater.is_some() || self.shared.contents.is_some() || self.shared.files.is_some() {
             // a disk that hangs doesn't keep the owner waiting
             let (s, key, (tx, rx)) = (self.shared.clone(), *key, mpsc::channel());
             let _ = thread("arcade-forget", move || {
@@ -688,6 +718,9 @@ impl Shared {
         if let Some(h) = &self.contents {
             h.forget(key);
         }
+        if let Some(k) = &self.files {
+            k.forget(key);
+        }
     }
 
     fn contents_status(&self) -> Option<ContentsStatus> {
@@ -728,7 +761,7 @@ impl Shared {
         let update = self.updater.as_ref().map(|u| u.status());
         let status = k.status(now, &name, &self.version, game);
         let player = player.filter(|_| status.session.is_some());
-        Status { player, events: self.events.now(), update, contents: self.contents_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
+        Status { player, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), reports: self.waiting.load(Ordering::SeqCst), ..status }
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -849,7 +882,12 @@ impl Shared {
                 return Ok(());
             }
             // the pieces of a file come as fast as they can be written
-            let piece = if request.first() == Some(&PIECE) { self.piece(&c.remote, &request) } else { None };
+            let piece = match (request.first(), &self.files) {
+                (Some(&PIECE), _) => self.piece(&c.remote, &request),
+                (Some(&FILE), Some(k)) => Some(k.chunk(&c.remote, &request)),
+                (Some(&SUMS), Some(k)) => Some(k.sums(&c.remote, &request)),
+                _ => None,
+            };
             match &piece {
                 Some(took) => c.send(took)?,
                 None if request.first() == Some(&REPORT) => c.send_bytes(&self.report(&request))?,
@@ -871,7 +909,7 @@ impl Shared {
 
     /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
     fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
-        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Without { .. } | Request::Change { .. } | Request::Events { .. }));
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Events { .. }));
         long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
@@ -976,6 +1014,19 @@ impl Shared {
             }
             Ok(Request::Without { id, bundles }) if self.contents.is_some() => {
                 self.contents.as_ref().expect("there is one").without(from, &id, &bundles);
+                None
+            }
+            Ok(Request::Files(list)) if self.files.is_some() => {
+                let (k, now) = (self.files.as_ref().expect("there is one"), self.status().now);
+                let at = if list.at.start == now.start { list.at.ms } else { 0 };
+                why = k.plan(from, list, at, now.ms).err();
+                if !self.is_owner(from) {
+                    k.forget(from);
+                }
+                None
+            }
+            Ok(Request::NoFiles { files }) if self.files.is_some() => {
+                self.files.as_ref().expect("there is one").without(from, &files);
                 None
             }
             Ok(Request::Change { id, by, what }) => {

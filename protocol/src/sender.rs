@@ -2,8 +2,9 @@
 //! than leaves room on the network for the games.
 use crate::lock;
 use crate::message::*;
-use crate::owner::{Inner, Line, Load, Package};
+use crate::owner::{Inner, Line, Load, Package, Stock};
 use crate::wire::{self, Channel};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::{ErrorKind, Read, Seek, SeekFrom};
 use std::net::TcpStream;
@@ -164,6 +165,168 @@ impl Pace {
     }
 }
 
+/// The SHA-256 of these digits.
+fn digits(hex: &str) -> [u8; 32] {
+    let mut sha = [0u8; 32];
+    for (i, b) in sha.iter_mut().enumerate() {
+        *b = hex.get(2 * i..2 * i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).unwrap_or(0);
+    }
+    sha
+}
+
+/// What everything large goes to a station through: in turns with the others, and slowly while somebody plays.
+struct Tap<'a> {
+    inner: &'a Inner,
+    line: &'a Line,
+    turn: Option<Turn<'a>>,
+    began: Instant,
+    in_turn: u64,
+    /// Whether anybody plays, and whether somebody does there, as was seen then.
+    rate: Option<(Instant, bool, bool)>,
+    mine: Instant,
+    /// One that takes long to answer goes on beside the others, not in the place of one.
+    slow: bool,
+}
+
+impl<'a> Tap<'a> {
+    fn new(inner: &'a Inner, line: &'a Line) -> Tap<'a> {
+        Tap { inner, line, turn: None, began: Instant::now(), in_turn: 0, rate: None, mine: Instant::now(), slow: false }
+    }
+
+    /// Whether something may be sent now. When it isn't, a turn was waited for, and it is to be asked again.
+    fn open(&mut self, c: &mut Channel, stopped: &dyn Fn() -> bool) -> std::io::Result<bool> {
+        if !(!self.slow && self.turn.is_none() || self.in_turn >= TURN || self.began.elapsed() > LONGEST_TURN) {
+            return Ok(true);
+        }
+        self.rest();
+        self.turn = self.inner.pace.turn(stopped, || {
+            c.send(&Request::Status)?;
+            c.read::<Answer>(Instant::now() + ANSWER).map(|_| ())
+        })?;
+        self.began = Instant::now();
+        Ok(false)
+    }
+
+    /// Gives the turn back.
+    fn rest(&mut self) {
+        self.turn = None;
+        self.in_turn = 0;
+    }
+
+    /// Sends a message with `n` bytes of a file, once they may go.
+    fn send(&mut self, c: &mut Channel, m: &[u8], n: u64) -> std::io::Result<Took> {
+        let (_, any, here) = *self.rate.get_or_insert_with(|| (Instant::now(), self.inner.any_plays(), self.line.plays()));
+        if self.rate.is_some_and(|r| r.0.elapsed() > Duration::from_millis(500)) {
+            self.rate = None;
+        }
+        if here {
+            std::thread::sleep(self.mine.saturating_duration_since(Instant::now()));
+            self.mine = self.mine.max(Instant::now()) + takes(n, PLAYING);
+        }
+        self.inner.pace.wait(n, if any { GENTLE } else { FAST });
+        c.send_bytes(m)?;
+        let sent = Instant::now();
+        let t = c.read(Instant::now() + ANSWER)?;
+        self.slow = sent.elapsed() > SLOW;
+        self.in_turn += n;
+        if self.slow {
+            self.rest();
+            self.began = Instant::now();
+        }
+        Ok(t)
+    }
+}
+
+/// The checksums of a file's pieces, counted once however many stations wait for them.
+#[derive(Default)]
+pub struct Sums(Mutex<HashMap<String, Arc<Counted>>>);
+#[derive(Default)]
+struct Counted {
+    sums: Mutex<Option<Result<Arc<Vec<u8>>, String>>>,
+    bell: Condvar,
+}
+
+impl Sums {
+    /// `heard` is called now and then meanwhile. None when it was stopped.
+    fn of(&self, f: &Stock, stopped: &dyn Fn() -> bool, mut heard: impl FnMut() -> std::io::Result<()>) -> std::io::Result<Option<Arc<Vec<u8>>>> {
+        let mut all = lock(&self.0);
+        let new = !all.contains_key(&f.file.sha256);
+        let mine = all.entry(f.file.sha256.clone()).or_default().clone();
+        drop(all);
+        if new {
+            let (f, to) = (f.clone(), mine.clone());
+            std::thread::Builder::new().name("arcade-sums".into()).spawn(move || {
+                let r = count(&f).map(Arc::new).map_err(|e| format!("{}: {e}", f.path.display()));
+                *lock(&to.sums) = Some(r);
+                to.bell.notify_all();
+            })?;
+        }
+        let mut last = Instant::now();
+        let mut s = lock(&mine.sums);
+        loop {
+            match &*s {
+                Some(Ok(b)) => return Ok(Some(b.clone())),
+                Some(Err(e)) => {
+                    // the next one tries again
+                    lock(&self.0).remove(&f.file.sha256);
+                    return Err(std::io::Error::new(ErrorKind::NotFound, e.clone()));
+                }
+                None => {}
+            }
+            if stopped() {
+                return Ok(None);
+            }
+            if last.elapsed() > HEARD {
+                drop(s);
+                heard()?;
+                last = Instant::now();
+                s = lock(&mine.sums);
+                continue;
+            }
+            s = mine.bell.wait_timeout(s, Duration::from_millis(300)).map(|x| x.0).unwrap_or_else(|e| e.into_inner().0);
+        }
+    }
+}
+
+fn count(f: &Stock) -> std::io::Result<Vec<u8>> {
+    let mut file = std::fs::File::open(&f.path)?;
+    let (mut out, mut buf, mut size) = (Vec::new(), Vec::new(), 0);
+    loop {
+        buf.clear();
+        let n = (&mut file).take(CHUNK).read_to_end(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        size += n as u64;
+        out.extend(Sha256::digest(&buf));
+    }
+    if size == f.file.size { Ok(out) } else { Err(std::io::Error::other("another size than it had")) }
+}
+
+/// Files on their way to one station.
+pub struct FilesRun {
+    pub id: String,
+    files: Arc<Vec<Stock>>,
+    stop: AtomicBool,
+    /// The station lacks something that is being sent.
+    sends: AtomicBool,
+}
+impl FilesRun {
+    pub fn new(id: String, files: Arc<Vec<Stock>>) -> FilesRun {
+        FilesRun { id, files, stop: AtomicBool::new(false), sends: AtomicBool::new(false) }
+    }
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::SeqCst);
+    }
+}
+impl FilesRun {
+    pub fn sends(&self) -> bool {
+        self.sends.load(Ordering::SeqCst)
+    }
+}
+/// The files named in one message: with the longest names they fit.
+const FILES_PAGE: usize = 100;
+
 enum End {
     /// It is there, or the station said why it won't take it.
     Over(Option<Why>),
@@ -249,31 +412,16 @@ impl Inner {
 
     /// Sends a file from byte `at` on, in turns with the other stations, and slowly while somebody plays.
     fn send_file(&self, line: &Line, c: &mut Channel, file: &File, mut at: u64, stopped: &dyn Fn() -> bool) -> std::io::Result<Sent> {
-        let mut turn = None;
+        let mut tap = Tap::new(self, line);
         let mut lost = 0;
-        let mut turn_began = Instant::now();
-        let (mut in_turn, mut rate_at) = (0, None::<(Instant, bool, bool)>);
-        let mut mine = Instant::now();
-        // one that takes long to answer goes on beside the others, not in the place of one
-        let mut slow = false;
         let mut f = std::fs::File::open(file.path).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))?;
         f.seek(SeekFrom::Start(at))?;
-        let mut sha = [0u8; 32];
-        for (i, b) in sha.iter_mut().enumerate() {
-            *b = file.sha256.get(2 * i..2 * i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).unwrap_or(0);
-        }
+        let sha = digits(file.sha256);
         while at < file.size {
             if stopped() {
                 return Ok(Sent::Stopped);
             }
-            if !slow && turn.is_none() || in_turn >= TURN || turn_began.elapsed() > LONGEST_TURN {
-                drop(turn.take());
-                in_turn = 0;
-                turn = self.pace.turn(stopped, || {
-                    c.send(&Request::Status)?;
-                    c.read::<Answer>(Instant::now() + ANSWER).map(|_| ())
-                })?;
-                turn_began = Instant::now();
+            if !tap.open(c, stopped)? {
                 continue;
             }
             let mut m = vec![PIECE];
@@ -284,23 +432,7 @@ impl Inner {
                 // shorter than it was
                 return Ok(Sent::Not(Why::WrongFile));
             }
-            let (_, any, here) = *rate_at.get_or_insert_with(|| (Instant::now(), self.any_plays(), line.plays()));
-            if rate_at.is_some_and(|r| r.0.elapsed() > Duration::from_millis(500)) {
-                rate_at = None;
-            }
-            if here {
-                std::thread::sleep(mine.saturating_duration_since(Instant::now()));
-                mine = mine.max(Instant::now()) + takes(n, PLAYING);
-            }
-            self.pace.wait(n, if any { GENTLE } else { FAST });
-            c.send_bytes(&m)?;
-            let sent = Instant::now();
-            let t: Took = c.read(Instant::now() + ANSWER)?;
-            slow = sent.elapsed() > SLOW;
-            if slow {
-                drop(turn.take());
-                (in_turn, turn_began) = (0, Instant::now());
-            }
+            let t = tap.send(c, &m, n)?;
             if let Some(why) = t.why {
                 return Ok(Sent::Not(why));
             }
@@ -308,7 +440,6 @@ impl Inner {
             if lost > MOST_LOST {
                 return Ok(Sent::Not(Why::WrongFile));
             }
-            in_turn += n;
             at += n;
             if t.have != at {
                 at = t.have.min(file.size);
@@ -397,8 +528,8 @@ impl Inner {
             if s.step == Step::Done {
                 break;
             }
-            // updates go first
-            let Some(w) = s.wants.filter(|_| !line.updates()) else {
+            // updates go first, and what games run on
+            let Some(w) = s.wants.filter(|_| !line.updates() && !line.files()) else {
                 std::thread::sleep(pause);
                 pause = (pause * 2).min(Duration::from_secs(1));
                 continue;
@@ -408,7 +539,7 @@ impl Inner {
             if without.contains(&w.sha256) {
                 return Ok(Some(Why::WrongFile));
             }
-            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates());
+            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || line.updates() || line.files());
             let n = tries.entry(w.sha256.clone()).or_default();
             let why = match sent {
                 Ok(Sent::Stopped) => None,
@@ -432,6 +563,174 @@ impl Inner {
                 // the station goes on with the next
                 without.insert(w.sha256.clone());
                 ask(&mut c, &Request::Without { id: run.id.clone(), bundles: vec![(w.sha256, why)] })?;
+            }
+        }
+        Ok(None)
+    }
+
+    /// Gives a station the files it lacks, whichever it wants next, until it says that nothing is left to do.
+    pub fn send_files(&self, line: &Arc<Line>, run: &Arc<FilesRun>) {
+        let mut wait = Duration::from_millis(500);
+        let stopped = || run.stop.load(Ordering::SeqCst);
+        while !stopped() {
+            match line.place() {
+                Err(()) => return,
+                Ok(None) => {}
+                Ok(Some((addr, key))) => {
+                    let c = TcpStream::connect_timeout(&addr, CONNECT).and_then(|s| wire::talk(s, &self.keys, &key, Instant::now() + ANSWER));
+                    match c.and_then(|c| self.send_stock(line, run, c, &mut wait, &stopped)) {
+                        Ok(why) => {
+                            line.sent_files(run, why);
+                            return (self.wake)();
+                        }
+                        // the cable, or the station: it goes on where it stopped
+                        Err(e) => crate::log(format_args!("files: {e}")),
+                    }
+                    run.sends.store(false, Ordering::SeqCst);
+                }
+            }
+            std::thread::sleep(wait);
+            wait = (wait * 2).min(Duration::from_secs(4));
+        }
+    }
+
+    fn send_stock(&self, line: &Line, run: &FilesRun, mut c: Channel, wait: &mut Duration, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
+        c.stream.set_write_timeout(Some(ANSWER))?;
+        let ask = |c: &mut Channel, r: &Request| -> std::io::Result<Answer> {
+            c.send(r)?;
+            c.read(Instant::now() + ANSWER)
+        };
+        let at = ask(&mut c, &Request::Status)?.status.now;
+        let of = run.files.len() as u32;
+        let mut from = 0;
+        loop {
+            if stopped() {
+                return Ok(None);
+            }
+            let files: Vec<SharedFile> = run.files.iter().skip(from as usize).take(FILES_PAGE).map(|f| f.file.clone()).collect();
+            let n = files.len() as u32;
+            let a = ask(&mut c, &Request::Files(FileList { id: run.id.clone(), from, of, files, at: at.clone() }))?;
+            if a.why.is_some() || a.refused.is_some() {
+                return Ok(Some(a.why.unwrap_or(Why::Unknown)));
+            }
+            from += n;
+            if from >= of {
+                break;
+            }
+        }
+        *wait = Duration::from_millis(500);
+        let places: HashMap<&str, &Stock> = run.files.iter().map(|f| (f.file.sha256.as_str(), f)).collect();
+        let mut tap = Tap::new(self, line);
+        let mut pause = Duration::from_millis(50);
+        // how often each piece was turned away
+        let mut lost: HashMap<(String, u32), u32> = HashMap::new();
+        while !stopped() && of > 0 {
+            let s = ask(&mut c, &Request::Status)?.status.files.unwrap_or_default();
+            if s.plan != run.id {
+                return Ok(Some(Why::Overtaken));
+            }
+            if s.step == Step::Done {
+                break;
+            }
+            run.sends.store(!s.needs.is_empty(), Ordering::SeqCst);
+            // updates go first
+            if s.needs.is_empty() || line.updates() {
+                tap.rest();
+                std::thread::sleep(pause);
+                pause = (pause * 2).min(Duration::from_secs(1));
+                continue;
+            }
+            pause = Duration::from_millis(50);
+            for need in s.needs {
+                let Some(f) = places.get(need.sha256.as_str()) else { return Ok(Some(Why::BadList)) };
+                let r = if need.sums { self.give_sums(&mut c, f, stopped) } else { self.give_pieces(&mut c, &mut tap, f, &need.pieces, &mut lost, &|| stopped() || line.updates()) };
+                let not = match r {
+                    Ok(not) => not,
+                    // the file here
+                    Err(e) if e.kind() == ErrorKind::NotFound => {
+                        crate::log(e);
+                        Some(Why::Gone)
+                    }
+                    Err(e) => return Err(e),
+                };
+                if let Some(why) = not {
+                    // the station goes on with the others
+                    ask(&mut c, &Request::NoFiles { files: vec![(need.sha256, why)] })?;
+                }
+                if stopped() || line.updates() {
+                    break;
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    fn give_sums(&self, c: &mut Channel, f: &Stock, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
+        let sums = self.sums.of(f, stopped, || {
+            c.send(&Request::Status)?;
+            c.read::<Answer>(Instant::now() + ANSWER).map(|_| ())
+        })?;
+        let Some(sums) = sums else { return Ok(None) };
+        for (i, some) in sums.chunks(32 * SUMS_AT_ONCE).enumerate() {
+            let mut m = vec![SUMS];
+            m.extend(digits(&f.file.sha256));
+            m.extend(((i * SUMS_AT_ONCE) as u32).to_be_bytes());
+            m.extend(some);
+            c.send_bytes(&m)?;
+            let t: Took = c.read(Instant::now() + ANSWER)?;
+            if t.why.is_some() {
+                // it said so in its status too, or has another list now
+                break;
+            }
+        }
+        Ok(None)
+    }
+
+    /// Why the file can't be given, if it can't.
+    fn give_pieces(&self, c: &mut Channel, tap: &mut Tap, f: &Stock, pieces: &[u32], lost: &mut HashMap<(String, u32), u32>, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
+        let here = |e: std::io::Error| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", f.path.display()));
+        let mut file = std::fs::File::open(&f.path).map_err(here)?;
+        if file.metadata().map_err(here)?.len() != f.file.size {
+            return Ok(Some(Why::WrongFile));
+        }
+        for n in pieces {
+            let size = crate::files::piece_size(f.file.size, *n);
+            if size == 0 {
+                return Ok(Some(Why::BadList));
+            }
+            let mut data = vec![0; size as usize];
+            file.seek(SeekFrom::Start(*n as u64 * CHUNK)).and_then(|_| file.read_exact(&mut data)).map_err(here)?;
+            let mut at = 0;
+            while at < data.len() {
+                if stopped() {
+                    return Ok(None);
+                }
+                if !tap.open(c, stopped)? {
+                    continue;
+                }
+                let some = &data[at..data.len().min(at + PIECE_SIZE)];
+                let mut m = vec![FILE];
+                m.extend(digits(&f.file.sha256));
+                m.extend(n.to_be_bytes());
+                m.extend((at as u32).to_be_bytes());
+                m.extend(some);
+                let t = tap.send(c, &m, some.len() as u64)?;
+                if t.why.is_none() && t.have as usize == at + some.len() {
+                    at += some.len();
+                    continue;
+                }
+                match t.why {
+                    None if t.have as usize >= data.len() => break,
+                    // it has another list, or gave this file up: its status says which
+                    Some(why) if why != Why::WrongFile => return Ok(None),
+                    _ => {}
+                }
+                let l = lost.entry((f.file.sha256.clone(), *n)).or_default();
+                *l += 1;
+                if *l > MOST_LOST {
+                    return Ok(Some(Why::WrongFile));
+                }
+                at = if t.why.is_some() { 0 } else { t.have as usize };
             }
         }
         Ok(None)

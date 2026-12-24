@@ -1,0 +1,747 @@
+//! The station's side of the files a desk hands out: what games run on, fetched once by the desk for all its stations. They come in
+//! pieces, each with a SHA-256 of its own, so that they can come in any order and go on after a break.
+//!
+//! What a file is for, and where it belongs, only the program knows.
+use crate::keys::Public;
+use crate::message::*;
+use crate::update::{free, sha256_unless};
+use crate::{lock, store};
+use sha2::{Digest, Sha256};
+use std::collections::{HashMap, HashSet};
+use std::fs::File;
+use std::os::unix::fs::{FileExt, OpenOptionsExt};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+pub const MOST_FILES: usize = 20_000;
+pub const LARGEST_FILE: u64 = 200 << 30;
+/// The longest name, in characters.
+pub const LONGEST_NAME: usize = 200;
+/// Files that are asked for at the same time.
+pub const MOST_ASKED: usize = 32;
+/// A file nobody asked for again for so long isn't waited for.
+const ASKED_FOR: Duration = Duration::from_secs(300);
+/// Never filled, so that the station can go on.
+const SPARE: u64 = 1 << 30;
+const SILENT: Duration = Duration::from_secs(60);
+const LATER: Duration = Duration::from_secs(30);
+const HELD_BACK_MS: u64 = 60_000;
+/// Pieces the desk is told of at once.
+const MOST_NEEDS: usize = 32;
+/// How often a file may turn out wrong once all of it is there.
+const MOST_WRONG: u32 = 3;
+/// Files looked at before the others have their turn.
+const LOOKS: usize = 200;
+
+/// What the program does with files from a desk. Called from one thread, one after another.
+pub trait Files: Send + Sync + 'static {
+    /// Whether the station lacks a file. Asked for each file of a list, so it answers quickly. A program that has lists of its own
+    /// compares the checksum with them: the names and versions are only what the desk says.
+    fn look(&self, file: &SharedFile) -> Look;
+    /// Puts a file where it belongs. It has been compared with its SHA-256, and is deleted afterwards if it is still at `path`.
+    /// Somebody may be playing.
+    fn take(&self, file: &SharedFile, path: &Path) -> Put;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Look {
+    Here,
+    Lacking,
+    /// This station has no use for it.
+    NoUse,
+}
+
+/// What came of a file. Texts are English, for the log.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Put {
+    Done,
+    /// Not now: it is asked again.
+    Later,
+    NoRoom,
+    /// It isn't what it should be, by the program's own check.
+    Wrong(String),
+    Failed(String),
+}
+
+pub struct Keeping {
+    /// Where the files are kept while they come: a folder of its own.
+    pub dir: PathBuf,
+    pub with: Arc<dyn Files>,
+}
+
+/// How a file is that the program asked for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Asked {
+    /// Nobody asked for it, or so long ago that it was forgotten.
+    No,
+    /// The desk hasn't said anything about it yet, or fetches it itself.
+    Waiting,
+    /// So much of it is there.
+    Coming { have: u64, size: u64 },
+    /// The program was given it.
+    Done,
+    Not(Why),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum At {
+    /// The program wasn't asked yet.
+    New,
+    Coming,
+    /// All of it is here; whether it was compared with its checksum.
+    Here(bool),
+    In,
+    NoUse,
+    Failed(Why),
+}
+
+struct Entry {
+    file: SharedFile,
+    at: At,
+    wrong: u32,
+}
+
+struct List {
+    id: String,
+    by: Public,
+    all: Vec<Entry>,
+    /// Where each is, by its SHA-256.
+    places: HashMap<String, usize>,
+}
+
+/// A file that is coming.
+struct Open {
+    file: File,
+    /// Of each piece; empty when it isn't known yet. A file of one piece has none but its own.
+    sums: Vec<[u8; 32]>,
+    have: Vec<bool>,
+}
+
+/// A piece on its way.
+struct Flight {
+    sha: String,
+    n: u32,
+    data: Vec<u8>,
+}
+
+#[derive(Default)]
+struct Held {
+    list: Option<List>,
+    pages: Option<(Public, String, Vec<SharedFile>)>,
+    open: HashMap<String, Open>,
+    /// From each that sends.
+    flights: HashMap<Public, Flight>,
+    heard: Option<Instant>,
+    later: Option<Instant>,
+    said: HashMap<Public, u64>,
+    asked: Vec<(String, Instant)>,
+    /// Those the desk hasn't got.
+    refused: HashMap<String, (Why, Instant)>,
+    /// Another number with each list, for work that is done without the lock.
+    turn: u64,
+}
+
+pub(crate) struct Keep {
+    dir: PathBuf,
+    with: Arc<dyn Files>,
+    held: Mutex<Held>,
+    shown: Mutex<FilesStatus>,
+}
+
+pub(crate) fn is_sha(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// Whether a name can be shown and compared. It is never a path.
+fn is_name(s: &str) -> bool {
+    !s.is_empty() && s.len() <= LONGEST_NAME && s.bytes().all(|b| (b' '..=b'~').contains(&b) && b != b'\\') && !s.starts_with('/') && !s.split('/').any(|p| p == "..")
+}
+
+/// How many pieces a file of this size has.
+pub fn pieces(size: u64) -> u32 {
+    size.div_ceil(CHUNK) as u32
+}
+/// The size of one of them.
+pub(crate) fn piece_size(size: u64, n: u32) -> u64 {
+    (size - (n as u64 * CHUNK).min(size)).min(CHUNK)
+}
+
+fn digest(b: &[u8]) -> [u8; 32] {
+    Sha256::digest(b).into()
+}
+
+impl Keep {
+    pub fn open(k: Keeping) -> Result<Keep, String> {
+        store::folder(&k.dir)?;
+        Ok(Keep { dir: k.dir, with: k.with, held: Mutex::default(), shown: Mutex::new(FilesStatus { version: crate::FILES, ..FilesStatus::default() }) })
+    }
+
+    fn at(&self, sha: &str, what: &str) -> PathBuf {
+        self.dir.join(format!("{sha}{what}"))
+    }
+
+    pub fn status(&self) -> FilesStatus {
+        lock(&self.shown).clone()
+    }
+
+    /// Asks the desk for a file. False when too many are asked for already, or that is no checksum.
+    pub fn ask(&self, sha: &str) -> bool {
+        let sha = sha.to_ascii_lowercase();
+        if !is_sha(&sha) {
+            return false;
+        }
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        if let Some(a) = h.asked.iter_mut().find(|a| a.0 == sha) {
+            a.1 = Instant::now();
+            return true;
+        }
+        if h.asked.len() >= MOST_ASKED {
+            return false;
+        }
+        h.asked.push((sha.clone(), Instant::now()));
+        h.refused.remove(&sha);
+        if let Some(l) = &mut h.list {
+            if let Some(n) = l.places.get(&sha) {
+                let e = &mut l.all[*n];
+                if matches!(e.at, At::New | At::In | At::NoUse | At::Failed(_)) {
+                    (e.at, e.wrong) = (At::Coming, 0);
+                }
+            }
+        }
+        self.show(h);
+        true
+    }
+
+    /// How a file is that was asked for.
+    pub fn asked(&self, sha: &str) -> Asked {
+        let sha = sha.to_ascii_lowercase();
+        let h = lock(&self.held);
+        if let Some((why, _)) = h.refused.get(&sha) {
+            return Asked::Not(*why);
+        }
+        let known = h.list.as_ref().and_then(|l| Some(&l.all[*l.places.get(&sha)?]));
+        match known.map(|e| (e.at, e.file.size)) {
+            Some((At::In, _)) => Asked::Done,
+            Some((At::Failed(why), _)) => Asked::Not(why),
+            Some((At::Coming, size)) => Asked::Coming { have: have_of(&h, &sha, size), size },
+            Some((At::Here(_), size)) => Asked::Coming { have: size, size },
+            _ if h.asked.iter().any(|a| a.0 == sha) => Asked::Waiting,
+            _ => Asked::No,
+        }
+    }
+
+    /// The first pieces that are to come. Opens the files they belong to.
+    fn needs(&self, h: &mut Held) -> Vec<Need> {
+        let Some(l) = &mut h.list else { return vec![] };
+        let first: Vec<usize> = h.asked.iter().filter_map(|a| l.places.get(&a.0).copied()).collect();
+        let of_first: HashSet<usize> = first.iter().copied().collect();
+        let mut out: Vec<Need> = Vec::new();
+        let mut pieces_named = 0;
+        for n in first.into_iter().chain((0..l.all.len()).filter(|n| !of_first.contains(n))) {
+            if pieces_named >= MOST_NEEDS {
+                break;
+            }
+            let e = &mut l.all[n];
+            if e.at != At::Coming {
+                continue;
+            }
+            let sha = &e.file.sha256;
+            if !h.open.contains_key(sha) {
+                match self.begin(&e.file) {
+                    Ok(o) => {
+                        h.open.insert(sha.clone(), o);
+                    }
+                    Err(why) => {
+                        crate::log(format_args!("{}: {why:?}", e.file.name));
+                        e.at = At::Failed(why);
+                        continue;
+                    }
+                }
+            }
+            let o = &h.open[sha];
+            if o.sums.is_empty() && o.have.len() > 1 {
+                pieces_named += 1;
+                out.push(Need { sha256: sha.clone(), sums: true, pieces: vec![] });
+                continue;
+            }
+            let some: Vec<u32> = (0..o.have.len()).filter(|p| !o.have[*p]).take(MOST_NEEDS - pieces_named).map(|p| p as u32).collect();
+            if !some.is_empty() {
+                pieces_named += some.len();
+                out.push(Need { sha256: sha.clone(), sums: false, pieces: some });
+            }
+        }
+        out
+    }
+
+    /// Opens a file that is to come, with what is there of it already.
+    fn begin(&self, f: &SharedFile) -> Result<Open, Why> {
+        let part = self.at(&f.sha256, ".part");
+        let of = pieces(f.size) as usize;
+        let mut sums: Vec<[u8; 32]> = Vec::new();
+        let mut have = vec![false; of];
+        let there = part.symlink_metadata().is_ok_and(|m| m.is_file() && m.len() == f.size);
+        if of > 1 {
+            let read = |what: &str| std::fs::read(self.at(&f.sha256, what)).unwrap_or_default();
+            let kept = read(".sums");
+            if kept.len() == 32 * of {
+                sums = kept.chunks_exact(32).map(|c| c.try_into().expect("32 bytes")).collect();
+                let bits = read(".have");
+                if there && bits.len() == of {
+                    have = bits.iter().map(|b| *b == 1).collect();
+                }
+            }
+        }
+        let missing: u64 = (0..of).filter(|p| !have[*p]).map(|p| piece_size(f.size, p as u32)).sum();
+        if free(&self.dir) < missing.saturating_add(SPARE) {
+            return Err(Why::NoRoom);
+        }
+        let go = || -> std::io::Result<File> {
+            if !there {
+                let _ = std::fs::remove_file(&part);
+            }
+            let file = std::fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).mode(0o600).open(&part)?;
+            file.set_len(f.size)?;
+            Ok(file)
+        };
+        let file = go().map_err(|e| {
+            crate::log(&e);
+            Why::Disk
+        })?;
+        Ok(Open { file, sums, have })
+    }
+
+    fn show(&self, h: &mut Held) {
+        h.asked.retain(|a| a.1.elapsed() < ASKED_FOR);
+        h.refused.retain(|_, r| r.1.elapsed() < ASKED_FOR);
+        let needs = self.needs(h);
+        let mut s = FilesStatus { version: crate::FILES, needs, ..FilesStatus::default() };
+        s.wanted = h.asked.iter().filter(|a| !h.list.as_ref().is_some_and(|l| l.places.contains_key(&a.0))).map(|a| a.0.clone()).collect();
+        if let Some(l) = &h.list {
+            s.plan = l.id.clone();
+            let (mut new, mut coming, mut here) = (false, None, None);
+            for e in &l.all {
+                if e.at == At::NoUse {
+                    continue;
+                }
+                s.of += 1;
+                s.size += e.file.size;
+                match e.at {
+                    At::In => {
+                        s.done += 1;
+                        s.have += e.file.size;
+                    }
+                    At::Here(_) => {
+                        s.have += e.file.size;
+                        here = here.or(Some(&e.file.name));
+                    }
+                    At::Coming => {
+                        s.have += have_of(h, &e.file.sha256, e.file.size);
+                        coming = coming.or(Some(&e.file.name));
+                    }
+                    At::Failed(why) => {
+                        s.not += 1;
+                        if s.failed.len() < 20 {
+                            s.failed.push(NotIn { title: e.file.name.clone(), why });
+                        }
+                    }
+                    At::New => new = true,
+                    At::NoUse => {}
+                }
+            }
+            (s.step, s.title) = match (new, coming, here) {
+                (true, ..) => (Step::Checking, None),
+                (_, Some(c), _) => (Step::Receiving, Some(c.clone())),
+                (_, _, Some(f)) => (Step::Installing, Some(f.clone())),
+                _ if l.all.is_empty() => (Step::Idle, None),
+                _ => (Step::Done, None),
+            };
+        }
+        *lock(&self.shown) = s;
+    }
+
+    /// Deletes what belongs to no file of the list.
+    fn tidy(&self, h: &Held) {
+        let Some(l) = &h.list else { return };
+        for f in std::fs::read_dir(&self.dir).into_iter().flatten().flatten() {
+            let name = f.file_name().to_string_lossy().to_string();
+            let sha = name.split('.').next().unwrap_or("");
+            let needed = l.places.get(sha).is_some_and(|n| matches!(l.all[*n].at, At::New | At::Coming | At::Here(_)));
+            if is_sha(sha) && !needed {
+                let _ = std::fs::remove_file(f.path());
+            }
+        }
+    }
+
+    /// A part of a list from a desk, as for bundles: the whole of it takes the place of the last one.
+    pub fn plan(&self, by: &Public, m: FileList, at: u64, now: u64) -> Result<(), Why> {
+        let FileList { id, from, of, files, .. } = m;
+        if id.is_empty() || id.len() > 80 || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+            return Err(Why::BadList);
+        }
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        if now.saturating_sub(at) > HELD_BACK_MS || at > now || h.said.get(by).is_some_and(|t| at < *t) {
+            return Err(Why::Overtaken);
+        }
+        h.said.insert(*by, at);
+        let busy = |l: &List| l.by != *by && l.all.iter().any(|e| matches!(e.at, At::New | At::Coming | At::Here(_)));
+        if h.list.as_ref().is_some_and(busy) && h.heard.is_some_and(|t| t.elapsed() < SILENT) {
+            return Err(Why::Busy);
+        }
+        if of as usize > MOST_FILES {
+            return Err(Why::TooLarge);
+        }
+        let mut all = match h.pages.take() {
+            _ if from == 0 => vec![],
+            Some((b, i, all)) if b == *by && i == id && all.len() == from as usize => all,
+            _ => return Err(Why::BadList),
+        };
+        for f in files {
+            if f.size > LARGEST_FILE {
+                return Err(Why::TooLarge);
+            }
+            if !is_sha(&f.sha256) || f.size == 0 || !is_name(&f.name) || all.len() >= of as usize {
+                return Err(Why::BadList);
+            }
+            all.push(SharedFile { version: crate::clean(&f.version, 80), ..f });
+        }
+        if all.len() < of as usize {
+            h.pages = Some((*by, id, all));
+            return Ok(());
+        }
+        let places: HashMap<String, usize> = all.iter().enumerate().map(|(n, f)| (f.sha256.clone(), n)).collect();
+        if places.len() != all.len() {
+            return Err(Why::BadList);
+        }
+        h.heard = Some(Instant::now());
+        if h.list.as_ref().is_some_and(|l| l.by == *by && l.id == id && l.all.iter().map(|e| &e.file).eq(&all)) {
+            return Ok(());
+        }
+        let wanted: HashSet<&str> = h.asked.iter().map(|a| a.0.as_str()).collect();
+        let all = all.into_iter().map(|file| Entry { at: if wanted.contains(file.sha256.as_str()) { At::Coming } else { At::New }, file, wrong: 0 }).collect();
+        h.list = Some(List { id, by: *by, all, places });
+        h.open.clear();
+        h.flights.clear();
+        h.later = None;
+        h.turn += 1;
+        self.tidy(h);
+        self.show(h);
+        Ok(())
+    }
+
+    /// The desk hasn't got these, and why.
+    pub fn without(&self, by: &Public, files: &[(String, Why)]) {
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        for (sha, why) in files.iter().filter(|f| is_sha(&f.0)) {
+            if h.asked.iter().any(|a| a.0 == *sha) {
+                h.asked.retain(|a| a.0 != *sha);
+                h.refused.insert(sha.clone(), (*why, Instant::now()));
+            }
+            let Some(l) = h.list.as_mut().filter(|l| l.by == *by) else { continue };
+            if let Some(e) = l.places.get(sha).map(|n| &mut l.all[*n]).filter(|e| matches!(e.at, At::New | At::Coming)) {
+                e.at = At::Failed(*why);
+                h.open.remove(sha);
+            }
+        }
+        self.tidy(h);
+        self.show(h);
+    }
+
+    /// The checksums of a file's pieces, from one of them on. `have` in the answer: how many are here.
+    pub fn sums(&self, by: &Public, b: &[u8]) -> Took {
+        let no = Took { have: 0, why: Some(Why::Overtaken) };
+        let Some((sha, from, data)) = head(b) else { return no };
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        if !h.list.as_ref().is_some_and(|l| l.by == *by) {
+            return no;
+        }
+        h.heard = Some(Instant::now());
+        let Some(o) = h.open.get_mut(&sha) else { return no };
+        let of = o.have.len();
+        // those that came before are in the file, until all of them are here
+        let file = self.at(&sha, ".sums");
+        let mut kept = if from == 0 { vec![] } else { std::fs::read(&file).unwrap_or_default() };
+        if !o.sums.is_empty() || data.len() % 32 != 0 || kept.len() != from as usize * 32 || kept.len() + data.len() > of * 32 {
+            return Took { have: if o.sums.is_empty() { 0 } else { of as u64 }, why: None };
+        }
+        kept.extend(data);
+        if let Err(e) = std::fs::write(&file, &kept) {
+            crate::log(e);
+            self.fail(h, &sha, Why::Disk);
+            return Took { have: 0, why: Some(Why::Disk) };
+        }
+        if kept.len() == of * 32 {
+            o.sums = kept.chunks_exact(32).map(|c| c.try_into().expect("32 bytes")).collect();
+            self.show(h);
+        }
+        Took { have: kept.len() as u64 / 32, why: None }
+    }
+
+    fn fail(&self, h: &mut Held, sha: &str, why: Why) {
+        if let Some(l) = &mut h.list {
+            if let Some(n) = l.places.get(sha) {
+                crate::log(format_args!("{}: {why:?}", l.all[*n].file.name));
+                l.all[*n].at = At::Failed(why);
+            }
+        }
+        h.asked.retain(|a| a.0 != sha);
+        h.open.remove(sha);
+        self.tidy(h);
+        self.show(h);
+    }
+
+    /// Some of a piece. `have` in the answer: how much of the piece is here, all of it when it isn't needed any more.
+    pub fn chunk(&self, by: &Public, b: &[u8]) -> Took {
+        let no = Took { have: 0, why: Some(Why::Overtaken) };
+        let Some((sha, n, data)) = head(b) else { return no };
+        let Some((at, data)) = data.split_first_chunk::<4>() else { return no };
+        let at = u32::from_be_bytes(*at) as usize;
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        let Some(l) = h.list.as_ref().filter(|l| l.by == *by) else { return no };
+        let Some(e) = l.places.get(&sha).map(|n| &l.all[*n]) else { return no };
+        let (size, of) = (e.file.size, pieces(e.file.size));
+        if n >= of || data.is_empty() {
+            return no;
+        }
+        h.heard = Some(Instant::now());
+        let whole = piece_size(size, n);
+        let Some(o) = h.open.get_mut(&sha) else { return Took { have: whole, why: None } };
+        if o.have[n as usize] {
+            return Took { have: whole, why: None };
+        }
+        let sum: [u8; 32] = match o.sums.get(n as usize) {
+            Some(s) => *s,
+            None if of == 1 => b[1..33].try_into().expect("32 bytes"),
+            None => return no,
+        };
+        let flight = h.flights.entry(*by).or_insert_with(|| Flight { sha: sha.clone(), n, data: vec![] });
+        if flight.sha != sha || flight.n != n {
+            *flight = Flight { sha: sha.clone(), n, data: std::mem::take(&mut flight.data) };
+            flight.data.clear();
+        }
+        if at != flight.data.len() || (at + data.len()) as u64 > whole {
+            return Took { have: flight.data.len() as u64, why: None };
+        }
+        flight.data.extend(data);
+        if (flight.data.len() as u64) < whole {
+            return Took { have: flight.data.len() as u64, why: None };
+        }
+        let data = h.flights.remove(by).map(|f| f.data).unwrap_or_default();
+        if digest(&data) != sum {
+            return Took { have: 0, why: Some(Why::WrongFile) };
+        }
+        let full = free(&self.dir) < SPARE;
+        let r = if full { Err(std::io::ErrorKind::StorageFull.into()) } else { o.file.write_all_at(&data, n as u64 * CHUNK) };
+        if let Err(e) = r {
+            crate::log(&e);
+            let why = if full || e.kind() == std::io::ErrorKind::StorageFull { Why::NoRoom } else { Why::Disk };
+            self.fail(h, &sha, why);
+            return Took { have: 0, why: Some(why) };
+        }
+        o.have[n as usize] = true;
+        if of > 1 {
+            // only a help after a break: the whole is compared all the same
+            let _ = std::fs::write(self.at(&sha, ".have"), o.have.iter().map(|b| *b as u8).collect::<Vec<_>>());
+        }
+        if o.have.iter().all(|h| *h) {
+            h.open.remove(&sha);
+            if let Some(l) = &mut h.list {
+                let n = l.places[&sha];
+                // a file of one piece was compared just now
+                l.all[n].at = At::Here(of == 1);
+            }
+        }
+        self.show(h);
+        Took { have: whole, why: None }
+    }
+
+    /// Asks the program about new files, and gives it those that have come. To be called often, from a thread of its own.
+    pub fn work(&self, ends: impl Fn() -> bool) {
+        self.look();
+        while !ends() && self.put(&ends) {}
+        // what was asked for long ago is forgotten
+        let mut h = lock(&self.held);
+        if h.asked.iter().any(|a| a.1.elapsed() >= ASKED_FOR) {
+            self.show(&mut h);
+        }
+    }
+
+    fn look(&self) {
+        let (turn, some): (u64, Vec<(usize, SharedFile)>) = {
+            let h = lock(&self.held);
+            let Some(l) = &h.list else { return };
+            (h.turn, l.all.iter().enumerate().filter(|e| e.1.at == At::New).take(LOOKS).map(|(n, e)| (n, e.file.clone())).collect())
+        };
+        if some.is_empty() {
+            return;
+        }
+        let seen: Vec<(usize, At)> = some.iter().map(|(n, f)| (*n, match catch_unwind(AssertUnwindSafe(|| self.with.look(f))) {
+            Ok(Look::Here) => At::In,
+            Ok(Look::Lacking) if self.at(&f.sha256, "").symlink_metadata().is_ok_and(|m| m.is_file() && m.len() == f.size) => At::Here(false),
+            Ok(Look::Lacking) => At::Coming,
+            Ok(Look::NoUse) => At::NoUse,
+            Err(_) => At::Failed(Why::NotInstalled),
+        })).collect();
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        if h.turn != turn {
+            return;
+        }
+        for (n, at) in seen {
+            // it may have been asked for meanwhile
+            if let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)).filter(|e| e.at == At::New) {
+                e.at = at;
+            }
+        }
+        self.show(h);
+    }
+
+    /// Gives the program one file. False when there is none.
+    fn put(&self, ends: &dyn Fn() -> bool) -> bool {
+        let (turn, n, file, checked) = {
+            let h = lock(&self.held);
+            let Some(l) = &h.list else { return false };
+            if h.later.is_some_and(|t| Instant::now() < t) {
+                return false;
+            }
+            let here = |e: &Entry| matches!(e.at, At::Here(_));
+            let first = h.asked.iter().filter_map(|a| l.places.get(&a.0).copied()).find(|n| here(&l.all[*n]));
+            let Some(n) = first.or_else(|| l.all.iter().position(here)) else { return false };
+            (h.turn, n, l.all[n].file.clone(), l.all[n].at == At::Here(true))
+        };
+        let (part, whole) = (self.at(&file.sha256, ".part"), self.at(&file.sha256, ""));
+        let gone = || ends() || lock(&self.held).turn != turn;
+        let from = if whole.exists() { &whole } else { &part };
+        let right = if checked { Ok(true) } else { sha256_unless(from, &gone).map(|r| r == (file.sha256.clone(), file.size)) };
+        let at = match right {
+            _ if gone() => return false,
+            Ok(false) => self.again(turn, n, &file, from == &part),
+            Err(e) => {
+                crate::log(e);
+                At::Failed(Why::Disk)
+            }
+            Ok(true) if from == &part && std::fs::rename(&part, &whole).is_err() => At::Failed(Why::Disk),
+            Ok(true) => match catch_unwind(AssertUnwindSafe(|| self.with.take(&file, &whole))).unwrap_or_else(|_| Put::Failed("it panicked".into())) {
+                Put::Done => At::In,
+                Put::Later => At::Here(false),
+                Put::NoRoom => At::Failed(Why::NoRoom),
+                Put::Wrong(e) => {
+                    crate::log(format_args!("{}: {e}", file.name));
+                    At::Failed(Why::WrongFile)
+                }
+                Put::Failed(e) => {
+                    crate::log(format_args!("{}: {e}", file.name));
+                    At::Failed(Why::NotInstalled)
+                }
+            },
+        };
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        if h.turn != turn {
+            // it is looked at again with the new list
+            return false;
+        }
+        if matches!(at, At::Here(_)) {
+            h.later = Some(Instant::now() + LATER);
+        }
+        if let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)) {
+            e.at = at;
+        }
+        if matches!(at, At::In | At::Failed(_)) {
+            h.asked.retain(|a| a.0 != file.sha256);
+        }
+        self.tidy_one(&file.sha256, at);
+        self.show(h);
+        true
+    }
+
+    fn tidy_one(&self, sha: &str, at: At) {
+        let gone: &[&str] = match at {
+            At::In | At::Failed(_) => &["", ".part", ".sums", ".have"],
+            At::Here(_) => &[".part", ".sums", ".have"],
+            _ => &[],
+        };
+        for what in gone {
+            let _ = std::fs::remove_file(self.at(sha, what));
+        }
+    }
+
+    /// All of a file is here and isn't what it should be: the pieces that are wrong come again.
+    fn again(&self, turn: u64, n: usize, file: &SharedFile, in_pieces: bool) -> At {
+        let part = self.at(&file.sha256, ".part");
+        let bad = if in_pieces { self.bad_pieces(file, &part) } else { None };
+        let mut h = lock(&self.held);
+        if h.turn != turn {
+            return At::Coming;
+        }
+        let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)) else { return At::Coming };
+        e.wrong += 1;
+        let often = e.wrong >= MOST_WRONG;
+        match bad {
+            // each piece is what the desk said, and the whole isn't
+            Some(b) if b.iter().all(|b| !b) => At::Failed(Why::WrongFile),
+            _ if often => At::Failed(Why::WrongFile),
+            Some(b) => {
+                let _ = std::fs::write(self.at(&file.sha256, ".have"), b.iter().map(|b| !*b as u8).collect::<Vec<_>>());
+                At::Coming
+            }
+            None => {
+                for what in ["", ".part", ".sums", ".have"] {
+                    let _ = std::fs::remove_file(self.at(&file.sha256, what));
+                }
+                At::Coming
+            }
+        }
+    }
+
+    /// Which pieces aren't what they should be; None when that can't be told.
+    fn bad_pieces(&self, file: &SharedFile, part: &Path) -> Option<Vec<bool>> {
+        let sums = std::fs::read(self.at(&file.sha256, ".sums")).ok()?;
+        let of = pieces(file.size);
+        if sums.len() != 32 * of as usize || of < 2 {
+            return None;
+        }
+        let f = File::open(part).ok()?;
+        (0..of).map(|n| {
+            let mut b = vec![0; piece_size(file.size, n) as usize];
+            f.read_exact_at(&mut b, n as u64 * CHUNK).ok()?;
+            Some(digest(&b)[..] != sums[32 * n as usize..][..32])
+        }).collect()
+    }
+
+    /// A desk that is no longer paired.
+    pub fn forget(&self, key: &Public) {
+        let mut guard = lock(&self.held);
+        let h = &mut *guard;
+        h.said.remove(key);
+        h.flights.remove(key);
+        if h.pages.as_ref().is_some_and(|p| p.0 == *key) {
+            h.pages = None;
+        }
+        if let Some(l) = h.list.as_mut().filter(|l| l.by == *key) {
+            (l.all, l.places) = (vec![], HashMap::new());
+            h.open.clear();
+            h.turn += 1;
+            self.tidy(h);
+            h.list = None;
+            self.show(h);
+        }
+    }
+}
+
+/// How much of a file that is coming is there.
+fn have_of(h: &Held, sha: &str, size: u64) -> u64 {
+    h.open.get(sha).map_or(0, |o| o.have.iter().enumerate().filter(|p| *p.1).map(|p| piece_size(size, p.0 as u32)).sum())
+}
+
+/// What the messages about a file begin with: the file's SHA-256 and a number.
+fn head(b: &[u8]) -> Option<(String, u32, &[u8])> {
+    let (n, rest) = b.get(33..)?.split_first_chunk::<4>()?;
+    Some((crate::hex(&b[1..33]), u32::from_be_bytes(*n), rest))
+}

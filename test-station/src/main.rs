@@ -4,10 +4,13 @@
 //! FOLDER/parts, a new "pogue" by starting again, and one whose file begins with "broken" doesn't start.
 //! It takes games and settings: a bundle is "installed" by listing it, which takes a second for each 100 MB, and one that begins with
 //! "broken" fails. FOLDER/games.json ([{"id": "a", "title": "A", "kind": "windows", "size": 1, "shown": true}]) has the games.
+//! It takes the files that games run on: they are put in FOLDER/files by their checksums, and listed in FOLDER/files/names. The order
+//! want SHA256 asks for one, as a game does.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
 use pogue_arcade_protocol::events::What;
+use pogue_arcade_protocol::files::{Files, Keeping, Look, Put};
 use pogue_arcade_protocol::{message::*, station::*};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -147,6 +150,22 @@ impl Contents for Library {
     }
 }
 
+struct Stock(PathBuf);
+impl Files for Stock {
+    fn look(&self, f: &SharedFile) -> Look {
+        if self.0.join(&f.sha256).exists() { Look::Here } else { Look::Lacking }
+    }
+    fn take(&self, f: &SharedFile, path: &Path) -> Put {
+        use std::io::Write;
+        let go = || {
+            std::fs::create_dir_all(&self.0)?;
+            std::fs::rename(path, self.0.join(&f.sha256))?;
+            writeln!(std::fs::OpenOptions::new().append(true).create(true).open(self.0.join("names"))?, "{} {}", f.sha256, f.name)
+        };
+        go().map_or_else(|e| Put::Failed(e.to_string()), |_| Put::Done)
+    }
+}
+
 struct Parts {
     dir: PathBuf,
     /// The program is to start again.
@@ -216,6 +235,7 @@ fn main() {
         });
     }
     o.contents = Some(Holding { dir: dir.join("bundles"), with: Arc::new(Library(dir.clone())) });
+    o.files = Some(Keeping { dir: dir.join("coming"), with: Arc::new(Stock(dir.join("files"))) });
     let sc = screen.clone();
     o.has_code = Some(Arc::new(move || sc.has_code.load(std::sync::atomic::Ordering::SeqCst)));
     if dir.join("setup.json").exists() {
@@ -256,6 +276,10 @@ fn main() {
                 let from = screen.player().map(|p| p.name).unwrap_or_default();
                 screen.is(Some(Player { name: rest.into(), asks: false, fixed: false }));
                 let _ = pogue_arcade_protocol::events::keep(&dir.join("arcade"), What::Renamed { from, to: rest.into(), by_desk: false });
+                continue;
+            }
+            "want" => {
+                println!("{} {:?}", s.ask_file(rest), s.asked_file(rest));
                 continue;
             }
             "tell" => {

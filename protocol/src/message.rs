@@ -120,6 +120,9 @@ pub struct Status {
     /// How far its log goes; None: it keeps none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub events: Option<crate::events::EventsNow>,
+    /// None: this station takes no files from a desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<FilesStatus>,
 }
 
 /// A game at a station.
@@ -213,6 +216,64 @@ pub struct ContentsStatus {
     pub removing: u32,
     /// Whether the station has a code of its owner's; None when it doesn't say.
     pub code: Option<bool>,
+}
+
+/// A file that a desk hands out to its stations.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct SharedFile {
+    /// In small hexadecimal digits.
+    pub sha256: String,
+    pub size: u64,
+    /// What it is, by the name it has in the lists of downloads ("vcredist/2010/x86"). Never a path.
+    pub name: String,
+    #[serde(default)]
+    pub version: String,
+    pub kind: FileKind,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum FileKind {
+    /// One that is published, and that a station would download itself. Its checksum is in the lists the station has.
+    Published,
+    /// One of the owner's own, for a console.
+    Own,
+    #[serde(other)]
+    Unknown,
+}
+
+/// What a station lacks of a file: the checksums of its pieces, or these pieces.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Need {
+    pub sha256: String,
+    pub sums: bool,
+    pub pieces: Vec<u32>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct FilesStatus {
+    /// [`crate::FILES`] of the station.
+    pub version: u32,
+    /// Which list this is about, by the desk's own name for it; empty: none since it was started.
+    pub plan: String,
+    /// `Done`: nothing of the list is left to do. `failed` says what isn't there all the same.
+    pub step: Step,
+    /// The name of what is coming.
+    pub title: Option<String>,
+    /// Bytes that are there, and bytes in all.
+    pub have: u64,
+    pub size: u64,
+    /// Files that are in their places, files that won't be, and files in all.
+    pub done: u32,
+    pub not: u32,
+    pub of: u32,
+    /// The first twenty that won't be.
+    pub failed: Vec<NotIn>,
+    /// What is to be sent next.
+    pub needs: Vec<Need>,
+    /// Files that a game waits for and that aren't on the list, by their SHA-256.
+    pub wanted: Vec<String>,
 }
 
 /// Something that isn't to be read in a log.
@@ -415,6 +476,10 @@ pub(crate) enum Request {
     Reports,
     /// The desk has this one.
     DropReport { id: String },
+    /// The files that are to be there.
+    Files(FileList),
+    /// The desk hasn't got these, by their SHA-256, and why.
+    NoFiles { files: Vec<(String, Why)> },
     /// What happened after this number. The desk has all up to it on its disk.
     Events { era: String, after: u64 },
 }
@@ -426,6 +491,16 @@ pub(crate) struct SendList {
     pub from: u32,
     pub of: u32,
     pub bundles: Vec<Bundle>,
+    pub at: Moment,
+}
+
+/// A list of files, or a part of one, as [`SendList`] is of bundles.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub(crate) struct FileList {
+    pub id: String,
+    pub from: u32,
+    pub of: u32,
+    pub files: Vec<SharedFile>,
     pub at: Moment,
 }
 
@@ -445,6 +520,15 @@ pub(crate) const PIECE_SIZE: usize = 60_000;
 
 /// Asks for a piece of a report, which is the whole answer: this one, where the piece begins, and the report's id.
 pub(crate) const REPORT: u8 = 2;
+
+/// Files that are handed out go in pieces of this size, of which each has a SHA-256 of its own.
+pub const CHUNK: u64 = 4 << 20;
+/// Some of a piece: this one, the file's SHA-256, the piece's number, where in the piece it begins, and the bytes.
+pub(crate) const FILE: u8 = 3;
+/// The checksums of a file's pieces: this one, the file's SHA-256, the number of the first piece, and 32 bytes for each.
+pub(crate) const SUMS: u8 = 4;
+/// So many checksums in one message.
+pub(crate) const SUMS_AT_ONCE: usize = 1800;
 
 /// The answer to a piece.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
