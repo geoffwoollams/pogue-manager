@@ -53,6 +53,11 @@ pub(crate) const SOURCES: &[(&str, From)] = &[
     ("linux", From::List { repo: "linux-pogue", file: "downloads_linux.txt" }),
 ];
 
+/// The consoles whose games may need files of the owner's own.
+pub(crate) fn consoles() -> impl Iterator<Item = &'static str> {
+    SOURCES.iter().skip_while(|s| s.0 != "xbox360").map(|s| s.0).take_while(|s| *s != "adventure")
+}
+
 /// What the owner reads for a part.
 pub fn title(group: &str) -> &str {
     match group {

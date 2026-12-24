@@ -54,9 +54,19 @@ Many games need more than Pogue: Microsoft's runtimes, for example, or a font fo
 - **Every file is checked**, at the desk and again at the station, so a damaged one is never used.
 - **Later**: with **Keep them up to date and give them to every station** the desk looks for new files once a day, and new stations get all of them by themselves.
 
+## Console files
+
+Games of some consoles need files of the console itself, such as its BIOS. Open **Updates**, **Files for the stations**, then **Console files…**, and add your own: choose a file, or take those that Pogue on this computer uses. They go to all stations, or only to those you tick. Each station checks them before it uses them, and the window shows what it recognised.
+
 ## Games and settings
 
-A game goes to the stations as a `.pogue` bundle, one file with everything the game needs. In Pogue on any computer, open the game's menu and choose **Export as a .pogue bundle…**. At the desk, open **Games**, choose **Add games…**, tick the games and send them, to all stations or to those you chose. The desk only remembers where the files are, so leave them there.
+If Pogue is on the desk's computer, open **Games**, choose **Add from Pogue on this computer…** and tick the games. The app makes a copy of each for the stations; your saves, names and play time stay out of it. Then tick the games in the list and send them, to all stations or to those you chose.
+
+The copies need room on the desk's disk, and the window says how much before you begin. When a game has changed in Pogue, the app offers to make its copy again.
+
+**Before you add Windows games** to that Pogue, turn on **Each app gets its own prefix** in its settings. Then everything a game's installer put on the computer goes to the stations with the game, and nothing of other games does. It costs a few hundred MB for each game, and it counts only for games that you add afterwards. The list says which games share a prefix: some of those may not start at a station.
+
+Games from another computer come as `.pogue` bundles, one file with everything the game needs. In Pogue there, open the game's menu and choose **Export as a .pogue bundle…**, then choose **Add games…** at the desk. The desk only remembers where these files are, so leave them there.
 
 - **Nobody who plays is interrupted.** A station with a visitor gets the files slowly, and installs the games after the session has ended.
 - **A station that is off** gets its games when it is back and this app is open.

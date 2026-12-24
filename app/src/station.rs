@@ -140,7 +140,7 @@ fn choice(name: &str, value: &str) -> String {
 }
 
 /// What a game is played on.
-fn kind(k: &str) -> &str {
+pub(crate) fn kind(k: &str) -> &str {
     match k {
         "windows" | "store" => "Windows", // not translated: a name
         "win3x" => "Windows 3.x", // not translated: a name
@@ -150,7 +150,7 @@ fn kind(k: &str) -> &str {
     }
 }
 
-fn cell(ui: &mut Ui, w: f32, text: RichText) {
+pub(crate) fn cell(ui: &mut Ui, w: f32, text: RichText) {
     ui.allocate_ui_with_layout(egui::vec2(w, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(w);
         ui.add(egui::Label::new(text).truncate());
@@ -176,7 +176,7 @@ impl App {
     pub(crate) fn games_dialog(&mut self, ui: &mut Ui, open: &mut Sending) -> After {
         let ctx = ui.ctx().clone();
         ui.label(RichText::new(t!("Games")).title().size(21.0));
-        para(ui, t!("In Pogue on any computer, open a game's menu, choose \"Export as a .pogue bundle…\", and add the file here. The files stay where they are: this app only remembers them."));
+        para(ui, t!("Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."));
         ui.add_space(6.0);
         if let Some(r) = open.picking.as_ref().map(|rx| rx.try_recv()).filter(|r| *r != Err(TryRecvError::Empty)) {
             open.picking = None;
@@ -185,6 +185,8 @@ impl App {
             }
         }
         self.have_list(ui, &mut open.ticked, true);
+        self.packing(ui);
+        let mut leave = false;
         ui.horizontal(|ui| {
             if ui.add_enabled(open.picking.is_none(), egui::Button::new(t!("Add games…"))).clicked() {
                 let ctx = ctx.clone();
@@ -194,13 +196,17 @@ impl App {
                     r
                 }));
             }
+            if ui.button(t!("Add from Pogue on this computer…")).clicked() {
+                self.next = Some(Dialog::Library(Default::default()));
+                leave = true;
+            }
             if self.games.adding() > 0 {
                 ui.spinner();
                 ui.label(tn!(self.games.adding(), "Reading {n} file…", "Reading {n} files…"));
             }
         });
         let views: Vec<View> = self.stations.iter().filter(|v| open.to.is_empty() || open.to.contains(&v.key)).cloned().collect();
-        let mut out = After::Stay;
+        let mut out = if leave { After::Close } else { After::Stay };
         if self.games.some_hidden(&open.ticked) {
             self.show_them(ui, &mut open.show);
         }
@@ -282,7 +288,7 @@ impl App {
                     });
                     cell(ui, 140.0, RichText::new(h.games.first().map_or("", |g| kind(&g.kind))).color(theme::dim(ui)));
                     cell(ui, 80.0, RichText::new(megabytes(h.size)).color(theme::dim(ui)));
-                    if off && ui.small_button("×").on_hover_text(t!("Take it off this list. The file stays.")).clicked() {
+                    if off && ui.small_button("×").on_hover_text(if h.origin.is_some() { t!("Take it off this list and delete this copy. The game in Pogue stays.") } else { t!("Take it off this list. The file stays.") }).clicked() {
                         gone = Some(h.sha256.clone());
                     }
                 });

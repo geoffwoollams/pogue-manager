@@ -13,6 +13,7 @@ struct Pogue {
     dir: PathBuf,
     /// The names of what it was given, in that order.
     took: Mutex<Vec<String>>,
+    own: Mutex<Vec<OwnFile>>,
     later: AtomicBool,
     looked: AtomicU32,
 }
@@ -29,9 +30,18 @@ impl Files for Pogue {
         if f.name.contains("unknown") {
             return Put::Wrong("nobody knows it".into());
         }
+        if f.kind == FileKind::Own {
+            // a stand-in for a runner's own check
+            let Some(title) = std::fs::read_to_string(path).unwrap().strip_prefix("for tests: ").map(String::from) else { return Put::Wrong("no such file".into()) };
+            let console = f.name.split('/').next().unwrap().to_string();
+            self.own.lock().unwrap().push(OwnFile { sha256: f.sha256.clone(), console, title });
+        }
         std::fs::rename(path, self.dir.join(&f.sha256)).unwrap();
         self.took.lock().unwrap().push(f.name.clone());
         Put::Done
+    }
+    fn own(&self) -> Vec<OwnFile> {
+        self.own.lock().unwrap().clone()
     }
 }
 
@@ -81,7 +91,7 @@ impl Bench {
     fn new() -> Bench {
         let dir = dir();
         std::fs::create_dir_all(dir.0.join("have")).unwrap();
-        let p = Arc::new(Pogue { dir: dir.0.join("have"), took: Mutex::default(), later: AtomicBool::new(false), looked: AtomicU32::new(0) });
+        let p = Arc::new(Pogue { dir: dir.0.join("have"), took: Mutex::default(), own: Mutex::default(), later: AtomicBool::new(false), looked: AtomicU32::new(0) });
         let c = Console::open(&dir.0.join("desk"), "desk", Arc::new(|| {})).unwrap();
         let mut b = Bench { c, p, s: None, port: 0, dir };
         b.start();
@@ -271,4 +281,26 @@ fn a_desk_that_is_unpaired() {
     until("nothing is left", || b.now().plan.is_empty() && b.left() == 0);
     std::thread::sleep(Duration::from_millis(500));
     assert!(b.took().is_empty() && b.left() == 0);
+}
+
+#[test]
+fn the_owners_own() {
+    let b = Bench::new();
+    b.p.own.lock().unwrap().push(OwnFile { sha256: "x".into(), console: "made up".into(), title: "there\u{202e} before".into() });
+    let own = |name: &str, text: &str| {
+        let path = b.dir.0.join("own");
+        std::fs::write(&path, text).unwrap();
+        let (sha256, size) = sha256(&path).unwrap();
+        let to = b.dir.0.join(&sha256);
+        std::fs::rename(path, &to).unwrap();
+        Stock { file: SharedFile { sha256, size, name: name.into(), version: String::new(), kind: FileKind::Own }, path: to }
+    };
+    let (good, bad) = (own("made up/one.bin", "for tests: Version 1"), own("made up/two.bin", "something else"));
+    b.send("one", vec![good.clone(), bad, b.stock("art/1", 10)]);
+    b.done("one");
+    assert_eq!(b.now().failed, [NotIn { title: "made up/two.bin".into(), why: Why::WrongFile }]);
+    until("the desk knows", || b.v().status.unwrap().files.unwrap().own.len() == 2);
+    let said = b.v().status.unwrap().files.unwrap().own;
+    assert_eq!((said[0].sha256.as_str(), said[0].title.as_str()), ("", "there before"));
+    assert_eq!((said[1].sha256.as_str(), said[1].title.as_str()), (good.file.sha256.as_str(), "Version 1"));
 }

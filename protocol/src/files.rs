@@ -32,6 +32,8 @@ const HELD_BACK_MS: u64 = 60_000;
 const MOST_NEEDS: usize = 32;
 /// How often a file may turn out wrong once all of it is there.
 const MOST_WRONG: u32 = 3;
+/// So many of the owner's own files are told of.
+const MOST_OWN: usize = 30;
 /// Files looked at before the others have their turn.
 const LOOKS: usize = 200;
 
@@ -43,6 +45,11 @@ pub trait Files: Send + Sync + 'static {
     /// Puts a file where it belongs. It has been compared with its SHA-256, and is deleted afterwards if it is still at `path`.
     /// Somebody may be playing.
     fn take(&self, file: &SharedFile, path: &Path) -> Put;
+    /// The files of the owner's own that consoles' games need and that are here, for the desk to show. Asked at the start, with
+    /// each new list and after such a file was taken.
+    fn own(&self) -> Vec<OwnFile> {
+        vec![]
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -139,6 +146,9 @@ struct Held {
     asked: Vec<(String, Instant)>,
     /// Those the desk hasn't got.
     refused: HashMap<String, (Why, Instant)>,
+    /// The owner's own that are here, and whether that is how it is now.
+    own: Vec<OwnFile>,
+    own_known: bool,
     /// Another number with each list, for work that is done without the lock.
     turn: u64,
 }
@@ -255,7 +265,7 @@ impl Keep {
                         h.open.insert(sha.clone(), o);
                     }
                     Err(why) => {
-                        crate::log(format_args!("{}: {why:?}", e.file.name));
+                        crate::log(format_args!("{}: {why:?}", logged(&e.file)));
                         e.at = At::Failed(why);
                         continue;
                     }
@@ -317,7 +327,7 @@ impl Keep {
         h.asked.retain(|a| a.1.elapsed() < ASKED_FOR);
         h.refused.retain(|_, r| r.1.elapsed() < ASKED_FOR);
         let needs = self.needs(h);
-        let mut s = FilesStatus { version: crate::FILES, needs, ..FilesStatus::default() };
+        let mut s = FilesStatus { version: crate::FILES, needs, own: h.own.clone(), ..FilesStatus::default() };
         s.wanted = h.asked.iter().filter(|a| !h.list.as_ref().is_some_and(|l| l.places.contains_key(&a.0))).map(|a| a.0.clone()).collect();
         if let Some(l) = &h.list {
             s.plan = l.id.clone();
@@ -426,6 +436,7 @@ impl Keep {
         h.open.clear();
         h.flights.clear();
         h.later = None;
+        h.own_known = false;
         h.turn += 1;
         self.tidy(h);
         self.show(h);
@@ -485,7 +496,7 @@ impl Keep {
     fn fail(&self, h: &mut Held, sha: &str, why: Why) {
         if let Some(l) = &mut h.list {
             if let Some(n) = l.places.get(sha) {
-                crate::log(format_args!("{}: {why:?}", l.all[*n].file.name));
+                crate::log(format_args!("{}: {why:?}", logged(&l.all[*n].file)));
                 l.all[*n].at = At::Failed(why);
             }
         }
@@ -563,6 +574,7 @@ impl Keep {
 
     /// Asks the program about new files, and gives it those that have come. To be called often, from a thread of its own.
     pub fn work(&self, ends: impl Fn() -> bool) {
+        self.ask_own();
         self.look();
         while !ends() && self.put(&ends) {}
         // what was asked for long ago is forgotten
@@ -570,6 +582,17 @@ impl Keep {
         if h.asked.iter().any(|a| a.1.elapsed() >= ASKED_FOR) {
             self.show(&mut h);
         }
+    }
+
+    fn ask_own(&self) {
+        if std::mem::replace(&mut lock(&self.held).own_known, true) {
+            return;
+        }
+        let mut own = catch_unwind(AssertUnwindSafe(|| self.with.own())).unwrap_or_default();
+        clean_own(&mut own);
+        let mut h = lock(&self.held);
+        h.own = own;
+        self.show(&mut h);
     }
 
     fn look(&self) {
@@ -632,11 +655,11 @@ impl Keep {
                 Put::Later => At::Here(false),
                 Put::NoRoom => At::Failed(Why::NoRoom),
                 Put::Wrong(e) => {
-                    crate::log(format_args!("{}: {e}", file.name));
+                    log_error(&file, &e);
                     At::Failed(Why::WrongFile)
                 }
                 Put::Failed(e) => {
-                    crate::log(format_args!("{}: {e}", file.name));
+                    log_error(&file, &e);
                     At::Failed(Why::NotInstalled)
                 }
             },
@@ -656,8 +679,14 @@ impl Keep {
         if matches!(at, At::In | At::Failed(_)) {
             h.asked.retain(|a| a.0 != file.sha256);
         }
+        let own = file.kind == FileKind::Own && at == At::In;
         self.tidy_one(&file.sha256, at);
         self.show(h);
+        if own {
+            h.own_known = false;
+            drop(guard);
+            self.ask_own();
+        }
         true
     }
 
@@ -735,6 +764,32 @@ impl Keep {
     }
 }
 
+/// What a log calls a file. Of the owner's own only the console is named.
+fn logged(f: &SharedFile) -> String {
+    match f.kind {
+        FileKind::Own => format!("a file of the owner's for {}", f.name.split('/').next().unwrap_or_default()),
+        _ => f.name.clone(),
+    }
+}
+fn log_error(f: &SharedFile, e: &str) {
+    match f.kind {
+        // the error may say what is in it
+        FileKind::Own => crate::log(format_args!("{}: it wasn't taken", logged(f))),
+        _ => crate::log(format_args!("{}: {e}", f.name)),
+    }
+}
+
+/// Few enough, and safe to show.
+pub(crate) fn clean_own(own: &mut Vec<OwnFile>) {
+    own.truncate(MOST_OWN);
+    for o in own {
+        (o.console, o.title) = (crate::clean(&o.console, 40), crate::clean(&o.title, 120));
+        if !is_sha(&o.sha256) {
+            o.sha256.clear();
+        }
+    }
+}
+
 /// How much of a file that is coming is there.
 fn have_of(h: &Held, sha: &str, size: u64) -> u64 {
     h.open.get(sha).map_or(0, |o| o.have.iter().enumerate().filter(|p| *p.1).map(|p| piece_size(size, p.0 as u32)).sum())
@@ -744,4 +799,16 @@ fn have_of(h: &Held, sha: &str, size: u64) -> u64 {
 fn head(b: &[u8]) -> Option<(String, u32, &[u8])> {
     let (n, rest) = b.get(33..)?.split_first_chunk::<4>()?;
     Some((crate::hex(&b[1..33]), u32::from_be_bytes(*n), rest))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_a_log_says() {
+        let f = |kind| SharedFile { sha256: String::new(), size: 1, name: "made up/secret.bin".into(), version: String::new(), kind };
+        assert_eq!(logged(&f(FileKind::Published)), "made up/secret.bin");
+        assert_eq!(logged(&f(FileKind::Own)), "a file of the owner's for made up");
+    }
 }

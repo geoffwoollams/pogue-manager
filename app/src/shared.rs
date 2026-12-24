@@ -544,9 +544,8 @@ impl Shared {
         let n = lock(&self.inner.now);
         GROUPS.iter().filter(|g| {
             let needed = match **g {
-                "windows" => ["windows", "uwp"].iter().any(|k| kinds.contains(*k)),
-                "store" => kinds.contains("uwp"),
-                "win3x" | "ps3" => kinds.contains(**g),
+                "windows" => ["windows", "store"].iter().any(|k| kinds.contains(*k)),
+                "store" | "win3x" | "ps3" => kinds.contains(**g),
                 _ => true,
             };
             g.is_empty() || if n.kept.needed { needed } else { !n.kept.off.contains(**g) }
@@ -632,17 +631,17 @@ impl App {
         let groups = self.shared.groups(&self.kinds());
         let (on, looked, stopped) = {
             let n = lock(&self.shared.inner.now);
-            (n.kept.on, n.kept.looked > 0 && !n.looking, !n.failed.is_empty() || n.error.is_some() || n.paused)
+            if n.looking {
+                return;
+            }
+            (n.kept.on, n.kept.looked > 0, !n.failed.is_empty() || n.error.is_some() || n.paused)
         };
-        if !looked {
-            return;
-        }
-        if on && !stopped {
+        if on && looked && !stopped {
             self.shared.fetch(&groups);
         }
         // what games wait for, whatever is chosen
         let mut asked = HashSet::new();
-        for v in &stations {
+        for v in stations.iter().filter(|_| looked) {
             for sha in v.status.iter().filter_map(|s| s.files.as_ref()).flat_map(|f| &f.wanted) {
                 let (item, here, failed) = {
                     let n = lock(&self.shared.inner.now);
@@ -661,20 +660,33 @@ impl App {
             }
         }
         self.shared.told.retain(|(k, s)| stations.iter().any(|v| v.key == *k) && asked.contains(s));
-        if !on && asked.is_empty() {
-            return;
-        }
         let groups = if on { groups } else { [""].into() };
-        let (id, files) = self.shared.list(&groups, &asked);
+        let base = if looked && (on || !asked.is_empty()) { self.shared.list(&groups, &asked) } else { Default::default() };
+        let mut lists: HashMap<String, Arc<Vec<Stock>>> = HashMap::new();
         for v in &stations {
+            let own = self.own.stock(&v.key);
+            let id = if own.is_empty() {
+                base.0.clone()
+            } else {
+                let mut h = Sha256::new();
+                h.update(&base.0);
+                own.iter().for_each(|f| h.update(&f.file.sha256));
+                format!("own-{}", &hex(&h.finalize())[..16])
+            };
             let Some(f) = v.status.as_ref().and_then(|s| s.files.as_ref()) else { continue };
             let lately = self.shared.sent.get(&v.key).is_some_and(|s| s.0 == id && s.1.elapsed() < SAME);
             // it has the list and lacks something of it all the same: a game asked for it, or it was broken off
             let lacks = f.plan == id && !f.needs.is_empty() && !v.sending_files;
-            if files.is_empty() || !(f.plan != id && !lately || lacks) {
+            if own.is_empty() && base.1.is_empty() || !(f.plan != id && !lately || lacks) {
                 continue;
             }
-            self.console.send_files(&v.key, &id, files.clone());
+            let files = if own.is_empty() {
+                base.1.clone()
+            } else {
+                let make = || Arc::new(own.iter().chain(base.1.iter().filter(|b| own.iter().all(|o| o.file.sha256 != b.file.sha256))).cloned().collect());
+                lists.entry(id.clone()).or_insert_with(make).clone()
+            };
+            self.console.send_files(&v.key, &id, files);
             self.shared.sent.insert(v.key, (id.clone(), Instant::now()));
         }
     }
@@ -791,6 +803,10 @@ impl App {
             if ui.add_enabled(!looking && !fetching, egui::Button::new(t!("Look now"))).clicked() {
                 self.shared.look(&self.stations, true);
             }
+            if ui.button(t!("Console files…")).clicked() {
+                self.next = Some(crate::dialogs::Dialog::Own);
+                out = After::Close;
+            }
         });
         out
     }
@@ -852,6 +868,15 @@ mod tests {
         pictures(&v, &mut p);
         assert_eq!(p.len(), 1);
         assert_eq!((p[0].name.as_str(), plain("a%20b%zz%4").as_str()), ("art/a.png", "a b%zz%4"));
+        // by the names that Pogue has for the kinds of games
+        let d = std::env::temp_dir().join(format!("pogue-manager-groups-{}", std::process::id()));
+        let s = Shared::open(&d, Some("/nonexistent".into()), vec![], || ());
+        lock(&s.inner.now).kept.needed = true;
+        let of = |k: &[&str]| s.groups(&k.iter().map(|k| k.to_string()).collect()).into_iter().collect::<Vec<_>>();
+        assert_eq!(of(&["dos"]), ["", "art", "font"]);
+        assert_eq!(of(&["store"]), ["", "art", "font", "store", "windows"]);
+        assert_eq!(of(&["windows", "ps3"]), ["", "art", "font", "ps3", "windows"]);
+        let _ = std::fs::remove_dir_all(&d);
         // every file that is built in has a size and a group, and nothing is there twice
         let l = read_list(BUILT_IN, "", true, &sizes);
         assert_eq!(l.len(), BUILT_IN.lines().filter(|l| !l.starts_with('#')).count());

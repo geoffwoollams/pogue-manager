@@ -586,15 +586,23 @@ fn names_and_the_log() {
 }
 
 /// Where a station puts the files that games run on.
-struct Stock(PathBuf);
+struct Stock(PathBuf, Mutex<Vec<OwnFile>>);
 impl pogue_arcade_protocol::files::Files for Stock {
     fn look(&self, f: &SharedFile) -> pogue_arcade_protocol::files::Look {
         use pogue_arcade_protocol::files::Look;
         if self.0.join(&f.sha256).exists() { Look::Here } else { Look::Lacking }
     }
     fn take(&self, f: &SharedFile, path: &std::path::Path) -> pogue_arcade_protocol::files::Put {
+        if f.kind == FileKind::Own {
+            // in place of a runner's own check
+            let Some(title) = std::fs::read_to_string(path).ok().and_then(|t| Some(t.strip_prefix("made up: ")?.to_string())) else { return pogue_arcade_protocol::files::Put::Wrong("not one".into()) };
+            self.1.lock().unwrap().push(OwnFile { sha256: f.sha256.clone(), console: f.name.split('/').next().unwrap().into(), title });
+        }
         std::fs::rename(path, self.0.join(&f.sha256)).unwrap();
         pogue_arcade_protocol::files::Put::Done
+    }
+    fn own(&self) -> Vec<OwnFile> {
+        self.1.lock().unwrap().clone()
     }
 }
 
@@ -648,7 +656,7 @@ fn files_for_the_stations() {
     let take = |name: &str| {
         let have = d.0.join(name).join("have");
         std::fs::create_dir_all(&have).unwrap();
-        let files = Some(Keeping { dir: d.0.join(name).join("coming"), with: Arc::new(Stock(have.clone())) });
+        let files = Some(Keeping { dir: d.0.join(name).join("coming"), with: Arc::new(Stock(have.clone(), Mutex::default())) });
         let o = Options { port: 0, announce: false, files, ..Options::new(d.0.join(name), name, "1") };
         (Arcade::start(o, Arc::new(Room::default())).unwrap(), have)
     };
@@ -713,4 +721,127 @@ fn a_name_that_was_not_used() {
     click(&mut h, "Start with 30 minutes");
     until(&mut h, "playing again", |h| h.query_by_label("PC 1: Playing").is_some());
     assert_ne!(room.player().map(|p| p.name).as_deref(), Some("Kiri"));
+}
+
+/// Games that the Pogue on this computer has. It is a script here: a list, and "bundles" with what a game is now.
+#[test]
+fn games_of_the_pogue_here() {
+    use std::io::Write;
+    use std::os::unix::fs::PermissionsExt;
+    let d = dir("library");
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+    z.start_file("pogue.json", zip::write::SimpleFileOptions::default()).unwrap();
+    z.write_all(br#"{"format":1,"games":[{"kind":"dos","title":"Commander"}]}"#).unwrap();
+    let file = d.0.join("bundle");
+    std::fs::write(&file, z.finish().unwrap().into_inner()).unwrap();
+    let list = |size: u32| {
+        let all = serde_json::json!([
+            { "id": "win:one", "title": "Commander", "kind": "dos", "size": size, "cover": null, "whole": true, "why": null },
+            { "id": "win:two", "title": "Installed", "kind": "windows", "size": 5_000_000, "cover": "/nonexistent.png", "whole": false, "why": null },
+            { "id": "ps3:three", "title": "On a console", "kind": "ps3", "size": 7, "cover": null, "whole": null, "why": "It is installed on the console" },
+            { "id": "win:slow", "title": "Never ends", "kind": "dos", "size": 7, "cover": null, "whole": true, "why": null },
+        ]);
+        std::fs::write(d.0.join("list"), all.to_string()).unwrap();
+    };
+    list(1000);
+    let pogue = d.0.join("app/pogue");
+    let script = format!(r#"#!/bin/sh
+case "$1" in
+  --games-for-stations) echo "something else first"; cat "{0}/list" ;;
+  --bundle) echo "$@" >> "{0}/asked"; [ "$2" = --for-stations ] || exit 2
+    case "$4" in
+      win:two) echo "progress 0.10"; echo "a warning" >&2; echo "error: the disk is on fire" >&2; exit 1 ;;
+      win:slow) echo "progress 0.25"; echo x > "$3"; exec sleep 60 ;;
+      *) echo "progress 0.50"; cat "{0}/bundle" "{0}/more" > "$3" 2>/dev/null; echo "progress 1.00" ;;
+    esac ;;
+  *) echo "unknown option $1" >&2; exit 2 ;;
+esac
+"#, d.0.display());
+    std::fs::write(&pogue, script).unwrap();
+    std::fs::set_permissions(&pogue, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let bundles = || -> Vec<PathBuf> { std::fs::read_dir(d.0.join("app/games")).into_iter().flatten().flatten().map(|f| f.path()).collect() };
+    let mut h = open(&d);
+    click(&mut h, "Games");
+    click(&mut h, "Add from Pogue on this computer…");
+    until(&mut h, "its games", |h| h.query_by_label("Commander").is_some() && h.query_by_label("It is installed on the console").is_some());
+    assert!(h.query_by_label("Shares its prefix: what its installer put elsewhere stays behind").is_some());
+    click(&mut h, "Commander");
+    click(&mut h, "Installed");
+    click(&mut h, "Add 2 games");
+    until(&mut h, "what went wrong", |h| h.query_by_label("Installed wasn't added: the disk is on fire").is_some());
+    until(&mut h, "added", |h| h.query_by_label("Added").is_some());
+    assert_eq!(bundles().len(), 1);
+    // stopped: nothing of it stays
+    click(&mut h, "Never ends");
+    click(&mut h, "Add 1 game");
+    until(&mut h, "it goes", |h| h.query_by_label("Never ends is being taken from Pogue").is_some() && d.0.join("app/games/new/game.pogue").exists());
+    click(&mut h, "Stop");
+    until(&mut h, "it stopped", |h| h.query_by_label("Never ends is being taken from Pogue").is_none());
+    assert_eq!(bundles().len(), 1);
+    // it changed: the new copy takes the place of the old one
+    list(2000);
+    std::fs::write(d.0.join("more"), "").unwrap();
+    click(&mut h, "Look again");
+    until(&mut h, "it changed", |h| h.query_by_label("Changed since you added it").is_some());
+    let before = std::fs::read_to_string(d.0.join("app/games.json")).unwrap();
+    click(&mut h, "Make 1 changed game again");
+    until(&mut h, "again", |h| h.query_by_label("Added").is_some());
+    assert_ne!(std::fs::read_to_string(d.0.join("app/games.json")).unwrap(), before);
+    assert_eq!(bundles().len(), 1);
+    click(&mut h, "Back to the games");
+    until(&mut h, "in the list", |h| h.query_all_by_label("Commander").count() == 1);
+    // taken off the list: the copy goes, as nothing else knows of it
+    click(&mut h, "×");
+    until(&mut h, "gone", |_| bundles().is_empty());
+    // a Pogue that doesn't know this
+    std::fs::write(&pogue, "#!/bin/sh\necho \"unknown option $1\" >&2\nexit 2\n").unwrap();
+    click(&mut h, "Add from Pogue on this computer…");
+    until(&mut h, "too old", |h| h.query_by_label("The Pogue on this computer is too old for this. Update it first.").is_some());
+    std::fs::remove_file(&pogue).unwrap();
+    click(&mut h, "Look again");
+    until(&mut h, "none", |h| h.query_by_label_contains("There is no Pogue in this account").is_some());
+}
+
+/// Files of the owner's own, made up, without any internet.
+#[test]
+fn files_for_consoles() {
+    use pogue_arcade_protocol::files::Keeping;
+    use std::os::unix::fs::PermissionsExt;
+    let d = dir("own");
+    std::fs::write(d.0.join("one.bin"), "made up: Version 1").unwrap();
+    std::fs::write(d.0.join("two.bin"), "nothing of the kind").unwrap();
+    let pogue = d.0.join("app/pogue");
+    let all = serde_json::json!([{ "console": "ps2", "title": "Version 1", "file": d.0.join("one.bin") }, { "console": "psx", "title": "?", "file": d.0.join("two.bin") }, { "console": "nobody's", "title": "?", "file": "/etc/hostname" }]);
+    std::fs::write(d.0.join("list"), all.to_string()).unwrap();
+    std::fs::write(&pogue, format!("#!/bin/sh\n[ \"$1\" = --console-files ] && cat '{}'\n", d.0.join("list").display())).unwrap();
+    std::fs::set_permissions(&pogue, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let take = |name: &str| {
+        let have = d.0.join(name).join("have");
+        std::fs::create_dir_all(&have).unwrap();
+        let files = Some(Keeping { dir: d.0.join(name).join("coming"), with: Arc::new(Stock(have.clone(), Mutex::default())) });
+        let o = Options { port: 0, announce: false, files, ..Options::new(d.0.join(name), name, "1") };
+        (Arcade::start(o, Arc::new(Room::default())).unwrap(), have)
+    };
+    let (one, two) = (take("PC 1"), take("PC 2"));
+    let mut h = open(&d);
+    pair(&mut h, &one.0);
+    pair(&mut h, &two.0);
+    click(&mut h, "Updates");
+    click(&mut h, "Files for the stations");
+    click(&mut h, "Console files…");
+    // only for the first one
+    click(&mut h, "Only for those I tick");
+    click(&mut h, "PC 2");
+    click(&mut h, "Take them from Pogue on this computer");
+    until(&mut h, "they are here", |h| h.query_by_label("one.bin").is_some() && h.query_by_label("two.bin").is_some());
+    until(&mut h, "one isn't known there", |h| h.query_by_label("It doesn't recognise two.bin").is_some());
+    let files = |have: &PathBuf| std::fs::read_dir(have).unwrap().count();
+    assert_eq!((files(&one.1), files(&two.1)), (1, 0));
+    click(&mut h, "×");
+    until(&mut h, "it goes", |h| h.query_by_label("two.bin").is_none());
+    until(&mut h, "what it is", |h| h.query_by_label("PlayStation 2 Version 1").is_some());
+    click(&mut h, "For all stations");
+    until(&mut h, "the other one too", |h| h.query_all_by_label("PlayStation 2 Version 1").count() == 2);
+    assert_eq!(files(&two.1), 1);
+    assert_eq!(std::fs::read_dir(d.0.join("app/files/own")).unwrap().count(), 2, "the file and the list");
 }

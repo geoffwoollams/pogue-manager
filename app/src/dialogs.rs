@@ -24,6 +24,8 @@ pub enum Dialog {
     Rename { view: Box<View>, name: String, fixed: bool },
     Updates,
     Files,
+    Library(crate::library::Open),
+    Own,
     Reports(crate::reports::Open),
     Games(crate::station::Sending),
     Station(crate::station::Open),
@@ -93,7 +95,8 @@ impl App {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
             Dialog::Happened(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
-            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) => 640.0,
+            Dialog::Library(_) => 760.0,
+            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             _ => 440.0,
         };
@@ -149,6 +152,8 @@ impl App {
                 }
                 Dialog::Updates => self.updates_dialog(ui),
                 Dialog::Files => self.files_dialog(ui),
+                Dialog::Own => self.own_dialog(ui),
+                Dialog::Library(open) => self.library_dialog(ui, open),
                 Dialog::Reports(open) => self.reports_dialog(ui, open),
                 Dialog::Games(open) => self.games_dialog(ui, open),
                 Dialog::Station(open) => self.station_dialog(ui, open),

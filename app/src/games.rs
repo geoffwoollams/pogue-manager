@@ -20,11 +20,22 @@ const AGAIN: Duration = Duration::from_secs(20);
 const HELD: Duration = Duration::from_secs(15);
 /// Games that aren't there so long after the list was done don't come.
 const SHOWN: Duration = Duration::from_secs(300);
+/// Left free on the disk when a game is copied.
+pub const SPARE: u64 = 2 << 30;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Game {
     pub title: String,
     pub kind: String,
+}
+
+/// The game of this computer's own Pogue that a bundle was made of, as it was then.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Origin {
+    pub id: String,
+    pub size: u64,
+    #[serde(default)]
+    pub changed: serde_json::Value,
 }
 
 /// A bundle on this computer.
@@ -36,6 +47,9 @@ pub struct Have {
     /// When the file was changed last, as it was when it was looked at.
     changed: u64,
     pub games: Vec<Game>,
+    /// Made by this app, in its own folder.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<Origin>,
 }
 impl Have {
     pub fn title(&self) -> String {
@@ -88,6 +102,7 @@ struct Kept {
 }
 
 type Added = Receiver<(PathBuf, Result<Have, String>)>;
+type Look = Box<dyn FnOnce() -> Result<Have, String> + Send>;
 
 pub struct Games {
     file: PathBuf,
@@ -102,6 +117,10 @@ pub struct Games {
     held: HashMap<Public, Instant>,
     /// Since when games are looked for that visitors are to see.
     looked: HashMap<Public, Instant>,
+}
+
+fn new_id() -> String {
+    format!("games-{:x}", std::time::SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos())
 }
 
 fn stamp(p: &Path) -> std::io::Result<(u64, u64)> {
@@ -146,7 +165,7 @@ fn look(file: &Path) -> Result<Have, String> {
     if stamp(file).ok() != Some(before) || before.0 != size {
         return Err(t!("it is still being written").into());
     }
-    Ok(Have { file: file.into(), sha256, size, changed: before.1, games })
+    Ok(Have { file: file.into(), sha256, size, changed: before.1, games, origin: None })
 }
 
 /// Why something isn't installed at a station, in a few words.
@@ -205,26 +224,61 @@ impl Games {
 
     /// Looks at these files on a thread of its own, one after the other.
     pub fn add(&mut self, files: Vec<PathBuf>, ctx: &egui::Context) {
+        self.look_at(files.into_iter().map(|f| (f.clone(), Box::new(move || look(&f)) as Look)).collect(), ctx);
+    }
+    /// One that this app made.
+    pub fn add_own(&mut self, file: PathBuf, origin: Origin, ctx: &egui::Context) {
+        let f = file.clone();
+        self.look_at(vec![(file, Box::new(move || Ok(Have { origin: Some(origin), ..look(&f)? })))], ctx);
+    }
+    /// What the game with this id was when it was added.
+    pub fn origin(&self, id: &str) -> Option<&Origin> {
+        self.kept.have.iter().filter_map(|h| h.origin.as_ref()).find(|o| o.id == id)
+    }
+
+    fn look_at(&mut self, files: Vec<(PathBuf, Look)>, ctx: &egui::Context) {
         let mut todo = vec![];
-        for f in files {
+        for (f, look) in files {
             let (tx, rx) = std::sync::mpsc::channel();
             self.adding.push(rx);
-            todo.push((f, tx));
+            todo.push((f, look, tx));
         }
         let ctx = ctx.clone();
         std::thread::spawn(move || {
-            for (f, tx) in todo {
-                let _ = tx.send((f.clone(), look(&f)));
+            for (f, look, tx) in todo {
+                let _ = tx.send((f, look()));
                 ctx.request_repaint();
             }
         });
     }
 
-    /// Takes a bundle off the list. The file stays.
+    /// Takes a bundle off the list. The file stays, unless this app made it.
     pub fn drop_have(&mut self, sha: &str) {
+        if let Some(h) = self.get(sha).filter(|h| h.origin.is_some()) {
+            if h.is_there() {
+                if let Err(e) = std::fs::remove_file(&h.file) {
+                    eprintln!("pogue-manager: {}: {e}", h.file.display());
+                }
+            }
+        }
         self.kept.have.retain(|h| h.sha256 != sha);
         self.kept.new.games.retain(|g| g != sha);
         self.save();
+    }
+
+    /// A bundle that was made again takes the place of the one before.
+    fn replace(&mut self, old: &str, new: &str) {
+        let swap = |all: &mut Vec<String>| {
+            let had = all.iter().any(|g| g == old);
+            all.iter_mut().filter(|g| *g == old).for_each(|g| *g = new.into());
+            had
+        };
+        swap(&mut self.kept.new.games);
+        for w in self.kept.wanted.values_mut() {
+            if swap(&mut w.games) {
+                w.id = new_id();
+            }
+        }
     }
 
     /// Adds to what a station is to have.
@@ -233,8 +287,7 @@ impl Games {
         if !games.is_empty() {
             w.games.extend(games.iter().filter(|g| !w.games.contains(g)).cloned().collect::<Vec<_>>());
             // another list has another name, also with the same games
-            let now = std::time::SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
-            w.id = format!("games-{now:x}");
+            w.id = new_id();
             self.failed.remove(key);
         }
         w.settings.extend(settings);
@@ -309,6 +362,11 @@ impl App {
         for (file, r) in came {
             match r {
                 Ok(h) => {
+                    let before = h.origin.as_ref().and_then(|o| self.games.kept.have.iter().find(|x| x.origin.as_ref().is_some_and(|x| x.id == o.id))).map(|x| x.sha256.clone());
+                    if let Some(b) = before.filter(|b| *b != h.sha256) {
+                        self.games.replace(&b, &h.sha256);
+                        self.games.kept.have.retain(|x| x.sha256 != b);
+                    }
                     let all = &mut self.games.kept.have;
                     all.retain(|o| o.sha256 != h.sha256);
                     all.push(h);

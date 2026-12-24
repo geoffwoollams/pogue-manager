@@ -236,10 +236,21 @@ pub struct SharedFile {
 pub enum FileKind {
     /// One that is published, and that a station would download itself. Its checksum is in the lists the station has.
     Published,
-    /// One of the owner's own, for a console.
+    /// One of the owner's own, for a console: its name is the console, "/" and the name that the file has at the desk.
     Own,
     #[serde(other)]
     Unknown,
+}
+
+/// One of the owner's own files that is in its place at a station.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct OwnFile {
+    /// Of the file as it came from a desk; empty for one that was there already.
+    pub sha256: String,
+    /// "ps2", ...
+    pub console: String,
+    /// What the program recognised it as.
+    pub title: String,
 }
 
 /// What a station lacks of a file: the checksums of its pieces, or these pieces.
@@ -274,6 +285,9 @@ pub struct FilesStatus {
     pub needs: Vec<Need>,
     /// Files that a game waits for and that aren't on the list, by their SHA-256.
     pub wanted: Vec<String>,
+    /// The owner's own files that are there.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub own: Vec<OwnFile>,
 }
 
 /// Something that isn't to be read in a log.

@@ -15,6 +15,8 @@ mod station;
 mod theme;
 mod tile;
 mod net;
+mod library;
+mod own;
 mod shared;
 mod updates;
 
@@ -128,6 +130,8 @@ pub struct App {
     reports_to: reports::To,
     games: games::Games,
     shared: shared::Shared,
+    library: library::Library,
+    own: own::OwnFiles,
     /// New stations that wait for an answer.
     asking: Vec<pogue_arcade_protocol::owner::Asking>,
     /// The place chosen for a setup file.
@@ -244,6 +248,7 @@ impl App {
         // a test sees nothing of this computer's own
         let local = if updates.is_none() { shared::local() } else { vec![] };
         let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, move || wake.request_repaint());
+        let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
         let wake = ctx.clone();
         let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
@@ -281,6 +286,8 @@ impl App {
             reports_to,
             games: games::Games::open(dir),
             shared,
+            library,
+            own: own::OwnFiles::open(dir.join("files/own")),
             asking: vec![],
             placing: None,
             saved_setup: None,
@@ -405,6 +412,7 @@ impl App {
         }
         self.go_on_updating();
         self.go_on_with_files();
+        self.go_on_with_library(ctx);
         self.go_on_with_games(ctx);
         self.asking = self.console.asking();
         self.save_setup(ctx);

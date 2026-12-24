@@ -1242,6 +1242,7 @@ impl Inner {
                 (f.plan, f.title) = (crate::clean(&f.plan, 80), f.title.take().map(|t| crate::clean(&t, 200)));
                 f.failed.truncate(20);
                 f.failed.iter_mut().for_each(|x| x.title = crate::clean(&x.title, 200));
+                crate::files::clean_own(&mut f.own);
                 f.wanted.retain(|w| crate::files::is_sha(w));
                 f.wanted.truncate(crate::files::MOST_ASKED);
             }
