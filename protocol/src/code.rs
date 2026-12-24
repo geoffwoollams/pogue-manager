@@ -84,6 +84,17 @@ impl Code {
         store::read_json::<Kept>(&self.file).ok().flatten().map(|mut k| self.left(&mut k)).unwrap_or(0)
     }
 
+    /// Whether it is the code, for a caller that counts the tries itself. Takes a moment too.
+    pub fn is(&self, code: &str) -> Result<bool, String> {
+        let k = {
+            let _one = crate::lock(&self.one);
+            store::read_json::<Kept>(&self.file)?
+        };
+        let Some(k) = k else { return Ok(false) };
+        let hash = PasswordHash::new(&k.hash).map_err(|e| e.to_string())?;
+        Ok(argon2::Argon2::default().verify_password(code.as_bytes(), &hash).is_ok())
+    }
+
     /// Takes a moment: hashing is slow on purpose.
     pub fn check(&self, code: &str) -> Result<(), Wrong> {
         let _one = crate::lock(&self.one);
@@ -126,6 +137,7 @@ mod tests {
         }
         // not even the right one now
         assert_eq!(c.check("4711"), Err(Wrong::Wait(5)));
+        assert_eq!((c.is("4711"), c.is("1")), (Ok(true), Ok(false)));
         clock.forward(4);
         // nor after starting the computer again, which begins the wait again
         clock.restart("two");

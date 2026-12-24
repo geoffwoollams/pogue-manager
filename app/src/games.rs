@@ -81,7 +81,11 @@ pub struct Wanted {
 impl Wanted {
     /// When they are to be sent, while that is still to come.
     pub fn waits(&self) -> Option<i64> {
-        self.after.filter(|t| !self.games.is_empty() && chrono::Local::now().timestamp() < *t)
+        self.after.filter(|t| !self.games.is_empty() && {
+            let now = chrono::Local::now().timestamp();
+            // much later than any hour that can be chosen: the clock was wrong then
+            now < *t && *t - now < 49 * 3600
+        })
     }
     fn is_empty(&self) -> bool {
         self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty() && !self.setup
@@ -306,6 +310,13 @@ impl Games {
         self.save();
     }
 
+    /// A setting for all of these stations, now or once they can be reached.
+    pub fn set_all(&mut self, stations: &[View], name: &str, value: Value) {
+        for v in stations.iter().filter(|v| v.settings.iter().flat_map(|s| s.iter()).any(|s| s.name == name && s.value != value)) {
+            self.want(&v.key, &[], [(name.to_string(), value.clone())].into(), false);
+        }
+    }
+
     /// Not before this. What was to be sent there anyway waits with it.
     pub fn wait_until(&mut self, key: &Public, after: Option<i64>) {
         if let Some(w) = self.kept.wanted.get_mut(&hex(key)) {
@@ -356,6 +367,13 @@ impl Games {
             self.save();
         }
     }
+}
+
+/// The setting with the minutes after which a session is closed whose time is over.
+pub const CLOSE_AFTER: &str = "session.close_after";
+
+pub fn closes_itself(v: &View) -> bool {
+    v.settings.iter().flat_map(|s| s.iter()).any(|s| s.name == CLOSE_AFTER)
 }
 
 /// The time of day of this moment, here.

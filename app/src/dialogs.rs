@@ -531,6 +531,20 @@ impl App {
                 crate::sound::play(&self.dir);
             }
         }
+        if self.stations.iter().any(crate::games::closes_itself) {
+            ui.add_space(8.0);
+            ui.label(RichText::new(t!("When the time is over")).bold());
+            let l = ui.add(egui::Label::new(t!("Minutes until a session is closed whose time is over (0: never)")).wrap());
+            ui.horizontal(|ui| {
+                ui.add(egui::DragValue::new(&mut self.settings.close_after).range(0..=240).update_while_editing(true)).labelled_by(l.id);
+                if ui.button(t!("Set it at all stations")).clicked() {
+                    let n = self.settings.close_after;
+                    self.games.set_all(&self.stations, crate::games::CLOSE_AFTER, pogue_arcade_protocol::message::Value::Number(n as i64));
+                    self.save_settings(&ctx);
+                }
+            });
+            para(ui, RichText::new(t!("Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings.")).color(theme::dim(ui)));
+        }
         ui.add_space(8.0);
         ui.label(RichText::new(t!("A code to open this app")).bold());
         let set = self.code.is_set();

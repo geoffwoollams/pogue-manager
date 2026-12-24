@@ -30,6 +30,14 @@ pub enum Command {
     NewSessionFor { secs: u64, name: String, #[serde(default)] fixed: bool },
     /// Gives the player of this session another name; an empty one is the station's own. What it became is in the status.
     Rename { name: String, #[serde(default)] fixed: bool },
+    /// A session that couldn't be made ready: tries again.
+    TryAgain,
+    /// The same: begins without what is missing.
+    StartAnyway,
+    /// A session whose time is over isn't closed for so many seconds more, five minutes at most: somebody at the desk is at it.
+    KeepOpen { secs: u64 },
+    /// Brings the games up to date that need it before they start well, as after an update.
+    GetGamesReady,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,6 +45,8 @@ pub enum Command {
 pub enum State {
     /// No session; locked.
     Free,
+    /// Locked: the session's time is given, and begins to run as soon as everything is ready for its visitor.
+    Preparing,
     /// Unlocked, the time is running.
     Playing,
     /// Locked: the session's time has run out.
@@ -70,6 +80,44 @@ pub struct SessionInfo {
     pub given_secs: u64,
     /// How long it has been locked; 0 while playing.
     pub idle_secs: u64,
+}
+
+/// Why a session couldn't be made ready.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NotReady {
+    /// The desk is needed for it, and isn't there.
+    NoDesk,
+    NoRoom,
+    /// What came can't be used.
+    Damaged,
+    #[serde(other)]
+    Failed,
+}
+
+/// How far a session is that is being made ready.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Preparing {
+    /// Of 100; None when it isn't known.
+    pub percent: Option<u8>,
+    pub secs_left: Option<u32>,
+    /// It waits for `TryAgain`, `StartAnyway` or the session's end.
+    pub failed: Option<NotReady>,
+}
+
+/// The games that are being brought up to date, so that no visitor waits for that.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct GamesReady {
+    pub done: u32,
+    pub of: u32,
+    /// The one it is at.
+    pub title: Option<String>,
+    /// Not all are done, and it goes on once the station is free.
+    pub waits: bool,
+    /// The first twenty that failed, by their titles.
+    pub failed: Vec<String>,
 }
 
 /// The session before this one.
@@ -127,6 +175,18 @@ pub struct Status {
     /// The large files that this station can pass on to others of its desk; None when it doesn't do that.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub near: Option<NearStatus>,
+    /// With [`State::Preparing`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preparing: Option<Preparing>,
+    /// After so many minutes with its time over a session is closed; 0: never. None: this station doesn't do that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close_after: Option<u32>,
+    /// So many seconds until that happens.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub closes_in: Option<u64>,
+    /// None: this station doesn't say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub games_ready: Option<GamesReady>,
 }
 
 /// A game at a station.
@@ -410,6 +470,8 @@ pub enum Refusal {
     NotSaved,
     /// The station is installing an update.
     Updating,
+    /// The session isn't ready yet.
+    Preparing,
     /// The station doesn't know this command.
     #[serde(other)]
     Unknown,

@@ -2,6 +2,7 @@
 use crate::clock::{Clock, SystemClock};
 use crate::events::{Events, What};
 use crate::keeper::{Effect, Keeper};
+pub use crate::keeper::How;
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::contents::{Holder, Holding};
@@ -53,6 +54,20 @@ pub trait Station: Send + Sync + 'static {
     fn code(&self, _code: &str) -> Result<(), String> {
         Err("codes aren't taken".into())
     }
+    /// Whether this program makes sessions ready with `prepare`. If not, their time runs at once.
+    fn prepares(&self) -> bool {
+        false
+    }
+    /// Begins to make a session ready, behind the locked screen, and returns: [`Arcade::session_ready`] says when it is done, and only
+    /// then does its time run and `unlock` come. It comes after `begin` and after a name from the desk. `end` or another `prepare`
+    /// for the session may come in the middle.
+    fn prepare(&self, _session: &str, _how: How) {}
+    /// Begins to bring the games up to date that need it, and returns. What was tried and failed is tried again.
+    fn get_games_ready(&self) {}
+    /// How that is getting on; None when this program doesn't do it. Asked for often, from other threads: it answers at once.
+    fn games_ready(&self) -> Option<GamesReady> {
+        None
+    }
 }
 
 pub struct Options {
@@ -74,11 +89,14 @@ pub struct Options {
     pub files: Option<Keeping>,
     /// Whether the owner's menu has a code. Asked for often: it answers at once.
     pub has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
+    /// After how many minutes with its time over a session is closed, as the owner set it; 0: never. Asked for often: it answers at
+    /// once. None: sessions stay open.
+    pub close_after: Option<Arc<dyn Fn() -> u32 + Send + Sync>>,
 }
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, has_code: None }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, has_code: None, close_after: None }
     }
 }
 
@@ -113,6 +131,9 @@ const CODES: u32 = 10u32.pow(crate::CODE_DIGITS as u32);
 const FIRST_PAUSE_MS: u64 = 30_000;
 const LONGEST_PAUSE_MS: u64 = 600_000;
 const MOST_OWNERS: usize = 32;
+
+/// The longest time in minutes after which a session is closed.
+pub const MOST_CLOSE_AFTER: u32 = 240;
 
 /// A connection has to have proved itself in this time.
 const HANDSHAKE: Duration = Duration::from_secs(5);
@@ -302,7 +323,7 @@ impl Arcade {
         let keys = Keys::load(&o.dir.join("station.key"))?;
         let owners_file = o.dir.join("owners.json");
         let owners = store::read_json::<Vec<Owner>>(&owners_file)?.unwrap_or_default();
-        let (keeper, first) = Keeper::open(o.dir.join("session.json"), &*o.clock);
+        let (keeper, first) = Keeper::open(o.dir.join("session.json"), &*o.clock, station.prepares());
         // without it the station still keeps its time
         let updater = o.updates.and_then(|u| {
             Updater::open(u, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no updates are taken: {e}"))).ok()
@@ -415,6 +436,14 @@ impl Arcade {
                     Effect::Unlock => station.unlock(),
                     Effect::Warn(m) => station.warn(m),
                     Effect::Message(t) => station.message(&t),
+                    Effect::GetGamesReady => station.get_games_ready(),
+                    Effect::Prepare { session, how } => {
+                        if !guarded(|| station.prepare(&session, how)) {
+                            if let Some(s) = me.upgrade() {
+                                lock(&s.keeper).how_far(&session, Preparing { failed: Some(NotReady::Failed), ..Preparing::default() });
+                            }
+                        }
+                    }
                 });
                 if ok {
                     continue;
@@ -427,11 +456,17 @@ impl Arcade {
             }
         }).map_err(|e| e.to_string())?;
         shared.todo(&mut lock(&shared.keeper), first);
-        let s = shared.clone();
+        let (s, close_after) = (shared.clone(), o.close_after);
         thread("arcade-time", move || {
+            let mut after = None;
             while !s.stop.load(Ordering::SeqCst) {
+                if let Some(f) = &close_after {
+                    // with a fault in it, what it said last
+                    guarded(|| after = Some(u64::from(f().min(MOST_CLOSE_AFTER)) * 60_000));
+                }
                 {
                     let mut k = lock(&s.keeper);
+                    k.close_after_ms = after;
                     let todo = k.tick(s.clock.now());
                     s.todo(&mut k, todo);
                 }
@@ -548,6 +583,19 @@ impl Arcade {
         let (refused, todo) = k.local(what, self.shared.clock.now());
         self.shared.todo(&mut k, todo);
         refused.map_or(Ok(()), Err)
+    }
+
+    /// The session is ready: its time begins to run now, and `unlock` comes. For a session that is over already it does nothing.
+    pub fn session_ready(&self, session: &str) {
+        let mut k = lock(&self.shared.keeper);
+        let todo = k.ready(session, self.shared.clock.now());
+        self.shared.todo(&mut k, todo);
+    }
+    /// How far a session is that is being made ready, or that it can't be: then the owner decides.
+    pub fn preparing(&self, session: &str, far: Preparing) {
+        let mut k = lock(&self.shared.keeper);
+        k.how_far(session, far);
+        self.shared.todo(&mut k, vec![]);
     }
 
     pub fn name(&self) -> String {
@@ -794,8 +842,14 @@ impl Shared {
         self.todo(&mut k, todo);
         let update = self.updater.as_ref().map(|u| u.status());
         let status = k.status(now, &name, &self.version, game);
+        drop(k);
+        let games_ready = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.games_ready())).ok().flatten().map(|mut g| {
+            g.failed.truncate(20);
+            g.failed.iter_mut().chain(&mut g.title).for_each(|t| *t = crate::clean(t, 120));
+            g
+        });
         let player = player.filter(|_| status.session.is_some());
-        Status { player, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
+        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
     }
 
     fn near_status(&self) -> Option<NearStatus> {
@@ -1031,7 +1085,16 @@ impl Shared {
             Ok(Request::Update { id, items, install, at }) if self.updater.is_some() => {
                 let now = self.status().now;
                 let at = if at.start == now.start { at.ms } else { 0 };
-                match self.updater.as_ref().expect("there is one").plan(from, id, items, install, at, now.ms) {
+                let u = self.updater.as_ref().expect("there is one");
+                let mut planned = u.plan(from, id.clone(), items.clone(), install, at, now.ms);
+                if planned == Err(Why::NoRoom) {
+                    // what is only kept for other stations goes first
+                    near::Around::keeps(self).iter().for_each(|k| {
+                        k.make_room(0);
+                    });
+                    planned = u.plan(from, id, items, install, at, now.ms);
+                }
+                match planned {
                     Ok(h) => have = Some(h),
                     Err(w) => why = Some(w),
                 }

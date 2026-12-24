@@ -110,6 +110,7 @@ function sheet() {
   open(
     el('h2', {}, names()), one ? say(one.says) : null, facts.map(f => el('div', {}, el('span', { class: 'dim' }, f[0] + ': '), f[1])), one && one.why ? say(one.why, 'warn') : null,
     can && [
+      there.some(s => s.stuck) ? el('div', { class: 'row' }, button(W.try_again, () => give('again'), 'info'), button(W.start_anyway, () => give('anyway'))) : null,
       el('h3', {}, W.minutes), el('div', { class: 'row' }, quick, n),
       who && !busy ? asks : null,
       el('div', { class: 'row' }, busy ? button(W.add_time, () => give('add'), 'go wide') : button(W.start, () => give('start', { name: name.value, fixed: fixed.checked }), 'go wide')),
@@ -121,7 +122,7 @@ function sheet() {
       el('h3', {}, W.message), text, el('div', { class: 'row' }, button(W.send_message, () => { if (!text.value.trim()) return; shut(); return order('message', { to, text: text.value }); })),
     ].flat(),
     el('div', { class: 'row' },
-      one && one.games && button(W.games_settings, () => settings(one.id)), button(W.send_games, () => { shut(); go('games'); }),
+      one && one.games && button(W.games_settings, () => settings(one.id)), button(W.send_games, () => { shut(); go('games'); }), there.some(s => s.readies) && button(W.get_ready, () => give('ready')),
       there.some(s => s.update) && button(W.update, () => { shut(); return order('update', { what: 'send', to }); }),
       one && button(W.take_off, () => sure(one.name, '', W.take_off_text, W.take_off_yes, async () => { chosen.clear(); await order('remove', { id: one.id }); }))),
     closer());

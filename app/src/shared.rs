@@ -679,7 +679,14 @@ impl App {
             let lately = self.shared.sent.get(&v.key).is_some_and(|s| s.0 == id && s.1.elapsed() < SAME);
             // it has the list and lacks something of it all the same: a game asked for it, or it was broken off
             let lacks = f.plan == id && !f.needs.is_empty() && !v.sending_files;
-            if own.is_empty() && base.1.is_empty() || !(f.plan != id && !lately || lacks) {
+            if own.is_empty() && base.1.is_empty() {
+                // nothing is for it any more
+                if v.sending_files {
+                    self.console.stop_files(&v.key);
+                }
+                continue;
+            }
+            if !(f.plan != id && !lately || lacks) {
                 continue;
             }
             let files = if own.is_empty() {
@@ -788,7 +795,8 @@ impl App {
         if took > 0 {
             ui.label(RichText::new(t!("{size} came from other stations", size = megabytes(took))).color(theme::dim(ui)));
         }
-        let wrong: Vec<&str> = self.stations.iter().filter(|v| near().any(|n| n.wrong.contains(&v.key))).map(|v| v.name.as_str()).collect();
+        // as the stations are treated: what a single one says of another isn't enough
+        let wrong: Vec<&str> = self.stations.iter().filter(|v| near().filter(|n| n.wrong.contains(&v.key)).count() > 1).map(|v| v.name.as_str()).collect();
         if !wrong.is_empty() {
             para(ui, RichText::new(t!("Left out, because what they sent other stations wasn't right: {names}", names = wrong.join(", "))).color(theme::warn(ui)));
         }

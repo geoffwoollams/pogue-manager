@@ -1052,7 +1052,9 @@ fn from_a_phone() {
         assert!(p.ask("give", bad)["error"].is_string());
     }
     let to = json!([{ "id": id, "session": p.ask("look", json!({}))["stations"][0]["session"] }]);
-    p.ask("give", json!({ "what": "add", "to": to, "minutes": 5 }));
+    // not at once after the start: that could be the same finger
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(p.ask("give", json!({ "what": "add", "to": to, "minutes": 5 })), json!({}));
     until(&mut h, "more", |_| one.status().session.unwrap().given_secs == 1200);
     assert_eq!(p.ask("set", json!({ "id": id, "what": "setting", "name": "live_tiles", "value": false })), json!({}));
     until(&mut h, "set", |_| l.1.lock().unwrap().iter().any(|s| *s == ("live_tiles".into(), Value::On(false))));
@@ -1088,4 +1090,77 @@ fn from_a_phone() {
     click(&mut h, "Turn the page off");
     until(&mut h, "off", |_| std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
     until(&mut h, "no link", |_| shown() == Some(Value::Text("".into())));
+}
+
+/// One that makes each session ready, as it is told to.
+#[derive(Default)]
+struct Slow(Mutex<Vec<(String, How)>>, Mutex<GamesReady>);
+impl Station for Slow {
+    fn begin(&self, _: &str, _: bool) {}
+    fn end(&self, _: &str) {}
+    fn lock(&self, _: State) {}
+    fn unlock(&self) {}
+    fn warn(&self, _: u64) {}
+    fn message(&self, _: &str) {}
+    fn game(&self) -> Option<String> {
+        None
+    }
+    fn prepares(&self) -> bool {
+        true
+    }
+    fn prepare(&self, session: &str, how: How) {
+        self.0.lock().unwrap().push((session.into(), how));
+    }
+    fn get_games_ready(&self) {
+        *self.1.lock().unwrap() = GamesReady { done: 1, of: 3, title: Some("SuperTux".into()), ..GamesReady::default() };
+    }
+    fn games_ready(&self) -> Option<GamesReady> {
+        Some(self.1.lock().unwrap().clone())
+    }
+}
+
+#[test]
+fn ready_first_and_closed_by_itself() {
+    let d = dir("ready");
+    let (room, minutes) = (Arc::new(Slow::default()), Arc::new(Mutex::new(10u32)));
+    let m = minutes.clone();
+    let o = Options { port: 0, announce: false, close_after: Some(Arc::new(move || *m.lock().unwrap())), ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    let one = Arcade::start(o, room.clone()).unwrap();
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Get games ready");
+    until(&mut h, "games", |h| h.query_by_label("Getting the games ready: 1 of 3").is_some());
+    *room.1.lock().unwrap() = GamesReady { done: 3, of: 3, title: None, waits: false, failed: vec!["SuperTux".into()] };
+    until(&mut h, "one failed", |h| h.query_by_label("Not ready to be played: SuperTux").is_some());
+
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "asked", |_| !room.0.lock().unwrap().is_empty());
+    let id = room.0.lock().unwrap()[0].0.clone();
+    one.preparing(&id, Preparing { percent: Some(40), secs_left: Some(75), failed: None });
+    until(&mut h, "how far", |h| h.query_by_label("PC 1: Getting ready: 40 %, 1:15 left").is_some());
+    assert!(h.query_by_label("Try again").is_none());
+    one.preparing(&id, Preparing { failed: Some(NotReady::NoRoom), ..Preparing::default() });
+    until(&mut h, "failed", |h| h.query_by_label("There isn't enough room on its disk.").is_some());
+    click(&mut h, "Try again");
+    until(&mut h, "again", |_| room.0.lock().unwrap().len() == 2);
+    one.preparing(&id, Preparing { failed: Some(NotReady::NoDesk), ..Preparing::default() });
+    until(&mut h, "failed again", |h| h.query_by_label("It needs something from this app, and couldn't reach it.").is_some());
+    click(&mut h, "Start anyway");
+    until(&mut h, "without", |_| room.0.lock().unwrap().len() == 3);
+    assert_eq!(room.0.lock().unwrap().iter().map(|p| p.1).collect::<Vec<_>>(), [How::First, How::Again, How::Without]);
+    // all of the time is there
+    assert_eq!(one.status().left_secs, 1800);
+    one.session_ready(&id);
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+
+    // its time is over, and then its session
+    one.command(&Command::SetTime { secs: 1 }).unwrap();
+    until(&mut h, "closes", |h| h.query_all_by_label_contains("Time is up. Closes in 9:").next().is_some());
+    one.command(&Command::KeepOpen { secs: 3 }).unwrap();
+    *minutes.lock().unwrap() = 1;
+    until(&mut h, "marked", |h| h.query_all_by_label_contains("Time is up. Closes in 0:").next().is_some());
+    *minutes.lock().unwrap() = 0;
+    until(&mut h, "never", |h| h.query_by_label("PC 1: Time is up").is_some());
+    assert!(one.status().session.is_some());
 }

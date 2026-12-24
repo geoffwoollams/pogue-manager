@@ -3,10 +3,13 @@ use crate::dialogs::megabytes;
 use crate::updates::{self, Busy, How};
 use crate::{hex, kind, log, session, station, tile, App, Kind};
 use eframe::egui;
+use pogue_arcade_protocol::journal::Journal;
+use pogue_arcade_protocol::keys::Public;
 use pogue_arcade_protocol::message::{Change, Command, Secret, Takes, Value as Setting, LONGEST_MESSAGE, MOST_SECS};
 use pogue_arcade_protocol::owner::{Link, PairFailed, View};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// The lines of the log that are given at once.
 const LINES: usize = 100;
@@ -24,7 +27,7 @@ pub fn words() -> Value {
         ("time_up", t!("Choose those whose time is up")), ("minutes", t!("Minutes")), ("start", t!("Start")), ("add_time", t!("Add time")), ("set_time", t!("Set the time left")),
         ("new", t!("New session…")), ("new_sure", t!("Begin a new session?")), ("new_yes", t!("Destroy and begin")), ("end", t!("End session…")), ("end_sure", t!("End the session?")),
         ("end_yes", t!("Destroy and end")), ("destroys", t!("The games there are closed and everything their last visitors saved is destroyed. This can't be undone.")),
-        ("lock", t!("Lock")), ("unlock", t!("Unlock")), ("message", t!("Message")), ("message_hint", t!("Shown on the station's screen")), ("send_message", t!("Send the message")),
+        ("lock", t!("Lock")), ("try_again", t!("Try again")), ("start_anyway", t!("Start anyway")), ("get_ready", t!("Get games ready")), ("unlock", t!("Unlock")), ("message", t!("Message")), ("message_hint", t!("Shown on the station's screen")), ("send_message", t!("Send the message")),
         ("player", t!("Player")), ("name", t!("Name")), ("name_optional", t!("Name (optional)")), ("rename", t!("Rename")), ("rename_player", t!("Rename the player…")), ("fixed", t!("The visitor can't change it")),
         ("time_left", t!("Time left")), ("game", t!("Game")), ("address", t!("Address")), ("code", t!("Code")), ("games_settings", t!("Games and settings…")), ("settings", t!("Settings")),
         ("remove_game", t!("Remove…")), ("remove_it", t!("Remove it")), ("when_free", t!("It is removed once nobody plays there.")), ("sees", t!("Visitors see the games that are ticked.")),
@@ -46,6 +49,8 @@ pub fn words() -> Value {
 fn color(k: Kind) -> &'static str {
     match k {
         Kind::Playing => "green",
+        Kind::Preparing => "teal",
+        Kind::NotReady => "red stuck",
         Kind::Soon => "amber",
         Kind::TimeUp => "red",
         Kind::Free => "blue",
@@ -65,7 +70,18 @@ fn odd() -> String {
     t!("That can't be done.").into()
 }
 
+/// Lines of the log, for a phone that is signed in.
+pub(super) fn log(log: &Journal, station: Option<Public>, b: &Value) -> Value {
+    let find: String = text(b, "find").chars().take(100).collect();
+    let (lines, more) = crate::happened::lines(log, station, &find, b["skip"].as_u64().unwrap_or(0) as usize, LINES);
+    json!({ "lines": lines, "more": more })
+}
+
 impl App {
+    pub(super) fn phone_log(&self, b: &Value) -> (Arc<Journal>, Option<Public>) {
+        (self.console.log().clone(), self.stations.iter().find(|v| hex(&v.key) == text(b, "id")).map(|v| v.key))
+    }
+
     /// One thing that a phone asks for or does. It is signed in.
     pub(super) fn from_phone(&mut self, ctx: &egui::Context, what: &str, b: &Value) -> Answer {
         match what {
@@ -73,7 +89,8 @@ impl App {
             "give" => self.phone_give(ctx, b),
             "message" => {
                 let m: String = text(b, "text").trim().chars().take(LONGEST_MESSAGE).collect();
-                let to: Vec<View> = self.phone_views(b)?.into_iter().filter(|v| v.link == Link::Connected).collect();
+                // only to the visitors it was written for
+                let to: Vec<View> = self.phone_same(b)?.0.into_iter().filter(|v| v.link == Link::Connected).collect();
                 if m.is_empty() || to.is_empty() {
                     return Err(odd());
                 }
@@ -209,12 +226,6 @@ impl App {
                 }
                 self.done()
             }
-            "log" => {
-                let station = self.stations.iter().find(|v| hex(&v.key) == text(b, "id")).map(|v| v.key);
-                let find: String = text(b, "find").chars().take(100).collect();
-                let (lines, more) = crate::happened::lines(self.console.log(), station, &find, b["skip"].as_u64().unwrap_or(0) as usize, LINES);
-                Ok(json!({ "lines": lines, "more": more }))
-            }
             "reports" => Ok(self.reports.iter().rev().map(|r| json!({
                 "id": r.report.id, "station": r.station, "title": r.report.title, "when": log::time(r.report.when.min(log::now() as u64) as i64),
                 "what": if r.report.crashed { t!("It crashed") } else { t!("It didn't start") }, "going": self.sending.as_ref().is_some_and(|s| s.0 == r.report.id),
@@ -247,9 +258,22 @@ impl App {
         if views.is_empty() { Err(odd()) } else { Ok(views) }
     }
 
-    fn phone_give(&mut self, ctx: &egui::Context, b: &Value) -> Answer {
+    /// The same, apart by whether they still have the session that the phone saw.
+    fn phone_same(&self, b: &Value) -> Result<(Vec<View>, Vec<View>), String> {
         let to = b["to"].as_array().cloned().unwrap_or_default();
-        let (views, others): (Vec<View>, Vec<View>) = self.phone_views(b)?.into_iter().partition(|v| to.iter().any(|t| text(t, "id") == hex(&v.key) && text(t, "session") == session(v)));
+        Ok(self.phone_views(b)?.into_iter().partition(|v| to.iter().any(|t| text(t, "id") == hex(&v.key) && text(t, "session") == session(v))))
+    }
+
+    fn phone_give(&mut self, ctx: &egui::Context, b: &Value) -> Answer {
+        let (views, others) = self.phone_same(b)?;
+        // pressed twice, or here and at the desk at once
+        let lately = |v: &View| v.waiting || self.phone_gave.get(&v.key).is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(1));
+        if matches!(text(b, "what"), "start" | "new" | "add") {
+            if let Some(v) = views.iter().find(|v| lately(v)) {
+                return Err(t!("{name}: nothing was done, because time was given there a moment ago.", name = v.name));
+            }
+            self.phone_gave.extend(views.iter().map(|v| (v.key, std::time::Instant::now())));
+        }
         let secs = b["minutes"].as_u64().filter(|m| (1..=MOST_SECS / 60).contains(m)).map(|m| m * 60);
         let name = pogue_arcade_protocol::clean(text(b, "name"), 15);
         let fixed = on(b, "fixed");
@@ -268,6 +292,9 @@ impl App {
             "add" => (has(true), Command::AddTime { secs: secs.ok_or_else(odd)? }),
             "time" => (has(true), Command::SetTime { secs: secs.ok_or_else(odd)? }),
             "end" => (has(true), Command::EndSession),
+            "again" => (only(&[Kind::NotReady]), Command::TryAgain),
+            "anyway" => (only(&[Kind::NotReady]), Command::StartAnyway),
+            "ready" => (views.iter().filter(|v| v.status.as_ref().is_some_and(|s| s.games_ready.is_some())).cloned().collect(), Command::GetGamesReady),
             "lock" => (only(&[Kind::Playing, Kind::Soon]), Command::Lock),
             "unlock" => (only(&[Kind::Locked, Kind::Restarted]).into_iter().filter(|v| v.left_secs > 0).collect(), Command::Unlock),
             "rename" if !name.trim().is_empty() => (has(true).into_iter().filter(crate::has_names).collect(), Command::Rename { name: name.trim().into(), fixed }),
@@ -289,12 +316,12 @@ impl App {
             let quiet = matches!(how, How::UpToDate | How::Unknown | How::ByHand | How::New);
             let about = self.about(v);
             json!({
-                "id": hex(&v.key), "name": v.name, "color": color(k), "says": tile::says(k), "connected": v.link == Link::Connected && s.is_some(),
+                "id": hex(&v.key), "name": v.name, "color": color(k), "says": tile::line_of(v, k), "stuck": k == Kind::NotReady, "readies": s.is_some_and(|s| s.games_ready.is_some()), "connected": v.link == Link::Connected && s.is_some(),
                 "session": session(v), "left": v.left_secs, "counts": matches!(k, Kind::Playing | Kind::Soon) || k == Kind::Gone && s.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing),
                 "clock": had, "names": crate::has_names(v), "fixed": s.and_then(|s| s.player.as_ref()).is_some_and(|p| p.fixed),
                 "player": s.and_then(|s| s.player.as_ref()).filter(|_| had).map_or("", |p| p.name.as_str()),
                 "game": s.and_then(|s| s.game.as_deref()).filter(|_| had).unwrap_or(""),
-                "line": if quiet && !about.is_empty() { about } else { how.text() }, "why": how.why(), "marked": self.marked.contains(&v.key), "waiting": v.waiting,
+                "line": if quiet && !about.is_empty() { about } else { how.text() }, "why": s.and_then(|s| s.preparing.as_ref()).and_then(|p| p.failed).map(|w| tile::not_ready(w).to_string()).or_else(|| how.why()), "marked": self.marked.contains(&v.key), "waiting": v.waiting,
                 "address": v.addr.map(|a| a.ip().to_canonical().to_string()), "update": matches!(how, How::New | How::Failed(..)) && self.updates.package(v).is_some(), "games": v.takes_games() && v.link == Link::Connected,
                 "can_lock": matches!(k, Kind::Playing | Kind::Soon), "can_unlock": matches!(k, Kind::Locked | Kind::Restarted) && v.left_secs > 0,
             })
@@ -302,7 +329,7 @@ impl App {
         let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
         json!({
             "stations": stations,
-            "head": if self.stations.is_empty() { String::new() } else { t!("{playing} playing, {free} free", playing = count(&[Kind::Playing, Kind::Soon]), free = count(&[Kind::Free])) },
+            "head": if self.stations.is_empty() { String::new() } else { t!("{playing} playing, {free} free", playing = count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), free = count(&[Kind::Free])) },
             "notices": self.notices.iter().map(|n| json!({ "text": n.text, "bad": n.bad })).collect::<Vec<_>>(),
             "latest": crate::happened::lines(self.console.log(), None, "", 0, 6).0,
             "asking": self.asking.iter().map(|a| json!({ "id": hex(&a.key), "name": a.name, "address": a.addr.ip().to_canonical().to_string() })).collect::<Vec<_>>(),
@@ -320,7 +347,7 @@ impl App {
                     Takes::OnOff => json!({ "type": "on" }),
                     Takes::Number { from, to } => json!({ "type": "number", "from": from, "to": to }),
                     Takes::OneOf(all) => json!({ "type": "one", "of": all.iter().map(|a| (a.clone(), station::choice(&s.name, a))).collect::<Vec<_>>() }),
-                    Takes::Text { longest } => json!({ "type": "text", "longest": longest, "hint": station::own_text(&s.name) }),
+                    Takes::Text { longest } => json!({ "type": "text", "longest": longest.min(&10_000), "hint": station::own_text(&s.name) }),
                 };
                 Some(json!({ "name": s.name, "label": station::setting(&s.name)?, "value": s.value, "takes": takes }))
             }).collect();

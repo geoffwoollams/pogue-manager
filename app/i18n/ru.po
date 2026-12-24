@@ -151,8 +151,14 @@ msgstr "Начало"
 msgid "Begin a new session?"
 msgstr "Начать новый сеанс?"
 
+msgid "Begins without what is missing."
+msgstr "Начать без того, чего не хватает."
+
 msgid "Being set up: {n} of {all} done"
 msgstr "Настройка: готово {n} из {all}"
+
+msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
+msgstr "Обновляет всё, в чём работают игры, чтобы посетителям не приходилось ждать. После обновления станции делают это сами."
 
 msgid "Buy content"
 msgstr "Покупать контент"
@@ -364,6 +370,9 @@ msgstr "Игры устанавливаются"
 msgid "Games are coming: {percent} %"
 msgstr "Игры загружаются: {percent} %"
 
+msgid "Games are made ready once it is free"
+msgstr "Игры будут подготовлены, когда станция освободится"
+
 msgid "Games come at {time}"
 msgstr "Игры придут в {time}"
 
@@ -390,6 +399,21 @@ msgstr "Игры ждут, пока станция освободится"
 
 msgid "Games:"
 msgstr "Игры:"
+
+msgid "Get games ready"
+msgstr "Подготовить игры"
+
+msgid "Getting ready"
+msgstr "Подготовка"
+
+msgid "Getting ready: {percent} %"
+msgstr "Подготовка: {percent} %"
+
+msgid "Getting ready: {percent} %, {time} left"
+msgstr "Подготовка: {percent} %, осталось {time}"
+
+msgid "Getting the games ready: {done} of {all}"
+msgstr "Подготовка игр: {done} из {all}"
 
 msgid "Goes on with the time that is left."
 msgstr "Продолжает с оставшимся временем."
@@ -427,6 +451,9 @@ msgstr "Устанавливает новое, не мешая тем, кто и
 msgid "It couldn't be installed. The old version is still there."
 msgstr "Не удалось установить. Старая версия осталась на месте."
 
+msgid "It couldn't be made ready"
+msgstr "Не удалось подготовить"
+
 msgid "It couldn't be saved: {error}"
 msgstr "Не удалось сохранить: {error}"
 
@@ -450,6 +477,9 @@ msgstr "Он запрашивается при каждом запуске пр�
 
 msgid "It is removed once nobody plays there."
 msgstr "Она будет удалена, как только там никто не будет играть."
+
+msgid "It needs something from this app, and couldn't reach it."
+msgstr "Ей нужно что-то от этого приложения, но связаться с ним не удалось."
 
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "Он открывает меню владельца на станции. Отправляйте его только на компьютеры, о которых вы точно знаете, что они ваши: любой, у кого есть файл настройки, мог добавить другой."
@@ -541,6 +571,9 @@ msgstr "Минуты"
 msgid "Minutes given"
 msgstr "Дано минут"
 
+msgid "Minutes until a session is closed whose time is over (0: never)"
+msgstr "Через сколько минут закрывать сеанс, время которого вышло (0: никогда)"
+
 msgid "More"
 msgstr "Ещё"
 
@@ -600,6 +633,9 @@ msgstr "Нет связи"
 
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Нет связи, поэтому там ничего не сделано: {names}"
+
+msgid "Not ready to be played: {names}"
+msgstr "Ещё не готовы к игре: {names}"
 
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "По этому адресу никто не отвечает. Включена ли станция и аркадный режим на ней?"
@@ -799,6 +835,9 @@ msgstr "Сеансы и время"
 msgid "Set all stations like this"
 msgstr "Настроить так все станции"
 
+msgid "Set it at all stations"
+msgstr "Задать для всех станций"
+
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Задать на {n} подключённой станции"
@@ -877,8 +916,14 @@ msgstr "Играм для некоторых консолей нужны фай�
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "На {station} произошло что-то, чего это приложение ещё не знает: {name}"
 
+msgid "Something went wrong at the station."
+msgstr "На станции что-то пошло не так."
+
 msgid "Start"
 msgstr "Начало"
+
+msgid "Start anyway"
+msgstr "Всё равно начать"
 
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Запускать игры в полноэкранном режиме, когда Pogue в полноэкранном режиме"
@@ -1042,6 +1087,9 @@ msgstr "Продолжает тот же посетитель: игра и вс�
 msgid "The session at {station} ended"
 msgstr "Сеанс на {station} завершён"
 
+msgid "The session at {station} was closed by itself, because its time had been over for a while"
+msgstr "Сеанс на {station} закрылся сам, потому что его время давно вышло"
+
 msgid "The settings couldn't be saved: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
 
@@ -1099,6 +1147,9 @@ msgstr "Отчётов больше нет."
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "В этой учётной записи на этом компьютере нет Pogue. Сначала установите его здесь или добавьте файлы .pogue с другого компьютера."
 
+msgid "There isn't enough room on its disk."
+msgstr "На её диске недостаточно места."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "На диске станции недостаточно места."
 
@@ -1153,6 +1204,9 @@ msgstr "Время заканчивается"
 msgid "Time is up"
 msgstr "Время вышло"
 
+msgid "Time is up. Closes in {time}"
+msgstr "Время вышло. Закроется через {time}"
+
 msgid "Time left"
 msgstr "Осталось"
 
@@ -1171,11 +1225,8 @@ msgstr[0] "Слишком много неверных кодов: подожди
 msgstr[1] "Слишком много неверных кодов: подождите {n} секунды."
 msgstr[2] "Слишком много неверных кодов: подождите {n} секунд."
 
-msgid "Too many wrong passwords: wait {n} second."
-msgid_plural "Too many wrong passwords: wait {n} seconds."
-msgstr[0] "Слишком много неверных паролей: подождите {n} секунду."
-msgstr[1] "Слишком много неверных паролей: подождите {n} секунды."
-msgstr[2] "Слишком много неверных паролей: подождите {n} секунд."
+msgid "Try again"
+msgstr "Попробовать снова"
 
 msgid "Turn it on"
 msgstr "Включить"
@@ -1197,6 +1248,9 @@ msgstr "Разблокировать"
 
 msgid "Unlocks the station for a new visitor."
 msgstr "Разблокирует станцию для нового посетителя."
+
+msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
+msgstr "До этого момента, если добавить время, игра продолжится с того же места. Потом игры закрываются, и всё, что сохранил посетитель, уничтожается. Для отдельной станции можно задать другое число в её настройках."
 
 msgid "Up to date"
 msgstr "Обновлено"
@@ -1272,6 +1326,9 @@ msgstr "Что произошло"
 
 msgid "What is being installed already is finished."
 msgstr "То, что уже устанавливается, будет завершено."
+
+msgid "What it was sent can't be used."
+msgstr "То, что ей отправлено, нельзя использовать."
 
 msgid "What new stations get"
 msgstr "Что получают новые станции"
@@ -1414,6 +1471,9 @@ msgstr "{name}: ничего не сделано, потому что там у�
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: ничего не сделано, потому что там тем временем начался или закончился другой сеанс."
 
+msgid "{name}: nothing was done, because it is still getting ready."
+msgstr "{name}: ничего не сделано, потому что ещё идёт подготовка."
+
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: ничего не сделано, потому что команда дошла до станции слишком поздно. Попробуйте ещё раз."
 
@@ -1422,6 +1482,9 @@ msgstr "{name}: ничего не сделано, потому что Pogue та
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: ничего не сделано, потому что станция не смогла это сохранить. Возможно, её диск заполнен."
+
+msgid "{name}: nothing was done, because time was given there a moment ago."
+msgstr "{name}: ничего не сделано, потому что время там дали только что."
 
 msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
@@ -1459,6 +1522,12 @@ msgstr[0] "{n} игру"
 msgstr[1] "{n} игры"
 msgstr[2] "{n} игр"
 
+msgid "{n} game couldn't be made ready"
+msgid_plural "{n} games couldn't be made ready"
+msgstr[0] "Не удалось подготовить {n} игру"
+msgstr[1] "Не удалось подготовить {n} игры"
+msgstr[2] "Не удалось подготовить {n} игр"
+
 msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "Не установлена {n} игра"
@@ -1470,6 +1539,18 @@ msgid_plural "{n} games of that station aren't on this computer, so they aren't 
 msgstr[0] "{n} игры с той станции нет на этом компьютере, поэтому она не отправляется."
 msgstr[1] "{n} игр с той станции нет на этом компьютере, поэтому они не отправляются."
 msgstr[2] "{n} игр с той станции нет на этом компьютере, поэтому они не отправляются."
+
+msgid "{n} game was made ready at {station}"
+msgid_plural "{n} games were made ready at {station}"
+msgstr[0] "На {station} подготовлена {n} игра"
+msgstr[1] "На {station} подготовлены {n} игры"
+msgstr[2] "На {station} подготовлено {n} игр"
+
+msgid "{n} game was made ready at {station}, but not {names}"
+msgid_plural "{n} games were made ready at {station}, but not {names}"
+msgstr[0] "На {station} подготовлена {n} игра, кроме: {names}"
+msgstr[1] "На {station} подготовлены {n} игры, кроме: {names}"
+msgstr[2] "На {station} подготовлено {n} игр, кроме: {names}"
 
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
@@ -1579,6 +1660,9 @@ msgstr "{state}: игры будут отправлены, когда появи
 msgid "{station} could be reached again"
 msgstr "{station} снова на связи"
 
+msgid "{station} couldn't be made ready: {why}"
+msgstr "Не удалось подготовить {station}: {why}"
+
 msgid "{station} couldn't be reached any more"
 msgstr "Связь с {station} пропала"
 
@@ -1587,6 +1671,9 @@ msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station}: добавлена {n} минута"
 msgstr[1] "{station}: добавлено {n} минуты"
 msgstr[2] "{station}: добавлено {n} минут"
+
+msgid "{station} is ready, and the time runs"
+msgstr "{station}: всё готово, время пошло"
 
 msgid "{station} was added to the stations"
 msgstr "Станция {station} добавлена"

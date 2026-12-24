@@ -701,6 +701,15 @@ fn tame(s: &mut Status) {
     if let Some(f) = &mut s.files {
         (f.have, f.size) = (f.have.min(BYTES), f.size.min(BYTES));
     }
+    if let Some(p) = &mut s.preparing {
+        p.percent = p.percent.map(|n| n.min(100));
+    }
+    s.closes_in = s.closes_in.map(|n| n.min(SECS));
+    if let Some(g) = &mut s.games_ready {
+        g.done = g.done.min(g.of);
+        g.failed.truncate(20);
+        g.failed.iter_mut().chain(&mut g.title).for_each(|t| *t = crate::clean(t, 120));
+    }
 }
 
 impl Drop for Console {
@@ -1192,13 +1201,17 @@ impl Inner {
         let mut wanted: HashSet<&String> = HashSet::new();
         for s in &seen {
             wanted.extend(s.list.iter().filter(|f| s.holds.get(*f) != Some(&true)));
-            for f in s.holds.iter().filter(|f| !f.1) {
+            // only what the desk is handing out: what a station says it lacks besides doesn't matter
+            for f in s.holds.iter().filter(|f| !f.1 && seen.iter().any(|s| s.list.contains(f.0))) {
                 *lacking.entry(f.0).or_default() += 1;
             }
         }
         // those that most are waiting for first
         let mut files: Vec<(&String, u32)> = lacking.into_iter().collect();
         files.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        let mut wanted: Vec<&String> = wanted.into_iter().collect();
+        // the same each time
+        wanted.sort_unstable();
         let mut wanted: Vec<String> = files.iter().map(|f| f.0).chain(wanted.iter().copied().filter(|w| !files.iter().any(|f| f.0 == *w))).cloned().collect();
         wanted.truncate(MOST_WANTED);
         let speed = if self.any_plays() { NEAR_GENTLE } else { NEAR_FAST };
@@ -1226,7 +1239,9 @@ impl Inner {
             let mut n = lock(&l.now);
             let Some(s) = seen.iter().find(|s| s.key == n.kept.key) else { continue };
             let mut wanted = wanted.clone();
-            wanted.retain(|w| s.given.contains(w));
+            // what it alone lacks it doesn't have to keep for anybody
+            let lacks = |o: &Seen, w: &str| o.holds.get(w).map_or(o.list.contains(w), |all| !all);
+            wanted.retain(|w| s.given.contains(w) && seen.iter().any(|o| o.key != s.key && lacks(o, w)));
             let new = Introduced { friends: friends.remove(&s.key).unwrap_or_default(), speed, wanted };
             let nothing = |i: &Introduced| i.friends.is_empty() && i.wanted.is_empty();
             let same = n.near == new || nothing(&n.near) && nothing(&new);

@@ -143,8 +143,14 @@ msgstr "시작"
 msgid "Begin a new session?"
 msgstr "새 세션을 시작할까요?"
 
+msgid "Begins without what is missing."
+msgstr "빠진 것이 있어도 그대로 시작합니다."
+
 msgid "Being set up: {n} of {all} done"
 msgstr "준비 중: {all}개 중 {n}개 완료"
+
+msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
+msgstr "손님이 기다리지 않도록 게임 실행에 필요한 것을 최신으로 만듭니다. 업데이트 후에는 좌석이 스스로 합니다."
 
 msgid "Buy content"
 msgstr "콘텐츠 구매"
@@ -356,6 +362,9 @@ msgstr "게임을 설치하는 중"
 msgid "Games are coming: {percent} %"
 msgstr "게임 받는 중: {percent} %"
 
+msgid "Games are made ready once it is free"
+msgstr "좌석이 비면 게임을 준비합니다"
+
 msgid "Games come at {time}"
 msgstr "게임은 {time}에 전송됩니다"
 
@@ -382,6 +391,21 @@ msgstr "좌석이 비면 게임을 설치합니다"
 
 msgid "Games:"
 msgstr "게임:"
+
+msgid "Get games ready"
+msgstr "게임 준비하기"
+
+msgid "Getting ready"
+msgstr "준비 중"
+
+msgid "Getting ready: {percent} %"
+msgstr "준비 중: {percent} %"
+
+msgid "Getting ready: {percent} %, {time} left"
+msgstr "준비 중: {percent} %, {time} 남음"
+
+msgid "Getting the games ready: {done} of {all}"
+msgstr "게임 준비 중: {all}개 중 {done}개"
 
 msgid "Goes on with the time that is left."
 msgstr "남은 시간으로 계속합니다."
@@ -419,6 +443,9 @@ msgstr "게임 중인 사람을 방해하지 않고 새로운 것을 설치합�
 msgid "It couldn't be installed. The old version is still there."
 msgstr "설치하지 못했습니다. 이전 버전은 그대로 있습니다."
 
+msgid "It couldn't be made ready"
+msgstr "준비하지 못했습니다"
+
 msgid "It couldn't be saved: {error}"
 msgstr "저장하지 못했습니다: {error}"
 
@@ -442,6 +469,9 @@ msgstr "앱을 시작할 때마다, 그리고 앱을 잠근 뒤에 입력해야 
 
 msgid "It is removed once nobody plays there."
 msgstr "그 좌석에서 아무도 플레이하지 않을 때 제거됩니다."
+
+msgid "It needs something from this app, and couldn't reach it."
+msgstr "이 앱에서 필요한 것이 있는데 연결할 수 없었습니다."
 
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "좌석에서 운영자 메뉴를 여는 코드입니다. 본인의 컴퓨터임을 직접 확인한 좌석에만 보내세요. 설정 파일을 가진 사람이라면 누구나 다른 컴퓨터를 추가했을 수 있습니다."
@@ -531,6 +561,9 @@ msgstr "분"
 msgid "Minutes given"
 msgstr "제공한 시간(분)"
 
+msgid "Minutes until a session is closed whose time is over (0: never)"
+msgstr "시간이 끝난 세션을 닫기까지의 시간(분, 0: 닫지 않음)"
+
 msgid "More"
 msgstr "더 보기"
 
@@ -588,6 +621,9 @@ msgstr "연결할 수 없음"
 
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "연결할 수 없어 아무 작업도 하지 않았습니다: {names}"
+
+msgid "Not ready to be played: {names}"
+msgstr "아직 플레이할 수 없음: {names}"
 
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "이 주소에서 응답이 없습니다. 좌석이 켜져 있고 아케이드 모드가 켜져 있나요?"
@@ -783,6 +819,9 @@ msgstr "세션과 시간"
 msgid "Set all stations like this"
 msgstr "모든 좌석을 이렇게 설정"
 
+msgid "Set it at all stations"
+msgstr "모든 좌석에 설정"
+
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "연결된 좌석 {n}개 모두에 설정"
@@ -857,8 +896,14 @@ msgstr "일부 콘솔의 게임에는 BIOS처럼 콘솔 자체의 파일이 필�
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "{station}에서 이 앱이 아직 모르는 일이 일어났습니다: {name}"
 
+msgid "Something went wrong at the station."
+msgstr "좌석에서 문제가 발생했습니다."
+
 msgid "Start"
 msgstr "시작"
+
+msgid "Start anyway"
+msgstr "그냥 시작"
 
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue가 전체 화면일 때 게임을 전체 화면으로 시작"
@@ -1016,6 +1061,9 @@ msgstr "같은 방문자가 계속합니다. 게임과 저장한 내용이 모�
 msgid "The session at {station} ended"
 msgstr "{station}의 세션이 끝났습니다"
 
+msgid "The session at {station} was closed by itself, because its time had been over for a while"
+msgstr "{station}의 세션이 시간이 끝난 지 오래되어 자동으로 닫혔습니다"
+
 msgid "The settings couldn't be saved: {error}"
 msgstr "설정을 저장하지 못했습니다: {error}"
 
@@ -1071,6 +1119,9 @@ msgstr "남은 보고서가 없습니다."
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "이 컴퓨터의 이 계정에는 Pogue가 없습니다. 먼저 여기에 설치하거나 다른 컴퓨터의 .pogue 파일을 추가하세요."
 
+msgid "There isn't enough room on its disk."
+msgstr "디스크 공간이 부족합니다."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "좌석의 디스크 공간이 부족합니다."
 
@@ -1125,6 +1176,9 @@ msgstr "시간이 거의 다 됨"
 msgid "Time is up"
 msgstr "시간 종료"
 
+msgid "Time is up. Closes in {time}"
+msgstr "시간 종료. {time} 후 닫힘"
+
 msgid "Time left"
 msgstr "남은 시간"
 
@@ -1141,9 +1195,8 @@ msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "코드를 너무 많이 틀렸습니다. {n}초 기다리세요."
 
-msgid "Too many wrong passwords: wait {n} second."
-msgid_plural "Too many wrong passwords: wait {n} seconds."
-msgstr[0] "비밀번호를 너무 많이 틀렸습니다. {n}초 기다리세요."
+msgid "Try again"
+msgstr "다시 시도"
 
 msgid "Turn it on"
 msgstr "켜기"
@@ -1165,6 +1218,9 @@ msgstr "잠금 해제"
 
 msgid "Unlocks the station for a new visitor."
 msgstr "새 방문자를 위해 좌석의 잠금을 해제합니다."
+
+msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
+msgstr "그때까지는 시간을 추가하면 하던 곳에서 이어집니다. 그 후에는 게임이 닫히고 손님이 저장한 모든 것이 삭제됩니다. 좌석마다 설정에서 다른 값을 정할 수 있습니다."
 
 msgid "Up to date"
 msgstr "최신 상태"
@@ -1240,6 +1296,9 @@ msgstr "발생한 일"
 
 msgid "What is being installed already is finished."
 msgstr "이미 설치 중인 것은 끝까지 설치됩니다."
+
+msgid "What it was sent can't be used."
+msgstr "받은 것을 사용할 수 없습니다."
 
 msgid "What new stations get"
 msgstr "새 좌석이 받는 것"
@@ -1382,6 +1441,9 @@ msgstr "{name}: 그곳에서 업데이트를 설치하는 중이라 아무 작�
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: 그 사이에 다른 세션이 시작되거나 종료되어 아무 작업도 하지 않았습니다."
 
+msgid "{name}: nothing was done, because it is still getting ready."
+msgstr "{name}: 아직 준비 중이라 아무것도 하지 않았습니다."
+
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: 좌석에 너무 늦게 도착하여 아무 작업도 하지 않았습니다. 다시 시도하세요."
 
@@ -1390,6 +1452,9 @@ msgstr "{name}: 좌석의 Pogue가 너무 오래되어 아무 작업도 하지 �
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: 좌석에서 저장하지 못해 아무 작업도 하지 않았습니다. 디스크가 가득 찼을 수 있습니다."
+
+msgid "{name}: nothing was done, because time was given there a moment ago."
+msgstr "{name}: 방금 시간이 주어져서 아무것도 하지 않았습니다."
 
 msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
@@ -1415,6 +1480,10 @@ msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "게임 {n}개"
 
+msgid "{n} game couldn't be made ready"
+msgid_plural "{n} games couldn't be made ready"
+msgstr[0] "게임 {n}개를 준비하지 못했습니다"
+
 msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "게임 {n}개가 설치되지 않음"
@@ -1422,6 +1491,14 @@ msgstr[0] "게임 {n}개가 설치되지 않음"
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "그 좌석의 게임 {n}개는 이 컴퓨터에 없어서 보내지 않습니다."
+
+msgid "{n} game was made ready at {station}"
+msgid_plural "{n} games were made ready at {station}"
+msgstr[0] "{station}에서 게임 {n}개를 준비했습니다"
+
+msgid "{n} game was made ready at {station}, but not {names}"
+msgid_plural "{n} games were made ready at {station}, but not {names}"
+msgstr[0] "{station}에서 게임 {n}개를 준비했지만 다음은 준비하지 못했습니다: {names}"
 
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
@@ -1517,12 +1594,18 @@ msgstr "{state}: 다시 연결되면 게임을 보냅니다"
 msgid "{station} could be reached again"
 msgstr "{station}에 다시 연결되었습니다"
 
+msgid "{station} couldn't be made ready: {why}"
+msgstr "{station}을(를) 준비하지 못했습니다: {why}"
+
 msgid "{station} couldn't be reached any more"
 msgstr "{station}에 연결할 수 없게 되었습니다"
 
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station}에 {n}분을 추가했습니다"
+
+msgid "{station} is ready, and the time runs"
+msgstr "{station}이(가) 준비되어 시간이 흐릅니다"
 
 msgid "{station} was added to the stations"
 msgstr "{station}을(를) 좌석에 추가했습니다"

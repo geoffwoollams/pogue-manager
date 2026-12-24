@@ -4,6 +4,7 @@
 use crate::clock::{Clock, SystemClock};
 use crate::keys::Public;
 use crate::{lock, store};
+use crate::message::NotReady;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -73,6 +74,13 @@ pub enum What {
     Locked,
     Unlocked,
     SessionEnded,
+    /// The time begins to run.
+    SessionReady,
+    SessionNotReady { why: NotReady },
+    /// Its time had been over for long enough.
+    ClosedByItself,
+    /// So many games were brought up to date, and these not.
+    GamesReady { count: u64, #[serde(default)] failed: Vec<String> },
     GameInstalled { game: String },
     GameRemoved { game: String },
 

@@ -147,8 +147,14 @@ msgstr "Começou"
 msgid "Begin a new session?"
 msgstr "Começar uma nova sessão?"
 
+msgid "Begins without what is missing."
+msgstr "Começa sem o que falta."
+
 msgid "Being set up: {n} of {all} done"
 msgstr "Sendo preparada: {n} de {all} pronto"
+
+msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
+msgstr "Atualiza aquilo em que os jogos rodam, para que nenhum visitante precise esperar. As estações fazem isso sozinhas depois de uma atualização."
 
 msgid "Buy content"
 msgstr "Comprar conteúdo"
@@ -360,6 +366,9 @@ msgstr "Os jogos estão sendo instalados"
 msgid "Games are coming: {percent} %"
 msgstr "Recebendo jogos: {percent} %"
 
+msgid "Games are made ready once it is free"
+msgstr "Os jogos serão preparados quando ela ficar livre"
+
 msgid "Games come at {time}"
 msgstr "Os jogos chegam às {time}"
 
@@ -386,6 +395,21 @@ msgstr "Os jogos esperam até ela ficar livre"
 
 msgid "Games:"
 msgstr "Jogos:"
+
+msgid "Get games ready"
+msgstr "Preparar os jogos"
+
+msgid "Getting ready"
+msgstr "Preparando"
+
+msgid "Getting ready: {percent} %"
+msgstr "Preparando: {percent} %"
+
+msgid "Getting ready: {percent} %, {time} left"
+msgstr "Preparando: {percent} %, faltam {time}"
+
+msgid "Getting the games ready: {done} of {all}"
+msgstr "Preparando os jogos: {done} de {all}"
 
 msgid "Goes on with the time that is left."
 msgstr "Continua com o tempo que resta."
@@ -423,6 +447,9 @@ msgstr "Instala as novidades sem interromper quem está jogando."
 msgid "It couldn't be installed. The old version is still there."
 msgstr "Não foi possível instalar. A versão antiga continua lá."
 
+msgid "It couldn't be made ready"
+msgstr "Não foi possível preparar"
+
 msgid "It couldn't be saved: {error}"
 msgstr "Não foi possível salvar: {error}"
 
@@ -446,6 +473,9 @@ msgstr "Ele é pedido sempre que o aplicativo é iniciado e depois que você o b
 
 msgid "It is removed once nobody plays there."
 msgstr "Ele será removido assim que ninguém estiver jogando lá."
+
+msgid "It needs something from this app, and couldn't reach it."
+msgstr "Ela precisa de algo deste aplicativo e não conseguiu se conectar a ele."
 
 msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
 msgstr "Ele abre o menu do proprietário em uma estação. Envie-o somente a computadores que você confirmou serem seus: qualquer pessoa com o arquivo de configuração pode ter adicionado outro."
@@ -536,6 +566,9 @@ msgstr "Minutos"
 msgid "Minutes given"
 msgstr "Minutos dados"
 
+msgid "Minutes until a session is closed whose time is over (0: never)"
+msgstr "Minutos até fechar uma sessão cujo tempo acabou (0: nunca)"
+
 msgid "More"
 msgstr "Mais"
 
@@ -594,6 +627,9 @@ msgstr "Fora de alcance"
 
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Fora de alcance, então nada foi feito lá: {names}"
+
+msgid "Not ready to be played: {names}"
+msgstr "Ainda não prontos para jogar: {names}"
 
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "Nada responde neste endereço. A estação está ligada, com o modo arcade ativado?"
@@ -791,6 +827,9 @@ msgstr "Sessões e tempo"
 msgid "Set all stations like this"
 msgstr "Configurar todas as estações assim"
 
+msgid "Set it at all stations"
+msgstr "Definir em todas as estações"
+
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Definir em {n} estação conectada"
@@ -867,8 +906,14 @@ msgstr "Os jogos de alguns consoles precisam de arquivos do próprio console, co
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "Aconteceu em {station} algo que este aplicativo ainda não conhece: {name}"
 
+msgid "Something went wrong at the station."
+msgstr "Algo deu errado na estação."
+
 msgid "Start"
 msgstr "Início"
+
+msgid "Start anyway"
+msgstr "Começar mesmo assim"
 
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Iniciar os jogos em tela cheia quando o Pogue estiver em tela cheia"
@@ -1029,6 +1074,9 @@ msgstr "O mesmo visitante continua: o jogo e tudo o que foi salvo são mantidos.
 msgid "The session at {station} ended"
 msgstr "A sessão em {station} terminou"
 
+msgid "The session at {station} was closed by itself, because its time had been over for a while"
+msgstr "A sessão em {station} se fechou sozinha, porque o tempo já tinha acabado havia algum tempo"
+
 msgid "The settings couldn't be saved: {error}"
 msgstr "Não foi possível salvar as configurações: {error}"
 
@@ -1085,6 +1133,9 @@ msgstr "Não resta nenhum."
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "Não há Pogue nesta conta neste computador. Instale-o aqui primeiro ou adicione arquivos .pogue de outro computador."
 
+msgid "There isn't enough room on its disk."
+msgstr "Não há espaço suficiente no disco dela."
+
 msgid "There isn't enough room on the station's disk."
 msgstr "Não há espaço suficiente no disco da estação."
 
@@ -1139,6 +1190,9 @@ msgstr "O tempo está acabando"
 msgid "Time is up"
 msgstr "O tempo acabou"
 
+msgid "Time is up. Closes in {time}"
+msgstr "O tempo acabou. Fecha em {time}"
+
 msgid "Time left"
 msgstr "Tempo restante"
 
@@ -1156,10 +1210,8 @@ msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Códigos errados demais: espere {n} segundo."
 msgstr[1] "Códigos errados demais: espere {n} segundos."
 
-msgid "Too many wrong passwords: wait {n} second."
-msgid_plural "Too many wrong passwords: wait {n} seconds."
-msgstr[0] "Senhas erradas demais: espere {n} segundo."
-msgstr[1] "Senhas erradas demais: espere {n} segundos."
+msgid "Try again"
+msgstr "Tentar de novo"
 
 msgid "Turn it on"
 msgstr "Ativar"
@@ -1181,6 +1233,9 @@ msgstr "Desbloquear"
 
 msgid "Unlocks the station for a new visitor."
 msgstr "Desbloqueia a estação para um novo visitante."
+
+msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
+msgstr "Até lá, com mais tempo continua de onde parou. Depois disso, os jogos são fechados e tudo o que o visitante salvou é destruído. Uma estação pode ter outro número, nas configurações dela."
 
 msgid "Up to date"
 msgstr "Atualizada"
@@ -1256,6 +1311,9 @@ msgstr "O que aconteceu"
 
 msgid "What is being installed already is finished."
 msgstr "O que já está sendo instalado é concluído."
+
+msgid "What it was sent can't be used."
+msgstr "O que foi enviado a ela não pode ser usado."
 
 msgid "What new stations get"
 msgstr "O que as novas estações recebem"
@@ -1398,6 +1456,9 @@ msgstr "{name}: nada foi feito, porque uma atualização está sendo instalada l
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: nada foi feito, porque nesse meio-tempo outra sessão começou ou terminou lá."
 
+msgid "{name}: nothing was done, because it is still getting ready."
+msgstr "{name}: nada foi feito, porque ela ainda está sendo preparada."
+
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: nada foi feito, porque chegou tarde demais à estação. Tente de novo."
 
@@ -1406,6 +1467,9 @@ msgstr "{name}: nada foi feito, porque o Pogue de lá é antigo demais para isso
 
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: nada foi feito, porque a estação não conseguiu salvar. O disco dela pode estar cheio."
+
+msgid "{name}: nothing was done, because time was given there a moment ago."
+msgstr "{name}: nada foi feito, porque acabaram de dar tempo ali."
 
 msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
@@ -1437,6 +1501,11 @@ msgid_plural "{n} games"
 msgstr[0] "{n} jogo"
 msgstr[1] "{n} jogos"
 
+msgid "{n} game couldn't be made ready"
+msgid_plural "{n} games couldn't be made ready"
+msgstr[0] "{n} jogo não pôde ser preparado"
+msgstr[1] "{n} jogos não puderam ser preparados"
+
 msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} jogo não está instalado"
@@ -1446,6 +1515,16 @@ msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} jogo dessa estação não está neste computador, então não é enviado."
 msgstr[1] "{n} jogos dessa estação não estão neste computador, então não são enviados."
+
+msgid "{n} game was made ready at {station}"
+msgid_plural "{n} games were made ready at {station}"
+msgstr[0] "{n} jogo foi preparado em {station}"
+msgstr[1] "{n} jogos foram preparados em {station}"
+
+msgid "{n} game was made ready at {station}, but not {names}"
+msgid_plural "{n} games were made ready at {station}, but not {names}"
+msgstr[0] "{n} jogo foi preparado em {station}, mas não {names}"
+msgstr[1] "{n} jogos foram preparados em {station}, mas não {names}"
 
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
@@ -1548,6 +1627,9 @@ msgstr "{state}: os jogos serão enviados quando ela voltar"
 msgid "{station} could be reached again"
 msgstr "{station} voltou a responder"
 
+msgid "{station} couldn't be made ready: {why}"
+msgstr "Não foi possível preparar {station}: {why}"
+
 msgid "{station} couldn't be reached any more"
 msgstr "{station} ficou fora de alcance"
 
@@ -1555,6 +1637,9 @@ msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station} recebeu mais {n} minuto"
 msgstr[1] "{station} recebeu mais {n} minutos"
+
+msgid "{station} is ready, and the time runs"
+msgstr "{station} está pronta, e o tempo está correndo"
 
 msgid "{station} was added to the stations"
 msgstr "{station} foi adicionada às estações"

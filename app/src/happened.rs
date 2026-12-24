@@ -60,6 +60,10 @@ fn look(w: &What) -> (Group, &'static str, Color32) {
         Renamed { .. } => (Group::Together, "👤", theme::PURPLE),
         SessionBegan { .. } => (Group::Time, "⏱", theme::GREEN),
         TimeAdded { .. } | TimeSet { .. } => (Group::Time, "⏱", theme::BLUE),
+        SessionReady => (Group::Time, "▶", theme::GREEN),
+        SessionNotReady { .. } => (Group::Time, "⚠", theme::RED),
+        ClosedByItself => (Group::Time, "⏹", theme::RED),
+        GamesReady { failed, .. } => (Group::Stations, "✔", if failed.is_empty() { theme::GREEN } else { theme::AMBER }),
         TimeUp => (Group::Time, "⏱", theme::RED),
         SessionEnded => (Group::Time, "⏹", theme::GREY),
         Locked => (Group::Time, "🔒", theme::PURPLE),
@@ -158,6 +162,11 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         TimeUp => t!("The time at {station} is up", station = at),
         Locked => t!("{station} was locked", station = at),
         Unlocked => t!("{station} was unlocked", station = at),
+        SessionReady => t!("{station} is ready, and the time runs", station = at),
+        SessionNotReady { why } => t!("{station} couldn't be made ready: {why}", station = at, why = crate::tile::not_ready(*why)),
+        ClosedByItself => t!("The session at {station} was closed by itself, because its time had been over for a while", station = at),
+        GamesReady { count, failed } if failed.is_empty() => tn!(*count, "{n} game was made ready at {station}", "{n} games were made ready at {station}", station),
+        GamesReady { count, failed } => tn!(*count, "{n} game was made ready at {station}, but not {names}", "{n} games were made ready at {station}, but not {names}", station, names = failed.join(", ")),
         SessionEnded => t!("The session at {station} ended", station = at),
         GameInstalled { .. } => t!("{game} was installed at {station}", game, station),
         GameRemoved { .. } => t!("{game} was removed from {station}", game, station),
@@ -355,7 +364,7 @@ fn csv(list: &[Arc<Entry>], all: &[Arc<Entry>]) -> String {
 pub(crate) fn lines(log: &Journal, station: Option<Public>, find: &str, skip: usize, most: usize) -> (Vec<serde_json::Value>, bool) {
     let filter = Filter { station, find: find.into(), ..Filter::default() };
     // the usual look at the last ones reads no others
-    let all = log.read(|all| if filter.is_empty() { all[all.len().saturating_sub(skip.saturating_add(most) + BEFORE)..].to_vec() } else { all.to_vec() });
+    let all = log.read(|all| if filter.is_empty() { all[all.len().saturating_sub(skip.saturating_add(most).saturating_add(BEFORE))..].to_vec() } else { all.to_vec() });
     let some = filter.pick(&all);
     let day = today();
     let out = some.iter().rev().skip(skip).take(most).map(|e| serde_json::json!({ "when": moment(e.when, &day), "icon": look(&e.what).1, "text": sentence(e, &all) })).collect();

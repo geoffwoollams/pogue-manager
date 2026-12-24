@@ -6,6 +6,8 @@
 //! "broken" fails. FOLDER/games.json ([{"id": "a", "title": "A", "kind": "windows", "size": 1, "shown": true}]) has the games.
 //! It takes the files that games run on: they are put in FOLDER/files by their checksums, and listed in FOLDER/files/names. The order
 //! want SHA256 asks for one, as a game does.
+//! With FOLDER/prepare ("SECONDS", or "SECONDS fail") it makes each session ready for so long before the time runs, and with "fail" it
+//! can't the first time. The setting session.close_after is taken. FOLDER/games.json's games are "made ready", one each second.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
@@ -24,8 +26,16 @@ struct Screen {
     dir: PathBuf,
     name: String,
     player: Mutex<Option<Player>>,
+    /// Itself, to say when a session is ready.
+    arcade: std::sync::OnceLock<Arc<Arcade>>,
+    root: PathBuf,
+    ready: Arc<Mutex<GamesReady>>,
 }
 impl Screen {
+    fn prepare_file(&self) -> Option<(u64, bool)> {
+        let s = std::fs::read_to_string(self.root.join("prepare")).ok()?;
+        Some((s.split_whitespace().next()?.parse().ok()?, s.contains("fail")))
+    }
     fn is(&self, p: Option<Player>) {
         let _ = pogue_arcade_protocol::events::player(&self.dir, p.as_ref().map_or(&self.name, |p| &p.name));
         *self.player.lock().unwrap() = p;
@@ -48,6 +58,42 @@ impl Station for Screen {
         self.is(None);
         let _ = std::fs::remove_dir_all(self.saves.join(session));
         println!("session {session} is over, its saves are gone");
+    }
+    fn prepares(&self) -> bool {
+        self.prepare_file().is_some()
+    }
+    fn prepare(&self, session: &str, how: How) {
+        println!("getting ready: {how:?}");
+        let (secs, fails) = self.prepare_file().unwrap_or_default();
+        let (arcade, session) = (self.arcade.get().cloned(), session.to_string());
+        std::thread::spawn(move || {
+            // as it begins it isn't known yet
+            let Some(a) = arcade else { return };
+            for i in 0..secs * 4 {
+                a.preparing(&session, Preparing { percent: Some((i * 25 / secs) as u8), secs_left: Some((secs - i / 4) as u32), failed: None });
+                std::thread::sleep(std::time::Duration::from_millis(250));
+            }
+            if fails && how == How::First {
+                a.preparing(&session, Preparing { failed: Some(NotReady::NoRoom), ..Preparing::default() });
+            } else {
+                a.session_ready(&session);
+            }
+        });
+    }
+    fn get_games_ready(&self) {
+        let games: Vec<Game> = std::fs::read(self.root.join("games.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let ready = self.ready.clone();
+        *ready.lock().unwrap() = GamesReady { of: games.len() as u32, ..GamesReady::default() };
+        std::thread::spawn(move || for g in games {
+            ready.lock().unwrap().title = Some(g.title.clone());
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            let mut r = ready.lock().unwrap();
+            (r.done, r.title) = (r.done + 1, None);
+            println!("{} is ready", g.title);
+        });
+    }
+    fn games_ready(&self) -> Option<GamesReady> {
+        Some(self.ready.lock().unwrap().clone())
     }
     fn lock(&self, why: State) {
         println!("locked: {why:?}");
@@ -105,7 +151,7 @@ impl Contents for Library {
         let one_of = |name: &str, all: &[&str]| (name.to_string(), Value::Text(all[0].into()), Takes::OneOf(all.iter().map(|a| a.to_string()).collect()));
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("ask_name"), on("play_together"), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
+            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(10), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
         all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
         all.extend(["title", "free", "time_up", "locked", "restarted"].map(|a| (format!("lock.{a}"), Value::Text(String::new()), Takes::Text { longest: 200 })));
@@ -216,7 +262,7 @@ fn main() {
         std::process::exit(2);
     };
     let dir = PathBuf::from(dir);
-    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default(), dir: dir.join("arcade"), name: name.clone(), player: Mutex::default() });
+    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default(), dir: dir.join("arcade"), name: name.clone(), player: Mutex::default(), arcade: Default::default(), root: dir.clone(), ready: Default::default() });
     let again = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let parts = Parts { dir: dir.clone(), again: again.clone() };
     let version = parts.parts().into_iter().find(|p| p.name == "pogue").map(|p| p.version).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
@@ -244,13 +290,19 @@ fn main() {
     if let Some(p) = a.get(2) {
         o.port = p.parse().expect("a port");
     }
+    let at = dir.join("settings.json");
+    o.close_after = Some(Arc::new(move || {
+        let is: std::collections::BTreeMap<String, Value> = std::fs::read(&at).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        if let Some(Value::Number(n)) = is.get("session.close_after") { *n as u32 } else { 10 }
+    }));
     let s = match Arcade::start(o, screen.clone()) {
-        Ok(s) => s,
+        Ok(s) => Arc::new(s),
         Err(e) => {
             eprintln!("{e}");
             std::process::exit(1);
         }
     };
+    let _ = screen.arcade.set(s.clone());
     println!("{name} listens on port {}{}", s.port(), s.trouble().map(|t| format!(": {t}")).unwrap_or_default());
     for line in std::io::stdin().lines().map_while(Result::ok) {
         let (word, rest) = line.split_once(' ').unwrap_or((&line, ""));

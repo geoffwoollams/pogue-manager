@@ -46,7 +46,7 @@ impl App {
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(11.0, 11.0), egui::Sense::hover());
                 ui.painter().circle_filled(r.center(), 5.5, theme::mix(tile::color(k), egui::Color32::WHITE, 0.2));
-                ui.add(egui::Label::new(tile::says(k)).wrap());
+                ui.add(egui::Label::new(tile::line_of(v, k)).wrap());
             });
             if let Some(s) = v.status.as_ref() {
                 let usual = ui.spacing().interact_size.y;
@@ -76,11 +76,21 @@ impl App {
                     if !games.is_empty() {
                         fact(t!("Games"), games);
                     }
+                    let ready = crate::station::getting_ready(v);
+                    if !ready.is_empty() {
+                        fact(t!("Games"), ready);
+                    }
                     if let Some(a) = v.addr {
                         fact(t!("Address"), a.ip().to_canonical().to_string());
                     }
                 });
                 ui.spacing_mut().interact_size.y = usual;
+                if let Some(names) = s.games_ready.as_ref().map(|g| g.failed.join(", ")).filter(|n| !n.is_empty()) {
+                    ui.add(egui::Label::new(RichText::new(t!("Not ready to be played: {names}", names)).color(theme::warn(ui)).size(13.0)).wrap());
+                }
+                if let Some(why) = s.preparing.as_ref().and_then(|p| p.failed) {
+                    ui.add(egui::Label::new(RichText::new(tile::not_ready(why)).color(theme::warn(ui)).size(13.0)).wrap());
+                }
                 if let Some(why) = self.updates.how(v).why() {
                     ui.add(egui::Label::new(RichText::new(why).color(theme::warn(ui)).size(13.0)).wrap());
                 }
@@ -92,6 +102,18 @@ impl App {
             }
         }
         ui.add_space(8.0);
+        let stuck: Vec<_> = there.iter().filter(|v| kind(v) == Kind::NotReady).cloned().collect();
+        if !stuck.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                if theme::colored(ui, true, theme::BLUE, RichText::new(t!("Try again")).bold(), egui::vec2(120.0, 34.0)).clicked() {
+                    self.give(&ctx, &stuck, &Command::TryAgain);
+                }
+                if ui.add(egui::Button::new(t!("Start anyway")).min_size(egui::vec2(120.0, 34.0))).on_hover_text(t!("Begins without what is missing.")).clicked() {
+                    self.give(&ctx, &stuck, &Command::StartAnyway);
+                }
+            });
+            ui.add_space(8.0);
+        }
 
         ui.label(RichText::new(t!("Minutes")).bold());
         ui.horizontal(|ui| {
@@ -183,6 +205,12 @@ impl App {
                 }
                 if ui.button(t!("Log…")).clicked() {
                     self.dialog = Some(Dialog::Happened(Box::new(crate::happened::Open::at(v))));
+                }
+            }
+            let can: Vec<_> = there.iter().filter(|v| v.status.as_ref().is_some_and(|s| s.games_ready.is_some())).cloned().collect();
+            if !can.is_empty() && ui.button(t!("Get games ready")).on_hover_text(t!("Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update.")).clicked() {
+                for v in &can {
+                    self.console.give(&v.key, None, Command::GetGamesReady);
                 }
             }
             if ui.button(t!("Send games…")).clicked() {

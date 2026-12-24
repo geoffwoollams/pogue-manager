@@ -87,6 +87,9 @@ impl App {
                 self.add_phone(ui, open);
             }
 
+            if let Some(error) = web.unsaved() {
+                para(ui, RichText::new(t!("It couldn't be saved: {error}", error)).color(theme::red(ui)));
+            }
             let has = web.has_password();
             ui.add_space(8.0);
             if on {
@@ -100,12 +103,12 @@ impl App {
                         crate::station::cell(ui, 200.0, RichText::new(name(p)));
                         crate::station::cell(ui, 200.0, RichText::new(t!("last used {time}", time = log::time(p.used))).color(dim(ui)));
                         if ui.small_button(t!("Sign out")).clicked() {
-                            web.sign_out(Some(p));
+                            let _ = web.sign_out(Some(p));
                         }
                     });
                 }
                 if phones.len() > 1 && ui.button(t!("Sign all of them out")).clicked() {
-                    web.sign_out(None);
+                    let _ = web.sign_out(None);
                 }
                 ui.add_space(8.0);
             }

@@ -4,6 +4,8 @@ mod api;
 mod cert;
 mod dialog;
 mod http;
+#[cfg(test)]
+mod tests;
 
 pub(crate) use api::pair_failed;
 pub use dialog::Open;
@@ -13,14 +15,14 @@ use cert::Authority;
 use eframe::egui;
 use http::{Request, Response};
 use pogue_arcade_protocol::clock::SystemClock;
-use pogue_arcade_protocol::code::{Code, Wrong};
+use pogue_arcade_protocol::code::Code;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket};
+use std::net::{IpAddr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
@@ -36,7 +38,11 @@ const MOST_FROM_ONE: usize = 12;
 /// The addresses of this computer are looked at again.
 const LOOK: Duration = Duration::from_secs(15);
 /// A certificate is replaced long before it ends.
-const RENEW: Duration = Duration::from_secs(30 * 86400);
+const RENEW: i64 = 30 * 86400;
+/// So many wrong passwords with one link, or from one phone, and it isn't good any more. Nobody else has to wait for that.
+const MOST_WRONG: u32 = 8;
+/// When a phone was here last is saved this often.
+const SAVED: i64 = 3600;
 const COOKIE: &str = "__Host-desk";
 pub const SHORTEST: usize = 8;
 
@@ -74,14 +80,38 @@ pub struct Web {
     kept: Mutex<Kept>,
     code: Code,
     /// The SHA-256 of the link for a new phone, and since when it is there.
-    invited: Mutex<Option<(String, Instant)>>,
+    invited: Mutex<Option<Invited>>,
+    /// The wrong passwords since the last right one, by the SHA-256 of the link or of the cookie.
+    wrong: Mutex<HashMap<String, u32>>,
+    saved: AtomicI64,
+    /// Why the phones couldn't be saved the last time.
+    unsaved: Mutex<Option<String>>,
     running: Mutex<Option<Running>>,
     starting: Mutex<()>,
     pub(crate) error: Mutex<Option<String>>,
     authority: Mutex<Option<Arc<Authority>>>,
     addrs: Mutex<Vec<IpAddr>>,
-    lines: Mutex<HashMap<IpAddr, usize>>,
+    lines: Mutex<Vec<Held>>,
+    count: AtomicU64,
     app: OnceLock<(Weak<Mutex<App>>, egui::Context)>,
+}
+
+/// A link for a new phone: its SHA-256, and since when it is there by both clocks. One stands still while the computer sleeps, and
+/// the other can be set.
+struct Invited(String, Instant, i64);
+impl Invited {
+    fn good(&self, sum: &str) -> bool {
+        same(&self.0, sum) && self.1.elapsed() < INVITED && (0..=INVITED.as_secs() as i64).contains(&(crate::log::now() - self.2))
+    }
+}
+
+/// A connection that is open.
+struct Held {
+    id: u64,
+    from: IpAddr,
+    s: TcpStream,
+    /// Its phone is signed in.
+    known: bool,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -131,7 +161,7 @@ impl Web {
         let kept = std::fs::read(dir.join("web.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let code = Code::new(dir.join("code"), Arc::new(SystemClock::default()));
         Arc::new(Web {
-            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(),
+            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), wrong: Mutex::default(), saved: AtomicI64::new(0), unsaved: Mutex::default(), count: AtomicU64::new(0), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(),
             addrs: Mutex::default(), lines: Mutex::default(), app: OnceLock::new(),
         })
     }
@@ -159,18 +189,25 @@ impl Web {
     pub fn is_running(&self) -> bool {
         lock(&self.running).is_some()
     }
-    fn save(&self, k: &Kept) {
-        if let Err(e) = serde_json::to_vec_pretty(k).map_err(|e| e.to_string()).and_then(|b| write(&self.dir.join("web.json"), &b)) {
-            eprintln!("pogue-manager: {e}");
+    /// What went wrong is shown in the window until it works again: a phone that was signed out would come back otherwise.
+    fn save(&self, k: &Kept) -> Result<(), String> {
+        let r = serde_json::to_vec_pretty(k).map_err(|e| e.to_string()).and_then(|b| write(&self.dir.join("web.json"), &b));
+        match &r {
+            Ok(()) => self.saved.store(crate::log::now(), Ordering::SeqCst),
+            Err(e) => eprintln!("pogue-manager: {e}"),
         }
+        *lock(&self.unsaved) = r.clone().err();
+        r
+    }
+    pub(crate) fn unsaved(&self) -> Option<String> {
+        lock(&self.unsaved).clone()
     }
 
     /// Another password signs all phones out.
     pub fn set_password(&self, text: &str) -> Result<(), String> {
         std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
         self.code.set(text)?;
-        self.sign_out(None);
-        Ok(())
+        self.sign_out(None)
     }
 
     pub fn turn(self: &Arc<Self>, on: bool, port: u16) {
@@ -180,7 +217,7 @@ impl Web {
             if let Err(e) = std::fs::create_dir_all(&self.dir) {
                 eprintln!("pogue-manager: {}: {e}", self.dir.display());
             }
-            self.save(&k);
+            let _ = self.save(&k);
         }
         self.stop();
         *lock(&self.error) = None;
@@ -190,11 +227,11 @@ impl Web {
     }
 
     /// One phone, or all of them.
-    pub fn sign_out(&self, one: Option<&Phone>) {
+    pub fn sign_out(&self, one: Option<&Phone>) -> Result<(), String> {
         let mut k = lock(&self.kept);
         k.phones.retain(|p| one.is_some_and(|o| o.sum != p.sum));
-        self.save(&k);
         *lock(&self.invited) = None;
+        self.save(&k)
     }
 
     pub fn fingerprint(&self) -> Option<String> {
@@ -210,12 +247,12 @@ impl Web {
     /// The end of a link that lets one phone in. The one before isn't good any more.
     pub fn invite(&self) -> String {
         let s = secret();
-        *lock(&self.invited) = Some((sum(&s), Instant::now()));
+        *lock(&self.invited) = Some(Invited(sum(&s), Instant::now(), crate::log::now()));
         s
     }
 
     pub fn is_invited(&self, link: &str) -> bool {
-        lock(&self.invited).as_ref().is_some_and(|i| i.0 == sum(link) && i.1.elapsed() < INVITED)
+        lock(&self.invited).as_ref().is_some_and(|i| i.good(&sum(link)))
     }
 
     /// The link that a station shows on its locked screen; "" while the page is off.
@@ -225,7 +262,7 @@ impl Web {
         let mut k = lock(&self.kept);
         if !k.links.contains_key(key) {
             k.links.insert(key.into(), secret()[..16].into());
-            self.save(&k);
+            let _ = self.save(&k);
         }
         format!("https://{}:{}/s/{}", host(from), port, k.links[key])
     }
@@ -248,6 +285,10 @@ impl Web {
             if !all.contains(&a) {
                 all.push(a);
             }
+        }
+        // the certificate can only be for local networks
+        if all.iter().any(|a| cert::is_local(*a)) {
+            all.retain(|a| cert::is_local(*a));
         }
         if all.is_empty() {
             all.push(IpAddr::from([127, 0, 0, 1]));
@@ -316,10 +357,10 @@ impl Web {
                     std::thread::sleep(Duration::from_millis(200));
                     continue;
                 };
-                let Some(line) = c.peer_addr().ok().and_then(|a| Line::new(&me, a.ip().to_canonical())) else { continue };
+                let Some(line) = Line::new(&me, &c) else { continue };
                 let (tls, stop) = (tls.clone(), stop.clone());
                 let _ = std::thread::Builder::new().name("page".into()).spawn(move || {
-                    http::serve(c, tls, &stop, |r| line.0.answer(r), || line.0.addresses().first().cloned());
+                    http::serve(c, tls, &stop, |r| line.answer(r));
                 });
             }
         });
@@ -327,7 +368,8 @@ impl Web {
 
     /// Makes a new certificate when this computer has other addresses, or the one there is gets old.
     fn watch(&self, authority: &Authority, stop: &AtomicBool) {
-        let (mut signed, mut looked) = (Instant::now(), Instant::now());
+        // by the clock that goes on while the computer sleeps
+        let (mut signed, mut looked) = (crate::log::now(), Instant::now());
         while !stop.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_millis(500));
             if looked.elapsed() < LOOK {
@@ -335,9 +377,9 @@ impl Web {
             }
             looked = Instant::now();
             let now = self.find_addrs();
-            if *lock(&self.addrs) != now || signed.elapsed() > RENEW {
+            if *lock(&self.addrs) != now || !(-3600..RENEW).contains(&(crate::log::now() - signed)) {
                 match authority.sign(&now) {
-                    Ok(()) => (*lock(&self.addrs), signed) = (now, Instant::now()),
+                    Ok(()) => (*lock(&self.addrs), signed) = (now, crate::log::now()),
                     Err(e) => eprintln!("pogue-manager: {e}"),
                 }
             }
@@ -354,26 +396,43 @@ impl Web {
 }
 
 /// One connection, counted while it lasts.
-struct Line(Arc<Web>, IpAddr);
+struct Line(Arc<Web>, u64);
 impl Line {
-    fn new(w: &Arc<Web>, from: IpAddr) -> Option<Line> {
+    fn new(w: &Arc<Web>, c: &TcpStream) -> Option<Line> {
+        // everybody has a whole network of IPv6 addresses
+        let from = match c.peer_addr().ok()?.ip().to_canonical() {
+            IpAddr::V6(a) => IpAddr::V6(Ipv6Addr::from_bits(a.to_bits() >> 64 << 64)),
+            a => a,
+        };
+        let s = c.try_clone().ok()?;
         let mut l = lock(&w.lines);
-        if l.values().sum::<usize>() >= MOST_LINES || l.get(&from).is_some_and(|n| *n >= MOST_FROM_ONE) {
-            return None;
+        let strangers = |l: &[Held], a: IpAddr| l.iter().filter(|h| h.from == a && !h.known).count();
+        if l.len() >= MOST_LINES || strangers(&l, from) >= MOST_FROM_ONE {
+            // the first one of whoever has the most without being signed in makes room: a phone that has come only now isn't that
+            let n = if l.len() < MOST_LINES { l.iter().position(|h| h.from == from && !h.known) } else {
+                let most = l.iter().filter(|h| !h.known).map(|h| strangers(&l, h.from)).max()?;
+                l.iter().position(|h| !h.known && strangers(&l, h.from) == most)
+            }?;
+            let _ = l.remove(n).s.shutdown(Shutdown::Both);
         }
-        *l.entry(from).or_default() += 1;
-        Some(Line(w.clone(), from))
+        let id = w.count.fetch_add(1, Ordering::SeqCst);
+        l.push(Held { id, from, s, known: false });
+        Some(Line(w.clone(), id))
+    }
+
+    /// The answer, and whether it goes to a phone that was added.
+    fn answer(&self, r: &Request) -> (Response, bool) {
+        let a = self.0.answer(r);
+        let known = self.0.known(r) != Known::No;
+        if let Some(h) = lock(&self.0.lines).iter_mut().find(|h| h.id == self.1) {
+            h.known = known;
+        }
+        (a, known)
     }
 }
 impl Drop for Line {
     fn drop(&mut self) {
-        let mut l = lock(&self.0.lines);
-        if let Some(n) = l.get_mut(&self.1) {
-            *n -= 1;
-            if *n == 0 {
-                l.remove(&self.1);
-            }
-        }
+        lock(&self.0.lines).retain(|h| h.id != self.1);
     }
 }
 
@@ -399,38 +458,48 @@ impl Web {
         let Some(c) = r.cookie(COOKIE).map(sum) else { return Known::No };
         let now = crate::log::now();
         let mut k = lock(&self.kept);
-        let before = k.phones.len();
-        k.phones.retain(|p| now - p.used < FORGOTTEN);
-        let mut keep = k.phones.len() != before;
-        let out = match k.phones.iter_mut().find(|p| same(&p.sum, &c)) {
+        match k.phones.iter_mut().find(|p| same(&p.sum, &c)) {
             None => Known::No,
+            // it stays on the list: the clock may be wrong
+            Some(p) if now - p.used >= FORGOTTEN => Known::No,
             // a clock that was set back doesn't keep it awake
             Some(p) if !(-300..ASLEEP).contains(&(now - p.used)) => Known::Asleep(c),
             Some(p) => {
                 // once in a while is enough
                 if now - p.used >= 60 {
                     p.used = now;
-                    keep = true;
+                    if (now - self.saved.load(Ordering::SeqCst)).abs() >= SAVED {
+                        let _ = self.save(&k);
+                    }
                 }
                 Known::Yes(c)
             }
-        };
-        if keep {
-            self.save(&k);
         }
-        out
     }
 
-    fn password(&self, text: &str) -> Result<(), String> {
-        if !self.code.is_set() || text.chars().count() > 200 {
-            return Err(t!("That isn't the password.").into());
+    /// `by`: the SHA-256 of the link or the cookie it comes with. None: too many were wrong, and that one isn't good any more.
+    fn password(&self, by: &str, text: &str) -> Option<Result<(), String>> {
+        if text.chars().count() > 200 {
+            return Some(Err(t!("That isn't the password.").into()));
         }
-        self.code.check(text).map_err(|w| match w {
-            Wrong::Code => t!("That isn't the password.").into(),
-            Wrong::Wait(s) => tn!(s, "Too many wrong passwords: wait {n} second.", "Too many wrong passwords: wait {n} seconds."),
-            Wrong::File(e) => {
-                eprintln!("pogue-manager: the page's password: {e}");
-                t!("It didn't work: {error}", error = "") // not translated: nothing more to say
+        {
+            // counted before it is looked at, as others may come meanwhile
+            let mut w = lock(&self.wrong);
+            let n = w.entry(by.into()).or_default();
+            if *n >= MOST_WRONG {
+                return None;
+            }
+            *n += 1;
+        }
+        Some(match self.code.is(text) {
+            Ok(true) => {
+                lock(&self.wrong).remove(by);
+                Ok(())
+            }
+            Ok(false) => Err(t!("That isn't the password.").into()),
+            Err(error) => {
+                eprintln!("pogue-manager: the page's password: {error}");
+                Err(t!("It didn't work: {error}", error = "")) // not translated: nothing more to say
             }
         })
     }
@@ -438,29 +507,39 @@ impl Web {
     /// Lets a phone in that has the link and the password. What its cookie is to say.
     fn join(&self, link: &str, password: &str, name: &str) -> Result<String, String> {
         let old = || t!("This link isn't good any more. Let the app at the desk show a new one.").to_string();
-        let good = |i: &Option<(String, Instant)>| i.as_ref().is_some_and(|i| same(&i.0, &sum(link)) && i.1.elapsed() < INVITED);
-        // before the password: without the link nobody can try any, nor make others wait
+        let by = sum(link);
+        let good = |i: &Option<Invited>| i.as_ref().is_some_and(|i| i.good(&by));
+        // before the password: without the link nobody can try any
         if !good(&lock(&self.invited)) {
             return Err(old());
         }
-        self.password(password)?;
-        {
-            let mut i = lock(&self.invited);
-            if !good(&i) {
+        match self.password(&by, password) {
+            Some(r) => r?,
+            None => {
+                let mut i = lock(&self.invited);
+                if good(&i) {
+                    *i = None;
+                }
                 return Err(old());
             }
-            *i = None;
         }
+        // both until it is on the list: who signs all out meanwhile means this one too
+        let mut k = lock(&self.kept);
+        let mut i = lock(&self.invited);
+        if !good(&i) {
+            return Err(old());
+        }
+        *i = None;
         let (cookie, now) = (secret(), crate::log::now());
         let name = pogue_arcade_protocol::clean_name(name);
-        let mut k = lock(&self.kept);
+        k.phones.retain(|p| now - p.used < FORGOTTEN);
         if k.phones.len() >= MOST_PHONES {
             if let Some(n) = (0..k.phones.len()).min_by_key(|n| k.phones[*n].used) {
                 k.phones.remove(n);
             }
         }
         k.phones.push(Phone { name, sum: sum(&cookie), added: now, used: now });
-        self.save(&k);
+        self.save(&k)?;
         Ok(cookie)
     }
 
@@ -501,27 +580,47 @@ impl Web {
                 Ok(c) => Response { cookie: Some(format!("{COOKIE}={c}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={FORGOTTEN}")), ..Response::json(&json!({})) },
                 Err(e) => failed(e),
             },
-            ("wake", Known::Asleep(c) | Known::Yes(c)) => match self.password(&text("password")) {
-                Ok(()) => {
+            ("wake", Known::Asleep(c) | Known::Yes(c)) => match self.password(c, &text("password")) {
+                None => {
+                    let mut k = lock(&self.kept);
+                    k.phones.retain(|p| p.sum != *c);
+                    let _ = self.save(&k);
+                    Response::error(401)
+                }
+                Some(Ok(())) => {
                     let mut k = lock(&self.kept);
                     if let Some(p) = k.phones.iter_mut().find(|p| p.sum == *c) {
                         p.used = crate::log::now();
                     }
-                    self.save(&k);
+                    let _ = self.save(&k);
                     Response::json(&json!({}))
                 }
-                Err(e) => failed(e),
+                Some(Err(e)) => failed(e),
             },
             ("leave", Known::Asleep(c) | Known::Yes(c)) => {
                 let mut k = lock(&self.kept);
                 k.phones.retain(|p| p.sum != *c);
-                self.save(&k);
+                let _ = self.save(&k);
                 Response { cookie: Some(format!("{COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0")), ..Response::json(&json!({})) }
             }
             (_, Known::Yes(_)) => {
                 let Some((app, ctx)) = self.app.get().and_then(|a| Some((a.0.upgrade()?, a.1.clone()))) else { return Response::error(503) };
-                let link = (what == "link").then(|| self.station_of(&text("link")));
-                let r = if let Some(s) = link { Ok(json!({ "station": s })) } else { crate::lock(&app).from_phone(&ctx, what, &body) };
+                let r = match what {
+                    "link" => Ok(json!({ "station": self.station_of(&text("link")) })),
+                    // looked through without keeping the window waiting
+                    "log" => {
+                        let (log, station) = crate::lock(&app).phone_log(&body);
+                        Ok(api::log(&log, station, &body))
+                    }
+                    _ => {
+                        let mut app = crate::lock(&app);
+                        // signed out, or the page turned off, while it waited for its turn
+                        if !self.on() || !matches!(self.known(r), Known::Yes(_)) {
+                            return Response::error(401);
+                        }
+                        app.from_phone(&ctx, what, &body)
+                    }
+                };
                 ctx.request_repaint();
                 match r {
                     Ok(v) => Response::json(&v),

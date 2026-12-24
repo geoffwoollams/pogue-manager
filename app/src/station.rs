@@ -98,6 +98,7 @@ pub fn setting(name: &str) -> Option<&'static str> {
         "allow.sharing" => t!("Share and broadcast"),
         "ask_name" => t!("Ask each visitor for a name"),
         "play_together" => t!("Visitors can see, invite and join each other"),
+        "session.close_after" => t!("Minutes until a session is closed whose time is over (0: never)"),
         "lock.title" => t!("Heading"),
         "lock.free" => t!("When nobody plays"),
         "lock.time_up" => t!("When the time is over"),
@@ -111,7 +112,7 @@ pub fn setting(name: &str) -> Option<&'static str> {
 pub(crate) fn groups() -> [(&'static str, &'static [&'static str]); 4] {
     [
         ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag"]),
-        (t!("Players"), &["ask_name", "play_together"]),
+        (t!("Players"), &["ask_name", "play_together", "session.close_after"]),
         (t!("What games made for the Xbox network may do"), &["allow.multiplayer", "allow.parties", "allow.chat", "allow.video", "allow.ugc", "allow.purchases", "allow.friends", "allow.profiles", "allow.sharing"]),
         (t!("Texts on the locked screen"), &["lock.title", "lock.free", "lock.time_up", "lock.locked", "lock.restarted"]),
     ]
@@ -170,6 +171,17 @@ fn before(ui: &mut Ui, label: &str) -> egui::Response {
 fn small(ui: &mut Ui, text: impl Into<String>) {
     let c = theme::dim(ui);
     para(ui, RichText::new(text).size(13.0).color(c));
+}
+
+/// How far a station is with bringing its games up to date; "" when there is nothing to say.
+pub(crate) fn getting_ready(v: &View) -> String {
+    let Some(g) = v.status.as_ref().filter(|_| v.link == Link::Connected).and_then(|s| s.games_ready.as_ref()) else { return String::new() };
+    match () {
+        _ if g.done < g.of && g.waits => t!("Games are made ready once it is free").into(),
+        _ if g.done < g.of => t!("Getting the games ready: {done} of {all}", done = g.done, all = g.of),
+        _ if !g.failed.is_empty() => tn!(g.failed.len(), "{n} game couldn't be made ready", "{n} games couldn't be made ready"),
+        _ => String::new(),
+    }
 }
 
 /// A setting that several stations can have alike: the gamertag is each one's own.

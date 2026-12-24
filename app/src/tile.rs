@@ -3,7 +3,7 @@ use crate::fonts::family;
 use crate::updates::How;
 use crate::{clock, kind, theme, Kind};
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui};
-use pogue_arcade_protocol::message::State;
+use pogue_arcade_protocol::message::{NotReady, Preparing, State};
 use pogue_arcade_protocol::owner::View;
 
 pub const WIDTH: f32 = 218.0;
@@ -20,6 +20,8 @@ pub struct Clicked {
 pub fn color(k: Kind) -> Color32 {
     match k {
         Kind::Playing => theme::GREEN,
+        Kind::Preparing => theme::mix(theme::GREEN, theme::BLUE, 0.6),
+        Kind::NotReady => theme::RED,
         Kind::Soon => theme::AMBER,
         Kind::TimeUp => theme::RED,
         Kind::Free => theme::BLUE,
@@ -34,11 +36,34 @@ pub fn says(k: Kind) -> &'static str {
         Kind::Gone => t!("Not reachable"),
         Kind::Refused => t!("Has to be added again"),
         Kind::Free => t!("Free"),
+        Kind::Preparing => t!("Getting ready"),
+        Kind::NotReady => t!("It couldn't be made ready"),
         Kind::Playing => t!("Playing"),
         Kind::Soon => t!("Time is running out"),
         Kind::TimeUp => t!("Time is up"),
         Kind::Locked => t!("Locked"),
         Kind::Restarted => t!("Locked: the computer was restarted"),
+    }
+}
+
+/// The same with what changes: how far it is, or when it closes.
+pub fn line_of(v: &View, k: Kind) -> String {
+    let far = v.status.as_ref().and_then(|s| s.preparing.as_ref()).filter(|_| k == Kind::Preparing);
+    match (far, crate::closes_in(v).filter(|_| k == Kind::TimeUp)) {
+        (Some(Preparing { percent: Some(percent), secs_left: Some(s), .. }), _) if *s >= 10 => t!("Getting ready: {percent} %, {time} left", percent, time = clock(*s as u64)),
+        (Some(Preparing { percent: Some(percent), .. }), _) => t!("Getting ready: {percent} %", percent),
+        (_, Some(s)) => t!("Time is up. Closes in {time}", time = clock(s)),
+        _ => says(k).into(),
+    }
+}
+
+/// Why a session couldn't be made ready.
+pub fn not_ready(why: NotReady) -> &'static str {
+    match why {
+        NotReady::NoDesk => t!("It needs something from this app, and couldn't reach it."),
+        NotReady::NoRoom => t!("There isn't enough room on its disk."),
+        NotReady::Damaged => t!("What it was sent can't be used."),
+        NotReady::Failed => t!("Something went wrong at the station."),
     }
 }
 
@@ -53,7 +78,7 @@ fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::s
 pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, games: &str, chosen: bool, marked: bool) -> Clicked {
     let k = kind(v);
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
-    let state = says(k);
+    let state = &line_of(v, k);
     r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, format!("{}: {state}", v.name)));
     let dot = Rect::from_center_size(rect.right_top() + egui::vec2(-22.0, 22.0), egui::vec2(22.0, 22.0));
     let b = ui.interact(dot.expand(8.0), r.id.with("box"), Sense::click());
@@ -148,6 +173,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, games: &str, chosen: b
     }
     let why = match k {
         Kind::Refused => Some(t!("This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code.").to_string()),
+        Kind::NotReady => s.and_then(|s| s.preparing.as_ref()).and_then(|p| p.failed).map(|w| not_ready(w).to_string()),
         Kind::Gone if had => Some(t!("The station goes on counting by itself, and locks when its time is up.").to_string()),
         _ => how.why(),
     };

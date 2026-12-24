@@ -19,6 +19,8 @@ const TURN: u64 = 8 << 20;
 const LONGEST_TURN: Duration = Duration::from_secs(10);
 /// One that waits for its turn is heard this often: a station closes a connection it hears nothing on.
 const HEARD: Duration = Duration::from_secs(5);
+/// So often a piece is given whole: no station gets it for ever.
+const MOST_GIVEN: u32 = 6;
 /// A station may not have taken a piece, but not again and again.
 const MOST_LOST: u32 = 2;
 /// Bytes a second: to all together, the same while anybody plays, and to a station where somebody does.
@@ -576,7 +578,7 @@ impl Inner {
         let mut tries: HashMap<String, (u32, u32)> = HashMap::new();
         let mut without: HashSet<String> = HashSet::new();
         let mut tap = Tap::new(self, line);
-        let mut lost: HashMap<(String, u32), u32> = HashMap::new();
+        let mut lost: HashMap<(String, u32), (u32, u32)> = HashMap::new();
         while !run.stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.contents.unwrap_or_default();
             if s.plan != run.id {
@@ -708,7 +710,7 @@ impl Inner {
         let mut tap = Tap::new(self, line);
         let mut pause = Duration::from_millis(50);
         // how often each piece was turned away
-        let mut lost: HashMap<(String, u32), u32> = HashMap::new();
+        let mut lost: HashMap<(String, u32), (u32, u32)> = HashMap::new();
         while !stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.files.unwrap_or_default();
             if s.plan != run.id {
@@ -772,7 +774,7 @@ impl Inner {
     }
 
     /// Why the file can't be given, if it can't.
-    fn give_pieces(&self, c: &mut Channel, tap: &mut Tap, f: &Stock, pieces: &[u32], lost: &mut HashMap<(String, u32), u32>, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
+    fn give_pieces(&self, c: &mut Channel, tap: &mut Tap, f: &Stock, pieces: &[u32], lost: &mut HashMap<(String, u32), (u32, u32)>, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
         let here = |e: std::io::Error| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", f.path.display()));
         let mut file = std::fs::File::open(&f.path).map_err(here)?;
         if file.metadata().map_err(here)?.len() != f.file.size {
@@ -811,11 +813,17 @@ impl Inner {
                     _ => {}
                 }
                 let l = lost.entry((f.file.sha256.clone(), *n)).or_default();
-                *l += 1;
-                if *l > MOST_LOST {
+                l.0 += 1;
+                if l.0 > MOST_LOST {
                     return Ok(Some(Why::WrongFile));
                 }
                 at = if t.why.is_some() { 0 } else { t.have as usize };
+            }
+            // no piece is given for ever to one that says it lacks it all the same
+            let l = lost.entry((f.file.sha256.clone(), *n)).or_default();
+            l.1 += 1;
+            if l.1 > MOST_GIVEN {
+                return Ok(Some(Why::WrongFile));
             }
         }
         Ok(None)

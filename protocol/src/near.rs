@@ -48,6 +48,8 @@ struct Held {
     /// Those that are being asked.
     busy: HashSet<Public>,
     after: HashMap<Public, Instant>,
+    /// Until when what a desk said last is good.
+    until: Option<Instant>,
     answered: HashMap<Public, usize>,
     speed: u64,
     took: u64,
@@ -105,6 +107,7 @@ impl Near {
         }
         h.said.insert(*by, at);
         let until = Instant::now() + Duration::from_secs((secs as u64).min(LONGEST_SECS));
+        h.until = Some(until);
         h.friends.retain(|_, f| f.by != *by);
         for f in friends.into_iter().filter(|f| f.key != *me).take(MOST_FRIENDS) {
             let files = f.files.into_iter().filter(|s| crate::files::is_sha(s)).take(MOST_FILES).collect();
@@ -195,6 +198,10 @@ pub(crate) fn answer(a: &dyn Around, mut c: Channel, first: Vec<u8>) -> std::io:
                         std::thread::sleep(Duration::from_millis(20));
                     }
                     Some(data) => for some in data.chunks(PIECE_SIZE) {
+                        // somebody began to play
+                        if a.quiet() {
+                            return Ok(());
+                        }
                         near.wait(&near.give, some.len() as u64);
                         let mut m = Vec::with_capacity(1 + some.len());
                         m.push(HERE);
@@ -219,8 +226,12 @@ pub(crate) fn look<A: Around>(a: &Arc<A>) {
         h.friends.retain(|_, f| now < f.until);
         h.after.retain(|_, t| now < *t);
         if h.friends.is_empty() {
+            // it may have what others lack all the same: they aren't free now
+            let over = h.until.is_none_or(|t| t <= now);
             drop(h);
-            a.keeps().iter().for_each(|k| k.seeds_for(None));
+            if over {
+                a.keeps().iter().for_each(|k| k.seeds_for(None));
+            }
             return;
         }
         let h = &mut *h;
@@ -270,7 +281,7 @@ fn fetch(a: &dyn Around, key: &Public) -> std::io::Result<()> {
             std::thread::sleep(Duration::from_millis(200));
             continue;
         };
-        match piece(near, &mut c, &p) {
+        match piece(a, &mut c, &p) {
             Ok(None) => {
                 k.picked(&p, None);
                 asked = None;
@@ -296,11 +307,15 @@ fn fetch(a: &dyn Around, key: &Public) -> std::io::Result<()> {
     }
 }
 
-fn piece(near: &Near, c: &mut Channel, p: &Pick) -> std::io::Result<Option<Vec<u8>>> {
+fn piece(a: &dyn Around, c: &mut Channel, p: &Pick) -> std::io::Result<Option<Vec<u8>>> {
+    let near = a.near();
     c.send(&NearAsk::Piece { sha256: p.sha.clone(), n: p.n })?;
     let by = Instant::now() + PIECE_IN;
     let mut data = Vec::with_capacity(p.size as usize);
     while (data.len() as u64) < p.size {
+        if a.quiet() {
+            return Err(ErrorKind::Interrupted.into());
+        }
         let m = c.read_bytes(by)?;
         match m.split_first() {
             Some((&HERE, some)) if !some.is_empty() && (data.len() + some.len()) as u64 <= p.size => {

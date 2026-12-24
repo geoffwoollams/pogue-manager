@@ -14,6 +14,8 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **New session** for the next visitor: it closes the games and destroys what the last visitor saved. It asks first, and it can't be undone.
 - **Lock, unlock, send a message** to a station's screen, or end a session.
 - **A sound and a mark** when a station's time is up.
+- **Sessions close by themselves** ten minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
+- **The paid time begins when everything is ready**, and not a second before.
 - **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
 - **A log of everything that happens**: who started which game, who invited whom, when each session began and ended. It is kept on the desk's computer only, and can be searched and saved as CSV.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
@@ -216,6 +218,8 @@ done
 ## Good to know
 
 - **A station keeps its own time.** With the network cable pulled out or the desk's computer turned off, it goes on counting and locks when its time is up. Changing its clock makes no difference. After a restart it is locked, with the time that was left, less a few seconds.
+- **When the time is over**, the games stop and the station is locked, and nothing is lost yet: more time goes on where it was. The tile counts down until the session is closed. How long that takes is in the app's settings for all stations, and in a station's own settings for that one; 0 means never. A station that you locked with time left isn't closed.
+- **Get games ready** brings up to date what games run in, so that no visitor waits for it. Stations do it by themselves after an update. If a session can't be made ready, the tile says why, and you can try again or start anyway.
 - **No other computer on the network can give a station time, or update it.** Only the desks you added it to can: the code for that works once and for five minutes, and everything a desk and a station say to each other is encrypted. A station's name and address are announced openly on the network.
 - **Forgotten the code to open the app?** Start it once with `--reset-code` in a terminal: `./pogue-manager-x86_64 --reset-code`. Anyone who can use the desk's account on that computer can do the same, so keep that account to yourself.
 - **A disk can be copied to several stations.** A copy notices the other computer by its network card, makes itself a new key and has to be added like any other station. So does a station whose network card was replaced.

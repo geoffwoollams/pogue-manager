@@ -77,10 +77,12 @@ struct Settings {
     install: bool,
     /// The last things that happened are shown under the stations.
     latest: bool,
+    /// In minutes, as it was last set for all stations: when a session is closed whose time is over; 0: never.
+    close_after: u32,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { language: None, sound: true, minutes: 30, install: true, latest: true }
+        Settings { language: None, sound: true, minutes: 30, install: true, latest: true, close_after: 10 }
     }
 }
 
@@ -113,6 +115,8 @@ pub struct App {
     marked: HashSet<Public>,
     /// What has rung: the session and the time it had been given.
     rung: HashMap<Public, (String, u64)>,
+    /// The same for what is told more quietly: a session that is closed soon (1), or can't be made ready (2).
+    told: HashMap<Public, (String, u64, u8)>,
     message: String,
     /// The name for the next session's player.
     player: (String, bool),
@@ -141,6 +145,8 @@ pub struct App {
     /// Stations whose link another desk had made.
     took_over: HashSet<Public>,
     /// Stations that phones are adding.
+    /// When a phone gave time to a station.
+    phone_gave: HashMap<Public, Instant>,
     phone_pairs: Vec<(u64, Instant, std::sync::mpsc::Receiver<Result<String, pogue_arcade_protocol::owner::PairFailed>>)>,
     phone_pair_id: u64,
     /// New stations that wait for an answer.
@@ -153,6 +159,9 @@ pub struct App {
     /// The language chosen can't be drawn on this computer.
     no_font: bool,
 }
+
+/// So many seconds before a station closes a session, somebody at the desk is told.
+const CLOSES_SOON: u64 = 120;
 
 /// An update that a station keeps breaking off isn't sent again before this.
 const AGAIN: Duration = Duration::from_secs(20);
@@ -177,6 +186,10 @@ enum Kind {
     Gone,
     Refused,
     Free,
+    /// Its time is given and doesn't run yet.
+    Preparing,
+    /// That can't be finished: somebody has to say how it goes on.
+    NotReady,
     Playing,
     /// Five minutes or less.
     Soon,
@@ -192,6 +205,8 @@ fn kind(v: &View) -> Kind {
         (Link::Refused, _) => Kind::Refused,
         (Link::Connected, Some(s)) => match s.state {
             State::Free => Kind::Free,
+            State::Preparing if s.preparing.as_ref().is_some_and(|p| p.failed.is_some()) => Kind::NotReady,
+            State::Preparing => Kind::Preparing,
             State::Playing if v.left_secs > 300 => Kind::Playing,
             State::Playing => Kind::Soon,
             State::TimeUp => Kind::TimeUp,
@@ -204,6 +219,12 @@ fn kind(v: &View) -> Kind {
 /// A station's session now: "" for none.
 fn session(v: &View) -> &str {
     v.status.as_ref().and_then(|s| s.session.as_ref()).map(|s| s.id.as_str()).unwrap_or("")
+}
+
+/// In how many seconds a station closes its session by itself.
+fn closes_in(v: &View) -> Option<u64> {
+    let s = v.status.as_ref().filter(|s| s.state == State::TimeUp)?;
+    Some(s.closes_in?.saturating_sub(v.silent.map_or(0, |d| d.as_secs())))
 }
 
 /// Whether its players have names.
@@ -285,6 +306,7 @@ impl App {
             last_chosen: None,
             marked: HashSet::new(),
             rung: HashMap::new(),
+            told: HashMap::new(),
             message: String::new(),
             player: Default::default(),
             named: Default::default(),
@@ -305,6 +327,7 @@ impl App {
             links: None,
             took_over: HashSet::new(),
             phone_pairs: vec![],
+            phone_gave: HashMap::new(),
             phone_pair_id: 0,
             asking: vec![],
             placing: None,
@@ -380,6 +403,23 @@ impl App {
         let now = log::now();
         for v in &self.stations {
             let (Some(s), Some(silent)) = (&v.status, v.silent) else { continue };
+            // nobody can have back what is destroyed then
+            let closing = s.session.as_ref().filter(|_| v.link == Link::Connected && closes_in(v).is_some_and(|c| c <= CLOSES_SOON));
+            // one that can't be made ready waits for somebody here
+            let stuck = s.session.as_ref().filter(|_| kind(v) == Kind::NotReady);
+            for (x, what) in closing.map(|x| (x, 1)).into_iter().chain(stuck.map(|x| (x, 2))) {
+                let this = (x.id.clone(), x.given_secs, what);
+                if self.told.get(&v.key) != Some(&this) {
+                    self.told.insert(v.key, this);
+                    self.marked.insert(v.key);
+                    if self.settings.sound {
+                        sound::quietly(&self.dir);
+                    }
+                }
+            }
+            if stuck.is_none() && s.state != State::TimeUp {
+                self.told.remove(&v.key);
+            }
             if v.link == Link::Connected {
                 self.log.see(&hex(&v.key), &v.name, s, now - silent.as_secs() as i64);
             }
@@ -397,9 +437,10 @@ impl App {
                         ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
                     }
                 }
-                None => {
+                None if stuck.is_none() => {
                     self.marked.remove(&v.key);
                 }
+                None => {}
             }
         }
         for e in self.console.events() {
@@ -427,6 +468,7 @@ impl App {
                 Some(Refusal::BadTime) => t!("{name}: nothing was done, because a station can have a week at most.", name),
                 Some(Refusal::NotSaved) => t!("{name}: nothing was done, because the station couldn't save it. Its disk may be full.", name),
                 Some(Refusal::Updating) => t!("{name}: nothing was done, because an update is being installed there. Try again in a few minutes.", name),
+                Some(Refusal::Preparing) => t!("{name}: nothing was done, because it is still getting ready.", name),
                 Some(Refusal::Unknown) => t!("{name}: nothing was done, because its Pogue is too old for this. Update it.", name),
             };
             self.notice(ctx, true, text);
@@ -476,6 +518,7 @@ impl App {
     fn about(&self, v: &View) -> String {
         let files = shared::says(v);
         let now = if files.is_empty() { self.games.says(v) } else { files };
+        let now = if now.is_empty() { station::getting_ready(v) } else { now };
         match self.setting_up(v) {
             // what is coming now has its own percent
             Some(all) if now.is_empty() => all,
@@ -535,7 +578,7 @@ impl App {
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(36.0, 36.0)));
                 ui.label(RichText::new(NAME).title().size(20.0));
                 let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
-                let (playing, free) = (count(&[Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
+                let (playing, free) = (count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
                 if !self.stations.is_empty() && ui.available_width() > 640.0 {
                     ui.add_space(8.0);
                     ui.label(RichText::new(t!("{playing} playing, {free} free", playing, free)).color(theme::dim(ui)));

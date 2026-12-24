@@ -169,7 +169,14 @@ pub fn console_files(pogue: &Path) -> Result<Vec<(String, PathBuf)>, Trouble> {
         file: PathBuf,
     }
     let mut all = String::new();
-    run(pogue, &["--console-files".as_ref()], &AtomicBool::new(false), &mut |l| all += l)?;
+    // it only looks, which takes a moment
+    let stop = std::sync::Arc::new(AtomicBool::new(false));
+    let late = stop.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(60));
+        late.store(true, Ordering::SeqCst);
+    });
+    run(pogue, &["--console-files".as_ref()], &stop, &mut |l| all += l)?;
     let from = all.find('[').unwrap_or(0);
     let l: Vec<Item> = serde_json::from_str(&all[from..]).map_err(|_| Trouble::TooOld)?;
     Ok(l.into_iter().filter(|i| crate::updates::consoles().any(|c| c == i.console) && i.file.is_absolute()).map(|i| (i.console, i.file)).collect())

@@ -19,6 +19,8 @@ const UNSAVED_MOST_MS: u64 = 60_000;
 const SPARE: usize = 256 * 1024;
 /// The commands remembered.
 const REMEMBERED: usize = 1000;
+/// The longest that a session is kept from closing at once.
+const MOST_OPEN_SECS: u64 = 300;
 /// Before the end, in minutes.
 const WARNINGS: [u64; 2] = [5, 1];
 
@@ -32,6 +34,23 @@ pub enum Effect {
     Warn(u64),
     Message(String),
     Rename { name: String, fixed: bool },
+    Prepare { session: String, how: How },
+    GetGamesReady,
+}
+
+/// How a session is made ready.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum How {
+    First,
+    /// It was begun before and not finished: the computer or the program was started again, it failed, or its time was taken away
+    /// and given again.
+    Again,
+    /// Without what couldn't be had.
+    Without,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -41,6 +60,9 @@ struct Session {
     /// Moments by the clock of `Saved::boot`; before that start of the computer they are below zero.
     began: i64,
     stopped: i64,
+    /// Everything was made ready for it, so that its time can run.
+    #[serde(default = "yes")]
+    ready: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -66,6 +88,9 @@ struct Saved {
     /// When `left_ms` was right.
     at: u64,
     done: VecDeque<Done>,
+    /// How long the time has been over.
+    #[serde(default)]
+    over_ms: u64,
 }
 
 pub struct Keeper {
@@ -78,6 +103,13 @@ pub struct Keeper {
     start: String,
     /// An update is being installed: no session begins.
     held: bool,
+    /// The program makes sessions ready, and says when they are.
+    prepares: bool,
+    how_far: Preparing,
+    /// A session is closed when its time has been over for so long; 0: never. None: the program knows nothing of it.
+    pub close_after_ms: Option<u64>,
+    /// Not before this.
+    open_until: u64,
     /// What happened, and in which session: for the log, to be taken from here.
     pub told: Vec<(String, What)>,
 }
@@ -88,14 +120,14 @@ fn new_id() -> String {
 
 impl Keeper {
     /// The session as it was left, and what the program has to do to be where it was.
-    pub fn open(file: PathBuf, clock: &dyn Clock) -> (Keeper, Vec<Effect>) {
+    pub fn open(file: PathBuf, clock: &dyn Clock, prepares: bool) -> (Keeper, Vec<Effect>) {
         let (now, boot) = (clock.now(), clock.boot());
         let kept = store::read_json::<Saved>(&file).unwrap_or_else(|e| {
             crate::log(format_args!("the session couldn't be read, so the station starts locked: {e}"));
             None
         });
-        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new() });
-        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, told: vec![] };
+        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0 });
+        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, prepares, how_far: Preparing::default(), close_after_ms: None, open_until: 0, told: vec![] };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
             if let Some(x) = &mut k.s.session {
@@ -118,6 +150,9 @@ impl Keeper {
             todo.push(Effect::Begin { session: x.id.clone(), fresh: false });
         }
         todo.push(if k.s.state == State::Playing { Effect::Unlock } else { Effect::Lock(k.s.state) });
+        if k.s.state == State::Preparing {
+            k.prepare(How::Again, &mut todo);
+        }
         k.save(now);
         (k, todo)
     }
@@ -164,12 +199,16 @@ impl Keeper {
         let passed = now.saturating_sub(self.s.at);
         let end = self.s.at + self.s.left_ms;
         self.s.at = self.s.at.max(now);
+        if self.s.state == State::TimeUp {
+            self.s.over_ms += passed;
+        }
         if self.s.state != State::Playing {
             return false;
         }
         self.s.left_ms = self.s.left_ms.saturating_sub(passed);
         if self.s.left_ms == 0 {
             self.stop(State::TimeUp, end);
+            self.s.over_ms = now.saturating_sub(end);
         }
         self.s.left_ms == 0
     }
@@ -188,8 +227,12 @@ impl Keeper {
                 todo.push(Effect::Warn(*m));
             }
         }
+        if self.closes_in(now) == Some(0) {
+            self.tell(What::ClosedByItself);
+            self.end(&mut todo);
+        }
         let since = now.saturating_sub(self.written);
-        if !todo.is_empty() || (self.s.state == State::Playing && since >= SAVE_EVERY_MS) || (self.unsaved.is_some() && since >= AGAIN_MS) {
+        if !todo.is_empty() || (matches!(self.s.state, State::Playing | State::TimeUp) && since >= SAVE_EVERY_MS) || (self.unsaved.is_some() && since >= AGAIN_MS) {
             self.save(now);
         }
         if self.s.state == State::Playing && self.unsaved.is_some_and(|t| now.saturating_sub(t) >= UNSAVED_MOST_MS) {
@@ -198,6 +241,46 @@ impl Keeper {
             todo.push(Effect::Lock(State::Locked));
         }
         todo
+    }
+
+    /// How long until a session is closed whose time is over.
+    fn closes_in(&self, now: u64) -> Option<u64> {
+        let after = self.close_after_ms.filter(|ms| *ms > 0 && self.s.state == State::TimeUp && self.s.session.is_some())?;
+        Some(after.saturating_sub(self.s.over_ms).max(self.open_until.saturating_sub(now)))
+    }
+
+    /// Tells the program to make the session ready: its time waits for that.
+    fn prepare(&mut self, how: How, todo: &mut Vec<Effect>) {
+        self.how_far = Preparing::default();
+        self.s.state = State::Preparing;
+        if let Some(x) = &self.s.session {
+            todo.push(Effect::Prepare { session: x.id.clone(), how });
+        }
+    }
+
+    /// The program made this session ready: its time begins.
+    pub fn ready(&mut self, session: &str, now: u64) -> Vec<Effect> {
+        let mut todo = self.tick(now);
+        let Some(x) = self.s.session.as_mut().filter(|x| x.id == session && !x.ready) else { return todo };
+        x.ready = true;
+        if self.s.state == State::Preparing {
+            self.s.state = State::Playing;
+            self.tell(What::SessionReady);
+            todo.push(Effect::Unlock);
+        }
+        // not saved: it is tried again, and the station locks when that goes on
+        self.save(now);
+        todo
+    }
+
+    /// How far the program is with it, or that it can't be done.
+    pub fn how_far(&mut self, session: &str, far: Preparing) {
+        if self.s.state == State::Preparing && self.s.session.as_ref().is_some_and(|x| x.id == session && !x.ready) {
+            if let Some(why) = far.failed.filter(|_| self.how_far.failed.is_none()) {
+                self.tell(What::SessionNotReady { why });
+            }
+            self.how_far = far;
+        }
     }
 
     fn tell(&mut self, what: What) {
@@ -209,7 +292,7 @@ impl Keeper {
         let id = new_id();
         todo.push(Effect::Begin { session: id.clone(), fresh: true });
         self.s.left_ms = 0;
-        self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64 });
+        self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64, ready: !self.prepares });
         self.tell(What::SessionBegan { secs });
     }
 
@@ -233,7 +316,15 @@ impl Keeper {
             x.given_ms = (x.given_ms + left_ms).saturating_sub(self.s.left_ms);
         }
         self.s.left_ms = left_ms;
-        if self.s.state != State::Playing {
+        self.s.over_ms = 0;
+        self.open_until = 0;
+        if let Some(x) = self.s.session.as_ref().filter(|x| !x.ready) {
+            let how = if todo.iter().any(|e| matches!(e, Effect::Begin { session, .. } if *session == x.id)) { How::First } else { How::Again };
+            if self.s.state != State::Preparing {
+                todo.push(Effect::Lock(State::Preparing));
+                self.prepare(how, todo);
+            }
+        } else if self.s.state != State::Playing {
             self.s.state = State::Playing;
             todo.push(Effect::Unlock);
         }
@@ -260,12 +351,13 @@ impl Keeper {
                 self.give(left, &mut todo);
             }
             Command::SetTime { secs: 0 } => {
-                if self.s.session.is_some() {
+                if self.s.session.is_some() && self.s.state != State::TimeUp {
                     self.give_back_unused();
                     if self.s.state == State::Playing {
                         self.stop(State::TimeUp, now);
                     }
                     self.s.state = State::TimeUp;
+                    (self.s.over_ms, self.open_until) = (0, 0);
                     self.tell(What::TimeSet { secs: 0 });
                     todo.push(Effect::Lock(State::TimeUp));
                 }
@@ -279,6 +371,15 @@ impl Keeper {
                 }
                 self.give(ms, &mut todo);
             }
+            Command::Lock | Command::Unlock if self.s.state == State::Preparing => return Err(Refusal::Preparing),
+            Command::TryAgain | Command::StartAnyway => {
+                // the second click of a double click
+                if self.s.state == State::Preparing && self.how_far.failed.is_some() {
+                    self.prepare(if *what == Command::TryAgain { How::Again } else { How::Without }, &mut todo);
+                }
+            }
+            Command::KeepOpen { secs } => self.open_until = now + (*secs).min(MOST_OPEN_SECS) * 1000,
+            Command::GetGamesReady => todo.push(Effect::GetGamesReady),
             Command::Lock => {
                 if self.s.state == State::Playing {
                     self.stop(State::Locked, now);
@@ -403,7 +504,7 @@ impl Keeper {
                 id: x.id.clone(),
                 age_secs: ago(x.began),
                 given_secs: x.given_ms / 1000,
-                idle_secs: if self.s.state == State::Playing { 0 } else { ago(x.stopped) },
+                idle_secs: if matches!(self.s.state, State::Playing | State::Preparing) { 0 } else { ago(x.stopped) },
             }),
             previous: self.s.before.as_ref().map(|b| Ended { id: b.id.clone(), given_secs: b.given_ms / 1000, ago_secs: ago(b.stopped) }),
             update: None,
@@ -412,6 +513,10 @@ impl Keeper {
             player: None,
             events: None,
             files: None, near: None,
+            preparing: (self.s.state == State::Preparing).then(|| self.how_far.clone()),
+            close_after: self.close_after_ms.map(|ms| (ms / 60_000) as u32),
+            closes_in: self.closes_in(now).map(|ms| ms.div_ceil(1000)),
+            games_ready: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }
@@ -434,12 +539,12 @@ mod tests {
             let _ = std::fs::remove_dir_all(&dir);
             store::folder(&dir).unwrap();
             let clock = ManualClock::new(1_000_000);
-            let (k, todo) = Keeper::open(dir.join("s"), &clock);
+            let (k, todo) = Keeper::open(dir.join("s"), &clock, false);
             assert_eq!(todo, [Effect::Lock(State::Free)]);
             Bench { clock, k, dir, n: 0 }
         }
         fn again(&mut self) -> Vec<Effect> {
-            let (k, todo) = Keeper::open(self.dir.join("s"), &self.clock);
+            let (k, todo) = Keeper::open(self.dir.join("s"), &self.clock, self.k.prepares);
             self.k = k;
             todo
         }
@@ -642,6 +747,113 @@ mod tests {
             std::fs::remove_dir(b.dir.join("s.new")).unwrap();
             b.wait(2);
         }
+    }
+
+    fn far(failed: Option<NotReady>) -> Preparing {
+        Preparing { percent: Some(40), secs_left: None, failed }
+    }
+
+    #[test]
+    fn ready_first_then_the_time() {
+        let mut b = Bench::new("ready");
+        b.k.prepares = true;
+        let (_, todo) = b.go(Command::NewSessionFor { secs: 600, name: "Mia".into(), fixed: false });
+        let id = b.status().session.unwrap().id;
+        assert!(matches!(&todo[..], [Effect::Begin { fresh: true, .. }, Effect::Rename { .. }, Effect::Lock(State::Preparing), Effect::Prepare { how: How::First, session }] if *session == id));
+        b.wait(300);
+        assert_eq!((b.status().state, b.status().left_secs, b.status().session.unwrap().idle_secs), (State::Preparing, 600, 0));
+        // what can't be done now isn't done, and more time is only added
+        assert_eq!((b.go(Command::Unlock).0, b.go(Command::Lock).0), (Some(Refusal::Preparing), Some(Refusal::Preparing)));
+        assert_eq!(b.go(Command::AddTime { secs: 60 }), (None, vec![]));
+        assert_eq!(b.go(Command::TryAgain), (None, vec![]));
+        // the computer is started again in the middle
+        for (boot, _) in [("two", 0), ("three", 0)] {
+            b.wait(5);
+            b.clock.restart(boot);
+            assert!(matches!(&b.again()[..], [Effect::Begin { fresh: false, .. }, Effect::Lock(State::Preparing), Effect::Prepare { how: How::Again, .. }]));
+            assert_eq!(b.status().left_secs, 660);
+        }
+        // it fails, and is tried again: once for two clicks
+        b.k.told.clear();
+        b.k.how_far(&id, far(Some(NotReady::NoDesk)));
+        b.k.how_far(&id, far(Some(NotReady::NoDesk)));
+        b.k.how_far("another", Preparing::default());
+        assert_eq!(b.status().preparing, Some(far(Some(NotReady::NoDesk))));
+        assert_eq!(b.k.told.len(), 1);
+        assert_eq!(b.go(Command::TryAgain).1, [Effect::Prepare { session: id.clone(), how: How::Again }]);
+        assert_eq!(b.go(Command::TryAgain).1, []);
+        b.k.how_far(&id, far(Some(NotReady::Damaged)));
+        assert_eq!(b.go(Command::StartAnyway).1, [Effect::Prepare { session: id.clone(), how: How::Without }]);
+        // another one's word changes nothing
+        assert_eq!(b.k.ready("another", b.clock.now()), []);
+        assert_eq!(b.k.ready(&id, b.clock.now()), [Effect::Unlock]);
+        assert_eq!(b.k.ready(&id, b.clock.now()), []);
+        b.wait(10);
+        assert_eq!((b.status().state, b.status().left_secs, b.status().preparing), (State::Playing, 650, None));
+        b.clock.restart("four");
+        b.again();
+        assert_eq!(b.status().state, State::Restarted);
+        assert_eq!(b.go(Command::Unlock).1, [Effect::Unlock]);
+    }
+
+    #[test]
+    fn nobody_plays_what_isnt_ready() {
+        let mut b = Bench::new("unready");
+        b.k.prepares = true;
+        b.go(Command::AddTime { secs: 600 });
+        let id = b.status().session.unwrap().id;
+        assert_eq!(b.go(Command::SetTime { secs: 0 }).1, [Effect::Lock(State::TimeUp)]);
+        assert!(matches!(&b.go(Command::AddTime { secs: 60 }).1[..], [Effect::Lock(State::Preparing), Effect::Prepare { how: How::Again, .. }]));
+        // ready while its time is taken away: it goes on when there is some again
+        b.go(Command::SetTime { secs: 0 });
+        assert_eq!(b.k.ready(&id, b.clock.now()), []);
+        assert_eq!(b.go(Command::AddTime { secs: 60 }).1, [Effect::Unlock]);
+        // ended in the middle: too late a word begins nothing
+        b.go(Command::NewSession { secs: 60 });
+        let id = b.status().session.unwrap().id;
+        assert!(matches!(&b.go(Command::EndSession).1[..], [Effect::Lock(State::Free), Effect::End { .. }]));
+        assert_eq!(b.k.ready(&id, b.clock.now()), []);
+        assert_eq!(b.status().state, State::Free);
+    }
+
+    #[test]
+    fn closed_by_itself() {
+        let mut b = Bench::new("closes");
+        b.k.close_after_ms = Some(600_000);
+        b.go(Command::AddTime { secs: 60 });
+        assert_eq!(b.status().closes_in, None);
+        assert_eq!(b.wait(60), [Effect::Lock(State::TimeUp)]);
+        assert_eq!((b.status().close_after, b.status().closes_in), (Some(10), Some(600)));
+        b.wait(300);
+        // the computer was started again: it goes on where it was, less what wasn't written
+        b.clock.restart("again");
+        b.again();
+        b.k.close_after_ms = Some(600_000);
+        assert!((300..=310).contains(&b.status().closes_in.unwrap()));
+        // more time in between, and it begins anew
+        b.go(Command::AddTime { secs: 60 });
+        b.wait(60);
+        assert_eq!(b.wait(599), []);
+        // somebody is at it
+        b.go(Command::KeepOpen { secs: 9999 });
+        assert_eq!(b.wait(299), []);
+        assert_eq!(b.status().closes_in, Some(1));
+        b.k.told.clear();
+        assert!(matches!(&b.wait(1)[..], [Effect::Lock(State::Free), Effect::End { .. }]));
+        assert!(matches!(&b.k.told[..], [(_, What::ClosedByItself), (_, What::SessionEnded)]));
+        assert_eq!((b.status().state, b.status().closes_in), (State::Free, None));
+        // never: with the setting, and for one that the owner locked with time left
+        b.go(Command::AddTime { secs: 60 });
+        b.go(Command::Lock);
+        assert_eq!(b.wait(1000), []);
+        b.go(Command::SetTime { secs: 0 });
+        b.k.close_after_ms = Some(0);
+        assert_eq!(b.wait(1000), []);
+        // the time was over long ago while the computer slept
+        b.go(Command::AddTime { secs: 60 });
+        b.k.close_after_ms = Some(600_000);
+        b.clock.forward(5000);
+        assert!(matches!(&b.k.tick(b.clock.now())[..], [Effect::Lock(State::TimeUp), Effect::Lock(State::Free), Effect::End { .. }]));
     }
 
     #[test]

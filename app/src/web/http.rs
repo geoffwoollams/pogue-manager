@@ -1,7 +1,7 @@
 //! As much of a web server as the page needs: https, requests one after another, and a limit to everything.
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -128,8 +128,10 @@ fn send(s: &mut impl Write, r: &Response, stay: bool) -> std::io::Result<()> {
 }
 
 /// Answers one connection until it ends.
-pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: impl Fn(&Request) -> Response, address: impl Fn() -> Option<String>) {
-    let mut s = Until { s, end: Instant::now() + TIME };
+pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: impl Fn(&Request) -> (Response, bool)) {
+    // somebody who isn't signed in has this long in all
+    let all = Instant::now() + TIME;
+    let mut s = Until { s, end: all };
     let _ = s.s.set_nodelay(true);
     let mut first = [0u8; 1];
     if s.s.set_read_timeout(Some(Duration::from_secs(10))).is_err() || !s.s.peek(&mut first).is_ok_and(|n| n == 1) {
@@ -138,8 +140,9 @@ pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: im
     if first[0] != 0x16 {
         // http says nothing but where the page is
         if read(&mut s, &mut vec![]).is_some() {
-            if let Some(a) = address() {
-                let _ = write!(s, "HTTP/1.1 302 Found\r\nLocation: {a}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            if let Ok(a) = s.s.local_addr() {
+                let a = SocketAddr::new(a.ip().to_canonical(), a.port());
+                let _ = write!(s, "HTTP/1.1 302 Found\r\nLocation: https://{a}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             }
         }
         return;
@@ -147,11 +150,17 @@ pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: im
     let Ok(c) = ServerConnection::new(tls) else { return };
     let mut s = StreamOwned::new(c, s);
     let mut rest = vec![];
+    let mut known = false;
     loop {
-        s.sock.end = Instant::now() + TIME;
+        s.sock.end = if known { Instant::now() + TIME } else { all };
         let Some(r) = read(&mut s, &mut rest) else { break };
-        let stay = !stop.load(Ordering::SeqCst) && !r.header("connection").is_some_and(|c| c.eq_ignore_ascii_case("close"));
-        let a = answer(&r);
+        // turned off since the last one
+        if stop.load(Ordering::SeqCst) {
+            break;
+        }
+        let stay = !r.header("connection").is_some_and(|c| c.eq_ignore_ascii_case("close"));
+        let a;
+        (a, known) = answer(&r);
         s.sock.end = Instant::now() + TIME;
         if send(&mut s, &a, stay).is_err() || !stay {
             break;

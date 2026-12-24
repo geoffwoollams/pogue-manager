@@ -3,7 +3,7 @@ use std::process::{Command, Stdio};
 
 const RATE: u32 = 44100;
 
-fn wav() -> Vec<u8> {
+fn wav(loud: f32) -> Vec<u8> {
     let n = (RATE as f32 * 1.4) as u32;
     let note = |t: f32, f: f32| {
         if t < 0.0 {
@@ -23,7 +23,7 @@ fn wav() -> Vec<u8> {
     for i in 0..n {
         let t = i as f32 / RATE as f32;
         let s = note(t, 880.0) + note(t - 0.28, 659.3);
-        o.extend(((s * 0.42).clamp(-1.0, 1.0) * 32000.0).round().to_le_bytes_i16());
+        o.extend(((s * loud).clamp(-1.0, 1.0) * 32000.0).round().to_le_bytes_i16());
     }
     o
 }
@@ -39,9 +39,17 @@ impl Sample for f32 {
 
 /// Plays it from a file in the app's folder: not every player takes it any other way.
 pub fn play(dir: &std::path::Path) {
-    let file = dir.join("bell.wav");
+    ring(dir.join("bell.wav"), 0.42);
+}
+
+/// For what isn't as urgent.
+pub fn quietly(dir: &std::path::Path) {
+    ring(dir.join("bell-quiet.wav"), 0.14);
+}
+
+fn ring(file: std::path::PathBuf, loud: f32) {
     std::thread::spawn(move || {
-        let data = wav();
+        let data = wav(loud);
         if std::fs::read(&file).ok().as_ref() != Some(&data) {
             if let Err(e) = std::fs::write(&file, &data) {
                 eprintln!("pogue-manager: no sound: {}: {e}", file.display());
