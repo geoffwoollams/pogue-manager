@@ -2,9 +2,15 @@
 use chrono::TimeZone;
 use pogue_arcade_protocol::message::Status;
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
 const MOST: usize = 50_000;
+/// So many new ones of one station at once, and then one a minute.
+const AT_ONCE: f64 = 30.0;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Entry {
@@ -24,15 +30,51 @@ pub struct Entry {
 }
 
 pub struct Log {
-    file: PathBuf,
     pub entries: Vec<Entry>,
-    /// Why it couldn't be read or written.
-    pub error: Option<String>,
-    /// Damaged: nothing is written over it.
-    broken: bool,
+    new: HashMap<String, (f64, Instant)>,
+    saver: Saver,
 }
 
-fn write(file: &std::path::Path, data: &[u8]) -> std::io::Result<()> {
+/// Writes on a thread of its own, so that nothing waits for the disk; what comes last counts.
+struct Saver {
+    to: Option<Sender<Vec<u8>>>,
+    thread: Option<std::thread::JoinHandle<()>>,
+    /// Why it couldn't be read or written.
+    error: Arc<Mutex<Option<String>>>,
+}
+impl Saver {
+    /// `broken`: what is there is damaged. It is kept beside the new one.
+    fn start(file: PathBuf, mut broken: bool, error: Option<String>) -> Saver {
+        let error = Arc::new(Mutex::new(error));
+        let (to, all) = channel::<Vec<u8>>();
+        let e = error.clone();
+        let save = move |data: &[u8]| -> std::io::Result<()> {
+            if broken {
+                std::fs::rename(&file, file.with_extension("damaged"))?;
+                broken = false;
+            }
+            write(&file, data)
+        };
+        let run = move |mut save: Box<dyn FnMut(&[u8]) -> std::io::Result<()>>| {
+            while let Ok(data) = all.recv() {
+                let r = save(&all.try_iter().last().unwrap_or(data));
+                *e.lock().unwrap_or_else(|e| e.into_inner()) = r.err().map(|e| e.to_string());
+            }
+        };
+        let thread = std::thread::Builder::new().name("sessions".into()).spawn(move || run(Box::new(save))).ok();
+        Saver { to: Some(to), thread, error }
+    }
+}
+impl Drop for Saver {
+    fn drop(&mut self) {
+        self.to = None;
+        if let Some(t) = self.thread.take() {
+            let _ = t.join();
+        }
+    }
+}
+
+fn write(file: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let tmp = file.with_extension("new");
@@ -52,20 +94,28 @@ impl Log {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (vec![], None),
             Err(e) => (vec![], Some(e.to_string())),
         };
-        Log { file, entries, broken: error.is_some(), error }
+        Log { entries, new: HashMap::new(), saver: Saver::start(file, error.is_some(), error) }
     }
 
-    fn save(&mut self) {
-        if self.broken {
-            // it is kept beside the new one
-            if let Err(e) = std::fs::rename(&self.file, self.file.with_extension("damaged")) {
-                self.error = Some(e.to_string());
-                return;
-            }
-            self.broken = false;
+    fn save(&self) {
+        if let (Ok(d), Some(to)) = (serde_json::to_vec(&self.entries), &self.saver.to) {
+            let _ = to.send(d);
         }
-        let r = serde_json::to_vec(&self.entries).map_err(|e| e.to_string()).and_then(|d| write(&self.file, &d).map_err(|e| e.to_string()));
-        self.error = r.err();
+    }
+
+    /// Why it couldn't be read or written.
+    pub fn error(&self) -> Option<String> {
+        self.saver.error.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// Whether this station may have another new one now.
+    fn may(&mut self, key: &str) -> bool {
+        let (left, since) = self.new.entry(key.into()).or_insert((AT_ONCE, Instant::now()));
+        *left = (*left + since.elapsed().as_secs_f64() / 60.0).min(AT_ONCE);
+        *since = Instant::now();
+        let may = *left >= 1.0;
+        *left -= if may { 1.0 } else { 0.0 };
+        may
     }
 
     /// Takes in what a station says of itself, at `now`.
@@ -85,14 +135,16 @@ impl Log {
             changed = true;
         }
         if let Some(x) = &s.session {
-            match self.entries.iter_mut().rev().find(|e| e.id == x.id) {
-                Some(e) => {
+            match self.entries.iter().rposition(|e| e.id == x.id) {
+                Some(i) => {
+                    let e = &mut self.entries[i];
                     if e.given_secs != x.given_secs || e.station != station {
                         e.given_secs = x.given_secs;
                         e.station = station.into();
                         changed = true;
                     }
                 }
+                None if !self.may(key) => {}
                 None => {
                     self.entries.push(Entry { id: x.id.clone(), station: station.into(), key: key.into(), start: now - x.age_secs as i64, given_secs: x.given_secs, end: None, over: false });
                     if self.entries.len() > MOST {
@@ -126,12 +178,16 @@ impl Log {
 
 /// A CSV field; one that a spreadsheet would take for a formula is made text.
 pub fn field(s: &str) -> String {
-    let s = if s.starts_with(['=', '+', '-', '@', '\t']) { format!("'{s}") } else { s.to_string() };
+    let mut s = if s.starts_with(['=', '+', '-', '@', '\t']) { format!("'{s}") } else { s.to_string() };
+    // where a semicolon stands between the fields, what follows one would be another field
+    for c in ['=', '+', '-', '@', '\t'] {
+        s = s.replace(&format!(";{c}"), &format!(";'{c}"));
+    }
     if s.contains([',', '"', '\n', '\r', ';']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s }
 }
 
 pub fn minutes(secs: u64) -> u64 {
-    (secs + 30) / 60
+    secs.saturating_add(30) / 60
 }
 
 pub fn time(t: i64) -> String {
@@ -165,6 +221,7 @@ mod tests {
         l.see("k", "PC 1", &status(Some(("a", 10, 900)), None), 1000);
         l.see("k", "PC 1", &status(Some(("a", 70, 1800)), None), 1060);
         // ended while the app was closed
+        drop(l);
         let mut l = Log::open(f.clone());
         assert_eq!(l.entries, [Entry { id: "a".into(), station: "PC 1".into(), key: "k".into(), start: 990, given_secs: 1800, end: None, over: false }]);
         l.see("k", "=PC, 1", &status(Some(("b", 5, 60)), Some(("a", 2700, 300))), 5000);
@@ -176,11 +233,17 @@ mod tests {
         // b and another ended unseen
         l.see("k", "PC 1", &status(Some(("d", 0, 60)), Some(("c", 60, 5))), 9000);
         assert!(l.entries[0].over && l.entries[0].end.is_none() && !l.entries[1].over);
+        // one that says it has another one all the time
+        (0..100).for_each(|n| l.see("bad", "PC 2", &status(Some((&format!("n{n}"), 0, 60)), None), 9000));
+        assert_eq!(l.entries.iter().filter(|e| e.key == "bad").count(), AT_ONCE as usize);
+        drop(l);
         // a damaged one isn't written over
         std::fs::write(&f, b"[{").unwrap();
         let mut l = Log::open(f.clone());
-        assert!(l.error.is_some());
+        assert!(l.error().is_some());
         l.see("k", "PC 1", &status(Some(("c", 0, 60)), None), 1);
+        drop(l);
+        assert_eq!(field("a;=1+1;b"), "\"a;'=1+1;b\"");
         assert_eq!(std::fs::read(f.with_extension("damaged")).unwrap(), b"[{");
         let _ = std::fs::remove_file(f.with_extension("damaged"));
         let _ = std::fs::remove_file(f);

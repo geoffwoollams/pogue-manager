@@ -109,8 +109,10 @@ impl App {
         ui.add_space(6.0);
 
         // a name typed for one station isn't meant for another
-        if self.named != self.chosen {
-            (self.named, self.player) = (self.chosen.clone(), Default::default());
+        // nor for the visitor after this one
+        let this = if let [v] = &views[..] { Some(session(v).to_string()) } else { None };
+        if self.named.0 != self.chosen || self.named.1 != this {
+            (self.named, self.player) = ((self.chosen.clone(), this), Default::default());
         }
         if let ([v], false) = (&there[..], with_session || views.len() > 1) {
             self.name_field(ui, v);

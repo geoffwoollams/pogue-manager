@@ -485,8 +485,7 @@ fn games_and_settings() {
     // hidden from visitors, and removed: that is asked about
     click(&mut h, "Games and settings…");
     // the desk hears of it, too
-    let end = Instant::now() + Duration::from_secs(2);
-    until(&mut h, "heard", |_| Instant::now() > end);
+    until(&mut h, "heard", |h| h.query_all_by_label("SuperTux").any(|n| n.toggled() == Some(egui::accesskit::Toggled::True)));
     click(&mut h, "SuperTux");
     until(&mut h, "hidden", |_| !lib.0.lock().unwrap()[0].shown);
     click(&mut h, "Remove…");
@@ -689,4 +688,29 @@ fn files_for_the_stations() {
     let mut h = open(&d);
     until(&mut h, "again", |_| has(0, &old, &so));
     assert_eq!(asked.lock().unwrap().iter().filter(|a| a.starts_with("example.org")).count(), before);
+}
+
+/// A name that was typed for one visitor isn't the next one's.
+#[test]
+fn a_name_that_was_not_used() {
+    let d = dir("next");
+    let mut h = open(&d);
+    let (one, room) = station(&d, "PC 1");
+    pair(&mut h, &one);
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    // the station says that it is a session
+    until(&mut h, "its button", |h| h.query_by_label("New session: 30 minutes…").is_some());
+    std::thread::sleep(Duration::from_millis(1100));
+    click(&mut h, "New session: 30 minutes…");
+    write(&mut h, "Name (optional)", "Kiri");
+    click(&mut h, "Cancel");
+    click(&mut h, "End session…");
+    click(&mut h, "Destroy and end");
+    until(&mut h, "free", |h| h.query_by_label("PC 1: Free").is_some());
+    std::thread::sleep(Duration::from_millis(1100));
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "playing again", |h| h.query_by_label("PC 1: Playing").is_some());
+    assert_ne!(room.player().map(|p| p.name).as_deref(), Some("Kiri"));
 }

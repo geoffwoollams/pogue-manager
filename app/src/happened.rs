@@ -235,7 +235,8 @@ impl Filter {
             }
             let text = match &e.what {
                 // these have words of their own
-                What::Renamed { .. } | What::SettingsChanged { .. } | What::NameChanged { .. } | What::Other { .. } => sentence(e, &[]).to_lowercase(),
+                What::Renamed { .. } | What::SettingsChanged { .. } | What::NameChanged { .. } | What::Other { .. } | What::SessionBegan { .. } | What::TimeAdded { .. }
+                | What::TimeSet { .. } | What::Ended { .. } | What::Lost { .. } => sentence(e, &[]).to_lowercase(),
                 w => {
                     let kind = format!("{:?}{}", std::mem::discriminant(w), others.is_empty());
                     let kind = said.entry(kind).or_insert_with(|| {
@@ -499,6 +500,14 @@ mod tests {
 
     fn entry(when: u64, key: u8, station: &str, player: &str, what: What) -> Arc<Entry> {
         Arc::new(Entry { when, key: [key; 32], station: station.into(), session: String::new(), player: player.into(), what })
+    }
+
+    #[test]
+    fn numbers_are_found() {
+        let all = [900, 3600].map(|secs| Arc::new(Entry { when: 1, key: [1; 32], station: "PC 1".into(), session: String::new(), player: String::new(), what: What::TimeAdded { secs } }));
+        for (find, n) in [("15", 0), ("60", 1)] {
+            assert_eq!(Filter { find: find.into(), ..Filter::default() }.pick(&all), [all[n].clone()]);
+        }
     }
 
     #[test]

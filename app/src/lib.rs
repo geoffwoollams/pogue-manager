@@ -112,7 +112,7 @@ pub struct App {
     /// The name for the next session's player.
     player: (String, bool),
     /// The stations that was typed for.
-    named: HashSet<Public>,
+    named: (HashSet<Public>, Option<String>),
     /// The last things that happened, and the state of the log they are from.
     last: (u64, Vec<Arc<pogue_arcade_protocol::journal::Entry>>),
     /// When time was last given: a double click isn't to give it twice.
@@ -269,7 +269,7 @@ impl App {
             rung: HashMap::new(),
             message: String::new(),
             player: Default::default(),
-            named: HashSet::new(),
+            named: Default::default(),
             last: (0, vec![]),
             gave: None,
             dialog: None,
@@ -533,11 +533,16 @@ impl App {
     }
 
     fn show_notices(&mut self, ctx: &egui::Context) {
-        if self.log.error.is_none() && self.notices.is_empty() {
+        let (error, trouble) = (self.log.error(), self.console.log().trouble());
+        if error.is_none() && trouble.is_none() && self.notices.is_empty() {
             return;
         }
         egui::TopBottomPanel::bottom("notices").show(ctx, |ui| {
-            if let Some(error) = &self.log.error {
+            if let Some(error) = trouble {
+                // not translated: the next line is
+                ui.colored_label(theme::red(ui), format!("{}: {}", t!("Log"), t!("It couldn't be saved: {error}", error)));
+            }
+            if let Some(error) = error {
                 ui.colored_label(theme::red(ui), t!("The list of sessions can't be read or saved: {error}", error));
             }
             let mut gone = None;

@@ -162,6 +162,8 @@ impl App {
         let busy = matches!(&d, Dialog::Pair { going: Some(_), .. });
         if matches!(m.inner, After::Stay) && (busy || !m.should_close()) {
             self.dialog = Some(d);
+        } else if matches!(d, Dialog::New { .. }) {
+            self.player = Default::default();
         }
         if let Some(next) = self.next.take() {
             self.dialog = Some(next);
