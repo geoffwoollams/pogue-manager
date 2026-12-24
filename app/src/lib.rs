@@ -358,7 +358,7 @@ impl App {
                     continue;
                 }
                 Some(Refusal::Late) => t!("{name}: nothing was done, because it reached the station too late. Try again.", name),
-                Some(Refusal::OtherSession) => t!("{name}: nothing was done, because another session has begun or ended there meanwhile.", name),
+                Some(Refusal::OtherSession | Refusal::NoSession) => t!("{name}: nothing was done, because another session has begun or ended there meanwhile.", name),
                 Some(Refusal::NoTime) => t!("{name} has no time left: add some to unlock it.", name),
                 Some(Refusal::BadTime) => t!("{name}: nothing was done, because a station can have a week at most.", name),
                 Some(Refusal::NotSaved) => t!("{name}: nothing was done, because the station couldn't save it. Its disk may be full.", name),

@@ -1,6 +1,7 @@
 //! The station's session and its time, kept in one file with the commands already carried out, so that neither can be there
 //! without the other after a crash.
 use crate::clock::Clock;
+use crate::events::What;
 use crate::message::*;
 use crate::store;
 use serde::{Deserialize, Serialize};
@@ -30,6 +31,7 @@ pub enum Effect {
     Unlock,
     Warn(u64),
     Message(String),
+    Rename { name: String, fixed: bool },
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -76,6 +78,8 @@ pub struct Keeper {
     start: String,
     /// An update is being installed: no session begins.
     held: bool,
+    /// What happened, and in which session: for the log, to be taken from here.
+    pub told: Vec<(String, What)>,
 }
 
 fn new_id() -> String {
@@ -91,7 +95,7 @@ impl Keeper {
             None
         });
         let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new() });
-        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false };
+        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, told: vec![] };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
             if let Some(x) = &mut k.s.session {
@@ -175,6 +179,7 @@ impl Keeper {
         let was = self.s.left_ms;
         let mut todo = Vec::new();
         if self.advance(now) {
+            self.tell(What::TimeUp);
             todo.push(Effect::Lock(State::TimeUp));
         } else if self.s.state == State::Playing {
             let left = self.s.left_ms;
@@ -189,21 +194,31 @@ impl Keeper {
         }
         if self.s.state == State::Playing && self.unsaved.is_some_and(|t| now.saturating_sub(t) >= UNSAVED_MOST_MS) {
             self.stop(State::Locked, now);
+            self.tell(What::Locked);
             todo.push(Effect::Lock(State::Locked));
         }
         todo
     }
 
-    fn begin(&mut self, now: u64, todo: &mut Vec<Effect>) {
+    fn tell(&mut self, what: What) {
+        let session = self.s.session.as_ref().map(|s| s.id.clone()).unwrap_or_default();
+        self.told.push((session, what));
+    }
+
+    fn begin(&mut self, secs: u64, now: u64, todo: &mut Vec<Effect>) {
         let id = new_id();
         todo.push(Effect::Begin { session: id.clone(), fresh: true });
         self.s.left_ms = 0;
         self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64 });
+        self.tell(What::SessionBegan { secs });
     }
 
     fn end(&mut self, todo: &mut Vec<Effect>) {
         if self.s.state != State::Free {
             todo.push(Effect::Lock(State::Free));
+        }
+        if self.s.session.is_some() {
+            self.tell(What::SessionEnded);
         }
         if let Some(x) = self.s.session.take() {
             todo.push(Effect::End { session: x.id.clone() });
@@ -225,7 +240,7 @@ impl Keeper {
     }
 
     fn carry_out(&mut self, what: &Command, now: u64) -> Result<Vec<Effect>, Refusal> {
-        if self.held && matches!(what, Command::AddTime { .. } | Command::SetTime { secs: 1.. } | Command::NewSession { .. } | Command::Unlock) {
+        if self.held && matches!(what, Command::AddTime { .. } | Command::SetTime { secs: 1.. } | Command::NewSession { .. } | Command::NewSessionFor { .. } | Command::Unlock) {
             return Err(Refusal::Updating);
         }
         let mut todo = Vec::new();
@@ -238,7 +253,9 @@ impl Keeper {
                     return Err(Refusal::BadTime);
                 }
                 if self.s.session.is_none() {
-                    self.begin(now, &mut todo);
+                    self.begin(*secs, now, &mut todo);
+                } else {
+                    self.tell(What::TimeAdded { secs: *secs });
                 }
                 self.give(left, &mut todo);
             }
@@ -249,19 +266,23 @@ impl Keeper {
                         self.stop(State::TimeUp, now);
                     }
                     self.s.state = State::TimeUp;
+                    self.tell(What::TimeSet { secs: 0 });
                     todo.push(Effect::Lock(State::TimeUp));
                 }
             }
             Command::SetTime { secs } => {
                 let ms = fits(*secs)?;
                 if self.s.session.is_none() {
-                    self.begin(now, &mut todo);
+                    self.begin(*secs, now, &mut todo);
+                } else {
+                    self.tell(What::TimeSet { secs: *secs });
                 }
                 self.give(ms, &mut todo);
             }
             Command::Lock => {
                 if self.s.state == State::Playing {
                     self.stop(State::Locked, now);
+                    self.tell(What::Locked);
                     todo.push(Effect::Lock(State::Locked));
                 }
             }
@@ -269,18 +290,31 @@ impl Keeper {
                 if self.s.session.is_none() || self.s.left_ms == 0 {
                     return Err(Refusal::NoTime);
                 }
+                if self.s.state != State::Playing {
+                    self.tell(What::Unlocked);
+                }
                 self.give(self.s.left_ms, &mut todo);
             }
-            Command::NewSession { secs } => {
+            Command::NewSession { secs } | Command::NewSessionFor { secs, .. } => {
                 let ms = fits(*secs)?;
                 if ms == 0 {
                     return Err(Refusal::BadTime);
                 }
                 self.end(&mut todo);
-                self.begin(now, &mut todo);
+                self.begin(*secs, now, &mut todo);
+                // before it is uncovered, so that nobody is asked
+                if let Command::NewSessionFor { name, fixed, .. } = what {
+                    todo.push(Effect::Rename { name: crate::clean(name, LONGEST_PLAYER), fixed: *fixed });
+                }
                 self.give(ms, &mut todo);
             }
             Command::EndSession => self.end(&mut todo),
+            Command::Rename { name, fixed } => {
+                if self.s.session.is_none() {
+                    return Err(Refusal::NoSession);
+                }
+                todo.push(Effect::Rename { name: crate::clean(name, LONGEST_PLAYER), fixed: *fixed });
+            }
             Command::Message { text } => {
                 let text = crate::clean(text, LONGEST_MESSAGE);
                 if !text.is_empty() {
@@ -308,7 +342,7 @@ impl Keeper {
         if by.start != self.start || now > by.ms || by.ms - now > 2 * GOOD_FOR_MS || id.len() > 64 {
             return (Some(Refusal::Late), todo);
         }
-        let before = self.s.clone();
+        let (before, told) = (self.s.clone(), self.told.len());
         let here = self.s.session.as_ref().map(|s| s.id.as_str()).unwrap_or("");
         let result = if session.is_some_and(|s| s != here) { Err(Refusal::OtherSession) } else { self.carry_out(what, now) };
         self.s.done.push_back(Done { id: id.into(), refused: result.as_ref().err().copied() });
@@ -320,6 +354,7 @@ impl Keeper {
         if !self.save(now) && !(takes && result.is_ok()) {
             // not kept: then it isn't done either, and may be sent again
             self.s = before;
+            self.told.truncate(told);
             return (Some(Refusal::NotSaved), todo);
         }
         match result {
@@ -374,6 +409,8 @@ impl Keeper {
             update: None,
             reports: 0,
             contents: None,
+            player: None,
+            events: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }

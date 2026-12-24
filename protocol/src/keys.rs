@@ -31,6 +31,17 @@ impl Keys {
     }
 }
 
+pub(crate) fn from_hex(s: &str) -> Option<[u8; 32]> {
+    if s.len() != 64 || !s.is_ascii() {
+        return None;
+    }
+    let mut k = [0u8; 32];
+    for (i, b) in k.iter_mut().enumerate() {
+        *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).ok()?;
+    }
+    Some(k)
+}
+
 /// Keys as files keep them: in hex.
 pub(crate) mod as_hex {
     use serde::{Deserialize, Deserializer, Serializer};
@@ -38,15 +49,6 @@ pub(crate) mod as_hex {
         s.serialize_str(&crate::hex(k))
     }
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<[u8; 32], D::Error> {
-        let s = String::deserialize(d)?;
-        let bad = || serde::de::Error::custom("not a key");
-        if s.len() != 64 || !s.is_ascii() {
-            return Err(bad());
-        }
-        let mut k = [0u8; 32];
-        for (i, b) in k.iter_mut().enumerate() {
-            *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).map_err(|_| bad())?;
-        }
-        Ok(k)
+        super::from_hex(&String::deserialize(d)?).ok_or_else(|| serde::de::Error::custom("not a key"))
     }
 }

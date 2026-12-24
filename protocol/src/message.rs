@@ -25,6 +25,10 @@ pub enum Command {
     EndSession,
     /// Shows the visitor a message.
     Message { text: String },
+    /// As `NewSession`, for a visitor whose name is known: the station doesn't ask for it. `fixed`: the visitor can't change it.
+    NewSessionFor { secs: u64, name: String, #[serde(default)] fixed: bool },
+    /// Gives the player of this session another name; an empty one is the station's own. What it became is in the status.
+    Rename { name: String, #[serde(default)] fixed: bool },
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,6 +80,19 @@ pub struct Ended {
     pub ago_secs: u64,
 }
 
+/// Who plays, by the name that others see.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Player {
+    pub name: String,
+    /// The station is asking its visitor for it now.
+    pub asks: bool,
+    /// The visitor can't change it.
+    pub fixed: bool,
+}
+/// The longest name of a player, in characters.
+pub const LONGEST_PLAYER: usize = 64;
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Status {
     pub protocol: u32,
@@ -97,6 +114,12 @@ pub struct Status {
     /// None: this station takes no games or settings from a desk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contents: Option<ContentsStatus>,
+    /// None: no session, or a station that has no names.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub player: Option<Player>,
+    /// How far its log goes; None: it keeps none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub events: Option<crate::events::EventsNow>,
 }
 
 /// A game at a station.
@@ -256,6 +279,8 @@ pub enum Refusal {
     NoTime,
     /// More time than a station takes, or none.
     BadTime,
+    /// Nobody is there to be given a name.
+    NoSession,
     /// The station couldn't save it.
     NotSaved,
     /// The station is installing an update.
@@ -390,6 +415,8 @@ pub(crate) enum Request {
     Reports,
     /// The desk has this one.
     DropReport { id: String },
+    /// What happened after this number. The desk has all up to it on its disk.
+    Events { era: String, after: u64 },
 }
 
 /// A list of bundles, or a part of one: these are number `from` and following of `of`. `at` as for an update.
@@ -438,6 +465,8 @@ pub(crate) struct Answer {
     pub changed: Option<Vec<Refused>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reports: Option<Vec<crate::reports::Report>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub events: Option<crate::events::Page>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parts: Option<Vec<Part>>,
     /// Of each file of the update, how much is there.

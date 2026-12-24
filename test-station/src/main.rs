@@ -1,5 +1,5 @@
 //! Behaves like a Pogue in arcade mode: test-station FOLDER NAME [PORT]. What it would show goes to standard output, and it takes
-//! orders from standard input, one on each line: code, nocode, status, game NAME, crash, save, forget, and time N, secs N, lock, unlock, new N, end
+//! orders from standard input, one on each line: code, nocode, status, game NAME, crash, save, forget, name NAME (the visitor's), tell JSON (for the log), and time N, secs N, lock, unlock, new N, end
 //! as the owner standing at it. With a file FOLDER/parts.json ([{"name": "pogue", "version": "1"}]) it takes updates: they are "installed" into
 //! FOLDER/parts, a new "pogue" by starting again, and one whose file begins with "broken" doesn't start.
 //! It takes games and settings: a bundle is "installed" by listing it, which takes a second for each 100 MB, and one that begins with
@@ -7,6 +7,7 @@
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
+use pogue_arcade_protocol::events::What;
 use pogue_arcade_protocol::{message::*, station::*};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -16,6 +17,16 @@ struct Screen {
     saves: PathBuf,
     now: Mutex<(Option<String>, Option<String>)>,
     has_code: std::sync::atomic::AtomicBool,
+    /// The station's folder and name.
+    dir: PathBuf,
+    name: String,
+    player: Mutex<Option<Player>>,
+}
+impl Screen {
+    fn is(&self, p: Option<Player>) {
+        let _ = pogue_arcade_protocol::events::player(&self.dir, p.as_ref().map_or(&self.name, |p| &p.name));
+        *self.player.lock().unwrap() = p;
+    }
 }
 
 impl Station for Screen {
@@ -26,10 +37,12 @@ impl Station for Screen {
         }
         let _ = std::fs::create_dir_all(self.saves.join(session));
         self.now.lock().unwrap().0 = Some(session.into());
+        self.is(Some(Player { name: self.name.clone(), asks: fresh, fixed: false }));
         println!("session {session} {}", if fresh { "begins" } else { "goes on" });
     }
     fn end(&self, session: &str) {
         *self.now.lock().unwrap() = (None, None);
+        self.is(None);
         let _ = std::fs::remove_dir_all(self.saves.join(session));
         println!("session {session} is over, its saves are gone");
     }
@@ -47,6 +60,17 @@ impl Station for Screen {
     }
     fn game(&self) -> Option<String> {
         self.now.lock().unwrap().1.clone()
+    }
+    fn player(&self) -> Option<Player> {
+        self.player.lock().unwrap().clone()
+    }
+    fn rename(&self, name: &str, fixed: bool) -> Result<String, String> {
+        let from = self.player().ok_or("nobody is here")?.name;
+        let to = if name.is_empty() { self.name.clone() } else { name.chars().take(15).collect() };
+        println!("the player is {to}{}", if fixed { " and stays so" } else { "" });
+        self.is(Some(Player { name: to.clone(), asks: false, fixed }));
+        let _ = pogue_arcade_protocol::events::keep(&self.dir, What::Renamed { from, to: to.clone(), by_desk: true });
+        Ok(to)
     }
     fn named(&self, name: &str) {
         println!("its name is {name}");
@@ -78,7 +102,7 @@ impl Contents for Library {
         let one_of = |name: &str, all: &[&str]| (name.to_string(), Value::Text(all[0].into()), Takes::OneOf(all.iter().map(|a| a.to_string()).collect()));
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
+            on("ask_name"), on("play_together"), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
         all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
         all.into_iter().map(|(name, value, takes)| Setting { value: is.get(&name).cloned().unwrap_or(value), name, takes }).collect()
@@ -172,7 +196,7 @@ fn main() {
         std::process::exit(2);
     };
     let dir = PathBuf::from(dir);
-    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default() });
+    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default(), dir: dir.join("arcade"), name: name.clone(), player: Mutex::default() });
     let again = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let parts = Parts { dir: dir.clone(), again: again.clone() };
     let version = parts.parts().into_iter().find(|p| p.name == "pogue").map(|p| p.version).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
@@ -225,6 +249,16 @@ fn main() {
             }
             "game" => {
                 screen.now.lock().unwrap().1 = Some(rest.to_string()).filter(|g| !g.is_empty());
+                continue;
+            }
+            "name" => {
+                let from = screen.player().map(|p| p.name).unwrap_or_default();
+                screen.is(Some(Player { name: rest.into(), asks: false, fixed: false }));
+                let _ = pogue_arcade_protocol::events::keep(&dir.join("arcade"), What::Renamed { from, to: rest.into(), by_desk: false });
+                continue;
+            }
+            "tell" => {
+                println!("{:?}", serde_json::from_str::<What>(rest).map_err(|e| e.to_string()).and_then(|w| pogue_arcade_protocol::events::keep(&dir.join("arcade"), w)));
                 continue;
             }
             "crash" => {

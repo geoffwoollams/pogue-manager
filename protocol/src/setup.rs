@@ -98,7 +98,7 @@ pub(crate) fn kept(dir: &Path) -> Option<Given> {
 }
 
 /// Takes a setup file for the station whose folder ([`crate::station::Options::dir`]) this is: from its next start on it waits
-/// for that desk. No program may be using the folder. `desk`: the desk's [`check`], when only that one will do.
+/// for that desk. No program may be using the folder, unless the station has that desk or that file already. `desk`: the desk's [`check`], when only that one will do.
 pub fn take(dir: &Path, file: &Path, desk: Option<&str>) -> Result<Setup, NoSetup> {
     use std::io::Read;
     let mut b = Vec::new();
@@ -110,12 +110,18 @@ pub fn take(dir: &Path, file: &Path, desk: Option<&str>) -> Result<Setup, NoSetu
     if desk.is_some_and(|d| !same_check(d, &check(&given.desk))) {
         return Err(NoSetup::OtherDesk);
     }
+    let has_owner = || -> Result<(), NoSetup> {
+        let owners = store::read_json::<Vec<station::Owner>>(&dir.join("owners.json")).map_err(NoSetup::Disk)?.unwrap_or_default();
+        if owners.is_empty() { Ok(()) } else { Err(NoSetup::HasOwner { same: owners.iter().any(|o| o.key == given.desk) }) }
+    };
+    // where nothing changes, a program may be using it
+    has_owner()?;
+    if kept(dir).is_some_and(|k| k.json() == given.json()) {
+        return Ok(given.shown());
+    }
     store::folder(dir).map_err(NoSetup::Disk)?;
     let _alone = station::alone(dir).map_err(NoSetup::Disk)?;
-    let owners = store::read_json::<Vec<station::Owner>>(&dir.join("owners.json")).map_err(NoSetup::Disk)?.unwrap_or_default();
-    if !owners.is_empty() {
-        return Err(NoSetup::HasOwner { same: owners.iter().any(|o| o.key == given.desk) });
-    }
+    has_owner()?;
     store::write(&dir.join(FILE), &given.json()).map_err(NoSetup::Disk)?;
     Ok(given.shown())
 }

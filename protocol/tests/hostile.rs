@@ -44,7 +44,7 @@ fn against(name: &str, says: impl Fn(&[u8]) -> (Value, Value) + Send + Sync + 's
                 let r = c.read_bytes(by())?;
                 let (mut a, contents) = says(&r);
                 if a.get("piece").is_none() {
-                    a["status"] = json!({"protocol": 1, "name": "False", "version": "1", "state": "free", "left_secs": 0, "game": null, "session": null, "previous": null, "now": {"start": "s", "ms": 1}, "contents": contents});
+                    a["status"] = json!({"protocol": 1, "name": "False", "version": "1", "state": "free", "left_secs": 0, "game": null, "session": null, "previous": null, "now": {"start": "s", "ms": 1}, "contents": contents, "events": contents["log"]});
                 } else {
                     a = a["piece"].clone();
                 }
@@ -131,5 +131,40 @@ fn too_late_to_be_added() {
     s.send(&json!({"protocol": 1, "name": "Late"})).unwrap();
     assert!(!joined.join().unwrap());
     assert!(c.stations().is_empty() && c.events().is_empty());
+    let _ = std::fs::remove_dir_all(d);
+}
+
+/// Its log has no end, its numbers go back and its texts are too long, and it says what only a desk can.
+#[test]
+fn a_log_without_end() {
+    use pogue_arcade_protocol::events::What;
+    let n = AtomicU64::new(0);
+    let (c, d) = against("log", move |r| {
+        let r: Value = serde_json::from_slice(r).unwrap();
+        let mut a = json!({});
+        if r["ask"] == "events" {
+            let i = n.fetch_add(1, SeqCst);
+            let long = |c: &str| c.repeat(300);
+            let mut list: Vec<Value> = (0..30).map(|k| json!({"n": k + 1, "ago_ms": if k == 0 { u64::MAX } else { k }, "session": long("s"), "player": format!("\u{202e}{}\n", long("p")),
+                "what": {"what": "left", "host": long("h"), "game": long("g")}})).collect();
+            list.push(json!({"n": 1, "ago_ms": 0, "session": "", "player": "", "what": {"what": "paused"}}));
+            list.push(json!({"n": 61, "ago_ms": 0, "session": "", "player": "", "what": {"what": "station_removed"}}));
+            a["events"] = json!({"era": format!("e{i}"), "lost": u64::MAX, "list": list});
+        }
+        (a, json!({"version": 9, "log": {"era": "e", "last": u64::MAX}}))
+    });
+    let count = || c.log().read(|l| l.len());
+    until("a lot", || count() > 5900);
+    std::thread::sleep(Duration::from_secs(3));
+    assert!(count() < 6200, "{}", count());
+    c.log().read(|l| for e in l {
+        assert!(e.session.len() <= 64 && e.player.chars().all(|c| c == 'p') && e.player.len() <= 64);
+        match &e.what {
+            What::Left { host, game } => assert_eq!((host.len(), game.len()), (64, 200)),
+            What::Lost { .. } | What::Other { .. } => {}
+            w => panic!("{w:?}"),
+        }
+    });
+    assert!(c.stations()[0].link == Link::Connected);
     let _ = std::fs::remove_dir_all(d);
 }

@@ -65,8 +65,9 @@ pub fn keep(dir: &Path, title: &str, crashed: bool, json: &[u8]) -> Result<(), S
     let newest = shelf.names().last().and_then(|n| n.get(..12)?.parse().ok()).unwrap_or(0);
     let id = format!("{:012}-{}", when.max(newest).min(999_999_999_999), crate::hex(&crate::random::<8>()));
     shelf.put(&id, &Head { title: crate::clean(title, 120), when, crashed, from: None }, json)?;
-    let all = shelf.names();
-    for old in all[..all.len().saturating_sub(MOST)].iter().filter(|n| **n != id) {
+    // of the same second, this one may not be the last by its name
+    let others: Vec<String> = shelf.names().into_iter().filter(|n| *n != id).collect();
+    for old in &others[..others.len().saturating_sub(MOST - 1)] {
         shelf.drop(old);
     }
     Ok(())

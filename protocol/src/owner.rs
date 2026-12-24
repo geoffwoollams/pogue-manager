@@ -1,6 +1,8 @@
 //! The owner's side: every station that was paired, each with a thread of its own that stays connected to it.
 use crate::contents::MOST_GAMES;
 use crate::discover::Search;
+use crate::events::What;
+use crate::journal::{now_ms, Journal};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::reports::{self, From, Head, Report, Shelf};
@@ -253,6 +255,8 @@ const FORGOTTEN: Duration = Duration::from_secs(600);
 /// A change, or a list of what is there, may take a station so long; and its connection stays for the next one.
 const SLOW_ANSWER: Duration = Duration::from_secs(30);
 const KEPT_OPEN: Duration = Duration::from_secs(5);
+/// A station that isn't there for so long has gone away: that is in the log.
+const GONE_FOR: Duration = Duration::from_secs(20);
 /// Changes that wait for a station; a large one is several.
 const MOST_CHANGES: usize = 400;
 
@@ -318,6 +322,7 @@ pub(crate) struct Inner {
     name: String,
     lines: Mutex<Vec<Arc<Line>>>,
     events: Mutex<VecDeque<Event>>,
+    log: Arc<Journal>,
     shelf: Shelf,
     received: Mutex<Vec<Received>>,
     /// The ids of reports that came and may still be at their stations.
@@ -343,6 +348,7 @@ impl Console {
         let shelf = Shelf::new(dir);
         let received = shelf.list().into_iter().filter_map(|(report, h)| h.from.map(|f| Received { key: f.key, station: f.name, report })).collect();
         let inner = Arc::new(Inner {
+            log: Journal::open(dir, wake.clone())?,
             shelf,
             received: Mutex::new(received),
             had: Mutex::new(store::read_json(&dir.join("fetched.json")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default()),
@@ -527,6 +533,11 @@ impl Console {
         self.inner.shelf.drop(id);
     }
 
+    /// The log of what happened at the stations.
+    pub fn log(&self) -> &Arc<Journal> {
+        &self.inner.log
+    }
+
     /// What happened since this was last asked.
     pub fn events(&self) -> Vec<Event> {
         lock(&self.inner.events).drain(..).collect()
@@ -559,6 +570,9 @@ impl Console {
             return Err(e);
         }
         line.end();
+        drop(lines);
+        let name = lock(&line.now).kept.name.clone();
+        self.inner.log.note(key, &name, now_ms(), What::StationRemoved);
         Ok(())
     }
 }
@@ -712,10 +726,15 @@ impl Inner {
             self.search.want(all.into_iter().map(|k| k.name).collect());
             i.map(|i| lines.remove(i))
         };
+        let (key, name, new) = (kept.key, kept.name.clone(), old.is_none());
         if let Some(o) = old {
             o.end();
         }
-        self.add(kept)
+        self.add(kept)?;
+        if new {
+            self.log.note(&key, &name, now_ms(), What::StationAdded);
+        }
+        Ok(())
     }
 
     fn change_setups(&self, f: impl FnOnce(&mut Vec<Made>)) -> Result<(), String> {
@@ -1086,6 +1105,12 @@ impl Inner {
             a.status.name = crate::clean_name(&a.status.name);
             a.status.game = a.status.game.map(|g| crate::clean(&g, 120));
             a.status.version = crate::clean(&a.status.version, 40);
+            if let Some(p) = &mut a.status.player {
+                p.name = crate::clean(&p.name, LONGEST_PLAYER);
+            }
+            if let Some(e) = &mut a.status.events {
+                e.era = crate::clean(&e.era, 64);
+            }
             if let Some(u) = &mut a.status.update {
                 u.plan = crate::clean(&u.plan, 80);
                 u.part = u.part.take().map(|p| crate::clean(&p, 80));
@@ -1117,6 +1142,11 @@ impl Inner {
                 }
             }
             if let Some(o) = order {
+                if a.refused.is_none() && matches!(o.what, Command::Message { .. }) {
+                    // commands don't wait for this disk either
+                    let (log, key, name) = (self.log.clone(), c.remote, name.clone());
+                    let _ = std::thread::Builder::new().name("arcade-note".into()).spawn(move || log.note(&key, &name, now_ms(), What::MessageSent));
+                }
                 lock(&self.events).push_back(Event::Done { key: c.remote, name, what: o.what, refused: a.refused });
             }
             (self.wake)();
@@ -1134,6 +1164,9 @@ impl Inner {
     fn keep_asking(&self, line: &Line) {
         let mut open: Option<(Channel, Instant)> = None;
         let mut asks = Asks::default();
+        // since when it isn't there, and whether that is in the log
+        let (mut gone, mut noted): (Option<(Instant, u64)>, bool) = (None, false);
+        let mut was_here = false;
         let mut wait = Duration::from_millis(500);
         loop {
             let ask = {
@@ -1141,7 +1174,24 @@ impl Inner {
                 if n.removed {
                     return;
                 }
-                let ask = if n.link == Link::Connected { asks.next(&n) } else { None };
+                let here = n.link == Link::Connected;
+                let (key, name) = (n.kept.key, n.kept.name.clone());
+                let entry = if here {
+                    (was_here, gone) = (true, None);
+                    std::mem::take(&mut noted).then(|| (now_ms(), What::CameBack))
+                } else if was_here && !noted {
+                    let g = *gone.get_or_insert((Instant::now(), now_ms()));
+                    noted = g.0.elapsed() > GONE_FOR;
+                    noted.then_some((g.1, What::WentAway))
+                } else {
+                    None
+                };
+                if let Some((when, what)) = entry {
+                    drop(n);
+                    self.log.note(&key, &name, when, what);
+                    continue;
+                }
+                let ask = if n.link == Link::Connected { asks.next(&n, &self.log) } else { None };
                 if ask.is_none() {
                     drop(line.sleep(n, ASK_EVERY));
                 }
@@ -1174,6 +1224,7 @@ impl Inner {
             Ask::Change(o) => Request::Change { id: o.id.clone(), by: o.by.clone(), what: o.what.clone() },
             Ask::Parts => Request::Parts,
             Ask::Settings(..) => Request::Settings,
+            Ask::Events(era, after, _) => Request::Events { era: era.clone(), after: *after },
             Ask::Games => Request::Games { from: asks.pages.as_ref().map_or(0, |p| p.2.len() as u32) },
         };
         let a = match c.send(&request) {
@@ -1192,8 +1243,22 @@ impl Inner {
                 };
                 let what = if let Change::Code { .. } = o.what { Change::Code { code: Secret(String::new()) } } else { o.what };
                 let why = if a.is_some() { Not::Unknown } else { Not::BadValue };
+                let done = a.as_ref().is_some_and(|a| a.changed.is_some());
                 let mut refused = a.and_then(|a| a.changed).unwrap_or_else(|| vec![Refused { what: String::new(), why }]);
                 refused.iter_mut().for_each(|r| r.what = crate::clean(&r.what, 200));
+                let entry = match &what {
+                    _ if !done || refused.iter().any(|r| r.what.is_empty()) => None,
+                    Change::Set { values } => {
+                        let settings: Vec<String> = values.iter().map(|v| v.0.clone()).filter(|v| !refused.iter().any(|r| r.what == *v)).collect();
+                        (!settings.is_empty()).then_some(What::SettingsChanged { settings })
+                    }
+                    Change::Code { .. } => Some(What::CodeChanged),
+                    Change::Name { name } => Some(What::NameChanged { to: name.clone() }),
+                    _ => None,
+                };
+                if let Some(w) = entry {
+                    self.log.note(&c.remote, &name, now_ms(), w);
+                }
                 lock(&self.events).push_back(Event::Changed { key: c.remote, name, what, refused });
                 // how it is now
                 line.bell.notify_all();
@@ -1208,6 +1273,18 @@ impl Inner {
                 }
                 lock(&line.now).parts = Some((start, rev, parts));
                 asks.parts = Some(Instant::now());
+            }
+            (Ask::Events(_, _, again), Some(a)) => {
+                let name = lock(&line.now).kept.name.clone();
+                let page = a.events.unwrap_or(crate::events::Page { era: String::new(), list: vec![], lost: 0 });
+                // whatever comes with that, it is asked for in its turn, and counted
+                if !again {
+                    asks.has_them = !page.list.is_empty();
+                    if let Err(e) = self.log.take(&c.remote, &name, page) {
+                        asks.has_them = false;
+                        crate::log(e);
+                    }
+                }
             }
             (Ask::Settings(start, rev), Some(a)) => {
                 let mut list = a.settings.unwrap_or_default();
@@ -1249,6 +1326,9 @@ enum Ask {
     /// The start and number of the station's lists when this was asked: a change since then is another number.
     Settings(String, u32),
     Games,
+    /// What happened after this number, in this numbering.
+    /// `true`: only so that the station knows that they are here.
+    Events(String, u64, bool),
 }
 
 /// What was asked there last.
@@ -1258,9 +1338,19 @@ struct Asks {
     pages: Option<(String, u32, Vec<Game>)>,
     last: Option<Instant>,
     parts: Option<Instant>,
+    /// Some of its log came, and it doesn't know yet that it is on this disk.
+    has_them: bool,
 }
 impl Asks {
-    fn next(&mut self, n: &Now) -> Option<Ask> {
+    fn next(&mut self, n: &Now, log: &Journal) -> Option<Ask> {
+        self.of_contents(n).or_else(|| {
+            let e = n.status.as_ref()?.0.events.as_ref()?;
+            let has = std::mem::take(&mut self.has_them).then(|| log.has(&n.kept.key)).flatten();
+            log.wants(&n.kept.key, e).map(|(era, after)| Ask::Events(era, after, false)).or(has.map(|(era, n)| Ask::Events(era, n, true)))
+        })
+    }
+
+    fn of_contents(&mut self, n: &Now) -> Option<Ask> {
         // a change that was given before and has no answer is given again as it was: the station does it once
         if let Some(c) = n.changes.front() {
             return Some(Ask::Change(c.clone()));

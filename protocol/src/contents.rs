@@ -2,6 +2,7 @@
 //! nobody plays. The station says which bundle it wants next, so whatever breaks off goes on where it was.
 //!
 //! What a bundle is only the program knows. Here it is a file with a size and a SHA-256.
+use crate::events::What;
 use crate::keys::{as_hex, Public};
 use crate::message::*;
 use crate::update::{free, sha256_unless};
@@ -149,6 +150,8 @@ pub(crate) struct Holder {
     shown: Mutex<ContentsStatus>,
     /// One change at a time.
     doing: Mutex<VecDeque<(String, Vec<Refused>)>>,
+    /// For the log.
+    tell: Box<dyn Fn(What) + Send + Sync>,
 }
 
 fn is_sha(s: &str) -> bool {
@@ -184,9 +187,9 @@ fn page<T: Serialize>(all: impl Iterator<Item = T>) -> Vec<T> {
 }
 
 impl Holder {
-    pub fn open(h: Holding, is_owner: impl Fn(&Public) -> bool) -> Result<Holder, String> {
+    pub fn open(h: Holding, tell: Box<dyn Fn(What) + Send + Sync>, is_owner: impl Fn(&Public) -> bool) -> Result<Holder, String> {
         store::folder(&h.dir)?;
-        let me = Holder { dir: h.dir, with: h.with, held: Mutex::default(), shown: Mutex::default(), doing: Mutex::default() };
+        let me = Holder { dir: h.dir, with: h.with, held: Mutex::default(), shown: Mutex::default(), doing: Mutex::default(), tell };
         let read = |e| {
             crate::log(e);
             None
@@ -594,6 +597,8 @@ impl Holder {
                 if let Err(e) = self.save_ours(&h) {
                     crate::log(e);
                 }
+                drop(h);
+                (self.tell)(What::GameInstalled { game: e.bundle.title.clone() });
                 Some(At::In)
             }
             Got::Later => {
@@ -615,6 +620,7 @@ impl Holder {
             if !is_free() {
                 return;
             }
+            let title = self.games().into_iter().find(|g| g.id == id).map(|g| g.title);
             let r = {
                 let _one = lock(&self.doing);
                 // its desk may have been unpaired meanwhile
@@ -626,7 +632,10 @@ impl Holder {
             let mut h = lock(&self.held);
             h.ours.removing.retain(|x| x.id != id);
             match r {
-                Ok(()) => h.ours.games.retain(|x| *x != id),
+                Ok(()) => {
+                    h.ours.games.retain(|x| *x != id);
+                    (self.tell)(What::GameRemoved { game: title.unwrap_or_default() });
+                }
                 Err(e) => crate::log(format_args!("a game wasn't removed: {e}")),
             }
             if let Err(e) = self.save_ours(&h) {

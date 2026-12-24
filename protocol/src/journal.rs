@@ -1,0 +1,289 @@
+//! The log at the desk: what happened at every station, a line each, in files that are only added to.
+//!
+//! There are at most [`MOST`] lines: the oldest file goes as a whole. A line that is damaged loses only itself.
+use crate::events::{loose, EventsNow, Page, What};
+use crate::keys::{as_hex, Public};
+use crate::{lock, store};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+pub const MOST: usize = 200_000;
+const EACH_FILE: usize = 10_000;
+/// Left free on this computer's disk.
+const SPARE: u64 = 1 << 30;
+/// So many can come from one station at once, after this app or the station was off; then so many a minute. The rest waits there.
+const AT_ONCE: f64 = 6000.0;
+const EACH_MINUTE: f64 = 30.0;
+/// Older than this is as old as this.
+const OLDEST_MS: u64 = 400 * 24 * 3600 * 1000;
+
+/// A thing that happened.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Entry {
+    /// In milliseconds since 1970, by this computer's clock.
+    pub when: u64,
+    #[serde(with = "as_hex")]
+    pub key: Public,
+    /// The station's name at that time.
+    pub station: String,
+    /// Empty: outside a session.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub session: String,
+    /// Who did it, as others saw them; empty when nobody did.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub player: String,
+    #[serde(deserialize_with = "loose")]
+    pub what: What,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Line {
+    /// The station's numbering and its number there; none for what this desk wrote itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    from: Option<(String, u64)>,
+    #[serde(flatten)]
+    entry: Entry,
+}
+
+struct Tokens {
+    left: f64,
+    since: Instant,
+    /// Nothing is asked for before this.
+    after: Option<Instant>,
+}
+
+#[derive(Default)]
+struct Held {
+    ready: bool,
+    /// By their time, the oldest first.
+    all: Vec<Arc<Entry>>,
+    /// Up to where each station's are here.
+    have: HashMap<Public, (String, u64)>,
+    tokens: HashMap<Public, Tokens>,
+    /// The files, the oldest first, and the lines in the last one.
+    files: Vec<u64>,
+    lines: usize,
+}
+
+pub struct Journal {
+    dir: PathBuf,
+    held: Mutex<Held>,
+    is_ready: Condvar,
+    rev: AtomicU64,
+}
+
+pub(crate) fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
+}
+
+fn insert(all: &mut Vec<Arc<Entry>>, e: Entry) {
+    let i = if all.last().is_none_or(|l| l.when <= e.when) { all.len() } else { all.partition_point(|x| x.when <= e.when) };
+    all.insert(i, Arc::new(e));
+}
+
+impl Journal {
+    /// It is read on a thread of its own; until then it is empty.
+    pub(crate) fn open(dir: &Path, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Arc<Journal>, String> {
+        let me = Arc::new(Journal { dir: dir.join("log"), held: Mutex::default(), is_ready: Condvar::new(), rev: AtomicU64::new(1) });
+        store::folder(&me.dir)?;
+        let j = me.clone();
+        std::thread::Builder::new().name("arcade-log".into()).spawn(move || {
+            let h = j.read_all();
+            *lock(&j.held) = h;
+            j.rev.fetch_add(1, Ordering::SeqCst);
+            j.is_ready.notify_all();
+            wake();
+        }).map_err(|e| e.to_string())?;
+        Ok(me)
+    }
+
+    fn file(&self, n: u64) -> PathBuf {
+        self.dir.join(format!("{n:08}.log"))
+    }
+    fn have_file(&self) -> PathBuf {
+        self.dir.join("have.json")
+    }
+
+    fn read_all(&self) -> Held {
+        let mut h = Held { ready: true, ..Held::default() };
+        let kept = store::read_json::<Vec<(String, String, u64)>>(&self.have_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        h.have = kept.into_iter().filter_map(|(k, era, n)| Some((crate::keys::from_hex(&k)?, (era, n)))).collect();
+        h.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
+        h.files.sort_unstable();
+        for n in &h.files {
+            let mut b = Vec::new();
+            if let Err(e) = std::fs::File::open(self.file(*n)).and_then(|f| f.take(64 << 20).read_to_end(&mut b)) {
+                crate::log(format_args!("{}: {e}", self.file(*n).display()));
+            }
+            h.lines = 0;
+            for l in b.split(|c| *c == b'\n').filter(|l| !l.is_empty()) {
+                h.lines += 1;
+                let Ok(l) = serde_json::from_slice::<Line>(l) else { continue };
+                if let Some((era, n)) = l.from {
+                    h.have.insert(l.entry.key, (era, n));
+                }
+                h.all.push(Arc::new(l.entry));
+            }
+            // a line that wasn't finished stays alone
+            if b.last().is_some_and(|c| *c != b'\n') {
+                h.lines = EACH_FILE;
+            }
+        }
+        h.all.sort_by_key(|e| e.when);
+        h.all.drain(..h.all.len().saturating_sub(MOST));
+        h
+    }
+
+    fn ready(&self) -> MutexGuard<'_, Held> {
+        let mut h = lock(&self.held);
+        while !h.ready {
+            h = self.is_ready.wait(h).unwrap_or_else(|e| e.into_inner());
+        }
+        h
+    }
+
+    /// Whether it has been read.
+    pub fn is_ready(&self) -> bool {
+        lock(&self.held).ready
+    }
+    /// Another number whenever something changed.
+    pub fn rev(&self) -> u64 {
+        self.rev.load(Ordering::SeqCst)
+    }
+    /// All of it, the oldest first.
+    pub fn read<R>(&self, f: impl FnOnce(&[Arc<Entry>]) -> R) -> R {
+        f(&lock(&self.held).all)
+    }
+
+    /// Deletes everything. What stations had told already doesn't come again.
+    pub fn clear(&self) -> Result<(), String> {
+        let mut h = lock(&self.held);
+        if !h.ready {
+            return Err("the log is still being read".into());
+        }
+        self.save_have(&h)?;
+        while let Some(n) = h.files.last().copied() {
+            match std::fs::remove_file(self.file(n)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", self.file(n).display())),
+                _ => h.files.pop(),
+            };
+        }
+        (h.all, h.lines) = (vec![], 0);
+        self.rev.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    fn save_have(&self, h: &Held) -> Result<(), String> {
+        let all: Vec<(String, &String, u64)> = h.have.iter().map(|(k, (era, n))| (crate::hex(k), era, *n)).collect();
+        store::write_json(&self.have_file(), &all)
+    }
+
+    fn write(&self, h: &mut Held, lines: Vec<Line>) -> Result<(), String> {
+        if lines.is_empty() {
+            return Ok(());
+        }
+        if crate::update::free(&self.dir) < SPARE {
+            return Err("the disk is full: the log stops".into());
+        }
+        if h.files.is_empty() || h.lines >= EACH_FILE {
+            // the numbers are known without the lines that go
+            self.save_have(h)?;
+            while h.files.len() >= MOST / EACH_FILE {
+                let _ = std::fs::remove_file(self.file(h.files.remove(0)));
+            }
+            h.files.push(h.files.last().map_or(1, |n| n + 1));
+            h.lines = 0;
+        }
+        let mut b = Vec::new();
+        for l in &lines {
+            serde_json::to_writer(&mut b, l).map_err(|e| e.to_string())?;
+            b.push(b'\n');
+        }
+        let file = self.file(*h.files.last().expect("there is one"));
+        let r = std::fs::OpenOptions::new().append(true).create(true).mode(0o600).open(&file).and_then(|mut f| {
+            f.write_all(&b)?;
+            f.sync_data()
+        });
+        if let Err(e) = r {
+            // some of it may be there: the next ones go into another file
+            h.lines = EACH_FILE;
+            return Err(format!("{}: {e}", file.display()));
+        }
+        h.lines += lines.len();
+        for l in lines {
+            if let Some(from) = l.from {
+                h.have.insert(l.entry.key, from);
+            }
+            insert(&mut h.all, l.entry);
+        }
+        let more = h.all.len().saturating_sub(MOST);
+        h.all.drain(..more);
+        self.rev.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
+    /// Something that this desk knows by itself.
+    pub(crate) fn note(&self, key: &Public, station: &str, when: u64, what: What) {
+        let entry = Entry { when, key: *key, station: station.into(), session: String::new(), player: String::new(), what: what.clean() };
+        if let Err(e) = self.write(&mut self.ready(), vec![Line { from: None, entry }]) {
+            crate::log(e);
+        }
+    }
+
+    /// Whether a station has something that is to be asked for now: from which number on, in which numbering.
+    pub(crate) fn wants(&self, key: &Public, now: &EventsNow) -> Option<(String, u64)> {
+        let mut h = lock(&self.held);
+        if !h.ready {
+            return None;
+        }
+        let have = h.have.get(key).filter(|x| x.0 == now.era).map_or(0, |x| x.1);
+        let t = h.tokens.entry(*key).or_insert(Tokens { left: AT_ONCE, since: Instant::now(), after: None });
+        t.left = (t.left + t.since.elapsed().as_secs_f64() / 60.0 * EACH_MINUTE).min(AT_ONCE);
+        t.since = Instant::now();
+        (now.last > have && t.left >= 1.0 && t.after.is_none_or(|a| Instant::now() > a)).then(|| (now.era.clone(), have))
+    }
+
+    pub(crate) fn has(&self, key: &Public) -> Option<(String, u64)> {
+        lock(&self.held).have.get(key).cloned()
+    }
+
+    /// Takes what a station told: it is asked for what follows once this is on the disk.
+    pub(crate) fn take(&self, key: &Public, station: &str, page: Page) -> Result<(), String> {
+        let now = now_ms();
+        let mut h = self.ready();
+        let have = h.have.get(key).filter(|x| x.0 == page.era).map_or(0, |x| x.1);
+        let mut lines = Vec::new();
+        let mut last = have;
+        for t in page.list {
+            if t.n <= last || lines.len() >= 1000 {
+                continue;
+            }
+            last = t.n;
+            let what = if t.what.is_desks() { What::Other { name: "?".into() } } else { t.what.clean() };
+            let entry = Entry { when: now.saturating_sub(t.ago_ms.min(OLDEST_MS)), key: *key, station: station.into(), session: crate::clean(&t.session, 64), player: crate::clean(&t.player, 64), what };
+            lines.push(Line { from: Some((crate::clean(&page.era, 64), t.n)), entry });
+        }
+        if let Some(first) = lines.first().filter(|_| page.lost > 0) {
+            // just before those that are left; not a number of its own
+            let entry = Entry { when: first.entry.when, session: String::new(), player: String::new(), what: What::Lost { count: page.lost.min(1_000_000_000) }, ..first.entry.clone() };
+            lines.insert(0, Line { from: None, entry });
+        }
+        let n = lines.len();
+        let r = self.write(&mut h, lines);
+        if let Some(t) = h.tokens.get_mut(key) {
+            t.left -= n as f64;
+            t.after = match &r {
+                Err(_) => Some(Instant::now() + Duration::from_secs(60)),
+                Ok(()) if n == 0 => Some(Instant::now() + Duration::from_secs(5)),
+                Ok(()) => None,
+            };
+        }
+        r
+    }
+}

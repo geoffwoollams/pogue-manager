@@ -1,5 +1,6 @@
 //! The station's side: what a program in arcade mode starts.
 use crate::clock::{Clock, SystemClock};
+use crate::events::{Events, What};
 use crate::keeper::{Effect, Keeper};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
@@ -35,6 +36,15 @@ pub trait Station: Send + Sync + 'static {
     fn message(&self, text: &str);
     /// The name of the game that runs. Asked for often, from other threads: it answers at once.
     fn game(&self) -> Option<String>;
+    /// Who plays; None without a session. Asked for often, from other threads: it answers at once.
+    fn player(&self) -> Option<Player> {
+        None
+    }
+    /// Gives the player another name, an empty one being the station's own: what it became. For a session that begins with a name
+    /// it comes after `begin` and before `unlock`. `fixed`: the visitor can't change it.
+    fn rename(&self, _name: &str, _fixed: bool) -> Result<String, String> {
+        Err("players have no names here".into())
+    }
     /// A desk gave this station another name, which is in use already: for the program to keep. From any thread.
     fn named(&self, _name: &str) {}
     /// A desk gave this station the code that opens its owner's menu. From any thread; never to be logged.
@@ -159,6 +169,8 @@ struct Shared {
     announce: bool,
     announced: Mutex<Option<crate::discover::Announced>>,
     reports: Shelf,
+    events: Events,
+    notes: Mutex<mpsc::Sender<Note>>,
     /// Held while the reports are read: a disk that hangs keeps one connection waiting, and no more.
     reading: Mutex<()>,
     /// The desks for which something is being done that may take long: one thing at a time for each.
@@ -176,6 +188,19 @@ struct Shared {
     trouble: Mutex<Option<String>>,
     /// Held for as long as any thread here may write in the folder.
     _alone: std::fs::File,
+}
+
+/// For the log. It is written on a thread of its own: no lock waits for the disk.
+enum Note {
+    Told { session: String, what: What },
+    Session(Turn, String, mpsc::Sender<()>),
+}
+/// Where a session is.
+#[derive(Clone, Copy)]
+enum Turn {
+    Begins,
+    IsEnding,
+    HasEnded,
 }
 
 /// A connection's place, given back whatever happens to its thread.
@@ -223,7 +248,7 @@ fn begin_anew_on_a_copy(dir: &Path, cards: &[String]) -> Result<(), String> {
     }
     if !before.is_empty() && !before.iter().any(|b| cards.contains(b)) {
         crate::log("this is a copy from another computer: it has to be paired again");
-        for f in ["station.key", "owners.json", "session.json"] {
+        for f in ["station.key", "owners.json", "session.json", "events/log", "events/kept.json", "events/now.json"] {
             match std::fs::remove_file(dir.join(f)) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", dir.join(f).display())),
                 _ => {}
@@ -273,8 +298,13 @@ impl Arcade {
         let updater = o.updates.and_then(|u| {
             Updater::open(u, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no updates are taken: {e}"))).ok()
         });
+        let (notes, noted) = mpsc::channel();
+        let tx = Mutex::new(notes.clone());
+        let tell = Box::new(move |what| {
+            let _ = lock(&tx).send(Note::Told { session: String::new(), what });
+        });
         let contents = o.contents.and_then(|h| {
-            Holder::open(h, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
+            Holder::open(h, tell, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
         });
         let mut setup = setup::kept(&o.dir);
         if setup.as_ref().is_some_and(|s| !owners.is_empty() && !owners.iter().any(|o| o.key == s.desk)) {
@@ -299,6 +329,8 @@ impl Arcade {
             announce: o.announce,
             announced: Mutex::new(None),
             reports: Shelf::new(&o.dir),
+            events: Events::new(&o.dir),
+            notes: Mutex::new(notes),
             reading: Mutex::new(()),
             long: Mutex::default(),
             waiting: AtomicU32::new(0),
@@ -312,13 +344,61 @@ impl Arcade {
             trouble: Mutex::new(None),
             _alone: alone,
         });
+        let s = shared.clone();
+        thread("arcade-log", move || {
+            loop {
+                let ends = s.stop.load(Ordering::SeqCst);
+                let mut next = noted.recv_timeout(Duration::from_millis(300)).ok();
+                while let Some(n) = next {
+                    let done = match n {
+                        Note::Told { session, what } => s.events.add(&session, &what),
+                        Note::Session(turn, id, done) => {
+                            let r = match turn {
+                                Turn::Begins => s.events.begins(&id),
+                                Turn::IsEnding => s.events.is_ending(&id),
+                                Turn::HasEnded => s.events.has_ended(),
+                            };
+                            let _ = done.send(());
+                            r
+                        }
+                    };
+                    if let Err(e) = done {
+                        crate::log(format_args!("not in the log: {e}"));
+                    }
+                    next = noted.try_recv().ok();
+                }
+                // what was told before that is written
+                if ends {
+                    return;
+                }
+                s.events.look();
+            }
+        }).map_err(|e| e.to_string())?;
         let me = Arc::downgrade(&shared);
         thread("arcade-do", move || {
+            let turn = |t, id: &str| {
+                if let Some(s) = me.upgrade() {
+                    s.turn(t, id);
+                }
+            };
             for e in rx {
                 let _done = Undone(&undone);
                 let ok = guarded(|| match e {
-                    Effect::Begin { session, fresh } => station.begin(&session, fresh),
-                    Effect::End { session } => station.end(&session),
+                    Effect::Begin { session, fresh } => {
+                        turn(Turn::Begins, &session);
+                        station.begin(&session, fresh)
+                    }
+                    Effect::End { session } => {
+                        turn(Turn::IsEnding, &session);
+                        // also when it has a fault
+                        guarded(|| station.end(&session));
+                        turn(Turn::HasEnded, &session);
+                    }
+                    Effect::Rename { name, fixed } => {
+                        if let Err(e) = station.rename(&name, fixed) {
+                            crate::log(format_args!("the player wasn't renamed: {e}"));
+                        }
+                    }
                     Effect::Lock(why) => station.lock(why),
                     Effect::Unlock => station.unlock(),
                     Effect::Warn(m) => station.warn(m),
@@ -334,14 +414,14 @@ impl Arcade {
                 }
             }
         }).map_err(|e| e.to_string())?;
-        shared.todo(first);
+        shared.todo(&mut lock(&shared.keeper), first);
         let s = shared.clone();
         thread("arcade-time", move || {
             while !s.stop.load(Ordering::SeqCst) {
                 {
                     let mut k = lock(&s.keeper);
                     let todo = k.tick(s.clock.now());
-                    s.todo(todo);
+                    s.todo(&mut k, todo);
                 }
                 std::thread::sleep(Duration::from_millis(200));
             }
@@ -421,7 +501,7 @@ impl Arcade {
     pub fn command(&self, what: &Command) -> Result<(), Refusal> {
         let mut k = lock(&self.shared.keeper);
         let (refused, todo) = k.local(what, self.shared.clock.now());
-        self.shared.todo(todo);
+        self.shared.todo(&mut k, todo);
         refused.map_or(Ok(()), Err)
     }
 
@@ -616,7 +696,13 @@ impl Shared {
     }
 
     /// Called with the keeper's lock held, so that what is to be done stays in order.
-    fn todo(&self, todo: Vec<Effect>) {
+    fn todo(&self, k: &mut Keeper, todo: Vec<Effect>) {
+        if !k.told.is_empty() {
+            let tx = lock(&self.notes);
+            for (session, what) in k.told.drain(..) {
+                let _ = tx.send(Note::Told { session, what });
+            }
+        }
         let tx = lock(&self.todo);
         for e in todo {
             self.undone.fetch_add(1, Ordering::SeqCst);
@@ -624,15 +710,25 @@ impl Shared {
         }
     }
 
+    /// The log knows from here on whose doings the next ones are. A disk that hangs isn't waited for.
+    fn turn(&self, t: Turn, session: &str) {
+        let (tx, rx) = mpsc::channel();
+        let _ = lock(&self.notes).send(Note::Session(t, session.into(), tx));
+        let _ = rx.recv_timeout(Duration::from_secs(1));
+    }
+
     fn status(&self) -> Status {
+        let player = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.player())).ok().flatten().map(|p| Player { name: crate::clean(&p.name, LONGEST_PLAYER), ..p });
         let game = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.game())).ok().flatten().map(|g| crate::clean(&g, 120));
         let name = lock(&self.name).clone();
         let mut k = lock(&self.keeper);
         let now = self.clock.now();
         let todo = k.tick(now);
-        self.todo(todo);
+        self.todo(&mut k, todo);
         let update = self.updater.as_ref().map(|u| u.status());
-        Status { update, contents: self.contents_status(), reports: self.waiting.load(Ordering::SeqCst), ..k.status(now, &name, &self.version, game) }
+        let status = k.status(now, &name, &self.version, game);
+        let player = player.filter(|_| status.session.is_some());
+        Status { player, events: self.events.now(), update, contents: self.contents_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -775,7 +871,7 @@ impl Shared {
 
     /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
     fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
-        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Without { .. } | Request::Change { .. }));
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Without { .. } | Request::Change { .. } | Request::Events { .. }));
         long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
@@ -830,7 +926,7 @@ impl Shared {
 
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
-        let (mut games, mut settings, mut changed) = (None, None, None);
+        let (mut games, mut settings, mut changed, mut events) = (None, None, None, None);
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
             Ok(Request::Do { id, by, session, what }) => {
@@ -838,7 +934,7 @@ impl Shared {
                 // it may have been unpaired a moment ago
                 if self.is_owner(from) {
                     let (refused, todo) = k.command(&id, &by, session.as_deref(), &what, self.clock.now());
-                    self.todo(todo);
+                    self.todo(&mut k, todo);
                     refused
                 } else {
                     Some(Refusal::Unknown)
@@ -901,10 +997,15 @@ impl Shared {
                 }
                 None
             }
+            Ok(Request::Events { era, after }) => {
+                let desks: Vec<Public> = lock(&self.owners).iter().map(|o| o.key).collect();
+                events = self.events.page(from, &desks, &era, after).map_err(crate::log).ok();
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { games, settings, changed, reports, parts, have, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, events, parts, have, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.
