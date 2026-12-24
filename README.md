@@ -38,6 +38,84 @@ A station in arcade mode doesn't look for updates itself. Pogue Manager does, wh
 - **If a new version doesn't start**, the station goes back to the old one and the app tells you.
 - **"Update Pogue there by hand first"** means that the Pogue on this station is too old to be updated from the desk. Update it once at the station itself, in Pogue's settings.
 
+## Keeping visitors in the games
+
+Pogue covers the screen while a station is locked, and shows visitors only the games. The rest is up to the computer: a desktop has many keys that lead out of a game, such as the Windows key, Alt+Tab, Windows+L or Ctrl+Alt+F3. These settings close them.
+
+### Best: a login with nothing but Pogue
+
+Pogue can add a session called **Pogue Arcade** to the login screen. There is no desktop in it, so there is nothing to escape to: the Windows key, Alt+Tab, Alt+F4, Alt+F2, Windows+L and Ctrl+Alt with an F key do nothing, and links in games don't open a browser. It works whether your desktop uses Wayland or X11. On each station:
+
+1. Make a user account for visitors, **not** an administrator, with a password that you keep to yourself.
+2. Log in to it, set up Pogue and turn on arcade mode.
+3. In Pogue choose **Settings**, **Advanced**, **Add it to the login screen…**
+4. Log out, choose **Pogue Arcade** on the login screen, and log in to the visitors' account.
+5. Turn on automatic login for this account in your system's settings (Users, or Login Screen). The station then goes straight to Pogue when it is turned on.
+
+### On every station
+
+Run these once from an administrator's account, then restart the computer. They need a distribution with systemd, which most have.
+
+Ctrl+Alt with an F key finds no text login, and the power, restart and sleep buttons do nothing (holding the power button still turns the computer off):
+
+```bash
+sudo mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nNAutoVTs=0\nReserveVT=0\nHandlePowerKey=ignore\nHandleRebootKey=ignore\nHandleSuspendKey=ignore\nHandleHibernateKey=ignore\n' | sudo tee /etc/systemd/logind.conf.d/visitors.conf
+```
+
+Ctrl+Alt+Del doesn't restart the computer:
+
+```bash
+sudo systemctl mask ctrl-alt-del.target
+```
+
+The kernel's emergency keys (Alt+Print Screen with a letter), which can end programs or restart the computer, are off:
+
+```bash
+echo 'kernel.sysrq = 0' | sudo tee /etc/sysctl.d/90-visitors.conf
+```
+
+If the desktop doesn't start one day, there is no text login to repair it from: use SSH, or your distribution's recovery mode. To undo these settings, delete the two `visitors.conf` files and run `sudo systemctl unmask ctrl-alt-del.target`.
+
+In the computer's firmware (BIOS), set a password and turn off starting from USB sticks. Otherwise a visitor can start another system.
+
+### If visitors use a normal desktop
+
+These turn off the keys, but the desktop is still there: beside a game in a window, a visitor can click on it with the mouse. Use the Pogue Arcade login if you can. Run the commands in a terminal **in the visitors' account**, so that your own account stays as it is, then log out and in again.
+
+GNOME:
+
+```bash
+for s in org.gnome.desktop.wm.keybindings org.gnome.shell.keybindings org.gnome.mutter.keybindings org.gnome.mutter.wayland.keybindings; do
+  for k in $(gsettings list-keys $s); do gsettings set $s $k "[]"; done
+done
+for k in screensaver logout terminal home www email search help control-center calculator media; do
+  gsettings set org.gnome.settings-daemon.plugins.media-keys $k "[]"
+done
+for k in disable-lock-screen disable-user-switching disable-log-out disable-command-line; do
+  gsettings set org.gnome.desktop.lockdown $k true
+done
+gsettings set org.gnome.mutter overlay-key ""
+```
+
+Ubuntu's dock has keys of its own (Windows+1 to 9):
+
+```bash
+gsettings set org.gnome.shell.extensions.dash-to-dock hot-keys false
+```
+
+KDE Plasma 6 on Wayland:
+
+```bash
+mkdir -p ~/.config/systemd/user/plasma-kwin_wayland.service.d
+printf '[Service]\nExecStart=\nExecStart=/usr/bin/kwin_wayland_wrapper --xwayland --no-global-shortcuts\n' > ~/.config/systemd/user/plasma-kwin_wayland.service.d/visitors.conf
+kwriteconfig6 --file kxkbrc --group Layout --key ResetOldOptions true
+kwriteconfig6 --file kxkbrc --group Layout --key Options srvrkeys:none
+for a in run_command shell_access action/lock_screen action/start_new_session action/switch_user logout; do
+  kwriteconfig6 --file kdeglobals --group "KDE Action Restrictions" --key $a --type bool false
+done
+```
+
 ## Good to know
 
 - **A station keeps its own time.** With the network cable pulled out or the desk's computer turned off, it goes on counting and locks when its time is up. Changing its clock makes no difference. After a restart it is locked, with the time that was left, less a few seconds.
