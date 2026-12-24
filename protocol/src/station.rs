@@ -223,10 +223,13 @@ fn network(ip: IpAddr) -> IpAddr {
     }
 }
 
-/// One program only for each folder. One that is just ending is waited for.
-pub(crate) fn alone(dir: &Path) -> Result<std::fs::File, String> {
+/// One that is just ending is waited for.
+pub(crate) const PATIENCE: Duration = Duration::from_secs(8);
+
+/// One program only for each folder.
+pub(crate) fn alone(dir: &Path, patience: Duration) -> Result<std::fs::File, String> {
     let f = std::fs::File::create(dir.join("lock")).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let end = Instant::now() + Duration::from_secs(8);
+    let end = Instant::now() + patience;
     while let Err(e) = rustix::fs::flock(&f, rustix::fs::FlockOperation::NonBlockingLockExclusive) {
         if Instant::now() > end {
             return Err(format!("{}: used by another program ({e})", dir.display()));
@@ -292,7 +295,7 @@ impl Arcade {
     /// meanwhile.
     pub fn start(o: Options, station: Arc<dyn Station>) -> Result<Arcade, String> {
         store::folder(&o.dir)?;
-        let alone = alone(&o.dir)?;
+        let alone = alone(&o.dir, PATIENCE)?;
         begin_anew_on_a_copy(&o.dir, &cards())?;
         let keys = Keys::load(&o.dir.join("station.key"))?;
         let owners_file = o.dir.join("owners.json");
@@ -1159,10 +1162,10 @@ mod tests {
     fn one_program_each_folder() {
         let dir = std::env::temp_dir().join(format!("pogue-arcade-alone-{}", std::process::id()));
         store::folder(&dir).unwrap();
-        let first = alone(&dir).unwrap();
-        assert!(alone(&dir).is_err());
+        let first = alone(&dir, PATIENCE).unwrap();
+        assert!(alone(&dir, Duration::ZERO).is_err());
         drop(first);
-        assert!(alone(&dir).is_ok());
+        assert!(alone(&dir, PATIENCE).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

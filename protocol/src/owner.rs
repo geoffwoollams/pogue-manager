@@ -111,6 +111,8 @@ pub(crate) struct Now {
     refused: Option<(String, Why)>,
     /// When the last run ended, and when the status that is known was asked for.
     ended: Option<Instant>,
+    /// The update that the log has as installed.
+    noted: String,
     asked: Option<Instant>,
 }
 
@@ -337,6 +339,8 @@ pub enum PairFailed {
 
 pub(crate) struct Inner {
     file: PathBuf,
+    /// Locked for the whole of a change to the list of stations on the disk, and before `lines`.
+    saving: Mutex<()>,
     pub keys: Keys,
     pub pace: Pace,
     pub sums: Sums,
@@ -358,12 +362,14 @@ pub(crate) struct Inner {
 
 pub struct Console {
     inner: Arc<Inner>,
+    _alone: std::fs::File,
 }
 
 impl Console {
     /// `name` is how stations list this app; `wake` is called, from any thread, when there is something new to show.
     pub fn open(dir: &Path, name: &str, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Console, String> {
         store::folder(dir)?;
+        let alone = crate::station::alone(dir, Duration::from_secs(2))?;
         let file = dir.join("stations.json");
         let kept = store::read_json::<Vec<Kept>>(&file)?.unwrap_or_default();
         let shelf = Shelf::new(dir);
@@ -378,6 +384,7 @@ impl Console {
             setups_file: dir.join("setups.json"),
             closed: AtomicBool::new(false),
             file,
+            saving: Mutex::default(),
             keys: Keys::load(&dir.join("owner.key"))?,
             pace: Pace::default(),
             sums: Sums::default(),
@@ -395,7 +402,7 @@ impl Console {
         std::thread::Builder::new().name("arcade-join".into()).spawn(move || Inner::keep_joining(weak)).map_err(|e| e.to_string())?;
         let weak = Arc::downgrade(&inner);
         std::thread::Builder::new().name("arcade-fetch".into()).spawn(move || Inner::keep_fetching(weak)).map_err(|e| e.to_string())?;
-        Ok(Console { inner })
+        Ok(Console { inner, _alone: alone })
     }
 
     pub fn stations(&self) -> Vec<View> {
@@ -620,18 +627,39 @@ impl Console {
 
     /// Takes a station off the list. It still knows this app until it is unpaired there too.
     pub fn remove(&self, key: &Public) -> Result<(), String> {
-        let mut lines = lock(&self.inner.lines);
-        let Some(i) = lines.iter().position(|l| lock(&l.now).kept.key == *key) else { return Ok(()) };
-        let line = lines.remove(i);
-        if let Err(e) = self.inner.save(&lines) {
-            lines.insert(i, line);
-            return Err(e);
-        }
+        let Some(line) = self.inner.line(key) else { return Ok(()) };
+        let saving = self.inner.save(|all| all.retain(|k| k.key != *key))?;
+        lock(&self.inner.lines).retain(|l| !Arc::ptr_eq(l, &line));
+        drop(saving);
         line.end();
-        drop(lines);
         let name = lock(&line.now).kept.name.clone();
-        self.inner.log.note(key, &name, now_ms(), What::StationRemoved);
+        self.inner.note_later(key, &name, What::StationRemoved);
         Ok(())
+    }
+}
+
+/// No number that a station says is so large that anything could go wrong with it here.
+fn tame(s: &mut Status) {
+    const SECS: u64 = 10 * 366 * 24 * 3600;
+    const BYTES: u64 = 1 << 50;
+    s.left_secs = s.left_secs.min(SECS);
+    s.now.ms = s.now.ms.min(1 << 60);
+    if let Some(x) = &mut s.session {
+        x.id = crate::clean(&x.id, 64);
+        (x.age_secs, x.given_secs, x.idle_secs) = (x.age_secs.min(SECS), x.given_secs.min(SECS), x.idle_secs.min(SECS));
+    }
+    if let Some(p) = &mut s.previous {
+        p.id = crate::clean(&p.id, 64);
+        (p.given_secs, p.ago_secs) = (p.given_secs.min(SECS), p.ago_secs.min(SECS));
+    }
+    if let Some(u) = &mut s.update {
+        (u.have, u.size) = (u.have.min(BYTES), u.size.min(BYTES));
+    }
+    if let Some(c) = &mut s.contents {
+        (c.have, c.size, c.done) = (c.have.min(BYTES), c.size.min(BYTES), c.done.min(c.of));
+    }
+    if let Some(f) = &mut s.files {
+        (f.have, f.size) = (f.have.min(BYTES), f.size.min(BYTES));
     }
 }
 
@@ -771,14 +799,19 @@ impl Inner {
         }).collect()
     }
 
-    fn save(&self, lines: &[Arc<Line>]) -> Result<(), String> {
-        self.search.want(lines.iter().map(|l| lock(&l.now).kept.name.clone()).collect());
-        store::write_json(&self.file, &lines.iter().map(|l| lock(&l.now).kept.clone()).collect::<Vec<_>>())
+    /// Writes the list of stations with a change to it. Whoever makes the same change to `lines` keeps the lock until then.
+    fn save(&self, change: impl FnOnce(&mut Vec<Kept>)) -> Result<MutexGuard<'_, ()>, String> {
+        let saving = lock(&self.saving);
+        let mut all: Vec<Kept> = lock(&self.lines).iter().map(|l| lock(&l.now).kept.clone()).collect();
+        change(&mut all);
+        store::write_json(&self.file, &all)?;
+        self.search.want(all.into_iter().map(|k| k.name).collect());
+        Ok(saving)
     }
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new() }),
+            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new() }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
@@ -794,13 +827,13 @@ impl Inner {
 
     /// A station that is paired now; one that was before begins afresh.
     fn keep(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
+        let saving = self.save(|all| {
+            all.retain(|k| k.key != kept.key);
+            all.push(kept.clone());
+        })?;
         let old = {
             let mut lines = lock(&self.lines);
             let i = lines.iter().position(|l| lock(&l.now).kept.key == kept.key);
-            let mut all: Vec<Kept> = lines.iter().map(|l| lock(&l.now).kept.clone()).filter(|k| k.key != kept.key).collect();
-            all.push(kept.clone());
-            store::write_json(&self.file, &all)?;
-            self.search.want(all.into_iter().map(|k| k.name).collect());
             i.map(|i| lines.remove(i))
         };
         let (key, name, new) = (kept.key, kept.name.clone(), old.is_none());
@@ -808,6 +841,7 @@ impl Inner {
             o.end();
         }
         self.add(kept)?;
+        drop(saving);
         if new {
             self.log.note(&key, &name, now_ms(), What::StationAdded);
         }
@@ -1185,6 +1219,7 @@ impl Inner {
             let asked = Instant::now();
             c.send(&request)?;
             let mut a: Answer = c.read(Instant::now() + ANSWER)?;
+            tame(&mut a.status);
             a.status.name = crate::clean_name(&a.status.name);
             a.status.game = a.status.game.map(|g| crate::clean(&g, 120));
             a.status.version = crate::clean(&a.status.version, 40);
@@ -1218,9 +1253,10 @@ impl Inner {
                 n.link = Link::Connected;
                 n.asked = Some(asked);
                 let done = |s: &Status| s.update.as_ref().map(|u| (u.plan.clone(), u.step == Step::Done));
-                let updated = n.status.as_ref().and_then(|s| done(&s.0)).zip(done(&a.status)).is_some_and(|(a, b)| a.0 == b.0 && !a.1 && b.1);
+                let updated = n.status.as_ref().and_then(|s| done(&s.0)).zip(done(&a.status)).filter(|(a, b)| a.0 == b.0 && !a.1 && b.1 && b.0 != n.noted).map(|x| x.1.0);
                 n.status = Some((a.status, Instant::now()));
-                if updated {
+                if let Some(plan) = updated {
+                    n.noted = plan;
                     self.note_later(&c.remote, &n.kept.name, What::Updated);
                 }
                 if order.is_some() {
@@ -1231,8 +1267,7 @@ impl Inner {
             // there may be something to ask it now
             line.bell.notify_all();
             if changed {
-                let lines = lock(&self.lines);
-                if let Err(e) = self.save(&lines) {
+                if let Err(e) = self.save(|_| ()) {
                     crate::log(e);
                 }
             }

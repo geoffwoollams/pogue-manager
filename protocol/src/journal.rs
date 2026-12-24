@@ -66,14 +66,38 @@ struct Held {
     /// Up to where each station's are here.
     have: HashMap<Public, (String, u64)>,
     tokens: HashMap<Public, Tokens>,
-    /// The files, the oldest first, and the lines in the last one.
+}
+impl Held {
+    /// What may come from this station now.
+    fn tokens(&mut self, key: &Public) -> &mut Tokens {
+        let t = self.tokens.entry(*key).or_insert(Tokens { left: AT_ONCE, since: Instant::now(), after: None });
+        t.left = (t.left + t.since.elapsed().as_secs_f64() / 60.0 * EACH_MINUTE).min(AT_ONCE);
+        t.since = Instant::now();
+        t
+    }
+
+    /// With a clock that was ahead and is right again: nothing in it can be from later than now.
+    fn not_from_later(&mut self) {
+        let now = now_ms();
+        for e in self.all.iter_mut().rev().take_while(|e| e.when > now + 60_000) {
+            Arc::make_mut(e).when = now;
+        }
+    }
+}
+
+/// The files, the oldest first, and the lines in the last one.
+#[derive(Default)]
+struct Disk {
     files: Vec<u64>,
     lines: usize,
 }
 
 pub struct Journal {
     dir: PathBuf,
+    /// Locked for the whole of a write, and always before `held`: a slow disk is waited for by nobody who only reads.
+    disk: Mutex<Disk>,
     held: Mutex<Held>,
+    trouble: Mutex<Option<String>>,
     is_ready: Condvar,
     rev: AtomicU64,
 }
@@ -90,12 +114,14 @@ fn insert(all: &mut Vec<Arc<Entry>>, e: Entry) {
 impl Journal {
     /// It is read on a thread of its own; until then it is empty.
     pub(crate) fn open(dir: &Path, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Arc<Journal>, String> {
-        let me = Arc::new(Journal { dir: dir.join("log"), held: Mutex::default(), is_ready: Condvar::new(), rev: AtomicU64::new(1) });
+        let me = Arc::new(Journal { dir: dir.join("log"), disk: Mutex::default(), held: Mutex::default(), trouble: Mutex::default(), is_ready: Condvar::new(), rev: AtomicU64::new(1) });
         store::folder(&me.dir)?;
         let j = me.clone();
         std::thread::Builder::new().name("arcade-log".into()).spawn(move || {
-            let h = j.read_all();
+            let mut d = lock(&j.disk);
+            let h = j.read_all(&mut d);
             *lock(&j.held) = h;
+            drop(d);
             j.rev.fetch_add(1, Ordering::SeqCst);
             j.is_ready.notify_all();
             wake();
@@ -110,20 +136,20 @@ impl Journal {
         self.dir.join("have.json")
     }
 
-    fn read_all(&self) -> Held {
+    fn read_all(&self, d: &mut Disk) -> Held {
         let mut h = Held { ready: true, ..Held::default() };
         let kept = store::read_json::<Vec<(String, String, u64)>>(&self.have_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         h.have = kept.into_iter().filter_map(|(k, era, n)| Some((crate::keys::from_hex(&k)?, (era, n)))).collect();
-        h.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
-        h.files.sort_unstable();
-        for n in &h.files {
+        d.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
+        d.files.sort_unstable();
+        for n in &d.files {
             let mut b = Vec::new();
             if let Err(e) = std::fs::File::open(self.file(*n)).and_then(|f| f.take(64 << 20).read_to_end(&mut b)) {
                 crate::log(format_args!("{}: {e}", self.file(*n).display()));
             }
-            h.lines = 0;
+            d.lines = 0;
             for l in b.split(|c| *c == b'\n').filter(|l| !l.is_empty()) {
-                h.lines += 1;
+                d.lines += 1;
                 let Ok(l) = serde_json::from_slice::<Line>(l) else { continue };
                 if let Some((era, n)) = l.from {
                     h.have.insert(l.entry.key, (era, n));
@@ -132,11 +158,12 @@ impl Journal {
             }
             // a line that wasn't finished stays alone
             if b.last().is_some_and(|c| *c != b'\n') {
-                h.lines = EACH_FILE;
+                d.lines = EACH_FILE;
             }
         }
         h.all.sort_by_key(|e| e.when);
         h.all.drain(..h.all.len().saturating_sub(MOST));
+        h.not_from_later();
         h
     }
 
@@ -146,6 +173,17 @@ impl Journal {
             h = self.is_ready.wait(h).unwrap_or_else(|e| e.into_inner());
         }
         h
+    }
+
+    /// The files, once they were read.
+    fn ready_disk(&self) -> MutexGuard<'_, Disk> {
+        drop(self.ready());
+        lock(&self.disk)
+    }
+
+    /// Why nothing could be written the last time.
+    pub fn trouble(&self) -> Option<String> {
+        lock(&self.trouble).clone()
     }
 
     /// Whether it has been read.
@@ -163,59 +201,69 @@ impl Journal {
 
     /// Deletes everything. What stations had told already doesn't come again.
     pub fn clear(&self) -> Result<(), String> {
-        let mut h = lock(&self.held);
-        if !h.ready {
+        if !self.is_ready() {
             return Err("the log is still being read".into());
         }
-        self.save_have(&h)?;
-        while let Some(n) = h.files.last().copied() {
+        let mut d = lock(&self.disk);
+        self.save_have()?;
+        // the newest last: until then it says more than the older ones
+        while let Some(n) = d.files.first().copied() {
             match std::fs::remove_file(self.file(n)) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", self.file(n).display())),
-                _ => h.files.pop(),
+                _ => d.files.remove(0),
             };
         }
-        (h.all, h.lines) = (vec![], 0);
+        d.lines = 0;
+        lock(&self.held).all = vec![];
         self.rev.fetch_add(1, Ordering::SeqCst);
         Ok(())
     }
 
-    fn save_have(&self, h: &Held) -> Result<(), String> {
-        let all: Vec<(String, &String, u64)> = h.have.iter().map(|(k, (era, n))| (crate::hex(k), era, *n)).collect();
+    fn save_have(&self) -> Result<(), String> {
+        let all: Vec<(String, String, u64)> = lock(&self.held).have.iter().map(|(k, (era, n))| (crate::hex(k), era.clone(), *n)).collect();
         store::write_json(&self.have_file(), &all)
     }
 
-    fn write(&self, h: &mut Held, lines: Vec<Line>) -> Result<(), String> {
+    fn write(&self, d: &mut Disk, lines: Vec<Line>) -> Result<(), String> {
+        let r = self.write_lines(d, lines);
+        *lock(&self.trouble) = r.clone().err();
+        r
+    }
+
+    fn write_lines(&self, d: &mut Disk, lines: Vec<Line>) -> Result<(), String> {
         if lines.is_empty() {
             return Ok(());
         }
         if crate::update::free(&self.dir) < SPARE {
             return Err("the disk is full: the log stops".into());
         }
-        if h.files.is_empty() || h.lines >= EACH_FILE {
+        if d.files.is_empty() || d.lines >= EACH_FILE {
             // the numbers are known without the lines that go
-            self.save_have(h)?;
-            while h.files.len() >= MOST / EACH_FILE {
-                let _ = std::fs::remove_file(self.file(h.files.remove(0)));
+            self.save_have()?;
+            while d.files.len() >= MOST / EACH_FILE {
+                let _ = std::fs::remove_file(self.file(d.files.remove(0)));
             }
-            h.files.push(h.files.last().map_or(1, |n| n + 1));
-            h.lines = 0;
+            d.files.push(d.files.last().map_or(1, |n| n + 1));
+            d.lines = 0;
         }
         let mut b = Vec::new();
         for l in &lines {
             serde_json::to_writer(&mut b, l).map_err(|e| e.to_string())?;
             b.push(b'\n');
         }
-        let file = self.file(*h.files.last().expect("there is one"));
+        let file = self.file(*d.files.last().expect("there is one"));
         let r = std::fs::OpenOptions::new().append(true).create(true).mode(0o600).open(&file).and_then(|mut f| {
             f.write_all(&b)?;
             f.sync_data()
         });
         if let Err(e) = r {
             // some of it may be there: the next ones go into another file
-            h.lines = EACH_FILE;
+            d.lines = EACH_FILE;
             return Err(format!("{}: {e}", file.display()));
         }
-        h.lines += lines.len();
+        d.lines += lines.len();
+        let mut h = lock(&self.held);
+        h.not_from_later();
         for l in lines {
             if let Some(from) = l.from {
                 h.have.insert(l.entry.key, from);
@@ -230,8 +278,17 @@ impl Journal {
 
     /// Something that this desk knows by itself.
     pub(crate) fn note(&self, key: &Public, station: &str, when: u64, what: What) {
+        // a station can cause these as often as it likes
+        if matches!(what, What::Updated | What::WentAway | What::CameBack) {
+            let mut h = self.ready();
+            let t = h.tokens(key);
+            if t.left < 1.0 {
+                return;
+            }
+            t.left -= 1.0;
+        }
         let entry = Entry { when, key: *key, station: station.into(), session: String::new(), player: String::new(), what: what.clean() };
-        if let Err(e) = self.write(&mut self.ready(), vec![Line { from: None, entry }]) {
+        if let Err(e) = self.write(&mut self.ready_disk(), vec![Line { from: None, entry }]) {
             crate::log(e);
         }
     }
@@ -243,9 +300,7 @@ impl Journal {
             return None;
         }
         let have = h.have.get(key).filter(|x| x.0 == now.era).map_or(0, |x| x.1);
-        let t = h.tokens.entry(*key).or_insert(Tokens { left: AT_ONCE, since: Instant::now(), after: None });
-        t.left = (t.left + t.since.elapsed().as_secs_f64() / 60.0 * EACH_MINUTE).min(AT_ONCE);
-        t.since = Instant::now();
+        let t = h.tokens(key);
         (now.last > have && t.left >= 1.0 && t.after.is_none_or(|a| Instant::now() > a)).then(|| (now.era.clone(), have))
     }
 
@@ -256,8 +311,8 @@ impl Journal {
     /// Takes what a station told: it is asked for what follows once this is on the disk.
     pub(crate) fn take(&self, key: &Public, station: &str, page: Page) -> Result<(), String> {
         let now = now_ms();
-        let mut h = self.ready();
-        let have = h.have.get(key).filter(|x| x.0 == page.era).map_or(0, |x| x.1);
+        let mut d = self.ready_disk();
+        let have = self.has(key).filter(|x| x.0 == page.era).map_or(0, |x| x.1);
         let mut lines = Vec::new();
         let mut last = have;
         for t in page.list {
@@ -275,8 +330,8 @@ impl Journal {
             lines.insert(0, Line { from: None, entry });
         }
         let n = lines.len();
-        let r = self.write(&mut h, lines);
-        if let Some(t) = h.tokens.get_mut(key) {
+        let r = self.write(&mut d, lines);
+        if let Some(t) = lock(&self.held).tokens.get_mut(key) {
             t.left -= n as f64;
             t.after = match &r {
                 Err(_) => Some(Instant::now() + Duration::from_secs(60)),

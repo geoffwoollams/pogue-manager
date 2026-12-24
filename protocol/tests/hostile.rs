@@ -45,6 +45,9 @@ fn against(name: &str, says: impl Fn(&[u8]) -> (Value, Value) + Send + Sync + 's
                 let (mut a, contents) = says(&r);
                 if a.get("piece").is_none() {
                     a["status"] = json!({"protocol": 1, "name": "False", "version": "1", "state": "free", "left_secs": 0, "game": null, "session": null, "previous": null, "now": {"start": "s", "ms": 1}, "contents": contents, "events": contents["log"]});
+                    for (k, v) in contents["status"].as_object().into_iter().flatten() {
+                        a["status"][k] = v.clone();
+                    }
                 } else {
                     a = a["piece"].clone();
                 }
@@ -166,5 +169,36 @@ fn a_log_without_end() {
         }
     });
     assert!(c.stations()[0].link == Link::Connected);
+    let _ = std::fs::remove_dir_all(d);
+}
+
+#[test]
+fn updated_again_and_again() {
+    use pogue_arcade_protocol::events::What;
+    let n = Arc::new(AtomicU64::new(0));
+    let m = n.clone();
+    let (c, d) = against("flips", move |r| {
+        let r: Value = serde_json::from_slice(r).unwrap();
+        let i = if r["ask"] == "status" { m.fetch_add(1, SeqCst) } else { m.load(SeqCst) };
+        (json!({"parts": []}), json!({"status": {"contents": null, "update": {"version": 9, "rev": 1, "plan": "p", "install": true, "step": if i % 2 == 0 { "waiting" } else { "done" }, "have": 0, "size": 0}}}))
+    });
+    until("some of it", || n.load(SeqCst) > 9);
+    assert_eq!(c.log().read(|l| l.iter().filter(|e| e.what == What::Updated).count()), 1);
+    let _ = std::fs::remove_dir_all(d);
+}
+
+#[test]
+fn numbers_at_the_end() {
+    let (c, d) = against("numbers", |_| (json!({}), json!({"status": {
+        "contents": {"version": 1, "have": u64::MAX, "size": u64::MAX, "of": 1, "done": 9}, "now": {"start": "s", "ms": u64::MAX}, "left_secs": u64::MAX,
+        "session": {"id": "x".repeat(5000), "age_secs": u64::MAX, "given_secs": u64::MAX, "idle_secs": u64::MAX}, "previous": {"id": "y".repeat(5000), "given_secs": u64::MAX, "ago_secs": u64::MAX}}})));
+    until("there", || c.stations()[0].status.is_some());
+    let v = &c.stations()[0];
+    let s = v.status.as_ref().unwrap();
+    let (x, p) = (s.session.as_ref().unwrap(), s.previous.as_ref().unwrap());
+    assert!(x.id.len() == 64 && p.id.len() == 64 && [x.age_secs, x.given_secs, x.idle_secs, p.given_secs, p.ago_secs, s.left_secs, v.left_secs].iter().all(|n| *n < 1 << 40));
+    let g = s.contents.as_ref().unwrap();
+    assert!(g.have.checked_mul(100).is_some() && g.done <= g.of);
+    assert!(c.give(&v.key, None, Command::Lock));
     let _ = std::fs::remove_dir_all(d);
 }

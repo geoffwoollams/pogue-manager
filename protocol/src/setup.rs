@@ -120,7 +120,7 @@ pub fn take(dir: &Path, file: &Path, desk: Option<&str>) -> Result<Setup, NoSetu
         return Ok(given.shown());
     }
     store::folder(dir).map_err(NoSetup::Disk)?;
-    let _alone = station::alone(dir).map_err(NoSetup::Disk)?;
+    let _alone = station::alone(dir, station::PATIENCE).map_err(NoSetup::Disk)?;
     has_owner()?;
     store::write(&dir.join(FILE), &given.json()).map_err(NoSetup::Disk)?;
     Ok(given.shown())

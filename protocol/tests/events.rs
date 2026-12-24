@@ -311,3 +311,128 @@ fn a_setup_file_given_again() {
     assert_eq!(take(&d.station(), &file, None), Err(NoSetup::HasOwner { same: true }));
     assert!(began.elapsed() < Duration::from_secs(4));
 }
+
+/// As after another start of the computer.
+fn restarted(station: &Path) {
+    let f = station.join("events/kept.json");
+    let mut k: serde_json::Value = serde_json::from_slice(&std::fs::read(&f).unwrap()).unwrap();
+    k["boot"] = "another".into();
+    std::fs::write(f, k.to_string()).unwrap();
+}
+fn numbers(d: &Console) -> Vec<usize> {
+    told(d).iter().map(number).collect()
+}
+
+#[test]
+fn a_power_cut() {
+    let d = Dir::new();
+    let (s, _) = station(&d.station(), 0);
+    let (c, other) = (desk(&d.0.join("desk")), desk(&d.0.join("other")));
+    pair(&s, &c);
+    pair(&s, &other);
+    // one that is off: the lines stay in the file
+    drop(other);
+    let port = s.port();
+    (0..10).for_each(|n| events::keep(&d.station(), launched(n)).unwrap());
+    until("ten", || told(&c).len() == 10);
+    let log = d.station().join("events/log");
+    let on_disk = std::fs::read(&log).unwrap();
+    (10..20).for_each(|n| events::keep(&d.station(), launched(n)).unwrap());
+    until("twenty", || told(&c).len() == 20 && std::fs::read_to_string(d.station().join("events/kept.json")).unwrap().contains(":20"));
+    drop(s);
+    // the last ten never came to the disk
+    std::fs::write(&log, on_disk).unwrap();
+    restarted(&d.station());
+    let _s = station(&d.station(), port);
+    (20..35).for_each(|n| events::keep(&d.station(), launched(n)).unwrap());
+    until("all of them", || told(&c).len() >= 35);
+    assert_eq!(numbers(&c), (0..35).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_disk_that_is_put_back() {
+    let d = Dir::new();
+    let (s, _) = station(&d.station(), 0);
+    let c = desk(&d.0.join("desk"));
+    pair(&s, &c);
+    let port = s.port();
+    events::keep(&d.station(), launched(0)).unwrap();
+    until("one", || told(&c).len() == 1);
+    drop(s);
+    let image = d.0.join("image");
+    let copy = |a: &Path, b: &Path| assert!(std::process::Command::new("cp").arg("-a").arg(a).arg(b).status().unwrap().success());
+    copy(&d.station(), &image);
+    for day in 0..3 {
+        std::fs::remove_dir_all(d.station()).unwrap();
+        copy(&image, &d.station());
+        restarted(&d.station());
+        let (s, _) = station(&d.station(), port);
+        (1..=20).for_each(|n| events::keep(&d.station(), launched(day * 20 + n)).unwrap());
+        until("the day's", || numbers(&c).contains(&(day * 20 + 20)));
+        drop(s);
+    }
+    let mut n = numbers(&c);
+    n.sort_unstable();
+    n.dedup();
+    assert_eq!(n, (0..=60).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_disk_that_hangs() {
+    let d = Dir::new();
+    let ((s, _), (s2, _)) = (station(&d.station(), 0), station(&d.0.join("station2"), 0));
+    let c = Arc::new(desk(&d.0.join("desk")));
+    pair(&s, &c);
+    pair(&s2, &c);
+    until("both", || c.stations().iter().all(|s| s.link == Link::Connected && s.status.is_some()));
+    until("its first lines", || c.log().read(|l| l.len()) >= 2);
+    let key = c.stations()[1].key;
+    // whoever opens this one waits for somebody who reads it
+    let f = d.0.join("desk/log/00000001.log");
+    std::fs::remove_file(&f).unwrap();
+    assert!(std::process::Command::new("mkfifo").arg(&f).status().unwrap().success());
+    events::keep(&d.station(), launched(1)).unwrap();
+    std::thread::sleep(Duration::from_secs(3));
+    let (tx, rx) = std::sync::mpsc::channel();
+    let c2 = c.clone();
+    std::thread::spawn(move || {
+        c2.log().read(|l| l.len());
+        c2.stations();
+        tx.send(c2.give(&key, None, Command::Lock)).unwrap();
+    });
+    assert!(rx.recv_timeout(Duration::from_secs(5)).expect("nobody waits for the disk"));
+    // it goes on
+    let mut r = std::fs::OpenOptions::new().read(true).write(true).open(&f).unwrap();
+    std::io::Read::read(&mut r, &mut [0; 4096]).unwrap();
+}
+
+#[test]
+fn stopped_while_it_is_emptied() {
+    let d = Dir::new();
+    let (s, _) = station(&d.station(), 0);
+    let (c, other) = (desk(&d.0.join("desk")), desk(&d.0.join("other")));
+    pair(&s, &c);
+    pair(&s, &other);
+    drop(other);
+    (0..10).for_each(|n| events::keep(&d.station(), launched(n)).unwrap());
+    until("ten", || told(&c).len() == 10);
+    // as if this were the newest file, which is the last to go
+    let f = d.0.join("desk/log/00000001.log");
+    let last = std::fs::read(&f).unwrap();
+    c.log().clear().unwrap();
+    drop(c);
+    std::fs::write(&f, last).unwrap();
+    let c = desk(&d.0.join("desk"));
+    events::keep(&d.station(), launched(10)).unwrap();
+    until("the next", || numbers(&c).contains(&10));
+    assert_eq!(numbers(&c), (0..=10).collect::<Vec<_>>());
+}
+
+#[test]
+fn one_app_for_a_folder() {
+    let d = Dir::new();
+    let c = desk(&d.0.join("desk"));
+    assert!(Console::open(&d.0.join("desk"), "desk", Arc::new(|| {})).is_err());
+    drop(c);
+    desk(&d.0.join("desk"));
+}

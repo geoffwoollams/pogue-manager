@@ -24,6 +24,8 @@ const LONGEST_LINE: u64 = 32 << 10;
 const LONGEST_NAME: usize = 64;
 const LONGEST_GAME: usize = 200;
 const MOST_NAMES: usize = 16;
+/// No number in it is larger: ten years.
+const MOST_SECS: u64 = 10 * 366 * 24 * 3600;
 /// Another program that adds a line is waited for so long.
 const PATIENCE: Duration = Duration::from_secs(2);
 /// What ends with a session may be told so long after it.
@@ -112,6 +114,7 @@ impl What {
                     a.iter_mut().for_each(|x| go(key, x));
                 }
                 Value::Object(o) => o.iter_mut().for_each(|(k, x)| go(k, x)),
+                Value::Number(n) if n.as_u64().is_some_and(|n| n > MOST_SECS) => *v = MOST_SECS.into(),
                 _ => {}
             }
         }
@@ -183,6 +186,8 @@ pub struct EventsNow {
 #[serde(default)]
 struct Kept {
     era: String,
+    /// The start of the computer that the numbering is from.
+    boot: String,
     next: u64,
     /// Up to where each desk has them, by its key.
     had: BTreeMap<String, u64>,
@@ -195,6 +200,13 @@ struct Kept {
 struct Who {
     session: String,
     player: String,
+}
+
+impl Kept {
+    /// A desk has all up to this one: no other line gets such a number again.
+    fn most_had(&self) -> u64 {
+        self.had.values().copied().max().unwrap_or(0)
+    }
 }
 
 /// Whose doings the next ones are.
@@ -248,12 +260,21 @@ impl Files {
     /// Without it the numbers mean nothing: then all begins anew.
     fn kept(&self) -> Result<Kept, String> {
         match store::read_json::<Kept>(&self.kept_file()) {
-            Ok(Some(k)) if !k.era.is_empty() => return Ok(k),
+            Ok(Some(k)) if !k.era.is_empty() && k.boot == clock().boot() => return Ok(k),
+            // after another start of the computer the last lines may be gone, or the whole disk put back: numbers may come again
+            // that a desk has already, so the numbering gets another name
+            Ok(Some(k)) if !k.era.is_empty() => {
+                let k = Kept { era: crate::hex(&crate::random::<8>()), boot: clock().boot(), ..k };
+                store::write_json(&self.kept_file(), &k)?;
+                return Ok(k);
+            }
+            // it may be readable the next time
+            Err(e) if store::read(&self.kept_file()).is_err() => return Err(e),
             Err(e) => crate::log(e),
             _ => {}
         }
         let _ = std::fs::remove_file(self.log());
-        let k = Kept { era: crate::hex(&crate::random::<8>()), next: 1, ..Kept::default() };
+        let k = Kept { era: crate::hex(&crate::random::<8>()), boot: clock().boot(), next: 1, ..Kept::default() };
         store::write_json(&self.kept_file(), &k)?;
         Ok(k)
     }
@@ -311,7 +332,7 @@ impl Files {
         }
         let kept = self.kept()?;
         let ends = self.ends().map_err(text)?;
-        let n = kept.next.max(ends.map_or(0, |e| e.1 + 1));
+        let n = kept.next.max(ends.map_or(0, |e| e.1 + 1)).max(kept.most_had() + 1);
         let who = who.unwrap_or_else(|| self.whose(what));
         let line = Line { n, at: clock().now(), boot: clock().boot(), wall: wall(), session: crate::clean(&who.session, LONGEST_NAME), player: crate::clean(&who.player, LONGEST_NAME), what: what.clean() };
         let mut b = if ends.is_some_and(|e| !e.2) { vec![b'\n'] } else { vec![] };
@@ -404,7 +425,7 @@ impl Events {
             let f = Files::open(&self.dir)?;
             let k = f.kept()?;
             let last = f.ends().map_err(|e| e.to_string())?.map_or(0, |e| e.1);
-            Ok(EventsNow { era: k.era, last: last.max(k.next.saturating_sub(1)) })
+            Ok(EventsNow { last: last.max(k.next.saturating_sub(1)).max(k.most_had()), era: k.era })
         };
         match read() {
             Ok(n) => {
@@ -459,8 +480,8 @@ impl Events {
         let f = Files::open(&self.dir)?;
         let mut k = f.kept()?;
         let all = f.lines();
-        let last = all.last().map_or(0, |l| l.n).max(k.next.saturating_sub(1));
-        let after = if era == k.era { after.min(last) } else { 0 };
+        let last = all.last().map_or(0, |l| l.n).max(k.next.saturating_sub(1)).max(k.most_had());
+        let after = if era == k.era { after.min(last) } else { 0 }.max(k.had.get(&crate::hex(desk)).copied().unwrap_or(0));
         let was = (k.had.clone(), k.lost);
         k.had.retain(|d, _| desks.iter().any(|x| crate::hex(x) == *d));
         for d in desks {
