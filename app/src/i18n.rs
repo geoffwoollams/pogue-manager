@@ -7,7 +7,7 @@
 //!
 //! What is written to standard error is never translated.
 //!
-//! `i18n/pogue-arcade.pot` lists every string; the tests below fail when it is out of date (`UPDATE_POT=1 cargo test i18n`
+//! `i18n/pogue-manager.pot` lists every string; the tests below fail when it is out of date (`UPDATE_POT=1 cargo test i18n`
 //! writes it), when a language lacks a string, or when a translation's {names} differ from the English.
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -211,7 +211,7 @@ macro_rules! t {
 }
 
 /// Text kept in a constant (a table of labels) to translate where it is shown, with `i18n::tr(x)`: `n!` only marks it
-/// for i18n/pogue-arcade.pot and is the literal itself.
+/// for i18n/pogue-manager.pot and is the literal itself.
 #[macro_export]
 macro_rules! n {
     ($s:literal) => {
@@ -436,7 +436,7 @@ pub mod tests {
     }
 
     pub fn pot(msgs: &BTreeMap<String, Msg>) -> String {
-        let mut o = String::from("# pogue-arcade's text, for translating: i18n/<language>.po. Written by `UPDATE_POT=1 cargo test i18n`.\n\
+        let mut o = String::from("# pogue-manager's text, for translating: i18n/<language>.po. Written by `UPDATE_POT=1 cargo test i18n`.\n\
                                   msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n");
         for (id, m) in msgs {
             for p in &m.places {
@@ -475,13 +475,13 @@ pub mod tests {
     fn pot_is_up_to_date() {
         let msgs = extract(&root().join("src"));
         let want = pot(&msgs);
-        let path = root().join("i18n/pogue-arcade.pot");
+        let path = root().join("i18n/pogue-manager.pot");
         if std::env::var_os("UPDATE_POT").is_some() {
             std::fs::write(&path, &want).unwrap();
             return;
         }
         let have = std::fs::read_to_string(&path).unwrap_or_default();
-        assert!(have == want, "i18n/pogue-arcade.pot is out of date: run UPDATE_POT=1 cargo test i18n, then translate what's new");
+        assert!(have == want, "i18n/pogue-manager.pot is out of date: run UPDATE_POT=1 cargo test i18n, then translate what's new");
     }
 
     /// Every language has every string, with the same {names}, and the right number of plural forms.
@@ -611,7 +611,7 @@ pub mod tests {
 
     #[test]
     fn extracts_literals() {
-        let d = std::env::temp_dir().join(format!("pogue-arcade-i18n-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("pogue-manager-i18n-{}", std::process::id()));
         std::fs::create_dir_all(d.join("src")).unwrap();
         std::fs::write(d.join("src/a.rs"), "let a = t!(\"Play\"); let b = t!(\"Hi {x}\\n\\\n   there\", x); let c = tn!(v.len(), \"{n} game\", \"{n} games\"); assert!(\"no\"); const K: &str = n!(\"Kept\");").unwrap();
         let m = extract(&d.join("src"));

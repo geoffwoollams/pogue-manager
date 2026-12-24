@@ -2935,22 +2935,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pogue-arcade"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "eframe",
- "egui_kittest",
- "image",
- "pogue-arcade-protocol",
- "rfd",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "ureq",
-]
-
-[[package]]
 name = "pogue-arcade-protocol"
 version = "0.1.0"
 dependencies = [
@@ -2963,6 +2947,22 @@ dependencies = [
  "sha2 0.10.9",
  "snow",
  "spake2",
+]
+
+[[package]]
+name = "pogue-manager"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "eframe",
+ "egui_kittest",
+ "image",
+ "pogue-arcade-protocol",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "ureq",
 ]
 
 [[package]]

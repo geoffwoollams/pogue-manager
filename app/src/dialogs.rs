@@ -485,9 +485,9 @@ impl App {
         ui.add_space(8.0);
         ui.separator();
         // the notices the licence asks for
-        ui.label(RichText::new(concat!("pogue-arcade ", env!("CARGO_PKG_VERSION"))).color(theme::dim(ui))); // not translated: a name
+        ui.label(RichText::new(format!("{} {}", crate::NAME, env!("CARGO_PKG_VERSION"))).color(theme::dim(ui))); // not translated: a name
         para(ui, RichText::new(t!("Free software under the GNU GPL, version 3 or later, without any warranty.")).size(12.5).color(theme::dim(ui)));
-        para(ui, RichText::new("Based on pogue-arcade by Geoff Woollams, https://github.com/geoffwoollams/pogue-arcade").size(12.5).color(theme::dim(ui))); // not translated: the notice as it is
+        para(ui, RichText::new("Based on pogue-manager by Geoff Woollams, https://github.com/geoffwoollams/pogue-manager").size(12.5).color(theme::dim(ui))); // not translated: the notice as it is
         ui.add_space(6.0);
         if ui.button(t!("Close")).clicked() { After::Close } else { After::Stay }
     }
@@ -501,7 +501,7 @@ impl App {
                 Ok(Ok(())) => open = true,
                 Ok(Err(e)) => {
                     if let Wrong::File(e) = &e {
-                        eprintln!("pogue-arcade: the code: {e}");
+                        eprintln!("pogue-manager: the code: {e}");
                     }
                     o.wrong = true;
                     o.going = None;

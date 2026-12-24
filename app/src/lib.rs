@@ -29,8 +29,23 @@ use updates::How;
 /// Where everything is kept.
 pub fn folder() -> PathBuf {
     let set = |v: &str| std::env::var_os(v).map(PathBuf::from).filter(|p| p.is_absolute());
-    set("POGUE_ARCADE_DATA").or_else(|| set("XDG_CONFIG_HOME").map(|d| d.join("pogue-arcade")))
-        .unwrap_or_else(|| set("HOME").unwrap_or_else(|| "/".into()).join(".config/pogue-arcade"))
+    set("POGUE_MANAGER_DATA")
+        .unwrap_or_else(|| folder_in(&set("XDG_CONFIG_HOME").unwrap_or_else(|| set("HOME").unwrap_or_else(|| "/".into()).join(".config"))))
+}
+
+/// The folder it has there. One with the app's former name is taken along, as the stations know this desk by the key in it.
+fn folder_in(all: &Path) -> PathBuf {
+    let (new, old) = (all.join("pogue-manager"), all.join("pogue-arcade"));
+    if new.exists() || !old.join("owner.key").is_file() {
+        return new;
+    }
+    match std::fs::rename(&old, &new) {
+        Ok(()) => new,
+        Err(e) => {
+            eprintln!("pogue-manager: {} couldn't be renamed: {e}", old.display());
+            old
+        }
+    }
 }
 
 fn code(dir: &Path) -> Code {
@@ -101,7 +116,7 @@ pub struct App {
 const AGAIN: Duration = Duration::from_secs(20);
 
 /// What people call this app. The Māori text about another desk has it too.
-pub const NAME: &str = "Pogue Arcade"; // not translated
+pub const NAME: &str = "Pogue Manager"; // not translated
 
 /// Where a file was saved, or why not; None when it was cancelled.
 type Saving = std::sync::mpsc::Receiver<Option<Result<PathBuf, String>>>;
@@ -174,12 +189,12 @@ fn hex(k: &Public) -> String {
 
 fn host_name() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname").map(|s| s.trim().split('.').next().unwrap_or("").to_string()).ok()
-        .filter(|s| !s.is_empty()).unwrap_or_else(|| "pogue-arcade".into())
+        .filter(|s| !s.is_empty()).unwrap_or_else(|| "pogue-manager".into())
 }
 
 impl App {
     pub fn new(ctx: &egui::Context, dir: &Path) -> Result<App, String> {
-        App::with(ctx, dir, std::env::var("POGUE_ARCADE_UPDATES_FROM").ok().filter(|i| !i.is_empty()))
+        App::with(ctx, dir, std::env::var("POGUE_MANAGER_UPDATES_FROM").ok().filter(|i| !i.is_empty()))
     }
 
     /// With updates from another place than the internet: a folder that has "github.com/…" in it, or an address.
@@ -534,6 +549,26 @@ impl eframe::App for App {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_former_folder_is_taken_along() {
+        use super::folder_in;
+        let d = std::env::temp_dir().join(format!("pogue-manager-folder-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (new, old) = (d.join("pogue-manager"), d.join("pogue-arcade"));
+        std::fs::create_dir_all(&old).unwrap();
+        // nothing in it that matters
+        assert!(folder_in(&d) == new && old.exists());
+        std::fs::write(old.join("owner.key"), "key").unwrap();
+        assert!(folder_in(&d) == new && !old.exists());
+        assert_eq!(std::fs::read_to_string(new.join("owner.key")).unwrap(), "key");
+        // never over one that is there
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("owner.key"), "another").unwrap();
+        assert!(folder_in(&d) == new && old.exists());
+        assert_eq!(std::fs::read_to_string(new.join("owner.key")).unwrap(), "key");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn names_and_times() {
         let mut v = ["PC 10", "pc 2", "Kiosk", "PC 1"];

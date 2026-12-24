@@ -1,4 +1,4 @@
-//! How pogue-arcade (the owner's app) and the Pogues in arcade mode (the stations) find, trust and talk to each other.
+//! How pogue-manager (the owner's app) and the Pogues in arcade mode (the stations) find, trust and talk to each other.
 //!
 //! A station starts [`station::Arcade`], which listens, keeps the time and tells the program what to do through the
 //! [`station::Station`] trait. The owner's side is [`owner::Console`].

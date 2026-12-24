@@ -5,13 +5,13 @@ fn main() -> std::process::ExitCode {
     match std::env::args().nth(1).as_deref() {
         None => {}
         Some("--version") => {
-            println!("pogue-arcade {}", env!("CARGO_PKG_VERSION"));
+            println!("pogue-manager {}", env!("CARGO_PKG_VERSION"));
             return 0.into();
         }
         Some("--reset-code") => {
-            return match pogue_arcade::reset_code() {
+            return match pogue_manager::reset_code() {
                 Ok(()) => {
-                    println!("The code is gone: pogue-arcade opens without one.");
+                    println!("The code is gone: Pogue Manager opens without one.");
                     0.into()
                 }
                 Err(e) => {
@@ -21,20 +21,20 @@ fn main() -> std::process::ExitCode {
             };
         }
         Some(_) => {
-            eprintln!("usage: pogue-arcade [--version | --reset-code]");
+            eprintln!("usage: pogue-manager [--version | --reset-code]");
             return 2.into();
         }
     }
     let icon = image::load_from_memory(include_bytes!("../icon.png")).expect("the icon").into_rgba8();
     let (width, height) = icon.dimensions();
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_app_id("pogue-arcade").with_inner_size([1180.0, 760.0]).with_min_inner_size([760.0, 520.0])
+        viewport: egui::ViewportBuilder::default().with_app_id("pogue-manager").with_inner_size([1180.0, 760.0]).with_min_inner_size([760.0, 520.0])
             .with_icon(egui::IconData { rgba: icon.into_raw(), width, height }),
         ..Default::default()
     };
-    let run = eframe::run_native(pogue_arcade::NAME, options, Box::new(|cc| Ok(Box::new(pogue_arcade::App::new(&cc.egui_ctx, &pogue_arcade::folder())?))));
+    let run = eframe::run_native(pogue_manager::NAME, options, Box::new(|cc| Ok(Box::new(pogue_manager::App::new(&cc.egui_ctx, &pogue_manager::folder())?))));
     if let Err(e) = run {
-        eprintln!("pogue-arcade: {e}");
+        eprintln!("pogue-manager: {e}");
         return 1.into();
     }
     0.into()

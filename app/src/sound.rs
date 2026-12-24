@@ -44,7 +44,7 @@ pub fn play(dir: &std::path::Path) {
         let data = wav();
         if std::fs::read(&file).ok().as_ref() != Some(&data) {
             if let Err(e) = std::fs::write(&file, &data) {
-                eprintln!("pogue-arcade: no sound: {}: {e}", file.display());
+                eprintln!("pogue-manager: no sound: {}: {e}", file.display());
                 return;
             }
         }
@@ -54,6 +54,6 @@ pub fn play(dir: &std::path::Path) {
                 return;
             }
         }
-        eprintln!("pogue-arcade: no sound: pw-play, paplay and aplay all failed");
+        eprintln!("pogue-manager: no sound: pw-play, paplay and aplay all failed");
     });
 }

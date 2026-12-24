@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prints the licences of pogue-arcade and of everything that is built into it."""
+"""Prints the licences of pogue-manager and of everything that is built into it."""
 import html, json, os, re, subprocess, sys
 
 MIT = """Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -20,7 +20,7 @@ def crates():
                                                 "--filter-platform", arch + "-unknown-linux-gnu"], cwd=repo))
         packages = {p["id"]: p for p in m["packages"]}
         nodes = {n["id"]: n for n in m["resolve"]["nodes"]}
-        todo, seen = [i for i, p in packages.items() if p["name"] == "pogue-arcade"], set()
+        todo, seen = [i for i, p in packages.items() if p["name"] == "pogue-manager"], set()
         while todo:
             i = todo.pop()
             if i in seen:
@@ -41,7 +41,7 @@ def texts(p):
 
 
 print(read(repo + "/NOTICE"))
-print("\n\npogue-arcade is under the GNU General Public License:\n\n" + read(repo + "/LICENSE"))
+print("\n\npogue-manager is under the GNU General Public License:\n\n" + read(repo + "/LICENSE"))
 print("\n\nIts protocol library is under the GNU Lesser General Public License:\n\n" + read(repo + "/protocol/LICENSE"))
 print("\n\nThe typeface Inter:\n\n" + read(repo + "/app/fonts/OFL.txt"))
 rust = subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip() + "/share/doc/rust/COPYRIGHT-library.html"

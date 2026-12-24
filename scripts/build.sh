@@ -1,10 +1,10 @@
 #!/bin/bash
-# Builds pogue-arcade in the image of docker/Dockerfile, linked against glibc 2.31, into dist/, with the licences.
+# Builds pogue-manager in the image of docker/Dockerfile, linked against glibc 2.31, into dist/, with the licences.
 # Usage: scripts/build.sh x86_64|aarch64...        both when none is named
 #        JOBS=6 scripts/build.sh ...               at most so many compilers at once
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-image=pogue-arcade-build
+image=pogue-manager-build
 [ $# -gt 0 ] || set -- x86_64 aarch64
 for a in "$@"; do
     case "$a" in x86_64|aarch64) ;; *) echo "usage: $0 [x86_64] [aarch64]" >&2; exit 1 ;; esac
@@ -21,8 +21,8 @@ run() {
 net=(); run cargo fetch --locked
 net=(--network none)
 for a in "$@"; do
-    run cargo zigbuild --offline --locked --release -p pogue-arcade ${JOBS:+-j "$JOBS"} --target "$a-unknown-linux-gnu.2.31"
-    cp "$cache/$a-unknown-linux-gnu/release/pogue-arcade" "$repo/dist/pogue-arcade-$a"
+    run cargo zigbuild --offline --locked --release -p pogue-manager ${JOBS:+-j "$JOBS"} --target "$a-unknown-linux-gnu.2.31"
+    cp "$cache/$a-unknown-linux-gnu/release/pogue-manager" "$repo/dist/pogue-manager-$a"
 done
 cp "$repo/NOTICE" "$repo/dist/"
 run python3 scripts/licences.py > "$repo/dist/LICENCES.txt"

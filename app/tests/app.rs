@@ -31,7 +31,7 @@ impl Drop for Dir {
     }
 }
 fn dir(name: &str) -> Dir {
-    let d = std::env::temp_dir().join(format!("pogue-arcade-app-{}-{name}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("pogue-manager-app-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("app")).unwrap();
     std::fs::write(d.join("app/settings.json"), r#"{"language":"en","sound":false}"#).unwrap();
@@ -48,12 +48,12 @@ fn open(d: &Dir) -> Harness<'static> {
     let folder = d.0.join("app");
     // never the internet
     let from = d.0.join("net").display().to_string();
-    let mut app: Option<pogue_arcade::App> = None;
+    let mut app: Option<pogue_manager::App> = None;
     Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| {
         // its fonts are there from the next frame on
         match &mut app {
             Some(a) => a.show(ctx),
-            None => app = Some(pogue_arcade::App::with(ctx, &folder, Some(from.clone())).unwrap()),
+            None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone())).unwrap()),
         }
     })
 }

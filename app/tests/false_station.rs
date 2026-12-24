@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 fn run(name: &str, says: impl Fn(&Value, u32, &Mutex<String>) -> Value + Send + Sync + 'static) -> (Harness<'static>, Arc<AtomicU32>, std::path::PathBuf) {
-    let d = std::env::temp_dir().join(format!("pogue-arcade-false-{}-{name}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("pogue-manager-false-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let put = |p: &str, b: &[u8]| { let p = d.join(p); std::fs::create_dir_all(p.parent().unwrap()).unwrap(); std::fs::write(p, b).unwrap(); };
     let data = vec![3u8; if name == "doubt" { 60_000_000 } else { 3_000_000 }];
@@ -50,10 +50,10 @@ fn run(name: &str, says: impl Fn(&Value, u32, &Mutex<String>) -> Value + Send + 
         });
     });
     let (folder, from) = (d.join("app"), d.join("net").display().to_string());
-    let mut app: Option<pogue_arcade::App> = None;
+    let mut app: Option<pogue_manager::App> = None;
     let h = Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| match &mut app {
         Some(a) => a.show(ctx),
-        None => app = Some(pogue_arcade::App::with(ctx, &folder, Some(from.clone())).unwrap()),
+        None => app = Some(pogue_manager::App::with(ctx, &folder, Some(from.clone())).unwrap()),
     });
     (h, updates, d)
 }

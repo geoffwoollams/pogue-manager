@@ -1,4 +1,4 @@
-# Build environment for pogue-arcade. The programs are linked against glibc 2.31 (through cargo-zigbuild), so they run on
+# Build environment for pogue-manager. The programs are linked against glibc 2.31 (through cargo-zigbuild), so they run on
 # any distribution from 2021 on, whatever this image's own glibc is.
 FROM debian:trixie
 ENV DEBIAN_FRONTEND=noninteractive

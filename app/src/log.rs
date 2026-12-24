@@ -159,7 +159,7 @@ mod tests {
 
     #[test]
     fn sessions() {
-        let f = std::env::temp_dir().join(format!("pogue-arcade-log-{}", std::process::id()));
+        let f = std::env::temp_dir().join(format!("pogue-manager-log-{}", std::process::id()));
         let _ = std::fs::remove_file(&f);
         let mut l = Log::open(f.clone());
         l.see("k", "PC 1", &status(Some(("a", 10, 900)), None), 1000);

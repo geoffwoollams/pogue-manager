@@ -183,7 +183,7 @@ struct Coming {
 impl Inner {
     fn get(&self, url: &str, at: u64) -> Result<Coming, Failed> {
         let other = |e: &dyn std::fmt::Display| {
-            eprintln!("pogue-arcade: {url}: {e}");
+            eprintln!("pogue-manager: {url}: {e}");
             Failed::Other(e.to_string())
         };
         let path = url.strip_prefix("https://").ok_or_else(|| other(&"not an https address"))?; // not translated: for the log and the reason
@@ -196,7 +196,7 @@ impl Inner {
             return Ok(Coming { body: Box::new(f), at, size: Some(size) });
         }
         let agent = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout_read(Duration::from_secs(60))
-            .user_agent("pogue-arcade").https_only(instead.is_none()).try_proxy_from_env(true).build();
+            .user_agent("pogue-manager").https_only(instead.is_none()).try_proxy_from_env(true).build();
         let mut q = agent.get(instead.as_deref().unwrap_or(url));
         if path.starts_with("api.github.com/") {
             q = q.set("Accept", "application/vnd.github+json");
@@ -220,7 +220,7 @@ impl Inner {
             Err(ureq::Error::Status(416, _)) if at > 0 => self.get(url, 0),
             Err(ureq::Error::Status(n, _)) => Err(other(&format!("HTTP {n}"))),
             Err(ureq::Error::Transport(t)) => {
-                eprintln!("pogue-arcade: {t}");
+                eprintln!("pogue-manager: {t}");
                 Err(Failed::Other(t.kind().to_string()))
             }
         }
@@ -308,7 +308,7 @@ impl Inner {
                     done.insert(g.to_string());
                 }
                 Err(Failed::Other(e)) => {
-                    eprintln!("pogue-arcade: updates of {g}: {e}");
+                    eprintln!("pogue-manager: updates of {g}: {e}");
                     error = error.or(Some((g.to_string(), e)));
                 }
             }
@@ -332,7 +332,7 @@ impl Inner {
     fn keep(&self, known: &Known) {
         let kept = serde_json::to_vec_pretty(known).map_err(|e| e.to_string()).and_then(|d| std::fs::write(self.dir.join("found.json"), d).map_err(|e| e.to_string()));
         if let Err(e) = kept {
-            eprintln!("pogue-arcade: what is new couldn't be kept: {e}");
+            eprintln!("pogue-manager: what is new couldn't be kept: {e}");
         }
     }
 
@@ -464,7 +464,7 @@ impl Inner {
                 let mut n = lock(&self.now);
                 n.failed.retain(|s| *s != f.sha256);
                 if let Err(e) = r {
-                    eprintln!("pogue-arcade: {}: {e}", f.part);
+                    eprintln!("pogue-manager: {}: {e}", f.part);
                     n.failed.push(f.sha256.clone());
                     error = error.or(Some((group(&f.part).to_string(), e)));
                 }
@@ -612,7 +612,7 @@ impl How {
 impl Updates {
     pub fn open(dir: &Path, instead: Option<String>, wake: impl Fn() + Send + Sync + 'static) -> Updates {
         if let Err(e) = std::fs::create_dir_all(dir) {
-            eprintln!("pogue-arcade: {}: {e}", dir.display());
+            eprintln!("pogue-manager: {}: {e}", dir.display());
         }
         let known: Known = std::fs::read(dir.join("found.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let instead = instead.map(|i| i.trim_end_matches('/').to_string());
@@ -795,7 +795,7 @@ mod tests {
     struct Dir(PathBuf);
     impl Dir {
         fn new(name: &str) -> Dir {
-            let d = std::env::temp_dir().join(format!("pogue-arcade-look-{}-{name}", std::process::id()));
+            let d = std::env::temp_dir().join(format!("pogue-manager-look-{}-{name}", std::process::id()));
             let _ = std::fs::remove_dir_all(&d);
             std::fs::create_dir_all(&d).unwrap();
             Dir(d)
