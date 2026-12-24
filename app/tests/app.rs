@@ -301,3 +301,63 @@ fn install_taken_off_after_a_newer_one_came_out() {
     for _ in 0..100 { h.step(); std::thread::sleep(Duration::from_millis(20)); }
     assert_eq!(parts.0.lock().unwrap()[0].version, "v0.1", "nothing is installed");
 }
+
+/// Takes the patches, and can't install the runtime.
+struct Half(Parts);
+impl Updates for Half {
+    fn parts(&self) -> Vec<Part> {
+        self.0.parts()
+    }
+    fn install(&self, files: &[Ready]) -> Outcome {
+        self.0.install(&files.iter().filter(|f| f.item.part == "ps2/patches").cloned().collect::<Vec<_>>());
+        Outcome::Failed("the runtime".into())
+    }
+}
+
+/// One part went in and the other didn't: the owner still reads that it failed, until something newer is out.
+#[test]
+fn half_of_it_failed() {
+    let d = dir("half");
+    let net = Net(d.0.clone());
+    let out = |runtime: &str| {
+        let line = |name: &str, version: &str| {
+            std::fs::write(d.0.join("sum"), version).unwrap();
+            net.put(&format!("github.com/{version}"), version.as_bytes());
+            format!("{name} {version} {} 0 https://github.com/{version}\n", sha256(&d.0.join("sum")).unwrap().0)
+        };
+        net.put("raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt", (line("patches", "p0.2") + &line("runtime", runtime)).as_bytes());
+    };
+    out("v0.2");
+    let part = |name: &str, version: &str| Part { name: name.into(), version: version.into(), sha256: String::new() };
+    let half = Arc::new(Half(Parts(Mutex::new(vec![part("ps2/patches", "p0.1"), part("ps2/runtime", "v0.1")]))));
+    let updates = Some(Updating { dir: d.0.join("PC 1").join("updates"), with: half.clone() });
+    let s = Arcade::start(Options { port: 0, announce: false, updates, ..Options::new(d.0.join("PC 1"), "PC 1", "1") }, Arc::new(Room::default())).unwrap();
+    let mut h = open(&d);
+    pair(&mut h, &s);
+    click(&mut h, "Updates");
+    click(&mut h, "Download");
+    until(&mut h, "here", |h| h.query_by_label("Not downloaded yet").is_none() && h.query_by_label("Download").is_none());
+    click(&mut h, "Update all");
+    until(&mut h, "failed", |_| s.update().unwrap().step == Step::Failed);
+    let why = "PlayStation 2: It couldn't be installed. The old version is still there.";
+    for again in [false, true] {
+        if again {
+            // the app is started again
+            drop(h);
+            h = open(&d);
+            until(&mut h, "connected", |h| h.query_by_label("PC 1: Free").is_some());
+            click(&mut h, "Updates");
+        }
+        until(&mut h, "why", |h| h.query_by_label(why).is_some());
+        // and it stays, once it is known which parts are there now
+        for _ in 0..100 {
+            h.step();
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(h.query_by_label(why).is_some());
+    }
+    assert_eq!(half.parts()[0].version, "p0.2");
+    out("v0.3");
+    click(&mut h, "Look now");
+    until(&mut h, "something newer", |h| h.query_by_label(why).is_none() && h.query_by_label("Update available").is_some());
+}

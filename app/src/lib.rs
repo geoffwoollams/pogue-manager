@@ -351,6 +351,7 @@ impl App {
         for v in views {
             if let Some((id, files)) = self.updates.package(v) {
                 self.doubted.remove(&(v.key, id.clone()));
+                self.updates.sent(&id, &files);
                 self.console.update(&v.key, &id, files, self.settings.install);
             }
         }

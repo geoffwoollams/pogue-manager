@@ -17,6 +17,8 @@ use std::time::{Duration, Instant};
 const EVERY: i64 = 24 * 3600;
 /// After it didn't work.
 const AGAIN: Duration = Duration::from_secs(1800);
+/// So many updates that were sent are remembered.
+const REMEMBERED: usize = 50;
 const LONGEST_LIST: u64 = 8 << 20;
 const SPARE: u64 = 256 << 20;
 /// For one list, and for all of them.
@@ -107,6 +109,8 @@ struct Known {
     found: Vec<Found>,
     /// The SHA-256 of those that something newer has just replaced: they may still be on their way to a station.
     before: Vec<String>,
+    /// The last updates that were sent: the name of each, and the SHA-256 of its files.
+    sent: Vec<(String, Vec<String>)>,
 }
 
 #[derive(Clone, Default, PartialEq, Debug)]
@@ -716,6 +720,18 @@ impl Updates {
         });
     }
 
+    /// Notes what an update consists of: once some of its parts are in place, a station lacks something else than was sent.
+    pub fn sent(&self, id: &str, files: &[Package]) {
+        let mut n = lock(&self.0.now);
+        if n.known.sent.iter().any(|s| s.0 == id) {
+            return;
+        }
+        n.known.sent.push((id.into(), files.iter().map(|f| f.item.sha256.clone()).collect()));
+        let more = n.known.sent.len().saturating_sub(REMEMBERED);
+        n.known.sent.drain(..more);
+        self.0.keep(&n.known);
+    }
+
     pub fn how(&self, v: &View) -> How {
         let Some(s) = v.status.as_ref().filter(|_| v.link == Link::Connected) else { return How::Unknown };
         if !v.updates() {
@@ -725,8 +741,13 @@ impl Updates {
         let percent = |have: u64, size: u64| (have.min(size) * 100 / size.max(1)) as u8;
         // what it was given may have been overtaken by something newer
         let lacks = self.lacks(v);
-        let id = name(&self.to_send(v));
-        let overtaken = !v.sending && !lacks.is_empty() && u.plan != id;
+        let files = self.to_send(v);
+        let id = name(&files);
+        let sent = lock(&self.0.now).known.sent.iter().find(|s| s.0 == u.plan).map(|s| s.1.clone()).unwrap_or_default();
+        let of_it = |f: &Found| u.plan == id || sent.contains(&f.sha256);
+        let overtaken = !v.sending && !lacks.is_empty() && !(!files.is_empty() && files.iter().all(of_it));
+        // what failed is still lacking, and there is nothing newer in its place
+        let failed = lacks.iter().any(|f| of_it(f) && u.part.as_ref().is_none_or(|p| *p == f.part));
         match u.step {
             Step::Installing => return How::Installing,
             Step::Checking | Step::Ready | Step::Waiting if overtaken => return How::New,
@@ -745,7 +766,7 @@ impl Updates {
         match (&v.refused, u.step) {
             (Some((_, Why::Gone | Why::Overtaken)), _) => How::New,
             (Some((r, why)), _) if *r == id => How::Failed(Some(*why), None),
-            (_, Step::Failed) if u.plan == id => How::Failed(u.why, u.part.clone()),
+            (_, Step::Failed) if failed => How::Failed(u.why, u.part.clone()),
             _ => How::New,
         }
     }
