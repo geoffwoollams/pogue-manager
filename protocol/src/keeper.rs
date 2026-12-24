@@ -74,6 +74,8 @@ pub struct Keeper {
     /// Since when it can't be saved.
     unsaved: Option<u64>,
     start: String,
+    /// An update is being installed: no session begins.
+    held: bool,
 }
 
 fn new_id() -> String {
@@ -89,7 +91,7 @@ impl Keeper {
             None
         });
         let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new() });
-        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id() };
+        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
             if let Some(x) = &mut k.s.session {
@@ -223,6 +225,9 @@ impl Keeper {
     }
 
     fn carry_out(&mut self, what: &Command, now: u64) -> Result<Vec<Effect>, Refusal> {
+        if self.held && matches!(what, Command::AddTime { .. } | Command::SetTime { secs: 1.. } | Command::NewSession { .. } | Command::Unlock) {
+            return Err(Refusal::Updating);
+        }
         let mut todo = Vec::new();
         let fits = |secs: u64| if secs <= MOST_SECS { Ok(secs * 1000) } else { Err(Refusal::BadTime) };
         match what {
@@ -332,6 +337,15 @@ impl Keeper {
         self.command(&new_id(), &by, None, what, now)
     }
 
+    /// Keeps sessions from beginning until `release`, if there is none now.
+    pub fn hold(&mut self) -> bool {
+        self.held |= self.s.state == State::Free && self.s.session.is_none();
+        self.held
+    }
+    pub fn release(&mut self) {
+        self.held = false;
+    }
+
     pub fn state(&self) -> State {
         self.s.state
     }
@@ -352,6 +366,7 @@ impl Keeper {
                 idle_secs: if self.s.state == State::Playing { 0 } else { ago(x.stopped) },
             }),
             previous: self.s.before.as_ref().map(|b| Ended { id: b.id.clone(), given_secs: b.given_ms / 1000, ago_secs: ago(b.stopped) }),
+            update: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }

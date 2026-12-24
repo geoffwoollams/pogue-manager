@@ -88,6 +88,9 @@ pub struct Status {
     pub session: Option<SessionInfo>,
     pub previous: Option<Ended>,
     pub now: Moment,
+    /// None: this station takes no updates from a desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update: Option<UpdateStatus>,
 }
 
 /// Why a command wasn't carried out.
@@ -104,9 +107,104 @@ pub enum Refusal {
     BadTime,
     /// The station couldn't save it.
     NotSaved,
+    /// The station is installing an update.
+    Updating,
     /// The station doesn't know this command.
     #[serde(other)]
     Unknown,
+}
+
+/// Something a station has that is kept up to date.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct Part {
+    /// Its fixed name, the same at the desk and at the station.
+    pub name: String,
+    /// Empty: it isn't there yet.
+    pub version: String,
+    /// Of the file it was installed from; empty when that isn't known.
+    #[serde(default)]
+    pub sha256: String,
+}
+
+/// A file a part is updated with.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Item {
+    pub part: String,
+    pub version: String,
+    pub size: u64,
+    /// In small hexadecimal digits.
+    pub sha256: String,
+}
+
+/// How far an update is.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Step {
+    #[default]
+    Idle,
+    Receiving,
+    /// All is there; the files are compared with their checksums.
+    Checking,
+    /// Checked, and not told to install.
+    Ready,
+    /// To be installed as soon as the station is free.
+    Waiting,
+    Installing,
+    Done,
+    Failed,
+    #[serde(other)]
+    Unknown,
+}
+
+/// Why an update wasn't taken, or failed. The station has what it had before.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Why {
+    /// A list that can't be right.
+    BadList,
+    /// The station doesn't have this part.
+    UnknownPart,
+    /// The station has this version, a newer one, or had it before.
+    Older,
+    TooLarge,
+    NoRoom,
+    /// What came isn't the file that was announced.
+    WrongFile,
+    /// The station couldn't read or write its disk.
+    Disk,
+    /// Installing it failed.
+    NotInstalled,
+    /// The new version didn't start, and the old one is back.
+    DidNotStart,
+    /// Another desk is updating it, or it is installing.
+    Busy,
+    /// Its desk said something else since.
+    Overtaken,
+    /// Never from a station: a file is no longer at the desk.
+    Gone,
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct UpdateStatus {
+    /// [`crate::UPDATES`] of the station.
+    pub version: u32,
+    /// Another number when its parts are to be asked for again.
+    pub rev: u32,
+    /// Which update this is about, by the desk's own name for it.
+    pub plan: String,
+    /// Whether it is to be installed when the station is free.
+    pub install: bool,
+    pub step: Step,
+    /// Bytes that have come, and bytes in all.
+    pub have: u64,
+    pub size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<Why>,
+    /// The part that is about.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -123,10 +221,37 @@ pub(crate) enum Request {
         session: Option<String>,
         what: Command,
     },
+    /// What the station has that is kept up to date.
+    Parts,
+    /// An update: what it is made of. The same one again changes only `install`; one of nothing takes the last one back.
+    /// `at`: the station's time as it was said on this connection, so that an order which another one overtook isn't carried out.
+    Update { id: String, items: Vec<Item>, install: bool, at: Moment },
+}
+
+/// A piece of a file comes as bytes, not as JSON: this one, the file's SHA-256, where in it the piece begins, and the piece.
+pub(crate) const PIECE: u8 = 1;
+pub(crate) const PIECE_HEAD: usize = 1 + 32 + 8;
+/// The bytes of a file sent at once.
+pub(crate) const PIECE_SIZE: usize = 60_000;
+
+/// The answer to a piece.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct Took {
+    /// How much of the file is there now, whatever was sent: the next piece begins here.
+    pub have: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<Why>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub(crate) struct Answer {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parts: Option<Vec<Part>>,
+    /// Of each file of the update, how much is there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub have: Option<Vec<u64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<Why>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refused: Option<Refusal>,
     pub status: Status,

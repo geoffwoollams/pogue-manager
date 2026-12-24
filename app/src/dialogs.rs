@@ -1,6 +1,7 @@
 //! The windows over the stations: adding one, the questions before something is destroyed, the sessions, the settings, and the
 //! code that opens the app.
 use crate::fonts::Weight;
+use crate::updates::{self, Busy, How};
 use crate::{fonts, i18n, log, theme, App};
 use eframe::egui::{self, Align2, Key, RichText, Ui};
 use pogue_arcade_protocol::code::Wrong;
@@ -16,6 +17,7 @@ pub enum Dialog {
     End { views: Vec<View> },
     Remove { key: Public, name: String },
     Log { sure: bool },
+    Updates,
     Settings { first: String, second: String, said: Option<String> },
 }
 
@@ -45,6 +47,11 @@ fn para(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
     ui.add(egui::Label::new(text).wrap());
 }
 
+/// "12.3 MB"
+fn megabytes(b: u64) -> String {
+    format!("{:.1} MB", (b as f64 / 1e6).max(0.1)) // not translated: a number and its unit
+}
+
 fn names(views: &[View]) -> String {
     views.iter().map(|v| v.name.as_str()).collect::<Vec<_>>().join(", ")
 }
@@ -72,7 +79,7 @@ impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
-            Dialog::Log { .. } => 640.0,
+            Dialog::Log { .. } | Dialog::Updates => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             _ => 440.0,
         };
@@ -123,6 +130,7 @@ impl App {
                         None => After::Stay,
                     }
                 }
+                Dialog::Updates => self.updates_dialog(ui),
                 Dialog::Log { sure } => self.log_dialog(ui, sure),
                 Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }
@@ -212,6 +220,129 @@ impl App {
             if busy {
                 ui.spinner();
             }
+        });
+        out
+    }
+
+    fn updates_dialog(&mut self, ui: &mut Ui) -> After {
+        ui.label(RichText::new(t!("Updates")).title().size(21.0));
+        para(ui, RichText::new(t!("Each file is downloaded once, to this computer, and the stations get it from here.")).color(theme::dim(ui)));
+        ui.add_space(4.0);
+        let busy = self.updates.busy();
+        ui.horizontal(|ui| {
+            if busy == Busy::Looking {
+                ui.spinner();
+                ui.label(t!("Looking for updates…"));
+            } else if let Some(t) = self.updates.looked() {
+                ui.label(t!("Last looked: {time}", time = log::time(t)));
+            }
+            if ui.add_enabled(busy == Busy::No && self.stations.iter().any(|v| v.parts.is_some()), egui::Button::new(t!("Look now"))).clicked() {
+                self.updates.look(&self.stations, true);
+            }
+        });
+        if let Some(error) = self.updates.error() {
+            ui.add(egui::Label::new(RichText::new(t!("It didn't work: {error}", error)).color(theme::warn(ui))).wrap());
+        }
+
+        // what the stations lack between them, one line for each kind of game
+        let mut files: Vec<updates::Found> = Vec::new();
+        for f in self.stations.iter().flat_map(|v| self.updates.lacks(v)) {
+            if !files.contains(&f) {
+                files.push(f);
+            }
+        }
+        let missing: Vec<_> = files.iter().filter(|f| self.updates.size(f).is_none()).cloned().collect();
+        let mut groups: Vec<&str> = Vec::new();
+        for f in &files {
+            let g = updates::group(&f.part);
+            if !groups.contains(&g) {
+                groups.push(g);
+            }
+        }
+        let width = ui.available_width();
+        let cell = |ui: &mut Ui, w: f32, text: RichText| {
+            ui.allocate_ui_with_layout(egui::vec2(w, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                ui.set_min_width(w);
+                ui.add(egui::Label::new(text).truncate());
+            });
+        };
+        let height = (ui.ctx().screen_rect().height() - 400.0).max(120.0);
+        ui.add_space(6.0);
+        if groups.is_empty() {
+            if self.updates.looked().is_some() && self.stations.iter().any(|v| v.parts.is_some()) {
+                ui.label(t!("The stations have everything that is new."));
+            }
+        } else {
+            ui.label(RichText::new(t!("New")).bold());
+            egui::ScrollArea::vertical().id_salt("new").max_height(height * 0.4).auto_shrink([false, true]).show(ui, |ui| {
+                for g in groups {
+                    let of: Vec<_> = files.iter().filter(|f| updates::group(&f.part) == g).collect();
+                    // a version that is only a checksum says nothing
+                    let version = of.iter().map(|f| f.version.as_str()).find(|v| v.contains(['.', '-'])).map_or("", updates::plain_version);
+                    let size: Option<u64> = of.iter().map(|f| self.updates.size(f)).sum();
+                    ui.horizontal(|ui| {
+                        cell(ui, 230.0, RichText::new(updates::title(g)));
+                        cell(ui, 160.0, RichText::new(version).color(theme::dim(ui)));
+                        cell(ui, width - 430.0, RichText::new(size.map(megabytes).unwrap_or_else(|| t!("Not downloaded yet").into())).color(theme::dim(ui)));
+                    });
+                }
+            });
+        }
+        if let Busy::Fetching { part, have, size } = &busy {
+            ui.horizontal(|ui| {
+                let done = if *size > 0 { *have as f32 / *size as f32 } else { 0.0 };
+                ui.add(egui::ProgressBar::new(done).desired_width(300.0).text(megabytes(*have)));
+                ui.label(updates::title(updates::group(part)));
+                if ui.button(t!("Stop")).clicked() {
+                    self.updates.stop();
+                }
+            });
+        } else if !missing.is_empty() && ui.horizontal(|ui| theme::colored(ui, busy == Busy::No, theme::GREEN, RichText::new(t!("Download")).bold(), egui::vec2(120.0, 34.0))).inner.clicked() {
+            self.updates.fetch(missing.clone());
+        }
+
+        let hows: Vec<(View, How)> = self.stations.iter().map(|v| (v.clone(), self.updates.how(v))).collect();
+        if !hows.is_empty() {
+            ui.add_space(8.0);
+            ui.label(RichText::new(t!("Stations")).bold());
+            egui::ScrollArea::vertical().id_salt("stations").max_height(height * 0.6).auto_shrink([false, true]).show(ui, |ui| {
+                for (v, how) in &hows {
+                    ui.horizontal(|ui| {
+                        cell(ui, 190.0, RichText::new(&v.name));
+                        // not translated: a name and a number
+                        cell(ui, 110.0, RichText::new(v.status.as_ref().map(|s| format!("Pogue {}", s.version)).unwrap_or_default()).color(theme::dim(ui)));
+                        cell(ui, width - 320.0, RichText::new(if *how == How::Unknown { crate::tile::says(crate::kind(v)).to_string() } else { how.text() }));
+                    });
+                    if let Some(why) = how.why() {
+                        para(ui, RichText::new(why).color(theme::warn(ui)).size(13.0));
+                    }
+                }
+            });
+        }
+        ui.add_space(8.0);
+        if theme::check(ui, &mut self.settings.install, t!("Install as soon as a station is free")).changed() {
+            self.save_settings(ui.ctx());
+            self.change_updates();
+        }
+        para(ui, RichText::new(t!("Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended.")).size(13.0).color(theme::dim(ui)));
+        ui.add_space(8.0);
+        let mut out = After::Stay;
+        ui.horizontal(|ui| {
+            let ready: Vec<View> = self.can_update(&self.stations).into_iter().filter(|v| self.updates.package(v).is_some()).collect();
+            if theme::colored(ui, !ready.is_empty(), theme::GREEN, RichText::new(t!("Update all")).bold(), egui::vec2(140.0, 34.0)).clicked() {
+                self.send_updates(&ready);
+            }
+            let going: Vec<Public> = hows.iter().filter(|h| self.updates.stoppable(&h.0)).map(|h| h.0.key).collect();
+            if !going.is_empty() && ui.button(t!("Stop the updates")).on_hover_text(t!("What is being installed already is finished.")).clicked() {
+                for k in going {
+                    self.console.stop_update(&k);
+                }
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(t!("Close")).clicked() {
+                    out = After::Close;
+                }
+            });
         });
         out
     }

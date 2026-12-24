@@ -1,12 +1,15 @@
 //! A station as a large tile: its name, how it is, the time left and the game.
 use crate::fonts::family;
+use crate::updates::How;
 use crate::{clock, kind, theme, Kind};
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, StrokeKind, Ui};
 use pogue_arcade_protocol::message::State;
 use pogue_arcade_protocol::owner::View;
 
 pub const WIDTH: f32 = 218.0;
-const HEIGHT: f32 = 164.0;
+const HEIGHT: f32 = 188.0;
+/// The line at the bottom that says how it is with updates.
+const STRIP: f32 = 25.0;
 
 pub struct Clicked {
     pub clicked: bool,
@@ -46,7 +49,7 @@ fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::s
     ui.fonts(|f| f.layout_job(job))
 }
 
-pub fn show(ui: &mut Ui, width: f32, v: &View, chosen: bool, marked: bool) -> Clicked {
+pub fn show(ui: &mut Ui, width: f32, v: &View, how: &How, chosen: bool, marked: bool) -> Clicked {
     let k = kind(v);
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
     let state = says(k);
@@ -74,6 +77,21 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, chosen: bool, marked: bool) -> Cl
         let said = line(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
         p.galley(egui::pos2(x, rect.top() + 54.0), said, soft);
 
+        let update = how.text();
+        let strip = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - STRIP), rect.max);
+        if !update.is_empty() {
+            let low = CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 };
+            let new = matches!(how, How::New | How::Failed(..));
+            p.rect_filled(strip, low, Color32::from_black_alpha(if new { 110 } else { 55 }));
+            if let How::Receiving(n) = how {
+                let done = Rect::from_min_size(strip.min, egui::vec2(strip.width() * *n as f32 / 100.0, STRIP));
+                p.with_clip_rect(done).rect_filled(strip, low, theme::mix(base, Color32::BLACK, 0.12));
+            }
+            let c = Color32::from_white_alpha(if new { 255 } else { 205 });
+            let u = line(ui, &update, FontId::proportional(12.5), c, inner);
+            p.galley(egui::pos2(x, strip.center().y - u.size().y / 2.0), u, c);
+        }
+
         let time = match k {
             Kind::Free | Kind::Looking | Kind::Refused => "–".into(),
             Kind::Gone if !had => "–".into(),
@@ -84,14 +102,14 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, chosen: bool, marked: bool) -> Cl
         p.text(egui::pos2(x, rect.top() + 100.0), Align2::LEFT_CENTER, time, FontId::new(36.0, family("title")), if faint { Color32::from_white_alpha(170) } else { white });
         if let Some(g) = s.and_then(|s| s.game.as_deref()).filter(|_| had && k != Kind::Gone) {
             let g = line(ui, g, FontId::proportional(13.5), soft, inner);
-            p.galley(egui::pos2(x, rect.bottom() - 12.0 - g.size().y), g, soft);
+            p.galley(egui::pos2(x, strip.top() - 8.0 - g.size().y), g, soft);
         }
         if v.waiting {
             // an answer hasn't come yet
             let t = ui.input(|i| i.time) as f32 * 4.0;
             for i in 0..3 {
                 let a = 0.35 + 0.6 * (t - i as f32 * 0.8).sin().max(0.0);
-                p.circle_filled(egui::pos2(rect.right() - 40.0 + 10.0 * i as f32, rect.bottom() - 18.0), 3.0, white.gamma_multiply(a));
+                p.circle_filled(egui::pos2(rect.right() - 40.0 + 10.0 * i as f32, strip.top() - 14.0), 3.0, white.gamma_multiply(a));
             }
             ui.ctx().request_repaint();
         }
@@ -119,9 +137,9 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, chosen: bool, marked: bool) -> Cl
         }
     }
     let why = match k {
-        Kind::Refused => Some(t!("This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code.")),
-        Kind::Gone if had => Some(t!("The station goes on counting by itself, and locks when its time is up.")),
-        _ => None,
+        Kind::Refused => Some(t!("This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code.").to_string()),
+        Kind::Gone if had => Some(t!("The station goes on counting by itself, and locks when its time is up.").to_string()),
+        _ => how.why(),
     };
     let r = if let Some(w) = why { r.on_hover_text(w) } else { r };
     Clicked { clicked: r.clicked(), toggled: b.clicked() }

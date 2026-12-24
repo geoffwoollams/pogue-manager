@@ -12,8 +12,8 @@ const PAIR: &str = "Noise_XXpsk0_25519_ChaChaPoly_BLAKE2s";
 const GREETING: &[u8; 13] = b"POGUE-ARCADE\x01";
 const FOR_TALK: u8 = b'T';
 const FOR_PAIR: u8 = b'P';
-/// The longest message either way.
-pub const LONGEST: usize = 8192;
+/// The longest message either way: Noise's own limit, with room for its tag.
+pub const LONGEST: usize = 65_000;
 const TAG: usize = 16;
 /// SPAKE2's message: which side it is from, and a point.
 const PAKE: usize = 33;
@@ -83,11 +83,14 @@ impl Channel {
     }
 
     pub fn send<T: Serialize>(&mut self, m: &T) -> Result<()> {
-        let b = serde_json::to_vec(m)?;
+        self.send_bytes(&serde_json::to_vec(m)?)
+    }
+
+    pub fn send_bytes(&mut self, b: &[u8]) -> Result<()> {
         if b.len() > LONGEST {
             return Err(bad("too long"));
         }
-        let n = self.noise.write_message(&b, &mut self.buf).map_err(noise)?;
+        let n = self.noise.write_message(b, &mut self.buf).map_err(noise)?;
         send(&mut self.stream, &self.buf[..n])
     }
 

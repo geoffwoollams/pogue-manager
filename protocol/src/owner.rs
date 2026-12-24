@@ -2,6 +2,7 @@
 use crate::discover::Search;
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
+use crate::sender::{Pace, Run};
 use crate::wire::{self, Channel, PairError};
 use crate::{lock, store};
 use serde::{Deserialize, Serialize};
@@ -48,16 +49,25 @@ struct Order {
     what: Command,
 }
 
-struct Now {
+pub(crate) struct Now {
     kept: Kept,
     link: Link,
     status: Option<(Status, Instant)>,
     orders: VecDeque<Order>,
     removed: bool,
+    /// What it said it has, and the start and number of when that was asked.
+    parts: Option<(String, u32, Vec<Part>)>,
+    /// The update that is being sent.
+    run: Option<Arc<Run>>,
+    /// The last update it didn't take, and why.
+    refused: Option<(String, Why)>,
+    /// When the last run ended, and when the status that is known was asked for.
+    ended: Option<Instant>,
+    asked: Option<Instant>,
 }
 
-struct Line {
-    now: Mutex<Now>,
+pub(crate) struct Line {
+    pub now: Mutex<Now>,
     bell: Condvar,
 }
 
@@ -76,6 +86,26 @@ pub struct View {
     pub silent: Option<Duration>,
     /// A command whose answer hasn't come.
     pub waiting: bool,
+    /// What it has that can be updated; None when it hasn't said yet, or takes no updates.
+    pub parts: Option<Vec<Part>>,
+    /// An update is being sent there.
+    pub sending: bool,
+    /// The last update it didn't take, by the name it was given, and why.
+    pub refused: Option<(String, Why)>,
+}
+
+impl View {
+    /// Whether it takes updates the way this app gives them.
+    pub fn updates(&self) -> bool {
+        self.status.as_ref().and_then(|s| s.update.as_ref()).is_some_and(|u| u.version == crate::UPDATES)
+    }
+}
+
+/// A file for a station: its size and SHA-256 are what the station compares it with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Package {
+    pub item: Item,
+    pub file: PathBuf,
 }
 
 #[derive(Clone, Debug)]
@@ -95,14 +125,15 @@ pub enum PairFailed {
     Other(String),
 }
 
-struct Inner {
+pub(crate) struct Inner {
     file: PathBuf,
-    keys: Keys,
+    pub keys: Keys,
+    pub pace: Pace,
     name: String,
     lines: Mutex<Vec<Arc<Line>>>,
     events: Mutex<VecDeque<Event>>,
     search: Search,
-    wake: Arc<dyn Fn() + Send + Sync>,
+    pub wake: Arc<dyn Fn() + Send + Sync>,
 }
 
 pub struct Console {
@@ -118,6 +149,7 @@ impl Console {
         let inner = Arc::new(Inner {
             file,
             keys: Keys::load(&dir.join("owner.key"))?,
+            pace: Pace::default(),
             name: name.into(),
             lines: Mutex::default(),
             events: Mutex::default(),
@@ -154,6 +186,32 @@ impl Console {
         n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what });
         line.bell.notify_all();
         true
+    }
+
+    /// Sends an update to a station, in the background and slowly while anybody plays. `id` is this app's name for it: the same
+    /// one again, with the same files, only changes `install`: whether the station installs it as soon as it is free. What the
+    /// station has of the files already isn't sent again. False when there is no such station.
+    pub fn update(&self, key: &Public, id: &str, files: Vec<Package>, install: bool) -> bool {
+        let Some(line) = self.inner.line(key) else { return false };
+        let run = Arc::new(Run::new(id.into(), files, install));
+        {
+            let mut n = lock(&line.now);
+            n.refused = None;
+            if let Some(old) = n.run.replace(run.clone()) {
+                old.stop();
+            }
+        }
+        let (inner, l, r) = (self.inner.clone(), line.clone(), run.clone());
+        let started = std::thread::Builder::new().name("arcade-send".into()).spawn(move || inner.send(&l, &r)).is_ok();
+        if !started {
+            lock(&line.now).run = None;
+        }
+        started
+    }
+
+    /// Takes the update of a station back, unless it is being installed.
+    pub fn stop_update(&self, key: &Public) -> bool {
+        self.update(key, "none", vec![], false)
     }
 
     /// What happened since this was last asked.
@@ -200,10 +258,44 @@ impl Drop for Console {
     }
 }
 
+impl Now {
+    /// It hasn't said what it has since that last changed.
+    fn asks_parts(&self) -> bool {
+        let Some((s, u)) = self.status.as_ref().and_then(|s| Some((&s.0, s.0.update.as_ref()?))) else { return false };
+        u.version == crate::UPDATES && self.parts.as_ref().is_none_or(|p| p.0 != s.now.start || p.1 != u.rev)
+    }
+}
+
 impl Line {
     fn end(&self) {
-        lock(&self.now).removed = true;
+        let mut n = lock(&self.now);
+        n.removed = true;
+        if let Some(r) = n.run.take() {
+            r.stop();
+        }
+        drop(n);
         self.bell.notify_all();
+    }
+
+    pub fn plays(&self) -> bool {
+        let n = lock(&self.now);
+        n.link == Link::Connected && n.status.as_ref().is_some_and(|s| s.0.state == State::Playing)
+    }
+
+    /// Where it is, while it is connected, and its key; an error once it is off the list.
+    pub fn place(&self) -> Result<Option<(SocketAddr, Public)>, ()> {
+        let n = lock(&self.now);
+        if n.removed { Err(()) } else { Ok(n.kept.addr.filter(|_| n.link == Link::Connected).map(|a| (a, n.kept.key))) }
+    }
+
+    /// An update is sent, or won't be.
+    pub fn sent(&self, run: &Arc<Run>, why: Option<Why>) {
+        let mut n = lock(&self.now);
+        if n.run.as_ref().is_some_and(|r| Arc::ptr_eq(r, run)) {
+            n.run = None;
+            n.ended = Some(Instant::now());
+            n.refused = why.map(|w| (run.id.clone(), w));
+        }
     }
 
     fn view(&self) -> View {
@@ -222,6 +314,10 @@ impl Line {
             silent: n.status.as_ref().map(|s| s.1.elapsed()),
             status: n.status.as_ref().map(|s| s.0.clone()),
             waiting: !n.orders.is_empty(),
+            parts: n.parts.as_ref().map(|p| p.2.clone()),
+            // until the station was asked once more: what is known of it may be from before
+            sending: n.run.is_some() || n.ended.is_some_and(|e| n.asked.is_none_or(|a| a < e)),
+            refused: n.refused.clone(),
         }
     }
 
@@ -233,6 +329,11 @@ impl Line {
 impl Inner {
     fn line(&self, key: &Public) -> Option<Arc<Line>> {
         lock(&self.lines).iter().find(|l| lock(&l.now).kept.key == *key).cloned()
+    }
+
+    /// Whether anybody plays, at any station that can be reached.
+    pub fn any_plays(&self) -> bool {
+        lock(&self.lines).iter().any(|l| l.plays())
     }
 
     /// The addresses of the stations that are connected, but for one.
@@ -251,7 +352,7 @@ impl Inner {
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false }),
+            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, asked: None }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
@@ -367,20 +468,39 @@ impl Inner {
         loop {
             // one that was given before and has no answer is given again as it was: the station does it once
             let order = lock(&line.now).orders.front().cloned();
+            let ask_parts = order.is_none() && lock(&line.now).asks_parts();
             let request = match &order {
+                None if ask_parts => Request::Parts,
                 Some(o) => Request::Do { id: o.id.clone(), by: o.by.clone(), session: o.session.clone(), what: o.what.clone() },
                 None => Request::Status,
             };
+            let asked = Instant::now();
             c.send(&request)?;
             let mut a: Answer = c.read(Instant::now() + ANSWER)?;
             a.status.name = crate::clean_name(&a.status.name);
             a.status.game = a.status.game.map(|g| crate::clean(&g, 120));
+            a.status.version = crate::clean(&a.status.version, 40);
+            if let Some(u) = &mut a.status.update {
+                u.plan = crate::clean(&u.plan, 80);
+                u.part = u.part.take().map(|p| crate::clean(&p, 80));
+            }
+            let again = a.parts.is_none();
             let (name, changed) = {
                 let mut n = lock(&line.now);
                 let changed = n.kept.addr != Some(addr) || n.kept.name != a.status.name;
                 n.kept.addr = Some(addr);
                 n.kept.name = a.status.name.clone();
                 n.link = Link::Connected;
+                n.asked = Some(asked);
+                if ask_parts {
+                    let rev = a.status.update.as_ref().map_or(0, |u| u.rev);
+                    let mut parts = a.parts.take().unwrap_or_default();
+                    parts.truncate(200);
+                    for p in &mut parts {
+                        (p.name, p.version) = (crate::clean(&p.name, 80), crate::clean(&p.version, 80));
+                    }
+                    n.parts = Some((a.status.now.start.clone(), rev, parts));
+                }
                 n.status = Some((a.status, Instant::now()));
                 if order.is_some() {
                     n.orders.pop_front();
@@ -398,7 +518,7 @@ impl Inner {
             }
             (self.wake)();
             let mut n = lock(&line.now);
-            if n.orders.is_empty() && !n.removed {
+            if n.orders.is_empty() && !n.removed && !(n.asks_parts() && again) {
                 n = line.sleep(n, ASK_EVERY);
             }
             if n.removed {

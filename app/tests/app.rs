@@ -3,7 +3,7 @@ use eframe::egui;
 use egui::Key;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
-use pogue_arcade_protocol::{message::*, station::*};
+use pogue_arcade_protocol::{message::*, station::*, update::*};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -46,12 +46,14 @@ fn station(d: &Dir, name: &str) -> (Arcade, Arc<Room>) {
 
 fn open(d: &Dir) -> Harness<'static> {
     let folder = d.0.join("app");
+    // never the internet
+    let from = d.0.join("net").display().to_string();
     let mut app: Option<pogue_arcade::App> = None;
     Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| {
         // its fonts are there from the next frame on
         match &mut app {
             Some(a) => a.show(ctx),
-            None => app = Some(pogue_arcade::App::new(ctx, &folder).unwrap()),
+            None => app = Some(pogue_arcade::App::with(ctx, &folder, Some(from.clone())).unwrap()),
         }
     })
 }
@@ -156,6 +158,70 @@ fn an_evening() {
     assert!(ones[..3].iter().all(|e| e["over"] == true && e["end"].is_i64()) && ones[3]["over"] == false);
 }
 
+/// A Pogue that takes updates, and says nothing of what it does with them.
+struct Parts(Mutex<Vec<Part>>);
+impl Updates for Parts {
+    fn parts(&self) -> Vec<Part> {
+        self.0.lock().unwrap().clone()
+    }
+    fn install(&self, files: &[Ready]) -> Outcome {
+        for f in files {
+            let mut parts = self.0.lock().unwrap();
+            let p = parts.iter_mut().find(|p| p.name == f.item.part).unwrap();
+            (p.version, p.sha256) = (f.item.version.clone(), f.item.sha256.clone());
+        }
+        Outcome::Done
+    }
+}
+
+#[test]
+fn updates_for_all() {
+    let d = dir("updates");
+    let put = |path: &str, data: &str| {
+        let p = d.0.join("net").join(path);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, data).unwrap();
+    };
+    let new = "the new runner";
+    std::fs::write(d.0.join("sum"), new).unwrap();
+    let sum = sha256(&d.0.join("sum")).unwrap().0;
+    put("raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt", &format!("runtime v0.2 {sum} 0 https://github.com/r\n"));
+    put("github.com/r", new);
+    let take = |name: &str| {
+        let parts = Arc::new(Parts(Mutex::new(vec![Part { name: "ps2/runtime".into(), version: "v0.1".into(), sha256: String::new() }])));
+        let updates = Some(Updating { dir: d.0.join(name).join("updates"), with: parts.clone() });
+        let o = Options { port: 0, announce: false, updates, ..Options::new(d.0.join(name), name, "1") };
+        (Arcade::start(o, Arc::new(Room::default())).unwrap(), parts)
+    };
+    let ((one, p1), (two, p2)) = (take("PC 1"), take("PC 2"));
+    let (old, _) = station(&d, "PC 3");
+    let mut h = open(&d);
+    for s in [&one, &two, &old] {
+        pair(&mut h, s);
+    }
+    one.command(&Command::AddTime { secs: 600 }).unwrap();
+    click(&mut h, "Updates");
+    until(&mut h, "seen", |h| h.query_all_by_label("Update available").count() == 2 && h.query_by_label("Update Pogue there by hand first").is_some());
+    click(&mut h, "Download");
+    // it was fetched once, and isn't needed there any more
+    until(&mut h, "here", |h| h.query_by_label("Not downloaded yet").is_none() && h.query_by_label("Download").is_none());
+    std::fs::remove_file(d.0.join("net/github.com/r")).unwrap();
+    click(&mut h, "Update all");
+    until(&mut h, "one is free, the other isn't", |h| h.query_by_label("Up to date").is_some() && h.query_by_label("Update waits for the visitor").is_some());
+    let version = |p: &Parts| p.0.lock().unwrap()[0].version.clone();
+    assert_eq!((version(&p1).as_str(), version(&p2).as_str()), ("v0.1", "v0.2"));
+    // only sent, not installed
+    click(&mut h, "Install as soon as a station is free");
+    until(&mut h, "only sent", |h| h.query_by_label("Update ready to install").is_some());
+    one.command(&Command::EndSession).unwrap();
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!(version(&p1), "v0.1");
+    click(&mut h, "Install as soon as a station is free");
+    until(&mut h, "both", |h| h.query_all_by_label("Up to date").count() == 2);
+    assert_eq!(version(&p1), "v0.2");
+    assert!(h.query_by_label("The stations have everything that is new.").is_some());
+}
+
 #[test]
 fn closed_with_a_code() {
     let d = dir("code");
@@ -182,4 +248,56 @@ fn closed_with_a_code() {
     until(&mut h, "open", |h| h.query_by_label("Settings").is_some());
     click(&mut h, "Lock this app");
     until(&mut h, "closed again", |h| h.query_by_label("Type the code to open it").is_some());
+}
+
+/// What is out, in a folder.
+struct Net(PathBuf);
+impl Net {
+    fn put(&self, path: &str, data: &[u8]) {
+        let p = self.0.join("net").join(path);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, data).unwrap();
+    }
+    fn out(&self, version: &str, data: &[u8]) {
+        std::fs::write(self.0.join("sum"), data).unwrap();
+        let sum = sha256(&self.0.join("sum")).unwrap().0;
+        self.put("raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt", format!("runtime {version} {sum} 0 https://github.com/{version}\n").as_bytes());
+        self.put(&format!("github.com/{version}"), data);
+    }
+}
+fn one(d: &Dir) -> (Arcade, Arc<Parts>) {
+    let parts = Arc::new(Parts(Mutex::new(vec![Part { name: "ps2/runtime".into(), version: "v0.1".into(), sha256: String::new() }])));
+    let updates = Some(Updating { dir: d.0.join("PC 1").join("updates"), with: parts.clone() });
+    let o = Options { port: 0, announce: false, updates, ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    (Arcade::start(o, Arc::new(Room::default())).unwrap(), parts)
+}
+fn sent(d: &Dir, s: &Arcade, wait: Step) -> Harness<'static> {
+    let mut h = open(d);
+    pair(&mut h, s);
+    s.command(&Command::AddTime { secs: 6000 }).unwrap();
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    click(&mut h, "Updates");
+    click(&mut h, "Download");
+    until(&mut h, "here", |h| h.query_by_label("Not downloaded yet").is_none() && h.query_by_label("Download").is_none());
+    click(&mut h, "Update all");
+    until(&mut h, "under way", |_| s.update().unwrap().step == wait && s.update().unwrap().have > 0);
+    h
+}
+
+/// Something newer comes out while an update waits for the visitor, and then the owner turns installing off.
+#[test]
+fn install_taken_off_after_a_newer_one_came_out() {
+    let d = dir("r3");
+    let net = Net(d.0.clone());
+    net.out("v0.2", b"two");
+    let (s, parts) = one(&d);
+    let mut h = sent(&d, &s, Step::Waiting);
+    net.out("v0.3", b"three");
+    click(&mut h, "Look now");
+    until(&mut h, "found", |h| h.query_by_label("Not downloaded yet").is_some());
+    click(&mut h, "Install as soon as a station is free");
+    for _ in 0..100 { h.step(); std::thread::sleep(Duration::from_millis(20)); }
+    s.command(&Command::EndSession).unwrap();
+    for _ in 0..100 { h.step(); std::thread::sleep(Duration::from_millis(20)); }
+    assert_eq!(parts.0.lock().unwrap()[0].version, "v0.1", "nothing is installed");
 }

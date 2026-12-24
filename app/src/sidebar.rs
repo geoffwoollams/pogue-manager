@@ -65,11 +65,18 @@ impl App {
                             fact(t!("Game"), g.clone());
                         }
                     }
+                    let how = self.updates.how(v).text();
+                    if !how.is_empty() {
+                        fact(t!("Updates"), how);
+                    }
                     if let Some(a) = v.addr {
                         fact(t!("Address"), a.ip().to_canonical().to_string());
                     }
                 });
                 ui.spacing_mut().interact_size.y = usual;
+                if let Some(why) = self.updates.how(v).why() {
+                    ui.add(egui::Label::new(RichText::new(why).color(theme::warn(ui)).size(13.0)).wrap());
+                }
             }
         } else {
             ui.label(RichText::new(tn!(views.len(), "{n} station", "{n} stations")).title().size(22.0));
@@ -140,6 +147,19 @@ impl App {
         if ui.add_enabled(on && !self.message.trim().is_empty(), egui::Button::new(t!("Send the message"))).clicked() {
             let text = std::mem::take(&mut self.message);
             self.give(&ctx, &there, &Command::Message { text });
+        }
+        let new = self.can_update(&there);
+        if !new.is_empty() {
+            ui.add_space(14.0);
+            ui.separator();
+            // what isn't downloaded yet is asked about first
+            if ui.button(t!("Update")).on_hover_text(t!("Installs what is new, without interrupting anybody who plays.")).clicked() {
+                if new.iter().all(|v| self.updates.package(v).is_some()) {
+                    self.send_updates(&new);
+                } else {
+                    self.dialog = Some(Dialog::Updates);
+                }
+            }
         }
         if let [v] = &views[..] {
             ui.add_space(14.0);

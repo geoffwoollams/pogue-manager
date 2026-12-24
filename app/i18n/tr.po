@@ -7,6 +7,9 @@ msgstr ""
 msgid "A code to open this app"
 msgstr "Bu uygulamayı açmak için bir kod"
 
+msgid "A file arrived damaged. Try again."
+msgstr "Bir dosya bozuk geldi. Yeniden deneyin."
+
 msgid "A sound when a station's time is up"
 msgstr "Bir istasyonun süresi dolduğunda ses çal"
 
@@ -26,6 +29,9 @@ msgstr "Adres"
 
 msgid "Again"
 msgstr "Tekrar"
+
+msgid "Another desk is updating this station."
+msgstr "Başka bir masa bu istasyonu güncelliyor."
 
 msgid "Any number of minutes: click to type it"
 msgstr "İstediğiniz kadar dakika: yazmak için tıklayın"
@@ -51,6 +57,9 @@ msgstr "İptal"
 msgid "Change the code"
 msgstr "Kodu değiştir"
 
+msgid "Checking the update"
+msgstr "Güncelleme denetleniyor"
+
 msgid "Choose a station"
 msgstr "Bir istasyon seçin"
 
@@ -65,6 +74,9 @@ msgstr "Süresi dolanları seç"
 
 msgid "Choose {name}"
 msgstr "Seç: {name}"
+
+msgid "Classic adventures"
+msgstr "Klasik macera oyunları"
 
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Süre vermek için bir istasyona tıklayın. Birkaçını birden seçmek için kutuları işaretleyin."
@@ -81,11 +93,20 @@ msgstr "Kod"
 msgid "Connecting…"
 msgstr "Bağlanıyor…"
 
+msgid "DOS games"
+msgstr "DOS oyunları"
+
 msgid "Destroy and begin"
 msgstr "Yok et ve başlat"
 
 msgid "Destroy and end"
 msgstr "Yok et ve bitir"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "Each file is downloaded once, to this computer, and the stations get it from here."
+msgstr "Her dosya bu bilgisayara bir kez indirilir, istasyonlar onu buradan alır."
 
 msgid "Empty it"
 msgstr "Boşalt"
@@ -120,11 +141,26 @@ msgstr "GNU GPL sürüm 3 veya sonrası altında özgür yazılım, hiçbir gara
 msgid "Game"
 msgstr "Oyun"
 
+msgid "GameCube and Wii"
+msgstr "GameCube ve Wii"
+
 msgid "Goes on with the time that is left."
 msgstr "Kalan süreyle devam eder."
 
 msgid "Has to be added again"
 msgstr "Yeniden eklenmeli"
+
+msgid "Install as soon as a station is free"
+msgstr "İstasyon boşalır boşalmaz yükle"
+
+msgid "Installing the update…"
+msgstr "Güncelleme yükleniyor…"
+
+msgid "Installs what is new, without interrupting anybody who plays."
+msgstr "Yeni olanları, oynayan kimseyi bölmeden yükler."
+
+msgid "It couldn't be installed. The old version is still there."
+msgstr "Yüklenemedi. Eski sürüm hâlâ orada."
 
 msgid "It couldn't be saved: {error}"
 msgstr "Kaydedilemedi: {error}"
@@ -141,6 +177,9 @@ msgstr "Yalnızca bu bilgisayarda tutulur."
 msgid "Language"
 msgstr "Dil"
 
+msgid "Last looked: {time}"
+msgstr "Son arama: {time}"
+
 msgid "Lock"
 msgstr "Kilitle"
 
@@ -153,8 +192,14 @@ msgstr "Kilitli"
 msgid "Locked: the computer was restarted"
 msgstr "Kilitli: bilgisayar yeniden başlatıldı"
 
+msgid "Look now"
+msgstr "Şimdi ara"
+
 msgid "Looking for stations on the network…"
 msgstr "Ağdaki istasyonlar aranıyor…"
+
+msgid "Looking for updates…"
+msgstr "Güncellemeler aranıyor…"
 
 msgid "Message"
 msgstr "Mesaj"
@@ -165,6 +210,9 @@ msgstr "Dakika"
 msgid "Minutes given"
 msgstr "Verilen dakika"
 
+msgid "New"
+msgstr "Yeni"
+
 msgid "New code"
 msgstr "Yeni kod"
 
@@ -173,11 +221,23 @@ msgid_plural "New session: {n} minutes…"
 msgstr[0] "Yeni oturum: {n} dakika…"
 msgstr[1] "Yeni oturum: {n} dakika…"
 
+msgid "New versions of Pogue and what games need, for all stations"
+msgstr "Tüm istasyonlar için Pogue'un ve oyunların gerektirdiklerinin yeni sürümleri"
+
+msgid "Nintendo and Sega"
+msgstr "Nintendo ve Sega"
+
 msgid "No sessions yet"
 msgstr "Henüz oturum yok"
 
 msgid "No stations yet"
 msgstr "Henüz istasyon yok"
+
+msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
+msgstr "Oynayan kimse bölünmez: ziyaretçisi olan bir istasyon dosyaları yavaşça alır ve oturum bitince yükler."
+
+msgid "Not downloaded yet"
+msgstr "Henüz indirilmedi"
 
 msgid "Not reachable"
 msgstr "Ulaşılamıyor"
@@ -196,6 +256,9 @@ msgstr "Kodsuz aç"
 
 msgid "Playing"
 msgstr "Oynanıyor"
+
+msgid "Receiving the update: {percent} %"
+msgstr "Güncelleme alınıyor: %{percent}"
 
 msgid "Save as CSV…"
 msgstr "CSV olarak kaydet…"
@@ -234,6 +297,15 @@ msgstr[1] "{n} dakikayla başlat"
 msgid "Station"
 msgstr "İstasyon"
 
+msgid "Stations"
+msgstr "İstasyonlar"
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Stop the updates"
+msgstr "Güncellemeleri durdur"
+
 msgid "Take it off"
 msgstr "Çıkar"
 
@@ -257,11 +329,17 @@ msgid_plural "The games there are closed and everything their last visitors save
 msgstr[0] "Oradaki oyunlar kapatılır ve son ziyaretçinin kaydettiği her şey yok edilir. Bu geri alınamaz."
 msgstr[1] "Oradaki oyunlar kapatılır ve son ziyaretçilerin kaydettiği her şey yok edilir. Bu geri alınamaz."
 
+msgid "The list of known games"
+msgstr "Bilinen oyunların listesi"
+
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Oturum listesi okunamıyor veya kaydedilemiyor: {error}"
 
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "İstasyon listesi kaydedilemedi: {error}"
+
+msgid "The new version didn't start, so the old one is back."
+msgstr "Yeni sürüm başlamadı, bu yüzden eskisi geri geldi."
 
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
@@ -274,11 +352,23 @@ msgstr "Aynı ziyaretçi devam eder: oyun ve kaydedilen her şey korunur."
 msgid "The settings couldn't be saved: {error}"
 msgstr "Ayarlar kaydedilemedi: {error}"
 
-msgid "The station goes on counting by itself, and locks when its time is up."
-msgstr "İstasyon saymaya kendi başına devam eder ve süresi dolunca kilitlenir."
+msgid "The station couldn't write to its disk."
+msgstr "İstasyon diskine yazamadı."
+
+msgid "The station didn't take it. Update Pogue there by hand."
+msgstr "İstasyon bunu kabul etmedi. Oradaki Pogue'u elle güncelleyin."
 
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "İstasyon artık bu kodu kabul etmiyor. Yeni bir kod göstermesini sağlayın."
+
+msgid "The station goes on counting by itself, and locks when its time is up."
+msgstr "İstasyon saymaya kendi başına devam eder ve süresi dolunca kilitlenir."
+
+msgid "The station has a newer version, or had this one before."
+msgstr "İstasyonda daha yeni bir sürüm var ya da bu sürüm daha önce kullanılmış."
+
+msgid "The stations have everything that is new."
+msgstr "İstasyonlarda yeni olan her şey var."
 
 msgid "The system's"
 msgstr "Sistemin dili"
@@ -288,6 +378,12 @@ msgstr "Süre durur ve siz kilidi açana kadar saklanır."
 
 msgid "The two aren't the same."
 msgstr "İkisi aynı değil."
+
+msgid "The update failed"
+msgstr "Güncelleme başarısız oldu"
+
+msgid "There isn't enough room on the station's disk."
+msgstr "İstasyonun diskinde yeterli yer yok."
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Bu bilgisayar yanıt veriyor ama artık bu uygulamayı tanımıyor: arcade modu orada yeniden kurulmuş veya adresini başka bir bilgisayar almış olabilir. Yeni bir kodla yeniden ekleyin."
@@ -327,8 +423,47 @@ msgstr "Kilidi aç"
 msgid "Unlocks the station for a new visitor."
 msgstr "İstasyonun kilidini yeni bir ziyaretçi için açar."
 
+msgid "Up to date"
+msgstr "Güncel"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Update Pogue there by hand first"
+msgstr "Önce oradaki Pogue'u elle güncelleyin"
+
+msgid "Update all"
+msgstr "Tümünü güncelle"
+
+msgid "Update available"
+msgstr "Güncelleme var"
+
+msgid "Update is about to be installed"
+msgstr "Güncelleme yüklenmek üzere"
+
+msgid "Update ready to install"
+msgstr "Güncelleme yüklenmeye hazır"
+
+msgid "Update waits for the visitor"
+msgstr "Güncelleme ziyaretçiyi bekliyor"
+
+msgid "Update: waiting for its turn"
+msgstr "Güncelleme: sırasını bekliyor"
+
+msgid "Updates"
+msgstr "Güncellemeler"
+
+msgid "Web pages in Windows apps"
+msgstr "Windows uygulamalarındaki web sayfaları"
+
+msgid "What is being installed already is finished."
+msgstr "Yüklenmekte olanlar tamamlanır."
+
 msgid "When each session began and ended, and the time given"
 msgstr "Her oturumun ne zaman başlayıp bittiği ve verilen süre"
+
+msgid "Windows games"
+msgstr "Windows oyunları"
 
 msgid "Without one, anyone at this computer can give time."
 msgstr "Kod olmazsa bu bilgisayarın başındaki herkes süre verebilir."
@@ -350,6 +485,9 @@ msgstr "{name} eklendi."
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü bir istasyonun en fazla bir haftası olabilir."
+
+msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
+msgstr "{name}: hiçbir şey yapılmadı, çünkü orada bir güncelleme yükleniyor. Birkaç dakika sonra yeniden deneyin."
 
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü bu arada orada başka bir oturum başladı veya bitti."

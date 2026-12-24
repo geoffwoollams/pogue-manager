@@ -7,6 +7,9 @@ msgstr ""
 msgid "A code to open this app"
 msgstr "打开此应用的密码"
 
+msgid "A file arrived damaged. Try again."
+msgstr "有文件在传输中损坏。请重试。"
+
 msgid "A sound when a station's time is up"
 msgstr "机位时间用完时播放提示音"
 
@@ -25,6 +28,9 @@ msgstr "地址"
 
 msgid "Again"
 msgstr "再输一次"
+
+msgid "Another desk is updating this station."
+msgstr "另一个前台正在更新这个机位。"
 
 msgid "Any number of minutes: click to type it"
 msgstr "任意分钟数：点击即可输入"
@@ -50,6 +56,9 @@ msgstr "取消"
 msgid "Change the code"
 msgstr "更改密码"
 
+msgid "Checking the update"
+msgstr "正在检查更新文件"
+
 msgid "Choose a station"
 msgstr "请选择机位"
 
@@ -64,6 +73,9 @@ msgstr "选择时间已用完的机位"
 
 msgid "Choose {name}"
 msgstr "选择 {name}"
+
+msgid "Classic adventures"
+msgstr "经典冒险游戏"
 
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "点击机位即可为其加时。勾选方框可同时选择多个机位。"
@@ -80,11 +92,20 @@ msgstr "密码"
 msgid "Connecting…"
 msgstr "正在连接…"
 
+msgid "DOS games"
+msgstr "DOS 游戏"
+
 msgid "Destroy and begin"
 msgstr "销毁并开始"
 
 msgid "Destroy and end"
 msgstr "销毁并结束"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Each file is downloaded once, to this computer, and the stations get it from here."
+msgstr "每个文件只下载一次，存到这台电脑，各机位从这里获取。"
 
 msgid "Empty it"
 msgstr "清空"
@@ -119,11 +140,26 @@ msgstr "自由软件，采用 GNU GPL 第 3 版或更高版本授权，不提供
 msgid "Game"
 msgstr "游戏"
 
+msgid "GameCube and Wii"
+msgstr "GameCube 和 Wii"
+
 msgid "Goes on with the time that is left."
 msgstr "用剩余的时间继续。"
 
 msgid "Has to be added again"
 msgstr "需要重新添加"
+
+msgid "Install as soon as a station is free"
+msgstr "机位空闲后立即安装"
+
+msgid "Installing the update…"
+msgstr "正在安装更新…"
+
+msgid "Installs what is new, without interrupting anybody who plays."
+msgstr "安装新内容，不会打断正在玩的人。"
+
+msgid "It couldn't be installed. The old version is still there."
+msgstr "无法安装。旧版本仍然保留。"
 
 msgid "It couldn't be saved: {error}"
 msgstr "无法保存：{error}"
@@ -140,6 +176,9 @@ msgstr "仅保存在这台电脑上。"
 msgid "Language"
 msgstr "语言"
 
+msgid "Last looked: {time}"
+msgstr "上次检查：{time}"
+
 msgid "Lock"
 msgstr "锁定"
 
@@ -152,8 +191,14 @@ msgstr "已锁定"
 msgid "Locked: the computer was restarted"
 msgstr "已锁定：电脑重新启动过"
 
+msgid "Look now"
+msgstr "立即检查"
+
 msgid "Looking for stations on the network…"
 msgstr "正在网络中查找机位…"
+
+msgid "Looking for updates…"
+msgstr "正在查找更新…"
 
 msgid "Message"
 msgstr "消息"
@@ -164,6 +209,9 @@ msgstr "分钟"
 msgid "Minutes given"
 msgstr "给予的分钟数"
 
+msgid "New"
+msgstr "新内容"
+
 msgid "New code"
 msgstr "新密码"
 
@@ -171,11 +219,23 @@ msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新会话：{n} 分钟…"
 
+msgid "New versions of Pogue and what games need, for all stations"
+msgstr "Pogue 和游戏所需组件的新版本，适用于所有机位"
+
+msgid "Nintendo and Sega"
+msgstr "任天堂和世嘉"
+
 msgid "No sessions yet"
 msgstr "还没有会话"
 
 msgid "No stations yet"
 msgstr "还没有机位"
+
+msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
+msgstr "不会打断正在玩的人：有访客的机位会慢慢接收文件，等会话结束后再安装。"
+
+msgid "Not downloaded yet"
+msgstr "尚未下载"
 
 msgid "Not reachable"
 msgstr "无法连接"
@@ -194,6 +254,9 @@ msgstr "不使用密码"
 
 msgid "Playing"
 msgstr "使用中"
+
+msgid "Receiving the update: {percent} %"
+msgstr "正在接收更新：{percent}%"
 
 msgid "Save as CSV…"
 msgstr "另存为 CSV…"
@@ -230,6 +293,15 @@ msgstr[0] "以 {n} 分钟开始"
 msgid "Station"
 msgstr "机位"
 
+msgid "Stations"
+msgstr "机位"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop the updates"
+msgstr "停止更新"
+
 msgid "Take it off"
 msgstr "移除"
 
@@ -252,11 +324,17 @@ msgid "The games there are closed and everything its last visitor saved is destr
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "那里的游戏将被关闭，上一位访客保存的所有内容将被销毁。此操作无法撤销。"
 
+msgid "The list of known games"
+msgstr "已知游戏列表"
+
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "无法读取或保存会话列表：{error}"
 
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "无法保存机位列表：{error}"
+
+msgid "The new version didn't start, so the old one is back."
+msgstr "新版本无法启动，已恢复旧版本。"
 
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
@@ -268,11 +346,23 @@ msgstr "同一位访客继续使用：游戏和所有已保存的内容都会保
 msgid "The settings couldn't be saved: {error}"
 msgstr "无法保存设置：{error}"
 
-msgid "The station goes on counting by itself, and locks when its time is up."
-msgstr "机位会自行继续计时，时间用完后锁定。"
+msgid "The station couldn't write to its disk."
+msgstr "机位无法写入磁盘。"
+
+msgid "The station didn't take it. Update Pogue there by hand."
+msgstr "机位没有接受更新。请在那里手动更新 Pogue。"
 
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "该机位不再接受此配对码。请让它显示新的配对码。"
+
+msgid "The station goes on counting by itself, and locks when its time is up."
+msgstr "机位会自行继续计时，时间用完后锁定。"
+
+msgid "The station has a newer version, or had this one before."
+msgstr "机位上的版本更新，或者以前用过这个版本。"
+
+msgid "The stations have everything that is new."
+msgstr "各机位都已是最新。"
 
 msgid "The system's"
 msgstr "跟随系统"
@@ -282,6 +372,12 @@ msgstr "计时停止，剩余时间会保留到您解锁为止。"
 
 msgid "The two aren't the same."
 msgstr "两次输入不一致。"
+
+msgid "The update failed"
+msgstr "更新失败"
+
+msgid "There isn't enough room on the station's disk."
+msgstr "机位的磁盘空间不足。"
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "这台电脑有响应，但已不认识此应用：那里可能重新设置了街机模式，或者它的地址被另一台电脑占用。请用新的配对码重新添加。"
@@ -320,8 +416,47 @@ msgstr "解锁"
 msgid "Unlocks the station for a new visitor."
 msgstr "为新访客解锁机位。"
 
+msgid "Up to date"
+msgstr "已是最新"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update Pogue there by hand first"
+msgstr "请先在那里手动更新 Pogue"
+
+msgid "Update all"
+msgstr "全部更新"
+
+msgid "Update available"
+msgstr "有可用更新"
+
+msgid "Update is about to be installed"
+msgstr "即将安装更新"
+
+msgid "Update ready to install"
+msgstr "更新已可安装"
+
+msgid "Update waits for the visitor"
+msgstr "更新正在等访客结束"
+
+msgid "Update: waiting for its turn"
+msgstr "更新：正在排队"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Web pages in Windows apps"
+msgstr "Windows 应用中的网页"
+
+msgid "What is being installed already is finished."
+msgstr "已经开始安装的会装完。"
+
 msgid "When each session began and ended, and the time given"
 msgstr "每个会话的开始和结束时间，以及给予的时间"
+
+msgid "Windows games"
+msgstr "Windows 游戏"
 
 msgid "Without one, anyone at this computer can give time."
 msgstr "如果没有密码，任何使用这台电脑的人都可以加时。"
@@ -343,6 +478,9 @@ msgstr "已添加 {name}。"
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}：未执行任何操作，因为一个机位最多只能有一周的时间。"
+
+msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
+msgstr "{name}：未执行任何操作，因为那里正在安装更新。请过几分钟再试。"
 
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}：未执行任何操作，因为期间那里已有另一个会话开始或结束。"

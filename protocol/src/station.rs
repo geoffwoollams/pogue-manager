@@ -3,12 +3,13 @@ use crate::clock::{Clock, SystemClock};
 use crate::keeper::{Effect, Keeper};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
+use crate::update::{Updater, Updating};
 use crate::{lock, store, wire};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -44,11 +45,13 @@ pub struct Options {
     /// Whether to announce the station on the network.
     pub announce: bool,
     pub clock: Arc<dyn Clock>,
+    /// What takes updates from a desk; None: none are taken.
+    pub updates: Option<Updating>,
 }
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()) }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None }
     }
 }
 
@@ -132,9 +135,12 @@ struct Shared {
     name: Mutex<String>,
     owners: Mutex<Vec<Owner>>,
     keeper: Mutex<Keeper>,
+    updater: Option<Updater>,
     pair: Mutex<PairState>,
     conns: Mutex<Conns>,
     todo: Mutex<mpsc::Sender<Effect>>,
+    /// How many of those aren't done yet.
+    undone: Arc<AtomicUsize>,
     station: Arc<dyn Station>,
     stop: AtomicBool,
     port: AtomicU16,
@@ -229,7 +235,12 @@ impl Arcade {
         let owners_file = o.dir.join("owners.json");
         let owners = store::read_json::<Vec<Owner>>(&owners_file)?.unwrap_or_default();
         let (keeper, first) = Keeper::open(o.dir.join("session.json"), &*o.clock);
+        // without it the station still keeps its time
+        let updater = o.updates.and_then(|u| {
+            Updater::open(u, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no updates are taken: {e}"))).ok()
+        });
         let (tx, rx) = mpsc::channel();
+        let undone = Arc::new(AtomicUsize::new(0));
         let shared = Arc::new(Shared {
             clock: o.clock,
             keys,
@@ -238,9 +249,11 @@ impl Arcade {
             name: Mutex::new(crate::clean_name(&o.name)),
             owners: Mutex::new(owners),
             keeper: Mutex::new(keeper),
+            updater,
             pair: Mutex::default(),
             conns: Mutex::default(),
             todo: Mutex::new(tx),
+            undone: undone.clone(),
             station: station.clone(),
             stop: AtomicBool::new(false),
             port: AtomicU16::new(o.port),
@@ -250,6 +263,7 @@ impl Arcade {
         let me = Arc::downgrade(&shared);
         thread("arcade-do", move || {
             for e in rx {
+                let _done = Undone(&undone);
                 let ok = guarded(|| match e {
                     Effect::Begin { session, fresh } => station.begin(&session, fresh),
                     Effect::End { session } => station.end(&session),
@@ -280,6 +294,16 @@ impl Arcade {
                 std::thread::sleep(Duration::from_millis(200));
             }
         }).map_err(|e| e.to_string())?;
+        if shared.updater.is_some() {
+            let s = shared.clone();
+            thread("arcade-update", move || {
+                let ends = || s.stop.load(Ordering::SeqCst);
+                while let Some(u) = s.updater.as_ref().filter(|_| !ends()) {
+                    u.work(|k| s.is_owner(k), || s.hold(), || lock(&s.keeper).release(), ends);
+                    std::thread::sleep(Duration::from_millis(300));
+                }
+            }).map_err(|e| e.to_string())?;
+        }
         let listener = shared.listen();
         let s = shared.clone();
         thread("arcade-listen", move || s.accept(listener)).map_err(|e| e.to_string())?;
@@ -298,6 +322,11 @@ impl Arcade {
 
     pub fn status(&self) -> Status {
         self.shared.status()
+    }
+
+    /// How an update from a desk is getting on, for the station's own screen.
+    pub fn update(&self) -> Option<UpdateStatus> {
+        self.shared.updater.as_ref().map(|u| u.status())
     }
 
     /// The same commands, from the station itself: for its owner, behind the code.
@@ -375,6 +404,15 @@ impl Arcade {
         for c in lock(&self.shared.conns).open.iter().filter(|c| c.owner == Some(*key)) {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
+        if self.shared.updater.is_some() {
+            // a disk that hangs doesn't keep the owner waiting
+            let (s, key, (tx, rx)) = (self.shared.clone(), *key, mpsc::channel());
+            let _ = thread("arcade-forget", move || {
+                s.updater.as_ref().expect("there is one").forget(&key);
+                let _ = tx.send(());
+            });
+            let _ = rx.recv_timeout(Duration::from_secs(1));
+        }
         Ok(())
     }
 }
@@ -388,11 +426,26 @@ impl Drop for Arcade {
     }
 }
 
+/// One effect that is done, however that ended.
+struct Undone<'a>(&'a AtomicUsize);
+impl Drop for Undone<'_> {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
 impl Shared {
+    /// Keeps sessions from beginning, if there is none and the last one is really over: its games closed and its saves destroyed.
+    fn hold(&self) -> bool {
+        let mut k = lock(&self.keeper);
+        self.undone.load(Ordering::SeqCst) == 0 && k.hold()
+    }
+
     /// Called with the keeper's lock held, so that what is to be done stays in order.
     fn todo(&self, todo: Vec<Effect>) {
         let tx = lock(&self.todo);
         for e in todo {
+            self.undone.fetch_add(1, Ordering::SeqCst);
             let _ = tx.send(e);
         }
     }
@@ -404,7 +457,8 @@ impl Shared {
         let now = self.clock.now();
         let todo = k.tick(now);
         self.todo(todo);
-        k.status(now, &name, &self.version, game)
+        let update = self.updater.as_ref().map(|u| u.status());
+        Status { update, ..k.status(now, &name, &self.version, game) }
     }
 
     fn listen(&self) -> Option<TcpListener> {
@@ -521,13 +575,21 @@ impl Shared {
             if self.stop.load(Ordering::SeqCst) || !self.is_owner(&c.remote) {
                 return Ok(());
             }
-            c.send(&self.answer(&c.remote, &request))?;
-            request = c.read_bytes(began + IDLE)?;
-            std::thread::sleep(SHORTEST_GAP.saturating_sub(began.elapsed()));
+            // the pieces of a file come as fast as they can be written
+            let piece = self.updater.as_ref().filter(|_| request.first() == Some(&PIECE));
+            match piece {
+                Some(u) => c.send(&u.piece(&c.remote, &request))?,
+                None => c.send(&self.answer(&c.remote, &request))?,
+            }
+            request = c.read_bytes(Instant::now() + IDLE)?;
+            if piece.is_none() {
+                std::thread::sleep(SHORTEST_GAP.saturating_sub(began.elapsed()));
+            }
         }
     }
 
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
+        let (mut parts, mut have, mut why) = (None, None, None);
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
             Ok(Request::Do { id, by, session, what }) => {
@@ -541,10 +603,27 @@ impl Shared {
                     Some(Refusal::Unknown)
                 }
             }
+            Ok(Request::Parts) if self.updater.is_some() => {
+                parts = self.updater.as_ref().map(|u| u.parts());
+                None
+            }
+            Ok(Request::Update { id, items, install, at }) if self.updater.is_some() => {
+                let now = self.status().now;
+                let at = if at.start == now.start { at.ms } else { 0 };
+                match self.updater.as_ref().expect("there is one").plan(from, id, items, install, at, now.ms) {
+                    Ok(h) => have = Some(h),
+                    Err(w) => why = Some(w),
+                }
+                // unpaired while it was looked at
+                if !self.is_owner(from) {
+                    self.updater.as_ref().expect("there is one").forget(from);
+                }
+                None
+            }
             // from an app that knows more than this station
-            Err(_) => Some(Refusal::Unknown),
+            _ => Some(Refusal::Unknown),
         };
-        Answer { refused, status: self.status() }
+        Answer { parts, have, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.

@@ -7,6 +7,9 @@ msgstr ""
 msgid "A code to open this app"
 msgstr "このアプリを開くためのコード"
 
+msgid "A file arrived damaged. Try again."
+msgstr "ファイルが壊れて届きました。もう一度お試しください。"
+
 msgid "A sound when a station's time is up"
 msgstr "端末の時間が終わったら音で知らせる"
 
@@ -25,6 +28,9 @@ msgstr "アドレス"
 
 msgid "Again"
 msgstr "もう一度"
+
+msgid "Another desk is updating this station."
+msgstr "別の受付がこの端末を更新しています。"
 
 msgid "Any number of minutes: click to type it"
 msgstr "好きな分数：クリックして入力できます"
@@ -50,6 +56,9 @@ msgstr "キャンセル"
 msgid "Change the code"
 msgstr "コードを変更"
 
+msgid "Checking the update"
+msgstr "更新を確認しています"
+
 msgid "Choose a station"
 msgstr "端末を選んでください"
 
@@ -64,6 +73,9 @@ msgstr "時間切れの端末を選択"
 
 msgid "Choose {name}"
 msgstr "{name} を選択"
+
+msgid "Classic adventures"
+msgstr "クラシックアドベンチャー"
 
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "端末をクリックすると時間を追加できます。チェックを入れると、複数の端末を一度に選べます。"
@@ -80,11 +92,20 @@ msgstr "コード"
 msgid "Connecting…"
 msgstr "接続中…"
 
+msgid "DOS games"
+msgstr "DOS ゲーム"
+
 msgid "Destroy and begin"
 msgstr "破棄して始める"
 
 msgid "Destroy and end"
 msgstr "破棄して終わる"
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Each file is downloaded once, to this computer, and the stations get it from here."
+msgstr "各ファイルはこのコンピューターに一度だけダウンロードされ、端末はここから受け取ります。"
 
 msgid "Empty it"
 msgstr "空にする"
@@ -119,11 +140,26 @@ msgstr "GNU GPL バージョン 3 以降で提供されるフリーソフトウ�
 msgid "Game"
 msgstr "ゲーム"
 
+msgid "GameCube and Wii"
+msgstr "ゲームキューブと Wii"
+
 msgid "Goes on with the time that is left."
 msgstr "残り時間で再開します。"
 
 msgid "Has to be added again"
 msgstr "追加し直す必要があります"
+
+msgid "Install as soon as a station is free"
+msgstr "端末が空いたらすぐにインストールする"
+
+msgid "Installing the update…"
+msgstr "更新をインストールしています…"
+
+msgid "Installs what is new, without interrupting anybody who plays."
+msgstr "プレイ中の人を中断せずに、新しいものをインストールします。"
+
+msgid "It couldn't be installed. The old version is still there."
+msgstr "インストールできませんでした。古いバージョンはそのまま残っています。"
 
 msgid "It couldn't be saved: {error}"
 msgstr "保存できませんでした：{error}"
@@ -140,6 +176,9 @@ msgstr "このコンピューターにだけ保存されます。"
 msgid "Language"
 msgstr "言語"
 
+msgid "Last looked: {time}"
+msgstr "前回の確認：{time}"
+
 msgid "Lock"
 msgstr "ロック"
 
@@ -152,8 +191,14 @@ msgstr "ロック中"
 msgid "Locked: the computer was restarted"
 msgstr "ロック中：コンピューターが再起動されました"
 
+msgid "Look now"
+msgstr "今すぐ確認"
+
 msgid "Looking for stations on the network…"
 msgstr "ネットワーク上の端末を探しています…"
+
+msgid "Looking for updates…"
+msgstr "更新を探しています…"
 
 msgid "Message"
 msgstr "メッセージ"
@@ -164,6 +209,9 @@ msgstr "分数"
 msgid "Minutes given"
 msgstr "追加した分数"
 
+msgid "New"
+msgstr "新しいもの"
+
 msgid "New code"
 msgstr "新しいコード"
 
@@ -171,11 +219,23 @@ msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新しいセッション：{n} 分…"
 
+msgid "New versions of Pogue and what games need, for all stations"
+msgstr "すべての端末向けの、Pogue とゲームに必要なものの新しいバージョン"
+
+msgid "Nintendo and Sega"
+msgstr "任天堂とセガ"
+
 msgid "No sessions yet"
 msgstr "セッションはまだありません"
 
 msgid "No stations yet"
 msgstr "端末はまだありません"
+
+msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
+msgstr "プレイ中の人が中断されることはありません。利用者のいる端末はファイルをゆっくり受け取り、セッションが終わってからインストールします。"
+
+msgid "Not downloaded yet"
+msgstr "まだダウンロードしていません"
 
 msgid "Not reachable"
 msgstr "接続できません"
@@ -194,6 +254,9 @@ msgstr "コードなしで開く"
 
 msgid "Playing"
 msgstr "プレイ中"
+
+msgid "Receiving the update: {percent} %"
+msgstr "更新を受信中：{percent}%"
 
 msgid "Save as CSV…"
 msgstr "CSV として保存…"
@@ -230,6 +293,15 @@ msgstr[0] "{n} 分で始める"
 msgid "Station"
 msgstr "端末"
 
+msgid "Stations"
+msgstr "端末"
+
+msgid "Stop"
+msgstr "中止"
+
+msgid "Stop the updates"
+msgstr "更新を中止"
+
 msgid "Take it off"
 msgstr "外す"
 
@@ -252,11 +324,17 @@ msgid "The games there are closed and everything its last visitor saved is destr
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "ゲームを閉じ、最後の利用者が保存したものをすべて破棄します。元に戻せません。"
 
+msgid "The list of known games"
+msgstr "既知のゲームの一覧"
+
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "セッションの一覧を読み込みまたは保存できません：{error}"
 
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "端末の一覧を保存できませんでした：{error}"
+
+msgid "The new version didn't start, so the old one is back."
+msgstr "新しいバージョンが起動しなかったため、古いバージョンに戻しました。"
 
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
@@ -268,11 +346,23 @@ msgstr "同じ利用者が続けます。ゲームも保存したものもその
 msgid "The settings couldn't be saved: {error}"
 msgstr "設定を保存できませんでした：{error}"
 
-msgid "The station goes on counting by itself, and locks when its time is up."
-msgstr "端末は自分で時間を数え続け、時間が終わるとロックされます。"
+msgid "The station couldn't write to its disk."
+msgstr "端末がディスクに書き込めませんでした。"
+
+msgid "The station didn't take it. Update Pogue there by hand."
+msgstr "端末が受け付けませんでした。端末の Pogue を手動で更新してください。"
 
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "端末はこのコードを受け付けなくなりました。新しいコードを表示させてください。"
+
+msgid "The station goes on counting by itself, and locks when its time is up."
+msgstr "端末は自分で時間を数え続け、時間が終わるとロックされます。"
+
+msgid "The station has a newer version, or had this one before."
+msgstr "端末のバージョンのほうが新しいか、以前にこのバージョンを使っていました。"
+
+msgid "The stations have everything that is new."
+msgstr "端末はすべて最新です。"
 
 msgid "The system's"
 msgstr "システムの言語"
@@ -282,6 +372,12 @@ msgstr "時間は止まり、ロックを解除するまで残ります。"
 
 msgid "The two aren't the same."
 msgstr "2 つが一致しません。"
+
+msgid "The update failed"
+msgstr "更新に失敗しました"
+
+msgid "There isn't enough room on the station's disk."
+msgstr "端末のディスクの空きが足りません。"
 
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "このコンピューターは応答しますが、このアプリを認識しなくなりました。アーケードモードが設定し直されたか、別のコンピューターが同じアドレスを使っています。新しいコードで追加し直してください。"
@@ -320,8 +416,47 @@ msgstr "ロックを解除"
 msgid "Unlocks the station for a new visitor."
 msgstr "新しい利用者のために端末のロックを解除します。"
 
+msgid "Up to date"
+msgstr "最新です"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update Pogue there by hand first"
+msgstr "先に端末の Pogue を手動で更新してください"
+
+msgid "Update all"
+msgstr "すべて更新"
+
+msgid "Update available"
+msgstr "更新があります"
+
+msgid "Update is about to be installed"
+msgstr "まもなく更新をインストールします"
+
+msgid "Update ready to install"
+msgstr "更新をインストールできます"
+
+msgid "Update waits for the visitor"
+msgstr "利用者が終わるのを待っています"
+
+msgid "Update: waiting for its turn"
+msgstr "更新：順番待ち"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Web pages in Windows apps"
+msgstr "Windows アプリ内のウェブページ"
+
+msgid "What is being installed already is finished."
+msgstr "すでに始まっているインストールは最後まで行われます。"
+
 msgid "When each session began and ended, and the time given"
 msgstr "各セッションの開始と終了、追加した時間"
+
+msgid "Windows games"
+msgstr "Windows ゲーム"
 
 msgid "Without one, anyone at this computer can give time."
 msgstr "コードがないと、このコンピューターを使う誰でも時間を追加できます。"
@@ -343,6 +478,9 @@ msgstr "{name} を追加しました。"
 
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}：1 台の端末に設定できるのは 1 週間までのため、何も行われませんでした。"
+
+msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
+msgstr "{name}：更新をインストール中のため、何も行われませんでした。数分後にもう一度お試しください。"
 
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}：その間に別のセッションが始まったか終わったため、何も行われませんでした。"

@@ -10,19 +10,21 @@ mod sidebar;
 mod sound;
 mod theme;
 mod tile;
+mod updates;
 
 use eframe::egui::{self, RichText};
 use fonts::Weight;
 use pogue_arcade_protocol::clock::SystemClock;
 use pogue_arcade_protocol::code::Code;
 use pogue_arcade_protocol::keys::Public;
-use pogue_arcade_protocol::message::{Command, Refusal, State};
+use pogue_arcade_protocol::message::{Command, Refusal, State, Why};
 use pogue_arcade_protocol::owner::{Console, Event, Link, View};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+use updates::How;
 
 /// Where everything is kept.
 pub fn folder() -> PathBuf {
@@ -47,10 +49,12 @@ struct Settings {
     language: Option<String>,
     sound: bool,
     minutes: u64,
+    /// Updates are installed as soon as a station is free, and not only sent.
+    install: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { language: None, sound: true, minutes: 30 }
+        Settings { language: None, sound: true, minutes: 30, install: true }
     }
 }
 
@@ -65,6 +69,11 @@ pub struct App {
     console: Console,
     settings: Settings,
     log: log::Log,
+    updates: updates::Updates,
+    /// Updates that arrived damaged, whose files were looked at again.
+    doubted: HashSet<(Public, String)>,
+    /// When an update that had been broken off was last sent again.
+    again: HashMap<Public, Instant>,
     code: Arc<Code>,
     /// The code has to be typed in before anything is shown.
     closed: Option<dialogs::Opening>,
@@ -78,7 +87,7 @@ pub struct App {
     rung: HashMap<Public, (String, u64)>,
     message: String,
     /// When time was last given: a double click isn't to give it twice.
-    gave: Option<std::time::Instant>,
+    gave: Option<Instant>,
     dialog: Option<dialogs::Dialog>,
     notices: Vec<Notice>,
     saving: Option<Saving>,
@@ -87,6 +96,9 @@ pub struct App {
     /// The language chosen can't be drawn on this computer.
     no_font: bool,
 }
+
+/// An update that a station keeps breaking off isn't sent again before this.
+const AGAIN: Duration = Duration::from_secs(20);
 
 /// Where a file was saved, or why not; None when it was cancelled.
 type Saving = std::sync::mpsc::Receiver<Option<Result<PathBuf, String>>>;
@@ -164,8 +176,15 @@ fn host_name() -> String {
 
 impl App {
     pub fn new(ctx: &egui::Context, dir: &Path) -> Result<App, String> {
+        App::with(ctx, dir, std::env::var("POGUE_ARCADE_UPDATES_FROM").ok().filter(|i| !i.is_empty()))
+    }
+
+    /// With updates from another place than the internet: a folder that has "github.com/…" in it, or an address.
+    pub fn with(ctx: &egui::Context, dir: &Path, updates: Option<String>) -> Result<App, String> {
         let wake = ctx.clone();
         let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint()))?;
+        let wake = ctx.clone();
+        let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         i18n::set(settings.language.as_deref());
         theme::setup(ctx);
@@ -175,6 +194,9 @@ impl App {
         let logo = image::imageops::resize(&logo, 80, 80, image::imageops::FilterType::Triangle);
         Ok(App {
             console,
+            updates,
+            doubted: HashSet::new(),
+            again: HashMap::new(),
             settings,
             log: log::Log::open(dir.join("sessions.json")),
             closed: code.is_set().then(dialogs::Opening::default),
@@ -224,7 +246,7 @@ impl App {
     fn give(&mut self, ctx: &egui::Context, views: &[View], what: &Command) {
         let mut missed = Vec::new();
         if matches!(what, Command::AddTime { .. } | Command::NewSession { .. }) {
-            self.gave = Some(std::time::Instant::now());
+            self.gave = Some(Instant::now());
         }
         for v in views {
             self.marked.remove(&v.key);
@@ -281,10 +303,12 @@ impl App {
                 Some(Refusal::NoTime) => t!("{name} has no time left: add some to unlock it.", name),
                 Some(Refusal::BadTime) => t!("{name}: nothing was done, because a station can have a week at most.", name),
                 Some(Refusal::NotSaved) => t!("{name}: nothing was done, because the station couldn't save it. Its disk may be full.", name),
+                Some(Refusal::Updating) => t!("{name}: nothing was done, because an update is being installed there. Try again in a few minutes.", name),
                 Some(Refusal::Unknown) => t!("{name}: nothing was done, because its Pogue is too old for this. Update it.", name),
             };
             self.notice(ctx, true, text);
         }
+        self.go_on_updating();
         if let Some(r) = self.saving.as_ref().map(|s| s.try_recv()).filter(|r| *r != Err(std::sync::mpsc::TryRecvError::Empty)) {
             self.saving = None;
             match r {
@@ -296,6 +320,53 @@ impl App {
         let t = ctx.input(|i| i.time);
         self.notices.retain(|n| n.until > t);
         ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
+    }
+
+    /// Looks for updates when it is time to, and goes on with those that were on their way.
+    fn go_on_updating(&mut self) {
+        self.updates.look(&self.stations, false);
+        for v in &self.stations {
+            let lately = self.again.get(&v.key).is_some_and(|t| t.elapsed() < AGAIN);
+            if let Some((id, files)) = self.updates.broken_off(v).filter(|_| !lately) {
+                self.again.insert(v.key, Instant::now());
+                self.console.update(&v.key, &id, files, self.settings.install);
+            }
+            // only of what this app sent
+            let u = v.status.as_ref().and_then(|s| s.update.as_ref()).filter(|u| u.why == Some(Why::WrongFile)).map(|u| &u.plan);
+            let gone = v.refused.as_ref().filter(|r| r.1 == Why::Gone).map(|r| &r.0);
+            if let Some(id) = u.or(gone).filter(|_| self.updates.busy() == updates::Busy::No) {
+                if self.updates.package(v).is_some_and(|p| p.0 == *id) && self.doubted.insert((v.key, id.clone())) {
+                    self.updates.doubt();
+                }
+            }
+        }
+    }
+
+    /// Those of these stations that can be given an update now.
+    fn can_update(&self, views: &[View]) -> Vec<View> {
+        views.iter().filter(|v| matches!(self.updates.how(v), How::New | How::Failed(..))).cloned().collect()
+    }
+
+    fn send_updates(&mut self, views: &[View]) {
+        for v in views {
+            if let Some((id, files)) = self.updates.package(v) {
+                self.doubted.remove(&(v.key, id.clone()));
+                self.console.update(&v.key, &id, files, self.settings.install);
+            }
+        }
+    }
+
+    /// After the choice between installing and only sending changed: for what is under way too.
+    fn change_updates(&mut self) {
+        for v in &self.stations {
+            let plan = v.status.as_ref().and_then(|s| s.update.as_ref()).map(|u| u.plan.as_str());
+            if let Some((id, files)) = self.updates.package(v).filter(|p| self.updates.how(v).going() && (v.sending || plan == Some(p.0.as_str()))) {
+                self.console.update(&v.key, &id, files, self.settings.install);
+            } else if !self.settings.install && self.updates.stoppable(v) {
+                // an older one, which something newer has overtaken
+                self.console.stop_update(&v.key);
+            }
+        }
     }
 
     pub fn show(&mut self, ctx: &egui::Context) {
@@ -333,6 +404,12 @@ impl App {
                     }
                     if ui.button(t!("Sessions")).on_hover_text(t!("When each session began and ended, and the time given")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Log { sure: false });
+                    }
+                    let new = !self.can_update(&self.stations).is_empty();
+                    let text = RichText::new(t!("Updates"));
+                    let r = if new { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
+                    if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Updates);
                     }
                     if ui.button(t!("Add a station")).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
@@ -414,7 +491,7 @@ impl App {
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
-                                let r = tile::show(ui, w, v, self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                let r = tile::show(ui, w, v, &self.updates.how(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
                                     self.choose(ui, v.key, r.toggled);
                                 }

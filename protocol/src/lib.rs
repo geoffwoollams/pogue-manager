@@ -18,9 +18,12 @@ mod keeper;
 pub mod keys;
 pub mod message;
 pub mod owner;
+mod sender;
 pub mod station;
 mod store;
-mod wire;
+pub mod update;
+#[doc(hidden)]
+pub mod wire;
 
 /// The TCP port a station listens on.
 pub const PORT: u16 = 47640;
@@ -28,6 +31,8 @@ pub const PORT: u16 = 47640;
 pub const SERVICE: &str = "_pogue-arcade._tcp.local.";
 /// What is said once encrypted. Raised when either side has to know that the other is newer.
 pub const PROTOCOL: u32 = 1;
+/// How updates are given to a station. One that says nothing of it, or another number, takes none from here.
+pub const UPDATES: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

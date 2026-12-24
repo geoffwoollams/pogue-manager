@@ -1,6 +1,8 @@
 //! Behaves like a Pogue in arcade mode: test-station FOLDER NAME [PORT]. What it would show goes to standard output, and it takes
 //! orders from standard input, one on each line: code, nocode, status, game NAME, save, forget, and time N, secs N, lock, unlock, new N, end
-//! as the owner standing at it.
+//! as the owner standing at it. With a file FOLDER/parts.json ([{"name": "pogue", "version": "1"}]) it takes updates: they are "installed" into
+//! FOLDER/parts, a new "pogue" by starting again, and one whose file begins with "broken" doesn't start.
+use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
 use pogue_arcade_protocol::{message::*, station::*};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -43,6 +45,49 @@ impl Station for Screen {
     }
 }
 
+struct Parts {
+    dir: PathBuf,
+    /// The program is to start again.
+    again: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl Parts {
+    fn file(&self) -> PathBuf {
+        self.dir.join("parts.json")
+    }
+}
+
+impl Updates for Parts {
+    fn parts(&self) -> Vec<Part> {
+        std::fs::read(self.file()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    }
+    fn install(&self, files: &[Ready]) -> Outcome {
+        let mut parts = self.parts();
+        let mut outcome = Outcome::Done;
+        let _ = std::fs::create_dir_all(self.dir.join("parts"));
+        for f in files {
+            println!("installing {} {}", f.item.part, f.item.version);
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            let data = std::fs::read(&f.file).expect("the file");
+            if f.item.part == "pogue" {
+                outcome = Outcome::Restarts;
+            }
+            if data.starts_with(b"broken") {
+                println!("the new version doesn't start: back to the old one");
+                continue;
+            }
+            std::fs::write(self.dir.join("parts").join(f.item.part.replace('/', "-")), &data).expect("room for it");
+            let p = parts.iter_mut().find(|p| p.name == f.item.part).expect("one of its parts");
+            (p.version, p.sha256) = (f.item.version.clone(), f.item.sha256.clone());
+        }
+        std::fs::write(self.file(), serde_json::to_vec_pretty(&parts).expect("json")).expect("room for it");
+        if outcome == Outcome::Restarts {
+            self.again.store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+        outcome
+    }
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let (Some(dir), Some(name)) = (a.first(), a.get(1)) else {
@@ -51,7 +96,23 @@ fn main() {
     };
     let dir = PathBuf::from(dir);
     let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default() });
-    let mut o = Options::new(dir.join("arcade"), name, env!("CARGO_PKG_VERSION"));
+    let again = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let parts = Parts { dir: dir.clone(), again: again.clone() };
+    let version = parts.parts().into_iter().find(|p| p.name == "pogue").map(|p| p.version).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
+    let mut o = Options::new(dir.join("arcade"), name, &version);
+    if parts.file().exists() {
+        o.updates = Some(Updating { dir: dir.join("updates"), with: Arc::new(parts) });
+        std::thread::spawn(move || {
+            while !again.load(std::sync::atomic::Ordering::SeqCst) {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            println!("starting again");
+            // the same process, so that it keeps its orders
+            let e = std::os::unix::process::CommandExt::exec(std::process::Command::new("/proc/self/exe").args(std::env::args().skip(1)));
+            eprintln!("{e}");
+            std::process::exit(1);
+        });
+    }
     if let Some(p) = a.get(2) {
         o.port = p.parse().expect("a port");
     }
