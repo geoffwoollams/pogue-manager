@@ -19,8 +19,17 @@ msgstr "Bir oyun bir dosyayı bekliyor"
 msgid "A message was sent to {station}"
 msgstr "{station} istasyonuna bir ileti gönderildi"
 
+msgid "A name for this phone"
+msgstr "Bu telefon için bir ad"
+
 msgid "A new setup file"
 msgstr "Yeni kurulum dosyası"
+
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "Bu uygulamanın yaptığını yapan, telefonlar için bir sayfa. Siz açana kadar kapalıdır."
+
+msgid "A phone"
+msgstr "Bir telefon"
 
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
@@ -36,6 +45,9 @@ msgstr "{station} istasyonunda yanlış bir kod yazıldı"
 msgid "Add"
 msgstr "Ekle"
 
+msgid "Add a phone"
+msgstr "Telefon ekle"
+
 msgid "Add a station"
 msgstr "İstasyon ekle"
 
@@ -47,6 +59,9 @@ msgstr "Bu bilgisayardaki Pogue'dan ekle…"
 
 msgid "Add games…"
 msgstr "Oyun ekle…"
+
+msgid "Add time"
+msgstr "Süre ekle"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -88,6 +103,9 @@ msgstr "Tüm istasyonlar bu ayarları alacak."
 msgid "Another desk is updating this station."
 msgstr "Başka bir masa bu istasyonu güncelliyor."
 
+msgid "Another one signs all phones out."
+msgstr "Parolayı değiştirmek tüm telefonların oturumunu kapatır."
+
 msgid "Any number of minutes: click to type it"
 msgstr "İstediğiniz kadar dakika: yazmak için tıklayın"
 
@@ -112,6 +130,11 @@ msgstr "Yeniden açmak için kod istenir. İstasyonlar çalışmaya devam eder."
 msgid "At least four characters, please."
 msgstr "Lütfen en az dört karakter girin."
 
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "Lütfen en az {n} karakter yazın."
+msgstr[1] "Lütfen en az {n} karakter yazın."
+
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "İstasyonda Pogue'un ayarlarından arcade modunu açın ve bir kod göstermesini sağlayın. Burada istasyonu seçip kodu yazın."
 
@@ -135,6 +158,9 @@ msgstr "İptal"
 
 msgid "Change the code"
 msgstr "Kodu değiştir"
+
+msgid "Change the password"
+msgstr "Parolayı değiştir"
 
 msgid "Changed since you added it"
 msgstr "Eklediğinizden beri değişti"
@@ -162,6 +188,9 @@ msgstr "Hiçbirini seçme"
 
 msgid "Choose one to read it."
 msgstr "Okumak için birini seçin."
+
+msgid "Choose several"
+msgstr "Birkaç tane seç"
 
 msgid "Choose those whose time is up"
 msgstr "Süresi dolanları seç"
@@ -304,6 +333,9 @@ msgstr "GNU GPL sürüm 3 veya sonrası altında özgür yazılım, hiçbir gara
 msgid "From"
 msgstr "Başlangıç"
 
+msgid "From a phone"
+msgstr "Telefondan"
+
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "Bir istasyonda çöken veya başlamayan oyunlardan. Siz göndermedikçe hiçbiri Pogue'un geliştiricisine gitmez."
 
@@ -361,6 +393,9 @@ msgstr "Kalan süreyle devam eder."
 msgid "Good for"
 msgstr "Geçerlilik süresi:"
 
+msgid "Good for {time}"
+msgstr "{time} daha geçerli"
+
 msgid "Has everything"
 msgstr "Hepsi var"
 
@@ -417,6 +452,9 @@ msgstr "Bir istasyonda işletmeci menüsünü açar. Yalnızca size ait olduğun
 
 msgid "It was locked from the desk."
 msgstr "Görevli tarafından kilitlendi."
+
+msgid "It was used, or its time is over."
+msgstr "Kullanıldı ya da süresi doldu."
 
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Oradaki Pogue bunun için çok eski. Önce onu güncelleyin."
@@ -498,6 +536,9 @@ msgstr "Dakika"
 msgid "Minutes given"
 msgstr "Verilen dakika"
 
+msgid "More"
+msgstr "Daha fazla"
+
 msgid "Name"
 msgstr "Ad"
 
@@ -510,10 +551,16 @@ msgstr "Yeni"
 msgid "New code"
 msgstr "Yeni kod"
 
+msgid "New password"
+msgstr "Yeni parola"
+
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "Yeni oturum: {n} dakika…"
 msgstr[1] "Yeni oturum: {n} dakika…"
+
+msgid "New session…"
+msgstr "Yeni oturum…"
 
 msgid "New stations get these settings."
 msgstr "Yeni istasyonlar bu ayarları alacak."
@@ -535,6 +582,9 @@ msgstr "Henüz istasyon yok"
 
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Oynayan kimse bölünmez: ziyaretçisi olan bir istasyon dosyaları yavaşça alır ve oturum bitince yükler."
+
+msgid "None yet"
+msgstr "Henüz yok"
 
 msgid "Not downloaded yet"
 msgstr "Henüz indirilmedi"
@@ -559,6 +609,9 @@ msgstr "Günlükte böyle bir şey yok"
 
 msgid "Nothing yet"
 msgstr "Henüz bir şey yok"
+
+msgid "Older"
+msgstr "Daha eskiler"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Her yeni bilgisayara Pogue'u ve bu dosyayı koyun ve ziyaretçilerin kullandığı hesapta bunu bir kez çalıştırın. Adı siz seçersiniz; ad verilmezse bilgisayarın kendi adı kullanılır."
@@ -586,6 +639,24 @@ msgstr "Birlikte oynarken başkaları bu adı görür ve ad günlükte yer alır
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "Aksi halde istasyon, siz oyun listesinde işaretleyene kadar bunları gizler: bazı Windows oyunları bir ziyaretçinin kaydettiklerini sonrakine bırakır."
+
+msgid "Password"
+msgstr "Parola"
+
+msgid "Password for phones"
+msgstr "Telefonlar için parola"
+
+msgid "Phones"
+msgstr "Telefonlar"
+
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "Ağınızdaki telefonlar ve diğer bilgisayarlar, bu uygulamanın yaptığını yapan bir sayfa açabilir. Her telefonun burada eklenmesi gerekir ve parola ister. Sayfaya rastlayan ziyaretçiler onunla hiçbir şey yapamaz."
+
+msgid "Phones that were added"
+msgstr "Eklenen telefonlar"
+
+msgid "Phones…"
+msgstr "Telefonlar…"
 
 msgid "Pictures of known games"
 msgstr "Bilinen oyunların resimleri"
@@ -622,6 +693,9 @@ msgstr "{station} istasyonunda Pogue kapatıldı"
 
 msgid "Pogue's own settings instead"
 msgstr "Bunun yerine Pogue'un kendi ayarları"
+
+msgid "Port"
+msgstr "Bağlantı noktası"
 
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
@@ -670,6 +744,9 @@ msgstr "{file} olarak kaydedildi"
 msgid "Saves what is shown here."
 msgstr "Burada gösterilenleri kaydeder."
 
+msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
+msgstr "Bunu telefonun kamerasıyla tarayın ve parolayı orada yazın. Tek bir telefon için geçerlidir."
+
 msgid "Search"
 msgstr "Ara"
 
@@ -678,6 +755,9 @@ msgstr "Diğer oyuncuların yaptığı içerikleri görmek"
 
 msgid "See other players' profiles"
 msgstr "Diğer oyuncuların profillerini görmek"
+
+msgid "Send"
+msgstr "Gönder"
 
 msgid "Send games…"
 msgstr "Oyun gönder…"
@@ -722,6 +802,9 @@ msgstr "Şunun gibi hazırla…"
 msgid "Set the code"
 msgstr "Kodu belirle"
 
+msgid "Set the time left"
+msgstr "Kalan süreyi belirle"
+
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Kalan süreyi {n} dakika yap"
@@ -754,6 +837,9 @@ msgstr "Paylaşmak ve yayın yapmak"
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Prefix'ini paylaşıyor: yükleyicisinin başka yere koydukları geride kalır"
 
+msgid "Show a code for a phone"
+msgstr "Telefon için kod göster"
+
 msgid "Show all"
 msgstr "Tümünü göster"
 
@@ -765,6 +851,15 @@ msgstr "Son olanları istasyonların altında göster"
 
 msgid "Shown on the station's screen"
 msgstr "İstasyonun ekranında gösterilir"
+
+msgid "Sign all of them out"
+msgstr "Hepsinin oturumunu kapat"
+
+msgid "Sign out"
+msgstr "Oturumu kapat"
+
+msgid "Sign this phone out"
+msgstr "Bu telefonun oturumunu kapat"
 
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "Bazı konsolların oyunları, BIOS gibi, konsolun kendi dosyalarına ihtiyaç duyar. Kendi dosyalarınızı buraya ekleyin, istasyonlar onları alır. Her istasyon kullanmadan önce onları denetler."
@@ -834,20 +929,35 @@ msgstr "{name} listeden çıkarılsın mı?"
 msgid "Texts on the locked screen"
 msgstr "Kilit ekranındaki metinler"
 
+msgid "That can't be done."
+msgstr "Bu yapılamaz."
+
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Bu istasyonun gösterdiği kod bu değil. Doğru istasyon olduğunu kontrol edin: üç yanlış koddan sonra yeni bir kod gerekir."
 
 msgid "That isn't the code."
 msgstr "Kod bu değil."
 
+msgid "That isn't the password."
+msgstr "Parola bu değil."
+
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Bu bilgisayardaki Pogue bunun için çok eski. Önce onu güncelleyin."
+
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "Sertifika yalnızca bu bilgisayarın adı ve yerel ağlardaki adresler için geçerlidir, internetteki hiçbir sayfa için geçerli değildir."
+
+msgid "The certificate of this page"
+msgstr "Bu sayfanın sertifikası"
 
 msgid "The code is set."
 msgstr "Kod belirlendi."
 
 msgid "The computers"
 msgstr "Bilgisayarlar"
+
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "Masaya ulaşılamıyor. Bu telefon onun ağında mı?"
 
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Bu oyunların dosyaları taşınmış veya değiştirilmiş. Yeniden ekleyin: {names}"
@@ -865,6 +975,9 @@ msgid "The games there are closed and everything its last visitor saved is destr
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "Oradaki oyunlar kapatılır ve son ziyaretçinin kaydettiği her şey yok edilir. Bu geri alınamaz."
 msgstr[1] "Oradaki oyunlar kapatılır ve son ziyaretçilerin kaydettiği her şey yok edilir. Bu geri alınamaz."
+
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "Oradaki oyunlar kapatılır ve son ziyaretçilerin kaydettiği her şey yok edilir. Bu geri alınamaz."
 
 msgid "The list of known games"
 msgstr "Bilinen oyunların listesi"
@@ -894,6 +1007,15 @@ msgstr "{station} istasyonunda işletmeci menüsü kapatıldı"
 
 msgid "The owner's menu was opened at {station}"
 msgstr "{station} istasyonunda işletmeci menüsü açıldı"
+
+msgid "The page can't be opened: {error}"
+msgstr "Sayfa açılamıyor: {error}"
+
+msgid "The password is set."
+msgstr "Parola belirlendi."
+
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "Telefonun tarayıcısı bu sayfanın sertifikasını tanımadığı için uyarır. Bu kodu tarayın, uyarıya rağmen devam edin ve gelen sertifikayı yükleyin. SHA-256 parmak izini aşağıdakiyle karşılaştırın. Ondan sonra uyarı çıkmaz; yine çıkarsa biri dinliyor olabilir: parolayı yazmayın."
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "{title} raporu gönderilemedi: {error}"
@@ -990,6 +1112,15 @@ msgstr "Bu bilgisayar yeniden başlatıldı. Devam etmek için görevliye başvu
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Oyunun bu çalışmasının tüm günlüğüyle birlikte gönderilecek olan budur:"
 
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "Bu bağlantı artık geçerli değil. Masadaki uygulama yenisini göstersin."
+
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "Bu telefon eklenmemiş. Masadaki uygulamada Ayarlar'ı, sonra Telefonlar…'ı açın ve oradaki kodu tarayın."
+
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "Bu telefon bir süredir kullanılmadı. Devam etmek için telefonlar için olan parolayı yazın."
+
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Bu istasyonda kod yok, bu yüzden işletmeci menüsü kapalı kalır."
 
@@ -1025,11 +1156,25 @@ msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Çok fazla yanlış kod: {n} saniye bekleyin."
 msgstr[1] "Çok fazla yanlış kod: {n} saniye bekleyin."
 
+msgid "Too many wrong passwords: wait {n} second."
+msgid_plural "Too many wrong passwords: wait {n} seconds."
+msgstr[0] "Çok fazla yanlış parola: {n} saniye bekleyin."
+msgstr[1] "Çok fazla yanlış parola: {n} saniye bekleyin."
+
+msgid "Turn it on"
+msgstr "Aç"
+
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Ziyaretçilerin kullandığı her bilgisayarda Pogue'da arcade modunu açın, sonra onu buraya ekleyin."
 
+msgid "Turn the page off"
+msgstr "Sayfayı kapat"
+
 msgid "Type the code to open it"
 msgstr "Açmak için kodu yazın"
+
+msgid "Type the password for phones, and this phone is added."
+msgstr "Telefonlar için olan parolayı yazın, bu telefon eklensin."
 
 msgid "Unlock"
 msgstr "Kilidi aç"
@@ -1078,6 +1223,9 @@ msgstr "Görüntülü sohbet etmek"
 
 msgid "Visitors can see, invite and join each other"
 msgstr "Ziyaretçiler birbirini görebilir, davet edebilir ve birbirine katılabilir"
+
+msgid "Visitors see the games that are ticked."
+msgstr "Ziyaretçiler işaretli oyunları görür."
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Ziyaretçiler işaretli oyunları görür. Bir masadan gönderilen oyunlar buradan, diğerleri istasyonun kendisinde kaldırılabilir."
@@ -1136,6 +1284,9 @@ msgstr "Windows oyunları"
 msgid "Without one, anyone at this computer can give time."
 msgstr "Kod olmazsa bu bilgisayarın başındaki herkes süre verebilir."
 
+msgid "Without the warning"
+msgstr "Uyarı olmadan"
+
 msgid "Your time is over. You can get more at the desk."
 msgstr "Süreniz doldu. Görevliden ek süre alabilirsiniz."
 
@@ -1168,6 +1319,9 @@ msgstr "daha yeni bir Pogue ile oluşturulmuş"
 
 msgid "its file isn't on this computer any more"
 msgstr "dosyası artık bu bilgisayarda değil"
+
+msgid "last used {time}"
+msgstr "son kullanım: {time}"
 
 msgid "not known"
 msgstr "bilinmiyor"

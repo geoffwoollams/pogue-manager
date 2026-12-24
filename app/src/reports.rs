@@ -84,7 +84,7 @@ impl Page {
 
 /// A report as text: first what Pogue wrote about the crash, for reading, and then everything as it is sent, in its own order.
 /// What is left out is marked. Whatever is in a report, this takes neither long nor much room.
-fn lines(report: &[u8]) -> Vec<String> {
+pub(crate) fn lines(report: &[u8]) -> Vec<String> {
     #[derive(serde::Deserialize)]
     struct Text {
         report: String,
@@ -199,6 +199,21 @@ impl App {
         }
     }
 
+    /// One after another.
+    pub(crate) fn send_report(&mut self, ctx: &egui::Context, r: &pogue_arcade_protocol::owner::Received) {
+        let Some(data) = self.console.report(&r.report.id).filter(|_| self.sending.is_none()) else { return };
+        let (instead, ctx) = (self.reports_to.clone(), ctx.clone());
+        self.sending = Some((r.report.id.clone(), r.report.title.clone(), crate::later(move || {
+            let r = match &instead {
+                To::Developer => send(None, &data),
+                To::Instead(i) => send(Some(i), &data),
+                To::Nowhere => Err("this is a test".into()),
+            };
+            ctx.request_repaint();
+            r
+        })));
+    }
+
     pub(crate) fn reports_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         ui.label(RichText::new(t!("Crash reports")).title().size(21.0));
         para(ui, t!("From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."));
@@ -261,18 +276,7 @@ impl App {
                 let mine = self.sending.as_ref().is_some_and(|s| s.0 == r.report.id);
                 let text = if going { t!("Sending…") } else { t!("Send to Pogue's developer") };
                 if theme::colored(ui, !going && !open.lines.is_empty(), theme::BLUE, RichText::new(text).bold(), egui::vec2(0.0, 34.0)).clicked() {
-                    if let Some(data) = self.console.report(&r.report.id) {
-                        let (instead, ctx) = (self.reports_to.clone(), ui.ctx().clone());
-                        self.sending = Some((r.report.id.clone(), r.report.title.clone(), crate::later(move || {
-                            let r = match &instead {
-                                To::Developer => send(None, &data),
-                                To::Instead(i) => send(Some(i), &data),
-                                To::Nowhere => Err("this is a test".into()),
-                            };
-                            ctx.request_repaint();
-                            r
-                        })));
-                    }
+                    self.send_report(&ui.ctx().clone(), r);
                 }
                 if ui.add_enabled(!mine, egui::Button::new(t!("Delete"))).clicked() {
                     self.console.drop_report(&r.report.id);

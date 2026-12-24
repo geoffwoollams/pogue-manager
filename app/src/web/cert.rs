@@ -1,0 +1,108 @@
+//! The certificate of the page for phones, and the small authority that signs it: good for this desk's names and for addresses of
+//! local networks only, so that a phone that trusts it trusts it for nothing on the internet.
+use rcgen::{BasicConstraints, CertificateParams, CidrSubnet, DnType, ExtendedKeyUsagePurpose, GeneralSubtree, IsCa, Issuer, KeyPair, KeyUsagePurpose, NameConstraints, SanType};
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+use rustls::server::{ClientHello, ResolvesServerCert};
+use rustls::sign::CertifiedKey;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::net::IpAddr;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use time::{Duration, OffsetDateTime};
+
+/// The networks that aren't the internet, with the length of what is the same in all of their addresses.
+const LOCAL: [(&str, u8); 8] = [("10.0.0.0", 8), ("172.16.0.0", 12), ("192.168.0.0", 16), ("169.254.0.0", 16), ("100.64.0.0", 10), ("127.0.0.0", 8), ("fc00::", 7), ("fe80::", 10)];
+
+#[derive(Serialize, Deserialize)]
+struct Kept {
+    /// The names of this computer when it was made.
+    names: Vec<String>,
+    made: i64,
+    key: String,
+    cert: Vec<u8>,
+}
+
+pub struct Authority {
+    kept: Kept,
+    now: Mutex<Option<Arc<CertifiedKey>>>,
+}
+
+impl std::fmt::Debug for Authority {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Authority")
+    }
+}
+
+fn params(names: &[String], made: i64) -> Result<CertificateParams, rcgen::Error> {
+    let from = OffsetDateTime::from_unix_timestamp(made).unwrap_or(OffsetDateTime::UNIX_EPOCH);
+    let mut p = CertificateParams::new(vec![])?;
+    p.distinguished_name.push(DnType::CommonName, format!("{} {}", crate::NAME, names.first().map_or("", String::as_str)));
+    p.is_ca = IsCa::Ca(BasicConstraints::Constrained(0));
+    p.key_usages = vec![KeyUsagePurpose::KeyCertSign, KeyUsagePurpose::CrlSign, KeyUsagePurpose::DigitalSignature];
+    (p.not_before, p.not_after) = (from - Duration::days(1), from + Duration::days(3650));
+    let mut only: Vec<GeneralSubtree> = names.iter().map(|n| GeneralSubtree::DnsName(n.clone())).collect();
+    only.extend(LOCAL.iter().filter_map(|(a, n)| Some(GeneralSubtree::IpAddress(CidrSubnet::from_addr_prefix(a.parse().ok()?, *n)))));
+    p.name_constraints = Some(NameConstraints { permitted_subtrees: only, excluded_subtrees: vec![] });
+    Ok(p)
+}
+
+impl Authority {
+    /// The one that was made here, or a new one.
+    pub fn open(dir: &Path, host: &str) -> Result<Authority, String> {
+        let file = dir.join("authority.json");
+        if let Some(kept) = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
+            return Ok(Authority { kept, now: Mutex::default() });
+        }
+        let host: String = host.to_ascii_lowercase().chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(60).collect();
+        let names = if host.is_empty() { vec!["pogue-manager.local".into()] } else { vec![format!("{host}.local"), host] };
+        let made = crate::log::now();
+        let make = || -> Result<Kept, rcgen::Error> {
+            let key = KeyPair::generate()?;
+            let cert = params(&names, made)?.self_signed(&key)?;
+            Ok(Kept { made, key: key.serialize_pem(), cert: cert.der().to_vec(), names: names.clone() })
+        };
+        let kept = make().map_err(|e| e.to_string())?;
+        super::write(&file, &serde_json::to_vec(&kept).map_err(|e| e.to_string())?)?;
+        Ok(Authority { kept, now: Mutex::default() })
+    }
+
+    pub fn names(&self) -> &[String] {
+        &self.kept.names
+    }
+    pub fn der(&self) -> &[u8] {
+        &self.kept.cert
+    }
+    /// As phones show it, to be compared.
+    pub fn fingerprint(&self) -> String {
+        Sha256::digest(&self.kept.cert).iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(":")
+    }
+
+    /// A new certificate for these addresses.
+    pub fn sign(&self, addrs: &[IpAddr]) -> Result<(), String> {
+        let make = || -> Result<(Vec<CertificateDer<'static>>, Vec<u8>), rcgen::Error> {
+            let issuer = Issuer::new(params(&self.kept.names, self.kept.made)?, KeyPair::from_pem(&self.kept.key)?);
+            let mut p = CertificateParams::new(self.kept.names.clone())?;
+            p.subject_alt_names.extend(addrs.iter().map(|a| SanType::IpAddress(*a)));
+            p.distinguished_name.push(DnType::CommonName, crate::NAME);
+            p.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
+            p.key_usages = vec![KeyUsagePurpose::DigitalSignature];
+            p.use_authority_key_identifier_extension = true;
+            let now = OffsetDateTime::from_unix_timestamp(crate::log::now()).unwrap_or(OffsetDateTime::UNIX_EPOCH);
+            (p.not_before, p.not_after) = (now - Duration::days(1), now + Duration::days(90));
+            let key = KeyPair::generate()?;
+            let cert = p.signed_by(&key, &issuer)?;
+            Ok((vec![cert.der().clone(), CertificateDer::from(self.kept.cert.clone())], key.serialize_der()))
+        };
+        let (chain, key) = make().map_err(|e| e.to_string())?;
+        let key = rustls::crypto::ring::sign::any_ecdsa_type(&PrivateKeyDer::from(PrivatePkcs8KeyDer::from(key))).map_err(|e| e.to_string())?;
+        *crate::lock(&self.now) = Some(Arc::new(CertifiedKey::new(chain, key)));
+        Ok(())
+    }
+}
+
+impl ResolvesServerCert for Authority {
+    fn resolve(&self, _: ClientHello<'_>) -> Option<Arc<CertifiedKey>> {
+        crate::lock(&self.now).clone()
+    }
+}

@@ -108,7 +108,7 @@ pub fn setting(name: &str) -> Option<&'static str> {
 }
 
 /// The settings that belong together, with their heading.
-fn groups() -> [(&'static str, &'static [&'static str]); 4] {
+pub(crate) fn groups() -> [(&'static str, &'static [&'static str]); 4] {
     [
         ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag"]),
         (t!("Players"), &["ask_name", "play_together"]),
@@ -118,7 +118,7 @@ fn groups() -> [(&'static str, &'static [&'static str]); 4] {
 }
 
 /// What Pogue shows itself when a text is left empty.
-fn own_text(name: &str) -> &'static str {
+pub(crate) fn own_text(name: &str) -> &'static str {
     match name {
         "lock.title" => t!("This computer is locked"),
         "lock.free" => t!("Ask at the desk to play."),
@@ -130,7 +130,7 @@ fn own_text(name: &str) -> &'static str {
 }
 
 /// One of the values a setting can have, as people read it.
-fn choice(name: &str, value: &str) -> String {
+pub(crate) fn choice(name: &str, value: &str) -> String {
     match (name, value) {
         ("language", "") => t!("The system's").into(),
         ("language", c) => i18n::LANGUAGES.iter().find(|l| l.code.eq_ignore_ascii_case(c)).map(|l| if l.cjk && i18n::current().code != l.code { l.english } else { l.name }).unwrap_or(c).into(),
@@ -343,7 +343,7 @@ impl App {
     }
 
     /// How it is with games there, in a few words.
-    fn games_at(&self, v: &View) -> String {
+    pub(crate) fn games_at(&self, v: &View) -> String {
         let wants = self.games.wanted(&v.key).is_some_and(|w| !w.games.is_empty());
         let says = self.games.says(v);
         if v.link != Link::Connected {
@@ -480,7 +480,7 @@ impl App {
     }
 
     /// False, and said, when it isn't connected.
-    fn change(&mut self, ctx: &egui::Context, v: &View, what: Change) -> bool {
+    pub(crate) fn change(&mut self, ctx: &egui::Context, v: &View, what: Change) -> bool {
         let ok = self.console.change(&v.key, what);
         if !ok {
             self.notice(ctx, true, t!("Not reachable, so nothing was done there: {names}", names = v.name));

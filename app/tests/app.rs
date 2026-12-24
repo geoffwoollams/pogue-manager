@@ -411,6 +411,7 @@ impl pogue_arcade_protocol::contents::Contents for Library {
         let is = |n: &str, v: Value| self.1.lock().unwrap().iter().rev().find(|s| s.0 == n).map_or(v, |s| s.1.clone());
         vec![Setting { name: "live_tiles".into(), value: is("live_tiles", Value::On(true)), takes: Takes::OnOff },
             Setting { name: "lock.title".into(), value: is("lock.title", Value::Text("".into())), takes: Takes::Text { longest: 200 } },
+            Setting { name: "lock.page".into(), value: is("lock.page", Value::Text("".into())), takes: Takes::Text { longest: 200 } },
             Setting { name: "something.new".into(), value: Value::On(true), takes: Takes::OnOff }]
     }
     fn install(&self, _: &std::path::Path, _: &dyn Fn() -> bool) -> pogue_arcade_protocol::contents::Got {
@@ -925,4 +926,166 @@ fn files_for_consoles() {
     until(&mut h, "the other one too", |h| h.query_all_by_label("PlayStation 2 Version 1").count() == 2);
     assert_eq!(files(&two.1), 1);
     assert_eq!(std::fs::read_dir(d.0.join("app/files/own")).unwrap().count(), 2, "the file and the list");
+}
+
+/// A phone's browser, as far as this needs one. It trusts nothing but the certificate of the page.
+struct Phone {
+    port: u16,
+    host: String,
+    tls: Arc<rustls::ClientConfig>,
+    cookie: String,
+}
+impl Phone {
+    fn new(port: u16, ca: Option<Vec<u8>>) -> Phone {
+        let c = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider())).with_safe_default_protocol_versions().unwrap();
+        let mut roots = rustls::RootCertStore::empty();
+        if let Some(ca) = ca {
+            roots.add(ca.into()).unwrap();
+        }
+        Phone { port, host: format!("127.0.0.1:{port}"), tls: Arc::new(c.with_root_certificates(roots).with_no_client_auth()), cookie: String::new() }
+    }
+    fn send(&self, text: &str) -> std::io::Result<(String, Vec<u8>)> {
+        use std::io::{Read, Write};
+        let s = std::net::TcpStream::connect(("127.0.0.1", self.port))?;
+        s.set_read_timeout(Some(Duration::from_secs(20)))?;
+        let c = rustls::ClientConnection::new(self.tls.clone(), "127.0.0.1".try_into().unwrap()).unwrap();
+        let mut s = rustls::StreamOwned::new(c, s);
+        s.write_all(text.as_bytes())?;
+        let mut all = vec![];
+        s.read_to_end(&mut all)?;
+        let n = all.windows(4).position(|w| w == b"\r\n\r\n").ok_or(std::io::ErrorKind::InvalidData)?;
+        Ok((String::from_utf8_lossy(&all[..n]).to_string(), all[n + 4..].to_vec()))
+    }
+    fn get(&self, path: &str) -> (String, Vec<u8>) {
+        self.send(&format!("GET {path} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n", self.host)).unwrap()
+    }
+    fn post(&self, what: &str, body: &serde_json::Value, more: &str) -> (String, serde_json::Value) {
+        let body = body.to_string();
+        let more = if more.is_empty() { format!("Origin: https://{}\r\nX-Pogue: 1\r\nContent-Type: application/json\r\n", self.host) } else { more.into() };
+        let (h, b) = self.send(&format!("POST /api/{what} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\nCookie: {}\r\n{more}Content-Length: {}\r\n\r\n{body}", self.host, self.cookie, body.len())).unwrap();
+        (h, serde_json::from_slice(&b).unwrap_or_default())
+    }
+    fn ask(&self, what: &str, body: serde_json::Value) -> serde_json::Value {
+        self.post(what, &body, "").1
+    }
+}
+
+#[test]
+fn from_a_phone() {
+    use serde_json::json;
+    let d = dir("phone");
+    let l = Arc::new(Library::default());
+    let o = Options { port: 0, announce: false, contents: Some(pogue_arcade_protocol::contents::Holding { dir: d.0.join("g"), with: l.clone() }), ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    let one = Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap();
+    let (folder, from) = (d.0.join("app"), Some(d.0.join("net").display().to_string()));
+    let mut window: Option<pogue_manager::Window> = None;
+    let mut h = Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| match &window {
+        Some(w) => w.app().show(ctx),
+        None => window = Some(pogue_manager::Window::new(pogue_manager::App::with(ctx, &folder, from.clone(), from.clone()).unwrap(), ctx)),
+    });
+    pair(&mut h, &one);
+    click(&mut h, "Settings");
+    click(&mut h, "Phones…");
+    write(&mut h, "Password", "short");
+    write(&mut h, "Again", "short");
+    click(&mut h, "Turn it on");
+    until(&mut h, "too short", |h| h.query_by_label("At least 8 characters, please.").is_some());
+    let port = 5555;
+    assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
+    write(&mut h, "Password", " and longer");
+    write(&mut h, "Again", " and longer");
+    click(&mut h, "Turn it on");
+    click(&mut h, "Show a code for a phone");
+    let link = |h: &Harness| h.query_all_by_label_contains("/#").next().map(|n| n.label().unwrap());
+    until(&mut h, "a link", |h| link(h).is_some());
+    let token = link(&h).unwrap().split_once("/#").unwrap().1.to_string();
+
+    // without the certificate the browser warns; with it, it doesn't
+    let ca = std::fs::read(d.0.join("app/web/authority.json")).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok()).unwrap();
+    let ca: Vec<u8> = serde_json::from_value(ca["cert"].clone()).unwrap();
+    assert!(Phone::new(port, None).send("GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").is_err());
+    let mut p = Phone::new(port, Some(ca.clone()));
+    let (head, page) = p.get("/");
+    assert!(head.starts_with("HTTP/1.1 200") && head.contains("frame-ancestors 'none'") && page.starts_with(b"<!DOCTYPE html>"));
+    assert_eq!(p.get("/pogue-manager.crt").1, ca);
+    assert!(p.get("/api/look").0.contains(" 404 ") && p.get("/../code").0.contains(" 404 "));
+
+    // http leads to https and says nothing else
+    {
+        use std::io::{Read, Write};
+        let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+        s.write_all(b"GET /api/look HTTP/1.1\r\nHost: evil\r\n\r\n").unwrap();
+        let mut t = String::new();
+        s.read_to_string(&mut t).unwrap();
+        assert!(t.starts_with("HTTP/1.1 302") && t.contains("Location: https://") && !t.contains("evil"));
+    }
+
+    // nobody who isn't signed in
+    for what in ["look", "give", "log", "station", "leave", "wake"] {
+        assert!(p.post(what, &json!({}), "").0.contains(" 401 "), "{what}");
+    }
+    assert_eq!(p.ask("hello", json!({}))["state"], "out");
+    assert!(p.ask("join", json!({ "link": "00", "password": "short and longer" }))["error"].as_str().unwrap().contains("link isn't good"));
+    assert_eq!(p.ask("join", json!({ "link": token, "password": "wrong" }))["error"], "That isn't the password.");
+    let (head, _) = p.post("join", &json!({ "link": token, "password": "short and longer", "name": "Kim\u{202e}" }), "");
+    let cookie = head.lines().find_map(|l| l.strip_prefix("Set-Cookie: ")).unwrap().to_string();
+    assert!(cookie.starts_with("__Host-desk=") && ["; Secure", "; HttpOnly", "; SameSite=Strict"].iter().all(|a| cookie.contains(a)));
+    p.cookie = cookie.split(';').next().unwrap().into();
+    // the link was good once
+    assert!(Phone::new(port, Some(ca.clone())).ask("join", json!({ "link": token, "password": "short and longer" }))["error"].is_string());
+    until(&mut h, "said", |h| h.query_by_label("Kim").is_some() && h.query_by_label("It was used, or its time is over.").is_some());
+    click(&mut h, "Close");
+
+    // it does what the desk does
+    let look = p.ask("look", json!({}));
+    let s = &look["stations"][0];
+    assert_eq!((&s["name"], &s["says"], look["head"].as_str().unwrap()), (&json!("PC 1"), &json!("Free"), "0 playing, 1 free"));
+    let id = s["id"].clone();
+    let to = json!([{ "id": id, "session": "" }]);
+    assert_eq!(p.ask("give", json!({ "what": "start", "to": to, "minutes": 15 })), json!({}));
+    until(&mut h, "playing", |_| one.status().state == State::Playing);
+    until(&mut h, "heard", |_| p.ask("look", json!({}))["stations"][0]["says"] == "Playing");
+    // what it saw is over: another session has begun
+    assert!(p.ask("give", json!({ "what": "new", "to": to, "minutes": 15 }))["error"].as_str().unwrap().contains("another session"));
+    assert_eq!(one.status().session.unwrap().given_secs, 900);
+    for bad in [json!({ "what": "add", "to": to, "minutes": 999999999999u64 }), json!({ "what": "add", "to": to, "minutes": -1 }), json!({ "what": "x", "to": to }), json!({ "to": 5 }), json!([])] {
+        assert!(p.ask("give", bad)["error"].is_string());
+    }
+    let to = json!([{ "id": id, "session": p.ask("look", json!({}))["stations"][0]["session"] }]);
+    p.ask("give", json!({ "what": "add", "to": to, "minutes": 5 }));
+    until(&mut h, "more", |_| one.status().session.unwrap().given_secs == 1200);
+    assert_eq!(p.ask("set", json!({ "id": id, "what": "setting", "name": "live_tiles", "value": false })), json!({}));
+    until(&mut h, "set", |_| l.1.lock().unwrap().iter().any(|s| *s == ("live_tiles".into(), Value::On(false))));
+    // what the page has no field for can't be set from it either
+    assert!(p.ask("set", json!({ "id": id, "what": "setting", "name": "lock.page", "value": "http://x" }))["error"].is_string());
+    until(&mut h, "log", |_| p.ask("log", json!({ "find": "session of 15" }))["lines"].as_array().unwrap().len() == 1);
+
+    // the station's screen has a link that says nothing but which station it is
+    let shown = || l.1.lock().unwrap().iter().rev().find(|s| s.0 == "lock.page").map(|s| s.1.clone());
+    until(&mut h, "a link there", |_| shown().is_some());
+    let Some(Value::Text(t)) = shown() else { panic!() };
+    let end = t.strip_prefix(&format!("https://127.0.0.1:{port}")).unwrap().to_string();
+    assert!(end.starts_with("/s/") && end.len() == 19 && p.get(&end).0.contains(" 200 "));
+    assert_eq!(p.ask("link", json!({ "link": &end[3..] }))["station"], id);
+    // and it isn't in the log
+    assert_eq!(p.ask("log", json!({ "find": "lock.page" }))["lines"], json!([]));
+
+    // orders from other pages, and by another name
+    let good = format!("Origin: https://127.0.0.1:{port}\r\nX-Pogue: 1\r\nContent-Type: application/json\r\n");
+    assert!(p.post("look", &json!({}), &good).0.contains(" 200 "));
+    for bad in [good.replace("127.0.0.1", "evil.example"), good.replace("X-Pogue: 1\r\n", ""), good.replace("application/json", "text/plain"), format!("{good}Sec-Fetch-Site: cross-site\r\n"), "X-Pogue: 1\r\nContent-Type: application/json\r\n".into()] {
+        assert!(p.post("look", &json!({}), &bad).0.contains(" 403 "), "{bad}");
+    }
+    let mut other = Phone::new(port, Some(ca.clone()));
+    (other.host, other.cookie) = (format!("evil.example:{port}"), p.cookie.clone());
+    assert!(other.get("/").0.contains(" 421 ") && other.post("look", &json!({}), "").0.contains(" 421 "));
+
+    // signed out at the desk
+    click(&mut h, "Settings");
+    click(&mut h, "Phones…");
+    click(&mut h, "Sign out");
+    until(&mut h, "out", |_| p.post("look", &json!({}), "").0.contains(" 401 "));
+    click(&mut h, "Turn the page off");
+    until(&mut h, "off", |_| std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
+    until(&mut h, "no link", |_| shown() == Some(Value::Text("".into())));
 }

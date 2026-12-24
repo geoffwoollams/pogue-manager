@@ -19,6 +19,7 @@ mod library;
 mod own;
 mod shared;
 mod updates;
+mod web;
 
 use eframe::egui::{self, RichText};
 use fonts::Weight;
@@ -134,6 +135,14 @@ pub struct App {
     shared: shared::Shared,
     library: library::Library,
     own: own::OwnFiles,
+    pub(crate) web: Arc<web::Web>,
+    /// When the links on the stations' screens were looked at.
+    links: Option<Instant>,
+    /// Stations whose link another desk had made.
+    took_over: HashSet<Public>,
+    /// Stations that phones are adding.
+    phone_pairs: Vec<(u64, Instant, std::sync::mpsc::Receiver<Result<String, pogue_arcade_protocol::owner::PairFailed>>)>,
+    phone_pair_id: u64,
     /// New stations that wait for an answer.
     asking: Vec<pogue_arcade_protocol::owner::Asking>,
     /// The place chosen for a setup file.
@@ -292,6 +301,11 @@ impl App {
             shared,
             library,
             own: own::OwnFiles::open(dir.join("files/own")),
+            web: web::Web::open(dir.join("web")),
+            links: None,
+            took_over: HashSet::new(),
+            phone_pairs: vec![],
+            phone_pair_id: 0,
             asking: vec![],
             placing: None,
             saved_setup: None,
@@ -421,6 +435,7 @@ impl App {
         self.go_on_with_files();
         self.go_on_with_library(ctx);
         self.go_on_with_games(ctx);
+        self.go_on_with_links();
         self.asking = self.console.asking();
         self.save_setup(ctx);
         self.hear_sending(ctx);
@@ -677,7 +692,9 @@ const UNSEEN: Duration = Duration::from_secs(2);
 
 impl Window {
     pub fn new(app: App, ctx: &egui::Context) -> Window {
+        let web = app.web.clone();
         let app = Arc::new(Mutex::new(app));
+        web.serve(Arc::downgrade(&app), ctx.clone());
         let (weak, ctx) = (Arc::downgrade(&app), ctx.clone());
         std::thread::spawn(move || {
             while let Some(app) = weak.upgrade() {

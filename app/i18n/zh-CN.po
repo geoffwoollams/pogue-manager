@@ -19,8 +19,17 @@ msgstr "有游戏在等待文件"
 msgid "A message was sent to {station}"
 msgstr "已向 {station} 发送消息"
 
+msgid "A name for this phone"
+msgstr "这部手机的名称"
+
 msgid "A new setup file"
 msgstr "新的配置文件"
+
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "一个手机页面，能做这个应用能做的事。在你打开之前，它是关闭的。"
+
+msgid "A phone"
+msgstr "手机"
 
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
@@ -35,6 +44,9 @@ msgstr "有人在 {station} 输入了错误的密码"
 msgid "Add"
 msgstr "添加"
 
+msgid "Add a phone"
+msgstr "添加手机"
+
 msgid "Add a station"
 msgstr "添加机位"
 
@@ -46,6 +58,9 @@ msgstr "从这台电脑上的 Pogue 添加…"
 
 msgid "Add games…"
 msgstr "添加游戏…"
+
+msgid "Add time"
+msgstr "加时"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -85,6 +100,9 @@ msgstr "所有机位都会收到这些设置。"
 msgid "Another desk is updating this station."
 msgstr "另一个前台正在更新这个机位。"
 
+msgid "Another one signs all phones out."
+msgstr "更改密码会让所有手机退出登录。"
+
 msgid "Any number of minutes: click to type it"
 msgstr "任意分钟数：点击即可输入"
 
@@ -109,6 +127,10 @@ msgstr "再次打开时需要输入密码。各机位照常运行。"
 msgid "At least four characters, please."
 msgstr "请至少输入四个字符。"
 
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "请至少输入 {n} 个字符。"
+
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "在机位上打开 Pogue 设置中的街机模式，让它显示配对码。然后在这里选择该机位并输入配对码。"
 
@@ -131,6 +153,9 @@ msgid "Cancel"
 msgstr "取消"
 
 msgid "Change the code"
+msgstr "更改密码"
+
+msgid "Change the password"
 msgstr "更改密码"
 
 msgid "Changed since you added it"
@@ -159,6 +184,9 @@ msgstr "全不选"
 
 msgid "Choose one to read it."
 msgstr "选择一份即可阅读。"
+
+msgid "Choose several"
+msgstr "选择多个"
 
 msgid "Choose those whose time is up"
 msgstr "选择时间已用完的机位"
@@ -301,6 +329,9 @@ msgstr "自由软件，采用 GNU GPL 第 3 版或更高版本授权，不提供
 msgid "From"
 msgstr "从"
 
+msgid "From a phone"
+msgstr "用手机管理"
+
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "来自机位上崩溃或未能启动的游戏。除非您发送，否则不会发给 Pogue 的开发者。"
 
@@ -358,6 +389,9 @@ msgstr "用剩余的时间继续。"
 msgid "Good for"
 msgstr "有效期"
 
+msgid "Good for {time}"
+msgstr "{time} 内有效"
+
 msgid "Has everything"
 msgstr "已齐全"
 
@@ -414,6 +448,9 @@ msgstr "它用于在机位上打开店主菜单。请只发送给您确认属于
 
 msgid "It was locked from the desk."
 msgstr "前台已将这台电脑锁定。"
+
+msgid "It was used, or its time is over."
+msgstr "已被使用，或已过期。"
 
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "那里的 Pogue 版本太旧，请先更新。"
@@ -494,6 +531,9 @@ msgstr "分钟"
 msgid "Minutes given"
 msgstr "给予的分钟数"
 
+msgid "More"
+msgstr "更多"
+
 msgid "Name"
 msgstr "名称"
 
@@ -506,9 +546,15 @@ msgstr "新内容"
 msgid "New code"
 msgstr "新密码"
 
+msgid "New password"
+msgstr "新密码"
+
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新会话：{n} 分钟…"
+
+msgid "New session…"
+msgstr "新会话…"
 
 msgid "New stations get these settings."
 msgstr "新机位会收到这些设置。"
@@ -530,6 +576,9 @@ msgstr "还没有机位"
 
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "不会打断正在玩的人：有访客的机位会慢慢接收文件，等会话结束后再安装。"
+
+msgid "None yet"
+msgstr "还没有"
 
 msgid "Not downloaded yet"
 msgstr "尚未下载"
@@ -554,6 +603,9 @@ msgstr "日志中没有这样的内容"
 
 msgid "Nothing yet"
 msgstr "还没有"
+
+msgid "Older"
+msgstr "更早的记录"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "在每台新电脑上放入 Pogue 和这个文件，并在顾客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
@@ -581,6 +633,24 @@ msgstr "一起玩时其他人会看到这个名字，日志中也会记录。已
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "否则机位会隐藏这些游戏，直到您在它的游戏列表中勾选：有些 Windows 游戏会把顾客保存的内容留给下一位顾客。"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Password for phones"
+msgstr "手机密码"
+
+msgid "Phones"
+msgstr "手机"
+
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "之后，你网络中的手机和其他电脑就能打开一个页面，做这个应用能做的事。每部手机都要在这里添加，并且需要密码。偶然看到这个页面的访客什么也做不了。"
+
+msgid "Phones that were added"
+msgstr "已添加的手机"
+
+msgid "Phones…"
+msgstr "手机…"
 
 msgid "Pictures of known games"
 msgstr "已知游戏的图片"
@@ -617,6 +687,9 @@ msgstr "Pogue 已在 {station} 关闭"
 
 msgid "Pogue's own settings instead"
 msgstr "改用 Pogue 自带的设置"
+
+msgid "Port"
+msgstr "端口"
 
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
@@ -664,6 +737,9 @@ msgstr "已保存为 {file}"
 msgid "Saves what is shown here."
 msgstr "保存此处显示的内容。"
 
+msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
+msgstr "用手机的相机扫描，然后在手机上输入密码。只能用于一部手机。"
+
 msgid "Search"
 msgstr "搜索"
 
@@ -672,6 +748,9 @@ msgstr "查看其他玩家创作的内容"
 
 msgid "See other players' profiles"
 msgstr "查看其他玩家的个人资料"
+
+msgid "Send"
+msgstr "发送"
 
 msgid "Send games…"
 msgstr "发送游戏…"
@@ -714,6 +793,9 @@ msgstr "设置成与此相同…"
 msgid "Set the code"
 msgstr "设置密码"
 
+msgid "Set the time left"
+msgstr "设置剩余时间"
+
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "将剩余时间设为 {n} 分钟"
@@ -745,6 +827,9 @@ msgstr "分享和直播"
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "与其他游戏共用前缀：安装程序放在别处的内容不会包含在内"
 
+msgid "Show a code for a phone"
+msgstr "显示手机用的二维码"
+
 msgid "Show all"
 msgstr "显示全部"
 
@@ -756,6 +841,15 @@ msgstr "在机位下方显示最新动态"
 
 msgid "Shown on the station's screen"
 msgstr "显示在机位的屏幕上"
+
+msgid "Sign all of them out"
+msgstr "让所有手机退出登录"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "Sign this phone out"
+msgstr "让这部手机退出登录"
 
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "有些主机的游戏需要主机本身的文件，例如 BIOS。在这里添加你自己的文件，各机位就会收到。每个机位在使用前都会先检查。"
@@ -824,20 +918,35 @@ msgstr "要从列表中移除 {name} 吗？"
 msgid "Texts on the locked screen"
 msgstr "锁定屏幕上的文字"
 
+msgid "That can't be done."
+msgstr "无法这样做。"
+
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "这不是该机位显示的配对码。请检查机位是否选对：输错三次后需要新的配对码。"
 
 msgid "That isn't the code."
 msgstr "密码不正确。"
 
+msgid "That isn't the password."
+msgstr "密码不正确。"
+
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "这台电脑上的 Pogue 版本太旧，无法这样做。请先更新它。"
+
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "该证书只对这台电脑的名称和局域网内的地址有效，对互联网上的任何页面都无效。"
+
+msgid "The certificate of this page"
+msgstr "此页面的证书"
 
 msgid "The code is set."
 msgstr "密码已设置。"
 
 msgid "The computers"
 msgstr "电脑"
+
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "无法连接到前台。这部手机在它的网络中吗？"
 
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "以下游戏的文件已被移动或更改，请重新添加：{names}"
@@ -854,6 +963,9 @@ msgstr "按这里的列表和各机位上的游戏来定。如果游戏还需要
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "那里的游戏将被关闭，上一位访客保存的所有内容将被销毁。此操作无法撤销。"
+
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "那里的游戏将被关闭，上一批访客保存的所有内容将被销毁。此操作无法撤销。"
 
 msgid "The list of known games"
 msgstr "已知游戏列表"
@@ -882,6 +994,15 @@ msgstr "{station} 的店主菜单已关闭"
 
 msgid "The owner's menu was opened at {station}"
 msgstr "{station} 的店主菜单已打开"
+
+msgid "The page can't be opened: {error}"
+msgstr "无法打开页面：{error}"
+
+msgid "The password is set."
+msgstr "密码已设置。"
+
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "手机浏览器会发出警告，因为它不认识此页面的证书。扫描这个二维码，忽略警告继续，然后安装收到的证书。请将它的 SHA-256 指纹与下面的指纹对比。此后不会再有警告；如果又出现警告，可能有人在窃听：不要输入密码。"
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "无法发送 {title} 的报告：{error}"
@@ -977,6 +1098,15 @@ msgstr "这台电脑重新启动过。如需继续，请联系前台。"
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "将发送以下内容，以及游戏本次运行的完整日志："
 
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "这个链接已失效。请让前台的应用显示一个新的。"
+
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "这部手机尚未添加。请在前台的应用中打开“设置”，再打开“手机…”，然后扫描那里的二维码。"
+
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "这部手机有一段时间没有使用了。请输入手机密码以继续。"
+
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "此机位没有店主密码，因此店主菜单无法打开。"
 
@@ -1011,11 +1141,24 @@ msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "密码错误次数过多：请等待 {n} 秒。"
 
+msgid "Too many wrong passwords: wait {n} second."
+msgid_plural "Too many wrong passwords: wait {n} seconds."
+msgstr[0] "密码错误次数过多：请等待 {n} 秒。"
+
+msgid "Turn it on"
+msgstr "打开"
+
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "在访客使用的每台电脑上打开 Pogue 的街机模式，然后在这里添加。"
 
+msgid "Turn the page off"
+msgstr "关闭页面"
+
 msgid "Type the code to open it"
 msgstr "输入密码以打开"
+
+msgid "Type the password for phones, and this phone is added."
+msgstr "输入手机密码后，这部手机就会被添加。"
 
 msgid "Unlock"
 msgstr "解锁"
@@ -1064,6 +1207,9 @@ msgstr "视频聊天"
 
 msgid "Visitors can see, invite and join each other"
 msgstr "顾客可以互相看到、邀请和加入"
+
+msgid "Visitors see the games that are ticked."
+msgstr "顾客能看到已勾选的游戏。"
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "顾客能看到已勾选的游戏。从前台发送的游戏可以在这里移除，其他游戏请在机位上移除。"
@@ -1122,6 +1268,9 @@ msgstr "Windows 游戏"
 msgid "Without one, anyone at this computer can give time."
 msgstr "如果没有密码，任何使用这台电脑的人都可以加时。"
 
+msgid "Without the warning"
+msgstr "消除警告"
+
 msgid "Your time is over. You can get more at the desk."
 msgstr "你的时间已用完。可以到前台加时。"
 
@@ -1154,6 +1303,9 @@ msgstr "它由更新版本的 Pogue 创建"
 
 msgid "its file isn't on this computer any more"
 msgstr "文件已不在这台电脑上"
+
+msgid "last used {time}"
+msgstr "上次使用：{time}"
 
 msgid "not known"
 msgstr "未知"

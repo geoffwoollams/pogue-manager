@@ -19,8 +19,17 @@ msgstr "ゲームがファイルを待っています"
 msgid "A message was sent to {station}"
 msgstr "{station} にメッセージを送りました"
 
+msgid "A name for this phone"
+msgstr "このスマートフォンの名前"
+
 msgid "A new setup file"
 msgstr "新しいセットアップファイル"
+
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "このアプリと同じことができる、スマートフォン用のページです。オンにするまでは使えません。"
+
+msgid "A phone"
+msgstr "スマートフォン"
 
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
@@ -35,6 +44,9 @@ msgstr "{station} で間違ったコードが入力されました"
 msgid "Add"
 msgstr "追加"
 
+msgid "Add a phone"
+msgstr "スマートフォンを追加"
+
 msgid "Add a station"
 msgstr "端末を追加"
 
@@ -46,6 +58,9 @@ msgstr "このコンピューターの Pogue から追加…"
 
 msgid "Add games…"
 msgstr "ゲームを追加…"
+
+msgid "Add time"
+msgstr "時間を追加"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -85,6 +100,9 @@ msgstr "すべての端末にこの設定が反映されます。"
 msgid "Another desk is updating this station."
 msgstr "別の受付がこの端末を更新しています。"
 
+msgid "Another one signs all phones out."
+msgstr "変更すると、すべてのスマートフォンがサインアウトされます。"
+
 msgid "Any number of minutes: click to type it"
 msgstr "好きな分数：クリックして入力できます"
 
@@ -109,6 +127,10 @@ msgstr "次に開くときにコードが必要になります。端末はその
 msgid "At least four characters, please."
 msgstr "4 文字以上にしてください。"
 
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "{n} 文字以上にしてください。"
+
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "端末で Pogue の設定からアーケードモードを開き、コードを表示させます。ここでその端末を選び、コードを入力してください。"
 
@@ -132,6 +154,9 @@ msgstr "キャンセル"
 
 msgid "Change the code"
 msgstr "コードを変更"
+
+msgid "Change the password"
+msgstr "パスワードを変更"
 
 msgid "Changed since you added it"
 msgstr "追加した後に変更されています"
@@ -159,6 +184,9 @@ msgstr "選択を解除"
 
 msgid "Choose one to read it."
 msgstr "選ぶと内容を読めます。"
+
+msgid "Choose several"
+msgstr "複数選択"
 
 msgid "Choose those whose time is up"
 msgstr "時間切れの端末を選択"
@@ -301,6 +329,9 @@ msgstr "GNU GPL バージョン 3 以降で提供されるフリーソフトウ�
 msgid "From"
 msgstr "開始日"
 
+msgid "From a phone"
+msgstr "スマートフォンから"
+
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "端末でクラッシュした、または起動しなかったゲームのレポートです。ここから送信しない限り、Pogue の開発者には届きません。"
 
@@ -358,6 +389,9 @@ msgstr "残り時間で再開します。"
 msgid "Good for"
 msgstr "有効期間"
 
+msgid "Good for {time}"
+msgstr "有効期限まで {time}"
+
 msgid "Has everything"
 msgstr "すべて揃っています"
 
@@ -414,6 +448,9 @@ msgstr "端末のオーナーメニューを開くためのコードです。自
 
 msgid "It was locked from the desk."
 msgstr "受付でロックされました。"
+
+msgid "It was used, or its time is over."
+msgstr "使用済みか、期限切れです。"
 
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "端末の Pogue が古すぎます。先に更新してください。"
@@ -494,6 +531,9 @@ msgstr "分数"
 msgid "Minutes given"
 msgstr "追加した分数"
 
+msgid "More"
+msgstr "その他"
+
 msgid "Name"
 msgstr "名前"
 
@@ -506,9 +546,15 @@ msgstr "新しいもの"
 msgid "New code"
 msgstr "新しいコード"
 
+msgid "New password"
+msgstr "新しいパスワード"
+
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新しいセッション：{n} 分…"
+
+msgid "New session…"
+msgstr "新しいセッション…"
 
 msgid "New stations get these settings."
 msgstr "新しい端末にこの設定が反映されます。"
@@ -530,6 +576,9 @@ msgstr "端末はまだありません"
 
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "プレイ中の人が中断されることはありません。利用者のいる端末はファイルをゆっくり受け取り、セッションが終わってからインストールします。"
+
+msgid "None yet"
+msgstr "まだありません"
 
 msgid "Not downloaded yet"
 msgstr "まだダウンロードしていません"
@@ -554,6 +603,9 @@ msgstr "該当するものはログにありません"
 
 msgid "Nothing yet"
 msgstr "まだ何もありません"
+
+msgid "Older"
+msgstr "以前の記録"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "新しいコンピューターごとに Pogue とこのファイルを置き、利用者が使うアカウントで次のコマンドを一度実行します。名前は自由に決められます。省略するとコンピューターの名前が使われます。"
@@ -581,6 +633,24 @@ msgstr "この名前は一緒に遊ぶ人に表示され、ログにも残りま
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "オフのままだと、端末のゲーム一覧でチェックを付けるまで表示されません。Windows ゲームには、利用者が保存した内容が次の利用者に残るものがあります。"
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Password for phones"
+msgstr "スマートフォン用のパスワード"
+
+msgid "Phones"
+msgstr "スマートフォン"
+
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "ネットワーク内のスマートフォンやほかのコンピューターで、このアプリと同じことができるページを開けるようになります。スマートフォンは 1 台ずつここで追加する必要があり、パスワードも必要です。利用者がページを見つけても、何もできません。"
+
+msgid "Phones that were added"
+msgstr "追加したスマートフォン"
+
+msgid "Phones…"
+msgstr "スマートフォン…"
 
 msgid "Pictures of known games"
 msgstr "既知のゲームの画像"
@@ -617,6 +687,9 @@ msgstr "{station} で Pogue が終了しました"
 
 msgid "Pogue's own settings instead"
 msgstr "Pogue の標準の設定に戻す"
+
+msgid "Port"
+msgstr "ポート"
 
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
@@ -664,6 +737,9 @@ msgstr "{file} として保存しました"
 msgid "Saves what is shown here."
 msgstr "ここに表示されている内容を保存します。"
 
+msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
+msgstr "スマートフォンのカメラで読み取り、そこでパスワードを入力してください。1 台だけに使えます。"
+
 msgid "Search"
 msgstr "検索"
 
@@ -672,6 +748,9 @@ msgstr "他のプレイヤーが作成したコンテンツを見る"
 
 msgid "See other players' profiles"
 msgstr "他のプレイヤーのプロフィールを見る"
+
+msgid "Send"
+msgstr "送る"
 
 msgid "Send games…"
 msgstr "ゲームを送る…"
@@ -714,6 +793,9 @@ msgstr "ほかの端末と同じにする…"
 msgid "Set the code"
 msgstr "コードを設定"
 
+msgid "Set the time left"
+msgstr "残り時間を設定"
+
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "残り時間を {n} 分にする"
@@ -745,6 +827,9 @@ msgstr "共有と配信"
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "プレフィックスを共有しています。インストーラーがほかの場所に置いたものは含まれません"
 
+msgid "Show a code for a phone"
+msgstr "スマートフォン用のコードを表示"
+
 msgid "Show all"
 msgstr "すべて表示"
 
@@ -756,6 +841,15 @@ msgstr "最新の出来事を端末の下に表示する"
 
 msgid "Shown on the station's screen"
 msgstr "端末の画面に表示されます"
+
+msgid "Sign all of them out"
+msgstr "すべてサインアウト"
+
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgid "Sign this phone out"
+msgstr "このスマートフォンをサインアウト"
 
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "一部のゲーム機のゲームには、BIOS など、そのゲーム機自体のファイルが必要です。お持ちのものをここに追加すると、端末に送られます。各端末は使う前に確認します。"
@@ -824,20 +918,35 @@ msgstr "{name} を一覧から外しますか？"
 msgid "Texts on the locked screen"
 msgstr "ロック画面の文章"
 
+msgid "That can't be done."
+msgstr "それはできません。"
+
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "この端末に表示されているコードと違います。正しい端末か確認してください。3 回間違えると、新しいコードが必要になります。"
 
 msgid "That isn't the code."
 msgstr "コードが違います。"
 
+msgid "That isn't the password."
+msgstr "パスワードが違います。"
+
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "このコンピューターの Pogue は古すぎて対応していません。先に更新してください。"
+
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "この証明書は、このコンピューターの名前とローカルネットワーク内のアドレスにだけ有効で、インターネット上のページには使えません。"
+
+msgid "The certificate of this page"
+msgstr "このページの証明書"
 
 msgid "The code is set."
 msgstr "コードを設定しました。"
 
 msgid "The computers"
 msgstr "コンピューター"
+
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "受付に接続できません。このスマートフォンは同じネットワークにありますか？"
 
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "次のゲームのファイルは移動または変更されています。もう一度追加してください：{names}"
@@ -854,6 +963,9 @@ msgstr "ここの一覧と端末にあるゲームが対象です。ほかのも
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "ゲームを閉じ、最後の利用者が保存したものをすべて破棄します。元に戻せません。"
+
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "ゲームを閉じ、最後の利用者が保存したものをすべて破棄します。元に戻せません。"
 
 msgid "The list of known games"
 msgstr "既知のゲームの一覧"
@@ -882,6 +994,15 @@ msgstr "{station} でオーナーメニューが閉じられました"
 
 msgid "The owner's menu was opened at {station}"
 msgstr "{station} でオーナーメニューが開かれました"
+
+msgid "The page can't be opened: {error}"
+msgstr "ページを開けません：{error}"
+
+msgid "The password is set."
+msgstr "パスワードを設定しました。"
+
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "スマートフォンのブラウザーは、このページの証明書を知らないため警告を出します。このコードを読み取り、警告が出てもそのまま進み、受け取った証明書をインストールしてください。その SHA-256 フィンガープリントを下のものと見比べてください。その後は警告が出なくなります。もしまた警告が出たら、誰かが盗み見ているかもしれません。パスワードは入力しないでください。"
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "{title} のレポートを送信できませんでした: {error}"
@@ -977,6 +1098,15 @@ msgstr "このコンピューターは再起動されました。続けるには
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "送信される内容です。ゲームの実行ログ全体も一緒に送信されます:"
 
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "このリンクはもう使えません。受付のアプリで新しいリンクを表示してください。"
+
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "このスマートフォンは追加されていません。受付のアプリで「設定」、「スマートフォン…」の順に開き、表示されるコードを読み取ってください。"
+
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "このスマートフォンはしばらく使われていませんでした。続けるには、スマートフォン用のパスワードを入力してください。"
+
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "この端末にはコードがないため、オーナーメニューは開けません。"
 
@@ -1011,11 +1141,24 @@ msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "コードの間違いが多すぎます。{n} 秒お待ちください。"
 
+msgid "Too many wrong passwords: wait {n} second."
+msgid_plural "Too many wrong passwords: wait {n} seconds."
+msgstr[0] "パスワードの間違いが多すぎます。{n} 秒お待ちください。"
+
+msgid "Turn it on"
+msgstr "オンにする"
+
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "利用者が使う各コンピューターで Pogue のアーケードモードをオンにし、ここに追加してください。"
 
+msgid "Turn the page off"
+msgstr "ページをオフにする"
+
 msgid "Type the code to open it"
 msgstr "開くにはコードを入力してください"
+
+msgid "Type the password for phones, and this phone is added."
+msgstr "スマートフォン用のパスワードを入力すると、このスマートフォンが追加されます。"
 
 msgid "Unlock"
 msgstr "ロックを解除"
@@ -1064,6 +1207,9 @@ msgstr "ビデオチャット"
 
 msgid "Visitors can see, invite and join each other"
 msgstr "利用者どうしで見つけ合い、招待し、参加できる"
+
+msgid "Visitors see the games that are ticked."
+msgstr "利用者にはチェックの付いたゲームが表示されます。"
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "利用者にはチェックの付いたゲームが表示されます。受付から送ったゲームはここから削除できます。それ以外は端末で削除してください。"
@@ -1122,6 +1268,9 @@ msgstr "Windows ゲーム"
 msgid "Without one, anyone at this computer can give time."
 msgstr "コードがないと、このコンピューターを使う誰でも時間を追加できます。"
 
+msgid "Without the warning"
+msgstr "警告を出さないようにする"
+
 msgid "Your time is over. You can get more at the desk."
 msgstr "ご利用時間が終了しました。延長は受付で承ります。"
 
@@ -1154,6 +1303,9 @@ msgstr "より新しい Pogue で作られています"
 
 msgid "its file isn't on this computer any more"
 msgstr "ファイルがこのコンピューターにありません"
+
+msgid "last used {time}"
+msgstr "最終使用：{time}"
 
 msgid "not known"
 msgstr "不明"

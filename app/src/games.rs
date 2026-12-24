@@ -580,6 +580,9 @@ impl App {
             }
             return;
         }
+        if matches!(what, Change::Set { values } if values.iter().all(|v| v.0 == pogue_arcade_protocol::owner::LINK)) {
+            return;
+        }
         let whole = refused.iter().any(|r| r.what.is_empty());
         let text = match (what, refused[0].why) {
             _ if late => t!("{name}: nothing was done, because it reached the station too late. Try again.", name),

@@ -19,8 +19,17 @@ msgstr "Un gioco aspetta un file"
 msgid "A message was sent to {station}"
 msgstr "È stato inviato un messaggio a {station}"
 
+msgid "A name for this phone"
+msgstr "Un nome per questo telefono"
+
 msgid "A new setup file"
 msgstr "Un nuovo file di configurazione"
+
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "Una pagina per telefoni che fa quello che fa questa app. È disattivata finché non la attivi."
+
+msgid "A phone"
+msgstr "Un telefono"
 
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
@@ -36,6 +45,9 @@ msgstr "È stato inserito un codice sbagliato su {station}"
 msgid "Add"
 msgstr "Aggiungi"
 
+msgid "Add a phone"
+msgstr "Aggiungi un telefono"
+
 msgid "Add a station"
 msgstr "Aggiungi una postazione"
 
@@ -47,6 +59,9 @@ msgstr "Aggiungi da Pogue su questo computer…"
 
 msgid "Add games…"
 msgstr "Aggiungi giochi…"
+
+msgid "Add time"
+msgstr "Aggiungi tempo"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -88,6 +103,9 @@ msgstr "Tutte le postazioni ricevono queste impostazioni."
 msgid "Another desk is updating this station."
 msgstr "Un altro banco sta aggiornando questa postazione."
 
+msgid "Another one signs all phones out."
+msgstr "Cambiandola, tutti i telefoni vengono disconnessi."
+
 msgid "Any number of minutes: click to type it"
 msgstr "Un numero qualsiasi di minuti: fai clic per scriverlo"
 
@@ -112,6 +130,11 @@ msgstr "Chiede il codice per riaprirla. Le postazioni vanno avanti."
 msgid "At least four characters, please."
 msgstr "Almeno quattro caratteri, per favore."
 
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "Almeno {n} carattere, per favore."
+msgstr[1] "Almeno {n} caratteri, per favore."
+
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "Sulla postazione, apri la modalità arcade nelle impostazioni di Pogue e fai mostrare un codice. Scegli qui la postazione e scrivi il codice."
 
@@ -135,6 +158,9 @@ msgstr "Annulla"
 
 msgid "Change the code"
 msgstr "Cambia il codice"
+
+msgid "Change the password"
+msgstr "Cambia la password"
 
 msgid "Changed since you added it"
 msgstr "Cambiato da quando l'hai aggiunto"
@@ -162,6 +188,9 @@ msgstr "Non scegliere nessuna"
 
 msgid "Choose one to read it."
 msgstr "Scegline una per leggerla."
+
+msgid "Choose several"
+msgstr "Scegline più di una"
 
 msgid "Choose those whose time is up"
 msgstr "Scegli quelle con il tempo scaduto"
@@ -304,6 +333,9 @@ msgstr "Software libero sotto GNU GPL, versione 3 o successiva, senza alcuna gar
 msgid "From"
 msgstr "Dal"
 
+msgid "From a phone"
+msgstr "Da un telefono"
+
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "Da giochi che si sono arrestati in modo anomalo o non si sono avviati su una postazione. Nessuna arriva allo sviluppatore di Pogue se non la invii tu."
 
@@ -361,6 +393,9 @@ msgstr "Riprende con il tempo rimasto."
 msgid "Good for"
 msgstr "Valido per"
 
+msgid "Good for {time}"
+msgstr "Valido ancora per {time}"
+
 msgid "Has everything"
 msgstr "Ha tutto"
 
@@ -417,6 +452,9 @@ msgstr "Apre il menu del gestore su una postazione. Invialo solo ai computer che
 
 msgid "It was locked from the desk."
 msgstr "È stato bloccato dal banco."
+
+msgid "It was used, or its time is over."
+msgstr "È stato usato oppure è scaduto."
 
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Il suo Pogue è troppo vecchio per questo. Prima aggiornalo."
@@ -498,6 +536,9 @@ msgstr "Minuti"
 msgid "Minutes given"
 msgstr "Minuti dati"
 
+msgid "More"
+msgstr "Altro"
+
 msgid "Name"
 msgstr "Nome"
 
@@ -510,10 +551,16 @@ msgstr "Novità"
 msgid "New code"
 msgstr "Nuovo codice"
 
+msgid "New password"
+msgstr "Nuova password"
+
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "Nuova sessione: {n} minuto…"
 msgstr[1] "Nuova sessione: {n} minuti…"
+
+msgid "New session…"
+msgstr "Nuova sessione…"
 
 msgid "New stations get these settings."
 msgstr "Le nuove postazioni ricevono queste impostazioni."
@@ -535,6 +582,9 @@ msgstr "Ancora nessuna postazione"
 
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Chi gioca non viene interrotto: una postazione con un visitatore riceve i file lentamente e li installa quando la sessione è finita."
+
+msgid "None yet"
+msgstr "Ancora nessuno"
 
 msgid "Not downloaded yet"
 msgstr "Non ancora scaricato"
@@ -559,6 +609,9 @@ msgstr "Nel registro non c'è nulla del genere"
 
 msgid "Nothing yet"
 msgstr "Ancora niente"
+
+msgid "Older"
+msgstr "Precedenti"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Su ogni nuovo computer metti Pogue e questo file ed esegui questo comando una volta, nell'account usato dai visitatori. Il nome lo scegli tu; senza, viene usato quello del computer."
@@ -586,6 +639,24 @@ msgstr "Gli altri vedono questo nome quando si gioca insieme, e compare nel regi
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "Altrimenti la postazione li nasconde finché non li spunta nel suo elenco dei giochi: alcuni giochi Windows conservano per il visitatore successivo ciò che ha salvato quello precedente."
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Password for phones"
+msgstr "Password per i telefoni"
+
+msgid "Phones"
+msgstr "Telefoni"
+
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "I telefoni e gli altri computer della tua rete potranno aprire una pagina che fa quello che fa questa app. Ogni telefono va aggiunto qui e ha bisogno di una password. I visitatori che capitano sulla pagina non possono farci nulla."
+
+msgid "Phones that were added"
+msgstr "Telefoni aggiunti"
+
+msgid "Phones…"
+msgstr "Telefoni…"
 
 msgid "Pictures of known games"
 msgstr "Immagini dei giochi conosciuti"
@@ -622,6 +693,9 @@ msgstr "Pogue è stato chiuso su {station}"
 
 msgid "Pogue's own settings instead"
 msgstr "Torna alle impostazioni di Pogue"
+
+msgid "Port"
+msgstr "Porta"
 
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
@@ -670,6 +744,9 @@ msgstr "Salvato come {file}"
 msgid "Saves what is shown here."
 msgstr "Salva ciò che è mostrato qui."
 
+msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
+msgstr "Inquadra questo codice con la fotocamera del telefono e scrivi lì la password. Vale per un solo telefono."
+
 msgid "Search"
 msgstr "Cerca"
 
@@ -678,6 +755,9 @@ msgstr "Vedere i contenuti creati da altri giocatori"
 
 msgid "See other players' profiles"
 msgstr "Vedere i profili degli altri giocatori"
+
+msgid "Send"
+msgstr "Invia"
 
 msgid "Send games…"
 msgstr "Invia giochi…"
@@ -722,6 +802,9 @@ msgstr "Prepara come…"
 msgid "Set the code"
 msgstr "Imposta il codice"
 
+msgid "Set the time left"
+msgstr "Imposta il tempo rimasto"
+
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Porta il tempo rimasto a {n} minuto"
@@ -754,6 +837,9 @@ msgstr "Condividere e trasmettere"
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Condivide il prefisso: ciò che il programma di installazione ha messo altrove resta indietro"
 
+msgid "Show a code for a phone"
+msgstr "Mostra un codice per un telefono"
+
 msgid "Show all"
 msgstr "Mostra tutto"
 
@@ -765,6 +851,15 @@ msgstr "Mostra gli ultimi eventi sotto le postazioni"
 
 msgid "Shown on the station's screen"
 msgstr "Mostrato sullo schermo della postazione"
+
+msgid "Sign all of them out"
+msgstr "Disconnettili tutti"
+
+msgid "Sign out"
+msgstr "Disconnetti"
+
+msgid "Sign this phone out"
+msgstr "Disconnetti questo telefono"
 
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "I giochi di alcune console hanno bisogno di file della console stessa, come il suo BIOS. Aggiungi qui i tuoi e le postazioni li ricevono. Ogni postazione li controlla prima di usarli."
@@ -834,20 +929,35 @@ msgstr "Togliere {name} dall'elenco?"
 msgid "Texts on the locked screen"
 msgstr "Testi della schermata di blocco"
 
+msgid "That can't be done."
+msgstr "Non si può fare."
+
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Non è il codice mostrato da questa postazione. Controlla che sia quella giusta: dopo tre codici sbagliati gliene serve uno nuovo."
 
 msgid "That isn't the code."
 msgstr "Non è il codice giusto."
 
+msgid "That isn't the password."
+msgstr "Non è la password giusta."
+
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Il Pogue di questo computer è troppo vecchio per questo. Prima aggiornalo."
+
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "Il certificato vale solo per il nome di questo computer e per gli indirizzi delle reti locali, per nessuna pagina su internet."
+
+msgid "The certificate of this page"
+msgstr "Il certificato di questa pagina"
 
 msgid "The code is set."
 msgstr "Il codice è impostato."
 
 msgid "The computers"
 msgstr "I computer"
+
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "Il banco non è raggiungibile. Questo telefono è sulla sua rete?"
 
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "I file di questi giochi sono stati spostati o modificati. Aggiungili di nuovo: {names}"
@@ -865,6 +975,9 @@ msgid "The games there are closed and everything its last visitor saved is destr
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "I giochi vengono chiusi e tutto ciò che il suo ultimo visitatore ha salvato viene distrutto. L'operazione è irreversibile."
 msgstr[1] "I giochi vengono chiusi e tutto ciò che i loro ultimi visitatori hanno salvato viene distrutto. L'operazione è irreversibile."
+
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "I giochi vengono chiusi e tutto ciò che gli ultimi visitatori hanno salvato viene distrutto. L'operazione è irreversibile."
 
 msgid "The list of known games"
 msgstr "L'elenco dei giochi conosciuti"
@@ -894,6 +1007,15 @@ msgstr "Il menu del gestore è stato chiuso su {station}"
 
 msgid "The owner's menu was opened at {station}"
 msgstr "Il menu del gestore è stato aperto su {station}"
+
+msgid "The page can't be opened: {error}"
+msgstr "Impossibile aprire la pagina: {error}"
+
+msgid "The password is set."
+msgstr "La password è impostata."
+
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "Il browser del telefono avvisa perché non conosce il certificato di questa pagina. Inquadra questo codice, prosegui nonostante l'avviso e installa il certificato che arriva. Confronta la sua impronta SHA-256 con quella qui sotto. Da quel momento non ci sono più avvisi; se ne ricompare uno, qualcuno potrebbe essere in ascolto: non scrivere la password."
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "Impossibile inviare la segnalazione su {title}: {error}"
@@ -990,6 +1112,15 @@ msgstr "Questo computer è stato riavviato. Per continuare, chiedi al banco."
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Ecco cosa viene inviato, insieme al registro completo dell'esecuzione del gioco:"
 
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "Questo link non è più valido. Fanne mostrare uno nuovo dall'app al banco."
+
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "Questo telefono non è stato aggiunto. Nell'app al banco apri Impostazioni, poi Telefoni…, e inquadra il codice mostrato lì."
+
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "Questo telefono non viene usato da un po'. Scrivi la password per i telefoni per continuare."
+
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Questa postazione non ne ha uno, quindi il suo menu del gestore resta chiuso."
 
@@ -1025,11 +1156,25 @@ msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Troppi codici sbagliati: attendi {n} secondo."
 msgstr[1] "Troppi codici sbagliati: attendi {n} secondi."
 
+msgid "Too many wrong passwords: wait {n} second."
+msgid_plural "Too many wrong passwords: wait {n} seconds."
+msgstr[0] "Troppe password sbagliate: attendi {n} secondo."
+msgstr[1] "Troppe password sbagliate: attendi {n} secondi."
+
+msgid "Turn it on"
+msgstr "Attivala"
+
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Attiva la modalità arcade in Pogue su ogni computer usato dai visitatori, poi aggiungilo qui."
 
+msgid "Turn the page off"
+msgstr "Disattiva la pagina"
+
 msgid "Type the code to open it"
 msgstr "Scrivi il codice per aprirla"
+
+msgid "Type the password for phones, and this phone is added."
+msgstr "Scrivi la password per i telefoni e questo telefono verrà aggiunto."
 
 msgid "Unlock"
 msgstr "Sblocca"
@@ -1078,6 +1223,9 @@ msgstr "Videochat"
 
 msgid "Visitors can see, invite and join each other"
 msgstr "I visitatori possono vedersi, invitarsi e unirsi tra loro"
+
+msgid "Visitors see the games that are ticked."
+msgstr "I visitatori vedono i giochi spuntati."
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "I visitatori vedono i giochi spuntati. Quelli inviati da un banco si possono rimuovere da qui; gli altri dalla postazione stessa."
@@ -1136,6 +1284,9 @@ msgstr "Giochi Windows"
 msgid "Without one, anyone at this computer can give time."
 msgstr "Senza codice, chiunque sia a questo computer può dare tempo."
 
+msgid "Without the warning"
+msgstr "Senza l'avviso"
+
 msgid "Your time is over. You can get more at the desk."
 msgstr "Il tuo tempo è scaduto. Puoi averne altro al banco."
 
@@ -1168,6 +1319,9 @@ msgstr "è stato creato con un Pogue più recente"
 
 msgid "its file isn't on this computer any more"
 msgstr "il suo file non è più su questo computer"
+
+msgid "last used {time}"
+msgstr "ultimo uso: {time}"
 
 msgid "not known"
 msgstr "non si sa"

@@ -846,7 +846,36 @@ fn state(v: &View, more: bool) -> (String, String) {
     (if more { t!("Has what is here so far") } else { t!("Has everything") }.into(), String::new())
 }
 
+impl App {
+    /// The files as a phone shows them.
+    pub(crate) fn files_for_phone(&self) -> serde_json::Value {
+        let rows = self.shared.rows(&self.shared.groups(&self.kinds()));
+        let n = lock(&self.shared.inner.now);
+        let missing: u64 = rows.iter().map(|r| r.missing).sum();
+        serde_json::json!({
+            "on": n.kept.on, "looking": n.looking, "fetching": n.fetching, "error": n.error.as_ref().map(|error| t!("It didn't work: {error}", error)),
+            "missing": (missing > 0).then(|| t!("Download {size}", size = megabytes(missing))), "left": t!("{size} left", size = megabytes(n.todo.iter().map(self::missing).sum())),
+            "rows": rows.iter().map(|r| serde_json::json!({ "title": title(r.group), "size": megabytes(r.size),
+                "here": if r.here == r.files { t!("Here").to_string() } else { t!("{here} of {files} are here", here = r.here, files = r.files) } })).collect::<Vec<_>>(),
+        })
+    }
+    pub(crate) fn files_on(&mut self, on: bool) {
+        self.shared.turn_on(on);
+        if on {
+            let groups = self.shared.groups(&self.kinds());
+            self.shared.fetch(&groups);
+        }
+    }
+}
+
 impl Shared {
+    pub fn look_now(&self, stations: &[View]) {
+        self.look(stations, true);
+    }
+    pub fn pause(&self) {
+        lock(&self.inner.now).paused = true;
+        self.inner.net.stop(true);
+    }
     pub fn passes_on(&self) -> bool {
         !lock(&self.inner.now).kept.alone
     }

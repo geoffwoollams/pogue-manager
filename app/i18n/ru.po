@@ -19,8 +19,17 @@ msgstr "Игра ждёт файл"
 msgid "A message was sent to {station}"
 msgstr "На {station} отправлено сообщение"
 
+msgid "A name for this phone"
+msgstr "Имя для этого телефона"
+
 msgid "A new setup file"
 msgstr "Новый файл настройки"
+
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "Страница для телефонов, которая умеет то же, что и это приложение. Она выключена, пока вы её не включите."
+
+msgid "A phone"
+msgstr "Телефон"
 
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
@@ -37,6 +46,9 @@ msgstr "На {station} введён неверный код"
 msgid "Add"
 msgstr "Добавить"
 
+msgid "Add a phone"
+msgstr "Добавить телефон"
+
 msgid "Add a station"
 msgstr "Добавить станцию"
 
@@ -48,6 +60,9 @@ msgstr "Добавить из Pogue на этом компьютере…"
 
 msgid "Add games…"
 msgstr "Добавить игры…"
+
+msgid "Add time"
+msgstr "Добавить время"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -91,6 +106,9 @@ msgstr "Все станции получат эти настройки."
 msgid "Another desk is updating this station."
 msgstr "Эту станцию обновляет другая стойка."
 
+msgid "Another one signs all phones out."
+msgstr "Смена пароля отключит все телефоны."
+
 msgid "Any number of minutes: click to type it"
 msgstr "Любое число минут: нажмите, чтобы ввести"
 
@@ -115,6 +133,12 @@ msgstr "Чтобы открыть его снова, понадобится ко
 msgid "At least four characters, please."
 msgstr "Не меньше четырёх знаков."
 
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "Не менее {n} символа, пожалуйста."
+msgstr[1] "Не менее {n} символов, пожалуйста."
+msgstr[2] "Не менее {n} символов, пожалуйста."
+
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "На станции откройте аркадный режим в настройках Pogue и включите показ кода. Выберите станцию здесь и введите код."
 
@@ -138,6 +162,9 @@ msgstr "Отмена"
 
 msgid "Change the code"
 msgstr "Изменить код"
+
+msgid "Change the password"
+msgstr "Изменить пароль"
 
 msgid "Changed since you added it"
 msgstr "Изменилась с тех пор, как вы её добавили"
@@ -165,6 +192,9 @@ msgstr "Снять выбор"
 
 msgid "Choose one to read it."
 msgstr "Выберите отчёт, чтобы прочитать его."
+
+msgid "Choose several"
+msgstr "Выбрать несколько"
 
 msgid "Choose those whose time is up"
 msgstr "Выбрать те, где время вышло"
@@ -307,6 +337,9 @@ msgstr "Свободная программа по лицензии GNU GPL ве
 msgid "From"
 msgstr "С"
 
+msgid "From a phone"
+msgstr "С телефона"
+
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "Об играх, в которых на станции произошёл сбой или которые не запустились. Разработчику Pogue ничего не отправляется, пока вы не отправите это сами."
 
@@ -364,6 +397,9 @@ msgstr "Продолжает с оставшимся временем."
 msgid "Good for"
 msgstr "Действует"
 
+msgid "Good for {time}"
+msgstr "Действует ещё {time}"
+
 msgid "Has everything"
 msgstr "Есть всё"
 
@@ -420,6 +456,9 @@ msgstr "Он открывает меню владельца на станции.
 
 msgid "It was locked from the desk."
 msgstr "Его заблокировал администратор."
+
+msgid "It was used, or its time is over."
+msgstr "Код использован, или его время вышло."
 
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Pogue там слишком старый для этого. Сначала обновите его."
@@ -502,6 +541,9 @@ msgstr "Минуты"
 msgid "Minutes given"
 msgstr "Дано минут"
 
+msgid "More"
+msgstr "Ещё"
+
 msgid "Name"
 msgstr "Название"
 
@@ -514,11 +556,17 @@ msgstr "Новое"
 msgid "New code"
 msgstr "Новый код"
 
+msgid "New password"
+msgstr "Новый пароль"
+
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "Новый сеанс: {n} минута…"
 msgstr[1] "Новый сеанс: {n} минуты…"
 msgstr[2] "Новый сеанс: {n} минут…"
+
+msgid "New session…"
+msgstr "Новый сеанс…"
 
 msgid "New stations get these settings."
 msgstr "Новые станции получат эти настройки."
@@ -540,6 +588,9 @@ msgstr "Станций пока нет"
 
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Играющим это не мешает: станция с посетителем получает файлы медленно и устанавливает их после окончания сеанса."
+
+msgid "None yet"
+msgstr "Пока нет"
 
 msgid "Not downloaded yet"
 msgstr "Ещё не скачано"
@@ -564,6 +615,9 @@ msgstr "В журнале ничего такого нет"
 
 msgid "Nothing yet"
 msgstr "Пока ничего"
+
+msgid "Older"
+msgstr "Более ранние"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "На каждый новый компьютер поместите Pogue и этот файл и выполните там эту команду один раз в учётной записи, которой пользуются посетители. Имя выберите сами; без него берётся имя компьютера."
@@ -591,6 +645,24 @@ msgstr "Это имя видят другие при совместной игр
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
 msgstr "Иначе станция скрывает их, пока вы не отметите их в её списке игр: некоторые игры Windows сохраняют для следующего посетителя то, что записал предыдущий."
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Password for phones"
+msgstr "Пароль для телефонов"
+
+msgid "Phones"
+msgstr "Телефоны"
+
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "Телефоны и другие компьютеры в вашей сети смогут открыть страницу, которая умеет то же, что и это приложение. Каждый телефон нужно добавить здесь, и ему нужен пароль. Посетители, которые наткнутся на страницу, ничего не смогут с ней сделать."
+
+msgid "Phones that were added"
+msgstr "Добавленные телефоны"
+
+msgid "Phones…"
+msgstr "Телефоны…"
 
 msgid "Pictures of known games"
 msgstr "Изображения известных игр"
@@ -627,6 +699,9 @@ msgstr "Pogue закрыт на {station}"
 
 msgid "Pogue's own settings instead"
 msgstr "Вернуть собственные настройки Pogue"
+
+msgid "Port"
+msgstr "Порт"
 
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
@@ -676,6 +751,9 @@ msgstr "Сохранено: {file}"
 msgid "Saves what is shown here."
 msgstr "Сохраняет то, что здесь показано."
 
+msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
+msgstr "Отсканируйте это камерой телефона и введите там пароль. Код годится для одного телефона."
+
 msgid "Search"
 msgstr "Поиск"
 
@@ -684,6 +762,9 @@ msgstr "Видеть контент, созданный другими игро�
 
 msgid "See other players' profiles"
 msgstr "Видеть профили других игроков"
+
+msgid "Send"
+msgstr "Отправить"
 
 msgid "Send games…"
 msgstr "Отправить игры…"
@@ -730,6 +811,9 @@ msgstr "Настроить как…"
 msgid "Set the code"
 msgstr "Задать код"
 
+msgid "Set the time left"
+msgstr "Задать оставшееся время"
+
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Оставить {n} минуту"
@@ -763,6 +847,9 @@ msgstr "Делиться и транслировать"
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Префикс у неё общий: то, что её установщик положил в другое место, не попадёт в копию"
 
+msgid "Show a code for a phone"
+msgstr "Показать код для телефона"
+
 msgid "Show all"
 msgstr "Показать всё"
 
@@ -774,6 +861,15 @@ msgstr "Показывать последние события под станц
 
 msgid "Shown on the station's screen"
 msgstr "Появится на экране станции"
+
+msgid "Sign all of them out"
+msgstr "Отключить все"
+
+msgid "Sign out"
+msgstr "Отключить"
+
+msgid "Sign this phone out"
+msgstr "Отключить этот телефон"
 
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "Играм для некоторых консолей нужны файлы самой консоли, например её BIOS. Добавьте сюда свои, и станции их получат. Каждая станция проверяет их перед использованием."
@@ -844,20 +940,35 @@ msgstr "Убрать {name} из списка?"
 msgid "Texts on the locked screen"
 msgstr "Тексты на экране блокировки"
 
+msgid "That can't be done."
+msgstr "Это невозможно сделать."
+
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Это не тот код, который показывает эта станция. Проверьте, та ли это станция: после трёх неверных кодов ей нужен новый."
 
 msgid "That isn't the code."
 msgstr "Это не тот код."
 
+msgid "That isn't the password."
+msgstr "Это не тот пароль."
+
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Pogue на этом компьютере слишком старый для этого. Сначала обновите его."
+
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "Сертификат действует только для имени этого компьютера и адресов в локальных сетях и не годится ни для одной страницы в интернете."
+
+msgid "The certificate of this page"
+msgstr "Сертификат этой страницы"
 
 msgid "The code is set."
 msgstr "Код задан."
 
 msgid "The computers"
 msgstr "Компьютеры"
+
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "Нет связи со стойкой. Этот телефон в её сети?"
 
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Файлы этих игр перемещены или изменены. Добавьте их снова: {names}"
@@ -876,6 +987,9 @@ msgid_plural "The games there are closed and everything their last visitors save
 msgstr[0] "Игры там закроются, и всё, что сохранил последний посетитель, будет уничтожено. Это нельзя отменить."
 msgstr[1] "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
 msgstr[2] "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
+
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
 
 msgid "The list of known games"
 msgstr "Список известных игр"
@@ -906,6 +1020,15 @@ msgstr "Меню владельца на {station} закрыто"
 
 msgid "The owner's menu was opened at {station}"
 msgstr "Меню владельца на {station} открыто"
+
+msgid "The page can't be opened: {error}"
+msgstr "Не удаётся открыть страницу: {error}"
+
+msgid "The password is set."
+msgstr "Пароль задан."
+
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "Браузер телефона предупреждает, потому что не знает сертификата этой страницы. Отсканируйте этот код, продолжите несмотря на предупреждение и установите полученный сертификат. Сравните его отпечаток SHA-256 с тем, что ниже. После этого предупреждений не будет, а если оно появится снова, возможно, кто-то подслушивает: не вводите пароль."
 
 msgid "The report on {title} couldn't be sent: {error}"
 msgstr "Не удалось отправить отчёт о {title}: {error}"
@@ -1003,6 +1126,15 @@ msgstr "Этот компьютер был перезапущен. Чтобы п
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Вот что отправляется вместе с полным журналом запуска игры:"
 
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "Эта ссылка больше не действует. Пусть приложение на стойке покажет новую."
+
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "Этот телефон не добавлен. В приложении на стойке откройте «Настройки», затем «Телефоны…» и отсканируйте показанный там код."
+
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "Этим телефоном какое-то время не пользовались. Чтобы продолжить, введите пароль для телефонов."
+
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "На этой станции его нет, поэтому меню владельца там закрыто."
 
@@ -1039,11 +1171,26 @@ msgstr[0] "Слишком много неверных кодов: подожди
 msgstr[1] "Слишком много неверных кодов: подождите {n} секунды."
 msgstr[2] "Слишком много неверных кодов: подождите {n} секунд."
 
+msgid "Too many wrong passwords: wait {n} second."
+msgid_plural "Too many wrong passwords: wait {n} seconds."
+msgstr[0] "Слишком много неверных паролей: подождите {n} секунду."
+msgstr[1] "Слишком много неверных паролей: подождите {n} секунды."
+msgstr[2] "Слишком много неверных паролей: подождите {n} секунд."
+
+msgid "Turn it on"
+msgstr "Включить"
+
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Включите аркадный режим в Pogue на каждом компьютере для посетителей, затем добавьте его здесь."
 
+msgid "Turn the page off"
+msgstr "Выключить страницу"
+
 msgid "Type the code to open it"
 msgstr "Введите код, чтобы открыть"
+
+msgid "Type the password for phones, and this phone is added."
+msgstr "Введите пароль для телефонов, и этот телефон будет добавлен."
 
 msgid "Unlock"
 msgstr "Разблокировать"
@@ -1092,6 +1239,9 @@ msgstr "Видеочат"
 
 msgid "Visitors can see, invite and join each other"
 msgstr "Посетители могут видеть и приглашать друг друга и играть вместе"
+
+msgid "Visitors see the games that are ticked."
+msgstr "Посетители видят отмеченные игры."
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Посетители видят отмеченные игры. Игры, отправленные со стойки, можно удалить отсюда, остальные — на самой станции."
@@ -1150,6 +1300,9 @@ msgstr "Игры для Windows"
 msgid "Without one, anyone at this computer can give time."
 msgstr "Без кода время может дать любой, кто сидит за этим компьютером."
 
+msgid "Without the warning"
+msgstr "Без предупреждения"
+
 msgid "Your time is over. You can get more at the desk."
 msgstr "Ваше время вышло. Продлить его можно у администратора."
 
@@ -1182,6 +1335,9 @@ msgstr "файл создан в более новой версии Pogue"
 
 msgid "its file isn't on this computer any more"
 msgstr "файла больше нет на этом компьютере"
+
+msgid "last used {time}"
+msgstr "последнее использование: {time}"
 
 msgid "not known"
 msgstr "неизвестно"

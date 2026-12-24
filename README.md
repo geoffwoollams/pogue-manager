@@ -22,6 +22,7 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **Settings for every station**: change one station's settings, and set all others the same.
 - **New stations that add themselves**: with one file and one command, a new computer joins the desk and gets its settings, updates and games from it.
 - **Crash reports**: when a game crashes or doesn't start at a station, the report comes to the desk. It goes to Pogue's developer only if you send it.
+- **A page for phones**: everything the desk does for its stations, from a phone on the same network, if you turn it on.
 - **A code to open the app**, if you want one.
 
 It is in English, Māori, Chinese, French, Russian, Spanish, Portuguese, German, Japanese, Korean, Italian, Polish, Ukrainian, Turkish and Pirate.
@@ -117,6 +118,23 @@ When a game crashes or doesn't start at a station, Pogue writes a report on it a
 
 If the desk's computer is off, the reports wait at the station, the last 20 of them.
 
+## From a phone
+
+A page on the desk's computer lets phones, tablets and other computers on your network do what the app does: see the stations, give time, send messages, games and updates, change settings and read the log. It is off until you turn it on.
+
+1. Open **Settings**, then **Phones…**. Type a password of at least 8 characters and choose **Turn it on**.
+2. Choose **Show a code for a phone** and scan it with the phone's camera. The code is good for one phone and for five minutes.
+3. The phone's browser warns that it doesn't know the page. Go on, and type the password.
+
+- **To be rid of the warning**, open **Without the warning** in the same window and install the page's certificate on the phone, as it says there. It is good only for this computer's name and for addresses in local networks. On an iPhone, turn it on afterwards under **Settings**, **General**, **About**, **Certificate Trust Settings**.
+- **The password alone opens nothing**: a phone has to be added at the desk first. After twelve hours without use a phone is asked for the password again, and after sixty days it has to be added again.
+- **A lost phone**: choose **Sign out** beside it in the same window, or **Sign all of them out**. A new password signs all of them out as well.
+- **The app has to run** on the desk's computer. If you closed it with its code, the page goes on working for the phones that were added.
+- **Only at the desk**: setup files for new stations, console files, adding games to the list, and this window.
+- **A firewall** on the desk's computer has to let TCP port 5555 through, or the one you chose. Don't open it to the internet.
+
+While the page is on, each station's locked screen can show a code of its own that leads to the page, for whoever looks after the stations. It says only which station it is: without a phone that was added, it opens nothing.
+
 ## Keeping visitors in the games
 
 Pogue covers the screen while a station is locked, and shows visitors only the games. The rest is up to the computer: a desktop has many keys that lead out of a game, such as the Windows key, Alt+Tab, Windows+L or Ctrl+Alt+F3. These settings close them.
@@ -201,7 +219,7 @@ done
 - **No other computer on the network can give a station time, or update it.** Only the desks you added it to can: the code for that works once and for five minutes, and everything a desk and a station say to each other is encrypted. A station's name and address are announced openly on the network.
 - **Forgotten the code to open the app?** Start it once with `--reset-code` in a terminal: `./pogue-manager-x86_64 --reset-code`. Anyone who can use the desk's account on that computer can do the same, so keep that account to yourself.
 - **A disk can be copied to several stations.** A copy notices the other computer by its network card, makes itself a new key and has to be added like any other station. So does a station whose network card was replaced.
-- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private. The updates for the stations are in the folder `updates`, and are deleted when something newer is out. The files that games run on are in the folder `files`. Games stay where you keep them.
+- **Your data** is in `~/.config/pogue-manager`. The file `owner.key` in it is what the stations know this desk by: keep it private, and the folder `web` with it, if you use the page for phones. The updates for the stations are in the folder `updates`, and are deleted when something newer is out. The files that games run on are in the folder `files`. Games stay where you keep them.
 - **Chinese, Japanese and Korean** need a font for them on the computer, such as Noto Sans CJK.
 
 ## Licence

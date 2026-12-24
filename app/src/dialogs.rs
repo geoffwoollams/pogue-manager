@@ -31,6 +31,7 @@ pub enum Dialog {
     Station(crate::station::Open),
     Many(crate::station::Many),
     Settings { first: String, second: String, said: Option<String> },
+    Phones(crate::web::Open),
 }
 
 impl Dialog {
@@ -98,6 +99,7 @@ impl App {
             Dialog::Library(_) => 760.0,
             Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
+            Dialog::Phones(_) => 560.0,
             _ => 440.0,
         };
         let m = egui::Modal::new(egui::Id::new("dialog")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::same(20))).show(ctx, |ui| {
@@ -160,6 +162,7 @@ impl App {
                 Dialog::Many(open) => self.many_dialog(ui, open),
                 Dialog::Happened(open) => self.happened_dialog(ui, open),
                 Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
+                Dialog::Phones(open) => self.phones_dialog(ui, open),
                 Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }
         });
@@ -187,12 +190,7 @@ impl App {
                     done = true;
                 }
                 Ok(Err(e)) => {
-                    *said = Some(match e {
-                        PairFailed::NotThere => t!("Nothing answers at this address. Is the station on, with arcade mode turned on?").into(),
-                        PairFailed::NotPairing => t!("The station doesn't take this code any more. Let it show a new one.").into(),
-                        PairFailed::WrongCode => t!("That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one.").into(),
-                        PairFailed::Other(error) => t!("It didn't work: {error}", error),
-                    });
+                    *said = Some(crate::web::pair_failed(e));
                     code.clear();
                     *going = None;
                 }
@@ -567,6 +565,13 @@ impl App {
         });
         if let Some(s) = said {
             ui.label(s.as_str());
+        }
+        ui.add_space(8.0);
+        ui.label(RichText::new(t!("From a phone")).bold());
+        para(ui, RichText::new(t!("A page for phones that does what this app does. It is off until you turn it on.")).color(theme::dim(ui)));
+        if ui.button(t!("Phones…")).clicked() {
+            self.next = Some(Dialog::Phones(Default::default()));
+            return After::Close;
         }
         ui.add_space(8.0);
         ui.separator();

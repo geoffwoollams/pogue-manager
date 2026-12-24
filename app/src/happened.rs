@@ -351,6 +351,17 @@ fn csv(list: &[Arc<Entry>], all: &[Arc<Entry>]) -> String {
     o
 }
 
+/// Some of the lines as a phone shows them, the newest first, and whether there are more.
+pub(crate) fn lines(log: &Journal, station: Option<Public>, find: &str, skip: usize, most: usize) -> (Vec<serde_json::Value>, bool) {
+    let filter = Filter { station, find: find.into(), ..Filter::default() };
+    // the usual look at the last ones reads no others
+    let all = log.read(|all| if filter.is_empty() { all[all.len().saturating_sub(skip.saturating_add(most) + BEFORE)..].to_vec() } else { all.to_vec() });
+    let some = filter.pick(&all);
+    let day = today();
+    let out = some.iter().rev().skip(skip).take(most).map(|e| serde_json::json!({ "when": moment(e.when, &day), "icon": look(&e.what).1, "text": sentence(e, &all) })).collect();
+    (out, some.len() > skip.saturating_add(most))
+}
+
 impl App {
     pub(crate) fn happened_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         ui.horizontal(|ui| {

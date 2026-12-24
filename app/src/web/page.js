@@ -1,0 +1,312 @@
+'use strict';
+// Everything that comes from the desk is put in as text, never as a part of the page.
+const $ = s => document.querySelector(s);
+const main = $('main'), nav = $('nav'), box = $('dialog');
+let W = {}, now = null, came = 0, view = 'stations', several = false, minutes = 30, shown = '', timer = 0;
+const chosen = new Set();
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else if (k in e) e[k] = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+}
+const button = (text, f, cls, off) => el('button', { type: 'button', class: cls || '', disabled: !!off, onclick: once(f) }, text);
+const check = (text, on, f) => el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: on, onchange: e => f(e.target.checked) }), text);
+const field = (text, input) => el('label', { class: 'field' }, text, input);
+const say = (text, cls) => el('p', { class: cls || '' }, text);
+// a second tap isn't a second order
+const once = f => async e => {
+  const b = e.currentTarget;
+  if (b.busy) return;
+  b.busy = true;
+  try { await f(e); } finally { setTimeout(() => { b.busy = false; }, 400); }
+};
+
+class Out extends Error {}
+async function ask(what, body) {
+  const r = await fetch('/api/' + what, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pogue': '1' }, body: JSON.stringify(body || {}), credentials: 'same-origin', cache: 'no-store' });
+  if (r.status === 401) { await begin(); throw new Out(); }
+  if (!r.ok) throw new Error(String(r.status));
+  const a = await r.json();
+  if (a && a.error !== undefined && a.error !== null && Object.keys(a).length === 1) throw Object.assign(new Error(a.error), { said: true });
+  return a;
+}
+// an order: what went wrong is shown, and the stations are looked at again
+async function order(what, body) {
+  try { await ask(what, body); await look(); return true; } catch (e) { complain(e); return false; }
+}
+function complain(e) {
+  if (e instanceof Out) return;
+  const d = el('div', { class: 'bad' }, e.said ? e.message : W.gone || '…');
+  $('#notices').append(d);
+  setTimeout(() => d.remove(), 8000);
+}
+
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return h ? h + ':' + p(m) + ':' + p(s % 60) : m + ':' + p(s % 60); };
+const left = s => s.counts ? Math.max(0, s.left - Math.floor((performance.now() - came) / 1000)) : s.left;
+const station = id => now && now.stations.find(s => s.id === id);
+
+function open(...kids) {
+  box.replaceChildren(...kids.flat().filter(Boolean));
+  if (!box.open) box.showModal();
+  box.scrollTop = 0;
+}
+const shut = () => { if (box.open) box.close(); };
+box.onclose = () => { if (!several && view === 'stations') { chosen.clear(); draw(true); } };
+const closer = () => el('div', { class: 'row' }, button(W.close, shut));
+function sure(title, names, text, yes, f, more) {
+  open(el('h2', {}, title), names ? el('p', {}, el('b', {}, names)) : null, text ? say(text) : null, more || null,
+    el('div', { class: 'row' }, button(yes, async () => { shut(); await f(); }, 'bad'), button(W.cancel, shut)));
+}
+
+// ------------------------------------------------------------------------------------------------------- the stations
+
+function tiles() {
+  const list = now.stations;
+  const top = [];
+  for (const a of now.asking) {
+    top.push(el('div', { class: 'line' }, el('span', {}, el('b', {}, a.name), ' ', el('span', { class: 'dim' }, a.address)), button(W.add, () => order('answer', { id: a.id, yes: true }), 'go'), button(W.dont_add, () => order('answer', { id: a.id, yes: false }))));
+  }
+  if (top.length) top.unshift(el('h3', {}, W.waiting));
+  if (!list.length) return [...top, el('h2', {}, W.no_stations), button(W.add_station, pair, 'go wide')];
+  const up = list.filter(s => s.color === 'red');
+  top.push(el('div', { class: 'row' },
+    button(W.several, () => { several = !several; if (!several) chosen.clear(); draw(true); }, several ? 'on' : ''),
+    several && button(W.all, () => { list.forEach(s => chosen.add(s.id)); draw(true); }),
+    up.length > 0 && button(W.time_up, () => { several = true; chosen.clear(); up.forEach(s => chosen.add(s.id)); draw(true); })));
+  const all = el('div', { class: 'tiles' }, list.map(s => el('button', {
+    type: 'button', class: 'tile ' + s.color + (chosen.has(s.id) ? ' chosen' : '') + (s.marked ? ' marked' : ''), 'aria-pressed': String(chosen.has(s.id)),
+    onclick: () => {
+      if (!several) { chosen.clear(); chosen.add(s.id); return sheet(); }
+      chosen.has(s.id) ? chosen.delete(s.id) : chosen.add(s.id);
+      draw(true);
+    },
+  }, el('b', {}, s.name), s.player && s.player !== s.name ? el('span', {}, s.player) : null, el('small', {}, s.says), s.game ? el('small', {}, s.game) : null,
+     el('span', { class: 'time', 'data-id': s.id }, s.clock ? clock(left(s)) : '–'), s.line ? el('small', {}, s.line) : null)));
+  const act = several && chosen.size ? el('div', { class: 'row' }, button(names(), sheet, 'info wide')) : null;
+  return [...top, all, act, el('h3', {}, W.log), log(now.latest)];
+}
+const names = () => [...chosen].map(id => (station(id) || {}).name).filter(Boolean).join(', ');
+const log = lines => el('div', { class: 'log' }, lines.map(l => el('div', {}, el('time', {}, l.when), l.icon + ' ' + l.text)));
+
+// what can be done with the chosen ones, as they are at this moment
+function sheet() {
+  const all = [...chosen].map(station).filter(Boolean), there = all.filter(s => s.connected), one = all.length === 1 ? all[0] : null;
+  if (!all.length) return;
+  const to = there.map(s => ({ id: s.id, session: s.session }));
+  const busy = there.some(s => s.session), can = there.length > 0;
+  const give = (what, more) => { shut(); return order('give', { what, to, minutes, ...more }); };
+  const n = el('input', { type: 'number', class: 'short', min: 1, max: 10080, value: minutes, inputMode: 'numeric', 'aria-label': W.minutes, oninput: e => { minutes = Math.min(10080, Math.max(1, Math.floor(+e.target.value) || 1)); mark(); } });
+  const quick = [15, 30, 60].map(m => button(String(m), () => { minutes = m; n.value = m; mark(); }));
+  const mark = () => quick.forEach(b => b.classList.toggle('on', +b.textContent === minutes));
+  mark();
+  const name = el('input', { maxLength: 15, autocomplete: 'off' }), fixed = el('input', { type: 'checkbox' });
+  const who = one && one.connected && one.names, asks = [field(W.name_optional, name), el('label', { class: 'check' }, fixed, W.fixed)];
+  const text = el('textarea', { rows: 2, maxLength: 300, placeholder: W.message_hint });
+  const facts = one ? [[W.player, one.player], [W.game, one.game], [W.time_left, one.clock ? clock(left(one)) : ''], [W.address, one.address]].filter(f => f[1]) : [];
+  open(
+    el('h2', {}, names()), one ? say(one.says) : null, facts.map(f => el('div', {}, el('span', { class: 'dim' }, f[0] + ': '), f[1])), one && one.why ? say(one.why, 'warn') : null,
+    can && [
+      el('h3', {}, W.minutes), el('div', { class: 'row' }, quick, n),
+      who && !busy ? asks : null,
+      el('div', { class: 'row' }, busy ? button(W.add_time, () => give('add'), 'go wide') : button(W.start, () => give('start', { name: name.value, fixed: fixed.checked }), 'go wide')),
+      busy ? el('div', { class: 'row' }, button(W.new, () => sure(W.new_sure, names(), W.destroys, W.new_yes, () => give('new', { name: name.value, fixed: fixed.checked }), who ? el('div', {}, asks) : null), 'bad wide')) : null,
+      el('div', { class: 'row' },
+        there.some(s => s.can_lock) && button(W.lock, () => give('lock')), there.some(s => s.can_unlock) && button(W.unlock, () => give('unlock')),
+        busy && button(W.set_time, () => give('time')), busy && button(W.end, () => sure(W.end_sure, names(), W.destroys, W.end_yes, () => give('end'))),
+        busy && who && button(W.rename_player, () => rename(one, to))),
+      el('h3', {}, W.message), text, el('div', { class: 'row' }, button(W.send_message, () => { if (!text.value.trim()) return; shut(); return order('message', { to, text: text.value }); })),
+    ].flat(),
+    el('div', { class: 'row' },
+      one && one.games && button(W.games_settings, () => settings(one.id)), button(W.send_games, () => { shut(); go('games'); }),
+      there.some(s => s.update) && button(W.update, () => { shut(); return order('update', { what: 'send', to }); }),
+      one && button(W.take_off, () => sure(one.name, '', W.take_off_text, W.take_off_yes, async () => { chosen.clear(); await order('remove', { id: one.id }); }))),
+    closer());
+}
+function rename(s, to) {
+  const name = el('input', { maxLength: 15, value: s.player, autocomplete: 'off' }), fixed = el('input', { type: 'checkbox', checked: s.fixed });
+  open(el('h2', {}, W.rename_player), field(W.name, name), el('label', { class: 'check' }, fixed, W.fixed),
+    el('div', { class: 'row' }, button(W.rename, () => { if (!name.value.trim()) return; shut(); return order('give', { what: 'rename', to, name: name.value, fixed: fixed.checked }); }, 'go'), button(W.cancel, shut)));
+}
+
+async function pair() {
+  let list = [];
+  const address = el('input', { maxLength: 200, autocapitalize: 'off', autocomplete: 'off' }), code = el('input', { maxLength: 12, inputMode: 'numeric', autocomplete: 'off' });
+  const said = el('p', { class: 'warn' }), found = el('div', {});
+  const add = button(W.add, async () => {
+    said.textContent = '';
+    try {
+      const { id } = await ask('pair', { address: address.value, code: code.value });
+      for (let n = 0; n < 60; n++) {
+        await new Promise(r => setTimeout(r, 700));
+        const r = await ask('paired', { id });
+        if (!r.wait) { shut(); return await look(); }
+      }
+    } catch (e) { said.textContent = e.said ? e.message : W.gone; code.value = ''; }
+  }, 'go');
+  open(el('h2', {}, W.add_station), say(W.add_text), found, field(W.address, address), field(W.code, code), said, el('div', { class: 'row' }, add, button(W.cancel, shut)));
+  while (box.open && found.isConnected) {
+    try { list = await ask('found'); } catch (e) { return complain(e); }
+    found.replaceChildren(...(list.length ? [el('h3', {}, W.found)] : []), ...list.map(f => button(f.name + '  ' + f.address, () => { address.value = f.address; code.focus(); })));
+    await new Promise(r => setTimeout(r, 3000));
+  }
+}
+
+async function settings(id) {
+  const s = station(id);
+  if (!s) return;
+  let d;
+  try { d = await ask('station', { id }); } catch (e) { return complain(e); }
+  const set = b => order('set', { id, ...b });
+  const name = el('input', { value: s.name, maxLength: 40, onchange: e => set({ what: 'name', value: e.target.value }) });
+  const one = x => {
+    const save = value => set({ what: 'setting', name: x.name, value });
+    if (x.takes.type === 'on') return check(x.label, x.value === true, save);
+    if (x.takes.type === 'one') return field(x.label, el('select', { onchange: e => save(e.target.value) }, x.takes.of.map(o => el('option', { value: o[0], selected: o[0] === x.value }, o[1]))));
+    if (x.takes.type === 'number') return field(x.label, el('input', { type: 'number', min: x.takes.from, max: x.takes.to, value: x.value, onchange: e => save(Math.trunc(+e.target.value)) }));
+    return field(x.label, el('input', { maxLength: x.takes.longest, value: x.value, placeholder: x.takes.hint, onchange: e => save(e.target.value) }));
+  };
+  const first = el('input', { type: 'password', autocomplete: 'off', maxLength: 100 }), second = el('input', { type: 'password', autocomplete: 'off', maxLength: 100 }), said = el('p', { class: 'warn' });
+  const other = el('select', { onchange: e => { const o = e.target.value; if (o) sure(W.like, s.name + ' ← ' + e.target.selectedOptions[0].textContent, '', W.start, () => order('like', { id, other: o })); } }, el('option', { value: '' }, '–'), d.others.map(o => el('option', { value: o.id }, o.name)));
+  open(el('h2', {}, s.name), d.line ? say(d.line, 'dim') : null,
+    el('h3', {}, W.games), say(W.sees, 'dim'),
+    d.games.map(g => el('div', { class: 'line' }, check(g.title, g.shown, v => set({ what: 'show', game: g.id, on: v })), el('span', { class: 'dim' }, g.kind),
+      g.sent ? button(W.remove_game, () => sure(g.title, '', W.when_free, W.remove_it, () => order('set', { id, what: 'remove', game: g.id }))) : null)),
+    el('h3', {}, W.settings), field(W.name, name), d.settings.map(g => [g.heading ? el('h3', {}, g.heading) : null, g.settings.map(one)]).flat(2),
+    d.others.length ? field(W.like, other) : null,
+    el('h3', {}, W.owner_code), field(W.new_code, first), field(W.again, second), said,
+    el('div', { class: 'row' }, button(W.set_code, () => {
+      said.textContent = first.value.length < 4 ? W.too_short : first.value !== second.value ? W.not_same : '';
+      if (said.textContent) return;
+      shut();
+      return set({ what: 'code', value: first.value });
+    })), closer());
+}
+
+// ------------------------------------------------------------------------------------------------------- the other pages
+
+const ticked = new Set();
+let at = '', show = false, find = '', where = '', far = 100;
+const pages = {
+  stations: async () => tiles(),
+  games: async () => {
+    const d = await ask('games');
+    for (const t of [...ticked]) if (!d.games.some(g => g.id === t)) ticked.delete(t);
+    const to = d.stations.filter(s => !chosen.size || chosen.has(s.id)), ids = to.map(s => ({ id: s.id }));
+    const again = () => draw(true);
+    return [el('h2', {}, W.games), d.games.length ? null : say(W.no_games, 'dim'),
+      d.games.map(g => el('div', { class: 'line' }, check(g.title, ticked.has(g.id), v => { v ? ticked.add(g.id) : ticked.delete(g.id); again(); }), el('span', { class: 'dim' }, g.kind + ' ' + g.size))),
+      d.games.some(g => g.hidden && ticked.has(g.id)) ? check(W.show_windows, show, v => { show = v; }) : null,
+      ticked.size ? field(W.at, el('select', { onchange: e => { at = e.target.value; } }, el('option', { value: '' }, W.now), [...Array(24).keys()].map(h => el('option', { value: h, selected: at !== '' && +at === h }, String(h).padStart(2, '0') + ':00')))) : null,
+      el('div', { class: 'row' }, button(W.send + ': ' + to.length, async () => { if (await order('send_games', { to: ids, games: [...ticked], at: at === '' ? null : +at, show })) { ticked.clear(); again(); } }, 'go', !ticked.size || !to.length),
+        to.some(s => s.going) && button(W.stop_sending, () => order('stop_games', { to: to.filter(s => s.going).map(s => ({ id: s.id })) }))),
+      el('h3', {}, W.stations), to.map(s => el('div', { class: 'line' }, el('span', {}, s.name, s.failed ? say(s.failed, 'warn') : null), el('span', { class: 'dim' }, s.line)))];
+  },
+  updates: async () => {
+    const d = await ask('updates'), f = await ask('files'), up = (what, more) => () => order('update', { what, ...more });
+    return [el('h2', {}, W.updates), el('div', { class: 'row' }, el('span', { class: 'dim' }, d.looking ? '…' : d.looked || ''), button(W.look, up('look'), '', d.looking || d.coming)), d.error ? say(d.error, 'warn') : null,
+      d.coming ? [say(d.coming.title + ' ' + d.coming.have), el('progress', { max: 100, value: d.coming.percent || 0 }), button(W.stop, up('stop'))] : null,
+      !d.coming && d.missing.length ? [say(d.missing.join(', ')), button(W.download, up('fetch'), 'go')] : null,
+      el('div', { class: 'row' }, button(W.update_all, up('send'), 'go', !d.ready), d.stoppable && button(W.stop_updates, up('stop_sending'))),
+      check(W.install, d.install, v => order('update', { what: 'install', on: v })),
+      d.stations.map(s => el('div', { class: 'line' }, el('span', {}, s.name, ' ', el('span', { class: 'dim' }, s.version || ''), s.why ? say(s.why, 'warn') : null), el('span', { class: 'dim' }, s.line))),
+      el('h2', {}, W.files), f.error ? say(f.error, 'warn') : null, f.rows.map(r => el('div', { class: 'line' }, el('span', {}, r.title), el('span', { class: 'dim' }, r.size + ' · ' + r.here))),
+      f.fetching ? el('div', { class: 'row' }, el('span', {}, f.left), button(W.stop, () => order('files', { what: 'stop' }))) : f.missing ? button(f.missing, () => order('files', { what: 'on', on: true }), 'go', f.looking) : null,
+      el('div', { class: 'row' }, button(W.look, () => order('files', { what: 'look' }), '', f.looking)), check(W.keep, f.on, v => order('files', { what: 'on', on: v }))].flat();
+  },
+  log: async () => {
+    let lines = [], more = false;
+    for (let skip = 0; skip < far; skip += 100) { const d = await ask('log', { find, id: where, skip }); lines = lines.concat(d.lines); more = d.more; if (!more) break; }
+    return [el('h2', {}, W.log), field(W.search, el('input', { type: 'search', id: 'find', value: find, maxLength: 100, onchange: e => { find = e.target.value; far = 100; draw(true); } })),
+      field(W.stations, el('select', { onchange: e => { where = e.target.value; far = 100; draw(true); } }, el('option', { value: '' }, '–'), now.stations.map(s => el('option', { value: s.id, selected: s.id === where }, s.name)))),
+      lines.length ? log(lines) : say(W.nothing, 'dim'), more ? button(W.older, () => { far += 100; draw(true); }) : null];
+  },
+  more: async () => {
+    const r = now.reports ? await ask('reports') : [];
+    return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair)),
+      now.setups.length ? [el('h3', {}, W.setups), now.setups.map(s => el('div', { class: 'line' }, el('span', {}, s.text), button(W.end_it, () => sure(W.end_it, s.text, '', W.end_it, () => order('end_setup', { id: s.id })))))].flat() : null,
+      el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, x.title, ' ', el('span', { class: 'dim' }, x.station + ', ' + x.when + ', ' + x.what)), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
+      el('div', { class: 'row' }, el('a', { href: '/pogue-manager.crt' }, W.trust)),
+      el('div', { class: 'row' }, button(W.sign_out, async () => { try { await ask('leave'); } catch (e) { complain(e); } location.assign('/'); }))].flat();
+  },
+};
+async function report(x) {
+  let d;
+  try { d = await ask('report', { id: x.id }); } catch (e) { return complain(e); }
+  const act = what => async () => { shut(); await order('report', { id: x.id, what }); draw(true); };
+  open(el('h2', {}, x.title), say(W.report_text, 'dim'), el('pre', {}, d.text.slice(0, 400000)), el('div', { class: 'row' }, button(W.report_send, act('send'), 'info', x.going), button(W.delete, act('delete')), button(W.close, shut)));
+}
+
+// ------------------------------------------------------------------------------------------------------- the frame
+
+function go(v) { view = v; window.scrollTo(0, 0); return draw(true); }
+let drawing = 0;
+async function draw(force) {
+  // whoever is typing or choosing isn't disturbed
+  const a = document.activeElement;
+  if (!force && a && main.contains(a) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName)) return;
+  const mine = ++drawing;
+  let kids;
+  try { kids = (await pages[view]()).flat(3).filter(Boolean); } catch (e) { return complain(e); }
+  if (mine !== drawing) return;
+  const next = el('div', {}, kids), text = view + next.innerHTML;
+  if (force || text !== shown) {
+    const at = a && main.contains(a) ? [...main.querySelectorAll('button, input, select')].indexOf(a) : -1;
+    main.replaceChildren(...next.childNodes);
+    shown = text;
+    if (at >= 0) { const b = main.querySelectorAll('button, input, select')[at]; if (b) b.focus({ preventScroll: true }); }
+  }
+  nav.replaceChildren(...['stations', 'games', 'updates', 'log', 'more'].map(v => button(W[v] + (v === 'more' && now.reports ? ' (' + now.reports + ')' : ''), () => { if (!several) chosen.clear(); return go(v); }, v === view ? 'on' : '')));
+}
+async function look() {
+  now = await ask('look');
+  came = performance.now();
+  for (const id of [...chosen]) if (!station(id)) chosen.delete(id);
+  $('#head').textContent = now.head;
+  $('#notices').replaceChildren(...now.notices.map(n => el('div', { class: n.bad ? 'bad' : '' }, n.text)));
+  await draw(false);
+}
+async function loop() {
+  clearTimeout(timer);
+  if (document.hidden || nav.hidden) return;
+  try { await look(); } catch (e) { if (!(e instanceof Out)) $('#head').textContent = W.gone; }
+  clearTimeout(timer);
+  if (!nav.hidden) timer = setTimeout(loop, 2000);
+}
+setInterval(() => { if (now) for (const t of document.querySelectorAll('.time[data-id]')) { const s = station(t.dataset.id); if (s && s.clock) t.textContent = clock(left(s)); } }, 500);
+document.addEventListener('visibilitychange', loop);
+
+async function begin() {
+  clearTimeout(timer);
+  nav.hidden = true;
+  shut();
+  const h = await (await fetch('/api/hello', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Pogue': '1' }, body: '{}' })).json();
+  W = h.words;
+  document.documentElement.lang = h.language;
+  const link = location.hash.slice(1), page = location.pathname.startsWith('/s/') ? location.pathname.slice(3) : '';
+  if (h.state === 'in') {
+    // the link has done what it was for
+    history.replaceState(null, '', '/');
+    now = await ask('look');
+    came = performance.now();
+    minutes = now.minutes;
+    nav.hidden = false;
+    await go('stations');
+    if (page) { const r = await ask('link', { link: page }); if (r.station && station(r.station)) { chosen.add(r.station); sheet(); } }
+    return loop();
+  }
+  if (h.state === 'out' && !link) return main.replaceChildren(say(W.out));
+  const password = el('input', { type: 'password', autocomplete: 'current-password', maxLength: 100 }), name = el('input', { maxLength: 40, autocomplete: 'off' }), said = el('p', { class: 'warn' });
+  const enter = async e => {
+    e.preventDefault();
+    said.textContent = '';
+    try { await ask(h.state === 'out' ? 'join' : 'wake', { link, password: password.value, name: name.value }); await begin(); } catch (x) { password.value = ''; if (!(x instanceof Out)) said.textContent = x.said ? x.message : W.gone; }
+  };
+  main.replaceChildren(el('form', { onsubmit: enter }, say(h.state === 'out' ? W.join : W.asleep), h.state === 'out' ? field(W.phone_name, name) : null, field(W.password, password), said, el('button', { class: 'go wide' }, W.open)));
+  password.focus();
+}
+window.addEventListener('hashchange', () => location.reload());
+begin().catch(() => main.replaceChildren(say(W.gone || 'The desk can’t be reached.')));

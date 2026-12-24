@@ -57,6 +57,9 @@ struct Kept {
     addr: Option<SocketAddr>,
 }
 
+/// The setting for the link on a station's locked screen: the desk's app keeps it up to date by itself, which nobody did.
+pub const LINK: &str = "lock.page";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Link {
     /// Not tried yet.
@@ -1511,7 +1514,7 @@ impl Inner {
                 let entry = match &what {
                     _ if !done || refused.iter().any(|r| r.what.is_empty()) => None,
                     Change::Set { values } => {
-                        let settings: Vec<String> = values.iter().map(|v| v.0.clone()).filter(|v| !refused.iter().any(|r| r.what == *v)).collect();
+                        let settings: Vec<String> = values.iter().map(|v| v.0.clone()).filter(|v| v != LINK && !refused.iter().any(|r| r.what == *v)).collect();
                         (!settings.is_empty()).then_some(What::SettingsChanged { settings })
                     }
                     Change::Code { .. } => Some(What::CodeChanged),
