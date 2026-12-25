@@ -6,7 +6,7 @@ use crate::{fonts, i18n, log, theme, App};
 use eframe::egui::{self, Align2, Key, RichText, Ui};
 use pogue_arcade_protocol::code::Wrong;
 use pogue_arcade_protocol::keys::Public;
-use pogue_arcade_protocol::message::Command;
+use pogue_arcade_protocol::message::{Command, UNLIMITED};
 use pogue_arcade_protocol::owner::{PairFailed, View};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -16,12 +16,18 @@ const LONGEST_NAME: usize = 15;
 pub enum Dialog {
     Pair { address: String, code: String, going: Option<Receiver<Result<String, PairFailed>>>, said: Option<String> },
     /// `views` as they were when it was asked: the answer is meant for those sessions.
-    New { views: Vec<View>, minutes: u64 },
+    New { views: Vec<View>, secs: u64 },
     End { views: Vec<View> },
     Remove { key: Public, name: String },
     Happened(Box<crate::happened::Open>),
     /// Another name for the player of the session there is.
     Rename { view: Box<View>, name: String, fixed: bool },
+    Customers(Box<crate::customers::Open>),
+    /// The visitor of a session is made a customer.
+    Keep(Box<crate::customers::Keeping>),
+    Anyway(Box<crate::customers::Anyway>),
+    /// What was played at a station.
+    Played { key: Public, all: bool },
     Updates,
     Files,
     Library(crate::library::Open),
@@ -72,8 +78,36 @@ fn names(views: &[View]) -> String {
     views.iter().map(|v| v.name.as_str()).collect::<Vec<_>>().join(", ")
 }
 
+/// Says what a session's end does: whether anything is destroyed that nobody can have back.
+fn what_goes(ui: &mut Ui, views: &[View]) -> bool {
+    let (theirs, visitors): (Vec<View>, Vec<View>) = views.iter().cloned().partition(|v| crate::customers::at(v).is_some());
+    if !visitors.is_empty() {
+        if !theirs.is_empty() {
+            para(ui, RichText::new(names(&visitors)).bold());
+        }
+        para(ui, tn!(visitors.len(), "The games there are closed and everything its last visitor saved is destroyed. This can't be undone.",
+                     "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."));
+    }
+    if !theirs.is_empty() {
+        if !visitors.is_empty() {
+            para(ui, RichText::new(names(&theirs)).bold());
+        }
+        para(ui, t!("The games there are closed. What a customer saved is kept on this computer."));
+    }
+    !visitors.is_empty()
+}
+
+/// For a visitor alone: another way out.
+fn keep_button(ui: &mut Ui, views: &[View]) -> Option<Dialog> {
+    let [v] = views else { return None };
+    if crate::customers::at(v).is_some() || !crate::customers::takes(v) {
+        return None;
+    }
+    ui.button(t!("Keep as a customer…")).clicked().then(|| Dialog::Keep(Box::new(crate::customers::Keeping::of(v))))
+}
+
 /// The two answers to a question before something is destroyed. The harmless one has the keyboard.
-fn answers(ui: &mut Ui, yes: &str) -> Option<bool> {
+pub(crate) fn answers(ui: &mut Ui, yes: &str) -> Option<bool> {
     let mut out = None;
     ui.add_space(10.0);
     ui.horizontal(|ui| {
@@ -95,29 +129,36 @@ impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
-            Dialog::Happened(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
+            Dialog::Happened(_) | Dialog::Customers(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
             Dialog::Library(_) => 760.0,
             Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             Dialog::Phones(_) => 560.0,
+            Dialog::Played { .. } => 640.0,
             _ => 440.0,
         };
         let m = egui::Modal::new(egui::Id::new("dialog")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::same(20))).show(ctx, |ui| {
             ui.set_width(width);
             match &mut d {
                 Dialog::Pair { address, code, going, said } => self.pair_dialog(ui, address, code, going, said),
-                Dialog::New { views, minutes } => {
+                Dialog::New { views, secs } => {
                     ui.label(RichText::new(t!("Begin a new session?")).title().size(21.0));
                     para(ui, RichText::new(names(views)).bold());
-                    para(ui, tn!(views.len(), "The games there are closed and everything its last visitor saved is destroyed. This can't be undone.",
-                                 "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."));
-                    para(ui, tn!(*minutes, "The next visitor starts afresh with {n} minute.", "The next visitor starts afresh with {n} minutes."));
+                    let destroys = what_goes(ui, views);
+                    para(ui, if *secs == UNLIMITED { t!("The next visitor starts afresh, without a time limit.").into() } else { tn!(*secs / 60, "The next visitor starts afresh with {n} minute.", "The next visitor starts afresh with {n} minutes.") });
                     if let [v] = &views[..] {
-                        self.name_field(ui, v);
+                        self.who_field(ui, v);
                     }
-                    match answers(ui, t!("Destroy and begin")) {
+                    let keep = keep_button(ui, views);
+                    if keep.is_some() {
+                        self.next = keep;
+                        return After::Close;
+                    }
+                    match answers(ui, if destroys { t!("Destroy and begin") } else { t!("Begin it") }) {
+                        Some(true) if self.undecided() => After::Stay,
                         Some(true) => {
-                            self.begin(ctx, views, *minutes * 60, true);
+                            self.begin(ctx, views, *secs, true);
+                            self.no_limit = false;
                             After::Close
                         }
                         Some(false) => After::Close,
@@ -127,9 +168,13 @@ impl App {
                 Dialog::End { views } => {
                     ui.label(RichText::new(t!("End the session?")).title().size(21.0));
                     para(ui, RichText::new(names(views)).bold());
-                    para(ui, tn!(views.len(), "The games there are closed and everything its last visitor saved is destroyed. This can't be undone.",
-                                 "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."));
-                    match answers(ui, t!("Destroy and end")) {
+                    let destroys = what_goes(ui, views);
+                    let keep = keep_button(ui, views);
+                    if keep.is_some() {
+                        self.next = keep;
+                        return After::Close;
+                    }
+                    match answers(ui, if destroys { t!("Destroy and end") } else { t!("End it") }) {
                         Some(true) => {
                             self.give(ctx, views, &Command::EndSession);
                             After::Close
@@ -152,6 +197,10 @@ impl App {
                         None => After::Stay,
                     }
                 }
+                Dialog::Customers(open) => self.customers_dialog(ui, open),
+                Dialog::Keep(k) => self.keep_dialog(ui, k),
+                Dialog::Anyway(a) => self.anyway_dialog(ui, a),
+                Dialog::Played { key, all } => self.played_dialog(ui, key, all),
                 Dialog::Updates => self.updates_dialog(ui),
                 Dialog::Files => self.files_dialog(ui),
                 Dialog::Own => self.own_dialog(ui),
@@ -171,7 +220,7 @@ impl App {
         if matches!(m.inner, After::Stay) && (busy || !m.should_close()) {
             self.dialog = Some(d);
         } else if matches!(d, Dialog::New { .. }) {
-            self.player = Default::default();
+            (self.player, self.customer) = Default::default();
         }
         if let Some(next) = self.next.take() {
             self.dialog = Some(next);

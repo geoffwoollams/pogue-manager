@@ -46,6 +46,7 @@ function complain(e) {
 }
 
 const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return h ? h + ':' + p(m) + ':' + p(s % 60) : m + ':' + p(s % 60); };
+const time = s => s.unlimited ? W.unlimited : clock(left(s));
 const left = s => s.counts ? Math.max(0, s.left - Math.floor((performance.now() - came) / 1000)) : s.left;
 const station = id => now && now.stations.find(s => s.id === id);
 
@@ -84,8 +85,8 @@ function tiles() {
       chosen.has(s.id) ? chosen.delete(s.id) : chosen.add(s.id);
       draw(true);
     },
-  }, el('b', {}, s.name), s.player && s.player !== s.name ? el('span', {}, s.player) : null, el('small', {}, s.says), s.game ? el('small', {}, s.game) : null,
-     el('span', { class: 'time', 'data-id': s.id }, s.clock ? clock(left(s)) : '–'), s.line ? el('small', {}, s.line) : null)));
+  }, el('b', {}, s.name), s.customer && s.customer.name ? el('span', {}, s.customer.name) : s.player && s.player !== s.name ? el('span', {}, s.player) : null, el('small', {}, s.says), s.game ? el('small', {}, s.game) : null,
+     el('span', { class: s.clock && s.unlimited ? 'time word' : 'time', 'data-id': s.id }, s.clock ? time(s) : '–'), s.line ? el('small', {}, s.line) : null)));
   const act = several && chosen.size ? el('div', { class: 'row' }, button(names(), sheet, 'info wide')) : null;
   return [...top, all, act, el('h3', {}, W.log), log(now.latest)];
 }
@@ -98,27 +99,41 @@ function sheet() {
   if (!all.length) return;
   const to = there.map(s => ({ id: s.id, session: s.session }));
   const busy = there.some(s => s.session), can = there.length > 0;
-  const give = (what, more) => { shut(); return order('give', { what, to, minutes, ...more }); };
-  const n = el('input', { type: 'number', class: 'short', min: 1, max: 10080, value: minutes, inputMode: 'numeric', 'aria-label': W.minutes, oninput: e => { minutes = Math.min(10080, Math.max(1, Math.floor(+e.target.value) || 1)); mark(); } });
-  const quick = [15, 30, 60].map(m => button(String(m), () => { minutes = m; n.value = m; mark(); }));
-  const mark = () => quick.forEach(b => b.classList.toggle('on', +b.textContent === minutes));
+  const give = (what, more) => { shut(); return theirs_too('give', { what, to, minutes, unlimited: endless, ...more }); };
+  const n = el('input', { type: 'number', class: 'short', min: 1, max: 10080, value: minutes, inputMode: 'numeric', 'aria-label': W.minutes, oninput: e => { minutes = Math.min(10080, Math.max(1, Math.floor(+e.target.value) || 1)); endless = false; mark(); } });
+  // chosen each time anew: nobody gets it because the one before did
+  let endless = false;
+  const quick = [15, 30, 60].map(m => button(String(m), () => { minutes = m; n.value = m; endless = false; mark(); })), none = button(W.unlimited, () => { endless = !endless; mark(); });
+  const first = el('button', { type: 'button', class: 'go wide', onclick: once(() => busy ? give(sets() ? 'time' : 'add') : theirs('start', p1)) });
+  const sets = () => !endless && there.filter(s => s.session).every(s => s.unlimited), set = button(W.set_time, () => give('time'));
+  const mark = () => {
+    quick.forEach(b => b.classList.toggle('on', !endless && +b.textContent === minutes));
+    none.classList.toggle('on', endless);
+    first.textContent = endless ? busy ? W.go_on_unlimited : W.start_unlimited : !busy ? W.start : sets() ? W.set_time : W.add_time;
+    set.hidden = endless || sets();
+  };
   mark();
   const name = el('input', { maxLength: 15, autocomplete: 'off' }), fixed = el('input', { type: 'checkbox' });
   const who = one && one.connected && one.names, asks = [field(W.name_optional, name), el('label', { class: 'check' }, fixed, W.fixed)];
+  const free = one && one.takes && !busy, both = f => el('div', {}, f.box, f.none);
+  const p1 = picker(busy ? null : asks), p2 = picker(busy ? asks : null);
+  const theirs = (what, p) => p.open() ? complain({ said: true, message: W.choose_one }) : give(what, p.id() ? { customer: p.id() } : { name: name.value, fixed: fixed.checked });
+  const destroys = all.every(s => s.customer) ? W.kept_text : all.some(s => s.customer) ? W.destroys + ' ' + W.kept_text : W.destroys;
   const text = el('textarea', { rows: 2, maxLength: 300, placeholder: W.message_hint });
-  const facts = one ? [[W.player, one.player], [W.game, one.game], [W.time_left, one.clock ? clock(left(one)) : ''], [W.address, one.address]].filter(f => f[1]) : [];
+  const facts = one ? [[W.customer, one.customer && one.customer.name], [W.player, one.player], [W.game, one.game], [W.time_left, one.clock ? time(one) : ''], [W.address, one.address]].filter(f => f[1]) : [];
   open(
     el('h2', {}, names()), one ? say(one.says) : null, facts.map(f => el('div', {}, el('span', { class: 'dim' }, f[0] + ': '), f[1])), one && one.why ? say(one.why, 'warn') : null,
     can && [
       there.some(s => s.stuck) ? el('div', { class: 'row' }, button(W.try_again, () => give('again'), 'info'), button(W.start_anyway, () => give('anyway'))) : null,
-      el('h3', {}, W.minutes), el('div', { class: 'row' }, quick, n),
-      who && !busy ? asks : null,
-      el('div', { class: 'row' }, busy ? button(W.add_time, () => give('add'), 'go wide') : button(W.start, () => give('start', { name: name.value, fixed: fixed.checked }), 'go wide')),
-      busy ? el('div', { class: 'row' }, button(W.new, () => sure(W.new_sure, names(), W.destroys, W.new_yes, () => give('new', { name: name.value, fixed: fixed.checked }), who ? el('div', {}, asks) : null), 'bad wide')) : null,
+      el('h3', {}, W.minutes), el('div', { class: 'row' }, quick, n, none),
+      free ? both(p1) : who && !busy ? asks : null,
+      el('div', { class: 'row' }, first),
+      busy ? el('div', { class: 'row' }, button(W.new, () => sure(W.new_sure, names(), destroys, all.every(s => s.customer) ? W.new_theirs : W.new_yes, () => theirs('new', p2), one && one.takes ? both(p2) : who ? el('div', {}, asks) : null), 'bad wide')) : null,
       el('div', { class: 'row' },
         there.some(s => s.can_lock) && button(W.lock, () => give('lock')), there.some(s => s.can_unlock) && button(W.unlock, () => give('unlock')),
-        busy && button(W.set_time, () => give('time')), busy && button(W.end, () => sure(W.end_sure, names(), W.destroys, W.end_yes, () => give('end'))),
-        busy && who && button(W.rename_player, () => rename(one, to))),
+        busy && set, busy && button(W.end, () => sure(W.end_sure, names(), destroys, all.every(s => s.customer) ? W.end_theirs : W.end_yes, () => give('end'))),
+        busy && who && button(W.rename_player, () => rename(one, to)), busy && one && one.takes && !one.customer && button(W.keep_customer, () => keep(one, to)),
+        one && one.customer && button(W.their_page, () => customer(one.customer.id))),
       el('h3', {}, W.message), text, el('div', { class: 'row' }, button(W.send_message, () => { if (!text.value.trim()) return; shut(); return order('message', { to, text: text.value }); })),
     ].flat(),
     el('div', { class: 'row' },
@@ -126,6 +141,50 @@ function sheet() {
       there.some(s => s.update) && button(W.update, () => { shut(); return order('update', { what: 'send', to }); }),
       one && button(W.take_off, () => sure(one.name, '', W.take_off_text, W.take_off_yes, async () => { chosen.clear(); await order('remove', { id: one.id }); }))),
     closer());
+}
+// an order that may have to be asked about first, as a customer may still be elsewhere
+async function theirs_too(what, body) {
+  try {
+    const r = await ask(what, body);
+    if (r && r.sure) return sure(W.all_the_same, '', r.sure, W.all_the_same, () => theirs_too(what, { ...body, all_the_same: true }));
+    await look();
+    return true;
+  } catch (e) { complain(e); return false; }
+}
+// a customer found by a few letters; `none`: what is asked when it is nobody
+function picker(none) {
+  let id = '', n = 0;
+  const f = el('input', { type: 'search', maxLength: 100, autocomplete: 'off', placeholder: none === undefined ? '' : W.new_visitor }), list = el('div', {}), rest = el('div', {}, none);
+  const show = async () => {
+    const mine = ++n;
+    id = '';
+    rest.hidden = !!f.value.trim();
+    if (!f.value.trim()) return list.replaceChildren();
+    let d;
+    try { d = await ask('customers', { find: f.value }); } catch (e) { return complain(e); }
+    if (mine !== n) return;
+    list.replaceChildren(...d.customers.slice(0, 5).map(c => button(c.name + '  ' + c.last, () => { n++; id = c.id; f.value = c.name; list.replaceChildren(); }, 'wide')), ...(d.customers.length ? [] : [say(W.no_customer, 'dim')]));
+  };
+  f.oninput = show;
+  return { box: el('div', {}, field(W.customer, f), list), none: rest, id: () => id, open: () => !id && !!f.value.trim() };
+}
+async function keep(s, to) {
+  try { await ask('hold', { to }); } catch (e) { return complain(e); }
+  const name = el('input', { maxLength: 100, value: s.player && s.player !== s.name ? s.player : '', autocomplete: 'off' }), p = picker();
+  open(el('h2', {}, W.keep_customer), el('p', {}, el('b', {}, s.name)), say(W.keep_text), field(W.somebody_new, name), el('div', { class: 'row' }, button(W.keep_it, () => {
+    if (!name.value.trim()) return;
+    shut();
+    return theirs_too('keep', { to, name: name.value });
+  }, 'go')), el('h3', {}, W.from_list), p.box, el('div', { class: 'row' }, button(W.keep_it, () => {
+    if (!p.id()) return;
+    shut();
+    return theirs_too('keep', { to, customer: p.id() });
+  }, 'go'), button(W.cancel, shut)));
+}
+async function customer(id) {
+  let d;
+  try { d = await ask('customer', { id }); } catch (e) { return complain(e); }
+  open(el('h2', {}, d.name), d.at ? say(d.at, 'dim') : null, d.figures.map(f => el('div', { class: 'line' }, el('span', { class: 'dim' }, f[0]), el('b', {}, f[1]))), closer());
 }
 function rename(s, to) {
   const name = el('input', { maxLength: 15, value: s.player, autocomplete: 'off' }), fixed = el('input', { type: 'checkbox', checked: s.fixed });
@@ -190,7 +249,7 @@ async function settings(id) {
 // ------------------------------------------------------------------------------------------------------- the other pages
 
 const ticked = new Set();
-let at = '', show = false, find = '', where = '', far = 100;
+let at = '', show = false, person = '', find = '', where = '', far = 100;
 const pages = {
   stations: async () => tiles(),
   games: async () => {
@@ -225,9 +284,14 @@ const pages = {
       field(W.stations, el('select', { onchange: e => { where = e.target.value; far = 100; draw(true); } }, el('option', { value: '' }, '–'), now.stations.map(s => el('option', { value: s.id, selected: s.id === where }, s.name)))),
       lines.length ? log(lines) : say(W.nothing, 'dim'), more ? button(W.older, () => { far += 100; draw(true); }) : null];
   },
+  customers: async () => {
+    const d = await ask('customers', { find: person });
+    return [el('h2', {}, W.customers), field(W.search, el('input', { type: 'search', value: person, maxLength: 100, onchange: e => { person = e.target.value; draw(true); } })),
+      d.customers.length ? d.customers.map(c => el('div', { class: 'line' }, button(c.name, () => customer(c.id)), el('span', { class: 'dim' }, c.last))) : say(W.no_customer, 'dim'), d.more ? say('…', 'dim') : null];
+  },
   more: async () => {
     const r = now.reports ? await ask('reports') : [];
-    return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair)),
+    return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair), button(W.customers, () => go('customers'))),
       now.setups.length ? [el('h3', {}, W.setups), now.setups.map(s => el('div', { class: 'line' }, el('span', {}, s.text), button(W.end_it, () => sure(W.end_it, s.text, '', W.end_it, () => order('end_setup', { id: s.id })))))].flat() : null,
       el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, x.title, ' ', el('span', { class: 'dim' }, x.station + ', ' + x.when + ', ' + x.what)), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
       el('div', { class: 'row' }, el('a', { href: '/pogue-manager.crt' }, W.trust)),
@@ -277,7 +341,7 @@ async function loop() {
   clearTimeout(timer);
   if (!nav.hidden) timer = setTimeout(loop, 2000);
 }
-setInterval(() => { if (now) for (const t of document.querySelectorAll('.time[data-id]')) { const s = station(t.dataset.id); if (s && s.clock) t.textContent = clock(left(s)); } }, 500);
+setInterval(() => { if (now) for (const t of document.querySelectorAll('.time[data-id]')) { const s = station(t.dataset.id); if (s && s.clock) t.textContent = time(s); } }, 500);
 document.addEventListener('visibilitychange', loop);
 
 async function begin() {

@@ -3,9 +3,10 @@ use crate::dialogs::megabytes;
 use crate::updates::{self, Busy, How};
 use crate::{hex, kind, log, session, station, tile, App, Kind};
 use eframe::egui;
+use pogue_arcade_protocol::customers::NotGiven;
 use pogue_arcade_protocol::journal::Journal;
 use pogue_arcade_protocol::keys::Public;
-use pogue_arcade_protocol::message::{Change, Command, Secret, Takes, Value as Setting, LONGEST_MESSAGE, MOST_SECS};
+use pogue_arcade_protocol::message::{Change, Command, Secret, Takes, Value as Setting, LONGEST_MESSAGE, MOST_SECS, UNLIMITED};
 use pogue_arcade_protocol::owner::{Link, PairFailed, View};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -24,7 +25,7 @@ pub fn words() -> Value {
         ("join", t!("Type the password for phones, and this phone is added.")), ("asleep", t!("This phone wasn't used for a while. Type the password for phones to go on.")),
         ("out", t!("This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there.")),
         ("gone", t!("The desk can't be reached. Is this phone on its network?")), ("no_stations", t!("No stations yet")), ("several", t!("Choose several")), ("all", t!("Choose all")),
-        ("time_up", t!("Choose those whose time is up")), ("minutes", t!("Minutes")), ("start", t!("Start")), ("add_time", t!("Add time")), ("set_time", t!("Set the time left")),
+        ("time_up", t!("Choose those whose time is up")), ("minutes", t!("Minutes")), ("unlimited", t!("Unlimited")), ("start_unlimited", t!("Start without a time limit")), ("go_on_unlimited", t!("Go on without a time limit")), ("start", t!("Start")), ("add_time", t!("Add time")), ("set_time", t!("Set the time left")),
         ("new", t!("New session…")), ("new_sure", t!("Begin a new session?")), ("new_yes", t!("Destroy and begin")), ("end", t!("End session…")), ("end_sure", t!("End the session?")),
         ("end_yes", t!("Destroy and end")), ("destroys", t!("The games there are closed and everything their last visitors saved is destroyed. This can't be undone.")),
         ("lock", t!("Lock")), ("try_again", t!("Try again")), ("start_anyway", t!("Start anyway")), ("get_ready", t!("Get games ready")), ("unlock", t!("Unlock")), ("message", t!("Message")), ("message_hint", t!("Shown on the station's screen")), ("send_message", t!("Send the message")),
@@ -41,6 +42,10 @@ pub fn words() -> Value {
         ("install", t!("Install as soon as a station is free")), ("files", t!("Files for the stations")), ("keep", t!("Keep them up to date and give them to every station")),
         ("search", t!("Search")), ("older", t!("Older")), ("nothing", t!("Nothing like that is in the log")), ("reports", t!("Crash reports")), ("no_reports", t!("There are none left.")),
         ("report_send", t!("Send to Pogue's developer")), ("report_text", t!("This is what is sent, together with the whole log of the game's run:")), ("delete", t!("Delete")),
+        ("customers", t!("Customers")), ("customer", t!("Customer")), ("new_visitor", t!("New visitor")), ("no_customer", t!("No customer has that name")), ("choose_one", t!("Choose a customer, or leave the name empty.")),
+        ("keep_customer", t!("Keep as a customer…")), ("keep_text", t!("What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station.")),
+        ("keep_it", t!("Keep")), ("somebody_new", t!("Somebody new")), ("from_list", t!("From the list")), ("their_page", t!("Their page…")), ("all_the_same", t!("Do it all the same")),
+        ("kept_text", t!("The games there are closed. What a customer saved is kept on this computer.")), ("end_theirs", t!("End it")), ("new_theirs", t!("Begin it")),
         ("sign_out", t!("Sign this phone out")), ("trust", t!("The certificate of this page")),
     ];
     all.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<_, _>>().into()
@@ -87,6 +92,38 @@ impl App {
         match what {
             "look" => Ok(self.phone_look()),
             "give" => self.phone_give(ctx, b),
+            "customers" => {
+                let find: String = text(b, "find").chars().take(100).collect();
+                let some = crate::customers::matching(self.console.customers(), &find, 51);
+                Ok(json!({ "more": some.len() > 50, "customers": some.iter().take(50).map(|c| json!({ "id": c.id, "name": c.name, "last": crate::customers::date(c.last) })).collect::<Vec<_>>() }))
+            }
+            "customer" => {
+                let all = self.console.customers();
+                let c = all.get(text(b, "id")).ok_or_else(odd)?;
+                let stats = self.console.customer_stats().remove(&c.id).unwrap_or_default();
+                let room = all.saves(&c.id).iter().map(|g| g.room).sum();
+                Ok(json!({ "name": c.name, "figures": crate::customers::figures_for_phone(&stats, &c, room), "at": all.is_at(&c.id).map(|a| t!("Is at {station} now", station = a.1)) }))
+            }
+            // somebody is about to be asked for their name: it isn't closed meanwhile
+            "hold" => {
+                let views = self.phone_same(b)?.0;
+                self.give(ctx, &views, &Command::KeepOpen { secs: 300 });
+                self.done()
+            }
+            "keep" => {
+                let (views, others) = self.phone_same(b)?;
+                let (true, [v]) = (others.is_empty(), &views[..]) else { return Err(odd()) };
+                if session(v).is_empty() || crate::customers::at(v).is_some() || !crate::customers::takes(v) {
+                    return Err(odd());
+                }
+                let id = Some(text(b, "customer").to_string()).filter(|i| !i.is_empty());
+                let name = pogue_arcade_protocol::clean(text(b, "name"), 100);
+                if id.is_none() && name.trim().is_empty() {
+                    return Err(odd());
+                }
+                let r = self.keep_visitor(v, id, name.trim(), on(b, "all_the_same"));
+                self.phone_may(r.map(|_| ()))
+            }
             "message" => {
                 let m: String = text(b, "text").trim().chars().take(LONGEST_MESSAGE).collect();
                 // only to the visitors it was written for
@@ -244,6 +281,17 @@ impl App {
         }
     }
 
+    /// What became of an order for a customer; one that has to be asked about first is.
+    fn phone_may(&mut self, r: Result<(), (NotGiven, String)>) -> Answer {
+        match r {
+            Ok(()) => self.done(),
+            Err((e, name)) => {
+                let text = crate::customers::why_not(&e, &name);
+                if let NotGiven::MayBeAt(_) = e { Ok(json!({ "sure": text })) } else { Err(text) }
+            }
+        }
+    }
+
     fn done(&mut self) -> Answer {
         Ok(json!({}))
     }
@@ -275,9 +323,23 @@ impl App {
             self.phone_gave.extend(views.iter().map(|v| (v.key, std::time::Instant::now())));
         }
         let secs = b["minutes"].as_u64().filter(|m| (1..=MOST_SECS / 60).contains(m)).map(|m| m * 60);
+        let secs = if on(b, "unlimited") { Some(UNLIMITED) } else { secs };
         let name = pogue_arcade_protocol::clean(text(b, "name"), 15);
         let fixed = on(b, "fixed");
         let only = |k: &[Kind]| views.iter().filter(|v| k.contains(&kind(v))).cloned().collect::<Vec<_>>();
+        if let (false, true) = (text(b, "customer").is_empty(), matches!(text(b, "what"), "start" | "new")) {
+            let (true, [v]) = (others.is_empty(), &views[..]) else { return Err(odd()) };
+            if !crate::customers::takes(v) || text(b, "what") == "start" && !session(v).is_empty() {
+                return Err(odd());
+            }
+            let id = text(b, "customer");
+            let r = self.console.give_to(&v.key, session(v), secs.ok_or_else(odd)?, id, false, on(b, "all_the_same"));
+            if r.is_err() {
+                self.phone_gave.remove(&v.key);
+            }
+            let name = self.name_of(id).unwrap_or_default();
+            return self.phone_may(r.map_err(|e| (e, name)));
+        }
         let has = |yes: bool| views.iter().filter(|v| session(v).is_empty() != yes).cloned().collect::<Vec<_>>();
         let (views, what) = match text(b, "what") {
             w @ ("start" | "new") => {
@@ -317,7 +379,8 @@ impl App {
             let about = self.about(v);
             json!({
                 "id": hex(&v.key), "name": v.name, "color": color(k), "says": tile::line_of(v, k), "stuck": k == Kind::NotReady, "readies": s.is_some_and(|s| s.games_ready.is_some()), "connected": v.link == Link::Connected && s.is_some(),
-                "session": session(v), "left": v.left_secs, "counts": matches!(k, Kind::Playing | Kind::Soon) || k == Kind::Gone && s.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing),
+                "session": session(v), "left": v.left_secs, "unlimited": crate::unlimited(v), "counts": matches!(k, Kind::Playing | Kind::Soon) || k == Kind::Gone && s.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing),
+                "takes": crate::customers::takes(v), "customer": crate::customers::at(v).map(|c| json!({ "id": c, "name": self.name_of(c).unwrap_or_default() })),
                 "clock": had, "names": crate::has_names(v), "fixed": s.and_then(|s| s.player.as_ref()).is_some_and(|p| p.fixed),
                 "player": s.and_then(|s| s.player.as_ref()).filter(|_| had).map_or("", |p| p.name.as_str()),
                 "game": s.and_then(|s| s.game.as_deref()).filter(|_| had).unwrap_or(""),

@@ -185,6 +185,34 @@ impl Updates for Parts {
 }
 
 #[test]
+fn without_a_time_limit() {
+    let d = dir("unlimited");
+    let mut h = open(&d);
+    let (one, _) = station(&d, "PC 1");
+    pair(&mut h, &one);
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Unlimited");
+    click(&mut h, "Start without a time limit");
+    until(&mut h, "playing", |h| one.status().unlimited && h.query_by_label("PC 1: Playing").is_some());
+    std::thread::sleep(Duration::from_millis(1100));
+    // locked and unlocked again, it still has none
+    click(&mut h, "Lock");
+    until(&mut h, "locked", |h| h.query_by_label("PC 1: Locked").is_some());
+    click(&mut h, "Unlock");
+    until(&mut h, "unlocked", |h| one.status().unlimited && h.query_by_label("PC 1: Playing").is_some());
+    // it isn't chosen for the next: there the minutes are a limit
+    let id = one.status().session.unwrap().id;
+    click(&mut h, "Set the time left to 30 minutes");
+    until(&mut h, "limited", |_| !one.status().unlimited && (1790..=1800).contains(&one.status().left_secs));
+    std::thread::sleep(Duration::from_millis(1100));
+    h.step();
+    click(&mut h, "Unlimited");
+    click(&mut h, "Go on without a time limit");
+    until(&mut h, "unlimited again", |_| one.status().unlimited);
+    assert_eq!(one.status().session.unwrap().id, id);
+}
+
+#[test]
 fn updates_for_all() {
     let d = dir("updates");
     let put = |path: &str, data: &str| {
@@ -1163,4 +1191,137 @@ fn ready_first_and_closed_by_itself() {
     *minutes.lock().unwrap() = 0;
     until(&mut h, "never", |h| h.query_by_label("PC 1: Time is up").is_some());
     assert!(one.status().session.is_some());
+}
+
+/// A station whose games save files, in a folder for each session.
+#[derive(Default)]
+struct Saving {
+    dir: PathBuf,
+    me: Mutex<Option<std::sync::Weak<Arcade>>>,
+}
+impl Saving {
+    fn arcade(&self) -> Arc<Arcade> {
+        self.me.lock().unwrap().as_ref().unwrap().upgrade().unwrap()
+    }
+    fn keep(&self, session: &str) {
+        for g in std::fs::read_dir(self.dir.join(session)).into_iter().flatten().flatten() {
+            let game = g.file_name().to_string_lossy().into_owned();
+            self.arcade().keep_saves(session, &Saved { title: format!("The {game}"), game, made_with: "test".into() }, &g.path()).ok();
+        }
+    }
+}
+impl Station for Saving {
+    fn begin(&self, session: &str, _: bool) {
+        std::fs::create_dir_all(self.dir.join(session)).unwrap();
+    }
+    fn end(&self, session: &str) {
+        self.keep(session);
+        std::fs::remove_dir_all(self.dir.join(session)).unwrap();
+    }
+    fn lock(&self, _: State) {}
+    fn unlock(&self) {}
+    fn warn(&self, _: u64) {}
+    fn message(&self, _: &str) {}
+    fn game(&self) -> Option<String> {
+        None
+    }
+    fn prepares(&self) -> bool {
+        true
+    }
+    fn customers(&self) -> bool {
+        true
+    }
+    fn prepare(&self, session: &str, _: How) {
+        let a = self.arcade();
+        for (g, f) in a.customer(session).iter().flat_map(|c| &c.saves).flat_map(|g| g.files.iter().map(move |f| (g, f))) {
+            let to = self.dir.join(session).join(&g.game);
+            std::fs::create_dir_all(&to).unwrap();
+            std::fs::copy(&f.file, to.join(&f.path)).unwrap();
+        }
+        a.session_ready(session);
+    }
+    fn collect(&self, session: &str) {
+        self.keep(session);
+    }
+}
+
+#[test]
+fn a_visitor_who_comes_back() {
+    let d = dir("customers");
+    let mut h = open(&d);
+    let make = |name: &str| {
+        let p = Arc::new(Saving { dir: d.0.join(format!("{name} plays")), ..Saving::default() });
+        let a = Arc::new(Arcade::start(Options { port: 0, announce: false, ..Options::new(d.0.join(name), name, "1") }, p.clone()).unwrap());
+        *p.me.lock().unwrap() = Some(Arc::downgrade(&a));
+        (a, p)
+    };
+    let ((one, saves), (two, saves2)) = (make("PC 1"), make("PC 2"));
+    pair(&mut h, &one);
+    pair(&mut h, &two);
+    let session = |a: &Arcade| a.status().session.map(|s| s.id).unwrap_or_default();
+    click(&mut h, "PC 1: Free");
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    let save = |p: &Saving, a: &Arcade, text: &str| {
+        let g = p.dir.join(session(a)).join("tux");
+        std::fs::create_dir_all(&g).unwrap();
+        std::fs::write(g.join("save"), text).unwrap();
+    };
+    save(&saves, &one, "level 3");
+    // kept from the question at the end
+    click(&mut h, "End session…");
+    click(&mut h, "Keep as a customer…");
+    write(&mut h, "Name", "Mia Example");
+    click(&mut h, "Keep");
+    until(&mut h, "a customer", |_| one.status().session.is_some_and(|s| s.customer.is_some()));
+    until(&mut h, "it is said", |h| h.query_by_label("Mia Example is a customer now, and what they saved is being fetched.").is_some());
+    until(&mut h, "fetched", |_| one.status().saves.unwrap().waiting.is_empty());
+    // at two at once nobody can be
+    click(&mut h, "PC 2: Free");
+    write(&mut h, "Customer", "mi");
+    // a name that was begun starts nothing
+    click(&mut h, "Start with 30 minutes");
+    assert_eq!(two.status().state, State::Free);
+    let today = pogue_today();
+    click(&mut h, &format!("Mia Example   {today}"));
+    std::thread::sleep(Duration::from_millis(1100));
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "it says where they are", |h| h.query_by_label("Mia Example is playing at PC 1. End that session first.").is_some());
+    click(&mut h, "PC 1: Playing");
+    click(&mut h, "End session…");
+    until(&mut h, "nothing goes", |h| h.query_by_label("The games there are closed. What a customer saved is kept on this computer.").is_some());
+    click(&mut h, "End it");
+    until(&mut h, "free", |h| h.query_by_label("PC 1: Free").is_some());
+    click(&mut h, "PC 2: Free");
+    write(&mut h, "Customer", "mia");
+    click(&mut h, &format!("Mia Example   {today}"));
+    std::thread::sleep(Duration::from_millis(1100));
+    click(&mut h, "Start with 30 minutes");
+    until(&mut h, "there", |h| h.query_by_label("PC 2: Playing").is_some());
+    assert_eq!(std::fs::read_to_string(saves2.dir.join(session(&two)).join("tux/save")).unwrap(), "level 3");
+    events::keep(&d.0.join("PC 2"), What::Launched { game: "Tux".into(), kind: "linux".into(), with: vec![] }).unwrap();
+    save(&saves2, &two, "level 4");
+    click(&mut h, "End session…");
+    click(&mut h, "End it");
+    until(&mut h, "free", |h| h.query_by_label("PC 2: Free").is_some());
+    // their page
+    click(&mut h, "Customers");
+    click(&mut h, "Mia Example");
+    until(&mut h, "both visits", |h| h.query_all_by_label("Tux").next().is_some());
+    click(&mut h, "Saves");
+    until(&mut h, "an earlier one", |h| h.query_by_label("Go back to this one").is_some());
+    click(&mut h, "Go back to this one");
+    until(&mut h, "it counts", |h| h.query_by_label("Counts now").is_some());
+    click(&mut h, "Log");
+    until(&mut h, "the log", |h| h.query_all_by_label("PC 2 started Tux").count() > 1);
+    assert!(h.query_by_label("PC 2 was added to the stations").is_none());
+    click(&mut h, "Details");
+    click(&mut h, "Delete this customer…");
+    click(&mut h, "Delete");
+    until(&mut h, "nobody", |h| h.query_by_label("No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays.").is_some());
+}
+
+fn pogue_today() -> String {
+    let o = std::process::Command::new("date").arg("+%Y-%m-%d").output().unwrap();
+    String::from_utf8(o.stdout).unwrap().trim().into()
 }

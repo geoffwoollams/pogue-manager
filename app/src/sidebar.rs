@@ -3,7 +3,7 @@ use crate::dialogs::Dialog;
 use crate::fonts::Weight;
 use crate::{clock, kind, log, session, theme, tile, App, Kind};
 use eframe::egui::{self, RichText, Ui};
-use pogue_arcade_protocol::message::{Command, LONGEST_MESSAGE};
+use pogue_arcade_protocol::message::{Command, LONGEST_MESSAGE, UNLIMITED};
 use pogue_arcade_protocol::owner::Link;
 
 /// The most minutes a station takes: a week.
@@ -58,10 +58,13 @@ impl App {
                         ui.end_row();
                     };
                     if let Some(x) = &s.session {
+                        if let Some(name) = x.customer.as_ref().and_then(|c| self.name_of(c)) {
+                            fact(t!("Customer"), name);
+                        }
                         if let Some(p) = &s.player {
                             fact(t!("Player"), if p.asks { t!("{name}, asked for a name now", name = p.name) } else { p.name.clone() });
                         }
-                        fact(t!("Time left"), clock(v.left_secs));
+                        fact(t!("Time left"), crate::left(v));
                         fact(t!("Time given"), clock(x.given_secs));
                         fact(t!("Began"), log::time(log::now() - x.age_secs as i64 - v.silent.map(|d| d.as_secs() as i64).unwrap_or(0)));
                         if let Some(g) = &s.game {
@@ -115,52 +118,72 @@ impl App {
             ui.add_space(8.0);
         }
 
+        // a name typed for one station isn't meant for another
+        // nor for the visitor after this one; and no time limit isn't either
+        let this = if let [v] = &views[..] { Some(session(v).to_string()) } else { None };
+        if self.named.0 != self.chosen || self.named.1 != this {
+            (self.named, self.player, self.customer, self.no_limit) = ((self.chosen.clone(), this), Default::default(), Default::default(), false);
+        }
         ui.label(RichText::new(t!("Minutes")).bold());
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             for m in [15, 30, 60] {
-                if ui.add(egui::Button::selectable_min(self.settings.minutes == m, m)).clicked() {
-                    self.settings.minutes = m;
+                if ui.add(egui::Button::selectable_min(!self.no_limit && self.settings.minutes == m, m)).clicked() {
+                    (self.settings.minutes, self.no_limit) = (m, false);
                 }
             }
             let d = egui::DragValue::new(&mut self.settings.minutes).range(1..=MOST).speed(0.4).update_while_editing(true);
-            ui.add_sized([74.0, 32.0], d).on_hover_text(t!("Any number of minutes: click to type it"));
+            let r = ui.add_sized([74.0, 32.0], d).on_hover_text(t!("Any number of minutes: click to type it"));
+            self.no_limit &= !r.changed();
+            let b = egui::Button::new(t!("Unlimited")).selected(self.no_limit).corner_radius(8.0).min_size(egui::vec2(52.0, 32.0));
+            if ui.add(b).on_hover_text(t!("No time runs out: it goes on until you lock the station, end the session or set a time.")).clicked() {
+                self.no_limit = !self.no_limit;
+            }
         });
         let n = self.settings.minutes.clamp(1, MOST);
-        let secs = n * 60;
+        let secs = if self.no_limit { UNLIMITED } else { n * 60 };
+        // time can't be added where there is no limit: there it sets one
+        let sets = with_session && !self.no_limit && there.iter().filter(|v| !session(v).is_empty()).all(crate::unlimited);
         let wide = egui::vec2(ui.available_width(), 42.0);
         ui.add_space(6.0);
 
-        // a name typed for one station isn't meant for another
-        // nor for the visitor after this one
-        let this = if let [v] = &views[..] { Some(session(v).to_string()) } else { None };
-        if self.named.0 != self.chosen || self.named.1 != this {
-            (self.named, self.player) = ((self.chosen.clone(), this), Default::default());
-        }
         if let ([v], false) = (&there[..], with_session || views.len() > 1) {
-            self.name_field(ui, v);
+            self.who_field(ui, v);
         }
         let on = !there.is_empty();
         let pause = self.gave.map(|t| std::time::Duration::from_secs(1).saturating_sub(t.elapsed())).filter(|d| !d.is_zero());
         if let Some(d) = pause {
             ctx.request_repaint_after(d);
         }
-        let may_give = on && pause.is_none() && !there.iter().any(|v| v.waiting);
-        let label = if with_session { tn!(n, "Add {n} minute", "Add {n} minutes") } else { tn!(n, "Start with {n} minute", "Start with {n} minutes") };
+        let may_give = on && !self.undecided() && pause.is_none() && !there.iter().any(|v| v.waiting);
+        let label = if self.no_limit {
+            if with_session { t!("Go on without a time limit").into() } else { t!("Start without a time limit").into() }
+        } else if sets {
+            tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")
+        } else if with_session { tn!(n, "Add {n} minute", "Add {n} minutes") } else { tn!(n, "Start with {n} minute", "Start with {n} minutes") };
         if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
             if with_session {
-                self.give(&ctx, &there, &Command::AddTime { secs });
+                self.give(&ctx, &there, &if sets { Command::SetTime { secs } } else { Command::AddTime { secs } });
+                self.no_limit = false;
             } else {
                 self.begin(&ctx, &there, secs, false);
             }
         }
-        explain(ui, if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });
+        let theirs = self.customer.id().filter(|_| !with_session).and_then(|id| self.name_of(id));
+        let theirs = theirs.map(|name| t!("What {name} saved is brought there first; then the time begins.", name));
+        explain(ui, if let Some(text) = &theirs { text } else if self.undecided() { t!("Choose a customer, or leave the name empty.") } else if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });
 
         if with_session {
             ui.add_space(8.0);
-            if theme::colored(ui, true, theme::RED, RichText::new(tn!(n, "New session: {n} minute…", "New session: {n} minutes…")).bold().size(17.0), wide).clicked() {
-                self.dialog = Some(Dialog::New { views: there.clone(), minutes: n });
+            if theme::colored(ui, true, theme::RED, RichText::new(if self.no_limit { t!("New session without a time limit…").into() } else { tn!(n, "New session: {n} minute…", "New session: {n} minutes…") }).bold().size(17.0), wide).clicked() {
+                self.dialog = Some(Dialog::New { views: there.clone(), secs });
             }
-            explain(ui, t!("For the next visitor: closes the games and destroys everything the last visitor saved."));
+            let kept = there.iter().filter(|v| !session(v).is_empty()).all(|v| crate::customers::at(v).is_some());
+            explain(ui, if kept { t!("For the next visitor: closes the games. What a customer saved is kept on this computer.") } else { t!("For the next visitor: closes the games and destroys everything the last visitor saved.") });
+        }
+        if let ([v], true) = (&there[..], with_session) {
+            if crate::customers::takes(v) && crate::customers::at(v).is_none() && ui.add(egui::Button::new(t!("Keep as a customer…")).min_size(egui::vec2(wide.x, 32.0))).on_hover_text(t!("What this visitor saved is kept on this computer, for their next visit.")).clicked() {
+                self.dialog = Some(Dialog::Keep(Box::new(crate::customers::Keeping::of(v))));
+            }
         }
         ui.add_space(10.0);
 
@@ -183,7 +206,7 @@ impl App {
                     self.dialog = Some(Dialog::Rename { view: Box::new(v.clone()), name: p.name.chars().take(15).collect(), fixed: p.fixed });
                 }
             }
-            if with_session && ui.button(tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")).clicked() {
+            if with_session && !sets && !self.no_limit && ui.button(tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")).clicked() {
                 let v: Vec<_> = there.iter().filter(|v| !session(v).is_empty()).cloned().collect();
                 self.give(&ctx, &v, &Command::SetTime { secs });
             }
@@ -202,6 +225,14 @@ impl App {
             if let [v] = &views[..] {
                 if ui.button(t!("Games and settings…")).clicked() {
                     self.dialog = Some(Dialog::Station(crate::station::Open::of(v)));
+                }
+                if let Some(id) = crate::customers::at(v).filter(|id| self.name_of(id).is_some()) {
+                    if ui.button(t!("Their page…")).clicked() {
+                        self.dialog = Some(Dialog::Customers(Box::new(crate::customers::Open::at(id))));
+                    }
+                }
+                if ui.button(t!("Played here…")).clicked() {
+                    self.dialog = Some(Dialog::Played { key: v.key, all: false });
                 }
                 if ui.button(t!("Log…")).clicked() {
                     self.dialog = Some(Dialog::Happened(Box::new(crate::happened::Open::at(v))));

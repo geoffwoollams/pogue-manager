@@ -10,6 +10,7 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 
 - **All stations at a glance**: free, playing, running out of time, time up, locked or not reachable, with the game and the time left.
 - **Give time** to one station or to several at once: 15, 30 or 60 minutes, or any other number.
+- **Unlimited**: unlock a station without a timer. It goes on until you lock it, end the session or set a time.
 - **Add time** when the same visitor goes on: their game and everything they saved stay.
 - **New session** for the next visitor: it closes the games and destroys what the last visitor saved. It asks first, and it can't be undone.
 - **Lock, unlock, send a message** to a station's screen, or end a session.
@@ -17,6 +18,8 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **Sessions close by themselves** ten minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
 - **The paid time begins when everything is ready**, and not a second before.
 - **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
+- **Customers with saves of their own**: whoever comes back goes on where they left off, at any station. Everybody else starts clean.
+- **What was played**: hours, visits and favourite games of each customer and each station.
 - **A log of everything that happens**: who started which game, who invited whom, when each session began and ended. It is kept on the desk's computer only, and can be searched and saved as CSV.
 - **Updates for every station**: the app looks for new versions of Pogue and of what its games need, downloads each file once and hands it to all stations over your own network. The stations need no internet for these updates.
 - **What games run on, for every station**: runtimes for Windows games, a font, pictures and more are downloaded once, to the desk's computer, and every station gets what it lacks from there.
@@ -96,6 +99,22 @@ pogue --arcade-setup pogue-setup.json --desk XXXX-XXXX-XXXX-XXXX --name "PC 1"
 It works in a script, too: it asks nothing, and ends with 0 when it is done, 2 when the file or the desk's letters and digits aren't right, 3 when the station belongs to another desk or already has a code, and 4 when it couldn't save. From the next login on, Pogue opens in arcade mode, locked. The station appears at the desk by itself when both are on the same network, and gets everything from there.
 
 Whoever has the setup file can add a computer to your desk and gets its games, so keep it where visitors can't read it, and delete it from the new computers when they are done. **End it** in the same window makes the file useless. With **Ask me before each station is added**, nothing is added without your click.
+
+## Customers
+
+A visitor's saves are destroyed when their session ends. For people who come back you can keep them: as a customer, they find their saves, name, language, theme and controller settings at any station.
+
+- **Keep a visitor**: while they play, or when their time is up, click the station and choose **Keep as a customer…**. A session doesn't close by itself while that window is open.
+- **Give a customer time**: click a free station, type a few letters of their name beside **Customer** and choose them. Their saves are brought to the station first; then the time begins. A customer can play at one station at a time.
+- **Customers** lists all of them, with their last visit, the time they played and their favourite game. Click one for their page: what they played in the last twelve weeks, their saves, their own log, a note and a picture.
+- **Go back to an earlier save**: the last ten of each game are kept, or at least five when room is short. **Save a copy to a file…** makes a copy that can be taken in again, here or in another Pogue Manager.
+- **When a station couldn't be reached** and the customer played elsewhere meanwhile, there can be two different saves of one game. Nothing is thrown away: the **Customers** button turns amber, and you choose which one counts.
+- **What isn't saved is lost**: when the time is over, a game is closed as it is. What was played since it last saved is gone, for a customer too.
+- **Windows games** bring their saves along if each has a prefix of its own: turn on **Each app gets its own prefix** before you add them, as described above.
+
+**What is stored about a customer**: the name, note and picture you gave them, the settings they chose, their saves, when they were here and at which station, and what they played for how long. It is on the desk's computer only, in the folder `~/.config/pogue-manager/customers`. **Delete this customer…** on their page deletes all of it and takes their name out of the log. Tell your customers what you keep, and delete those who don't come any more.
+
+**To back them up**, close the app and copy the whole folder `~/.config/pogue-manager`.
 
 ## Names and the log
 
@@ -217,7 +236,7 @@ done
 
 ## Good to know
 
-- **A station keeps its own time.** With the network cable pulled out or the desk's computer turned off, it goes on counting and locks when its time is up. Changing its clock makes no difference. After a restart it is locked, with the time that was left, less a few seconds.
+- **A station keeps its own time.** With the network cable pulled out or the desk's computer turned off, it goes on counting and locks when its time is up. Changing its clock makes no difference. After a restart it is locked, with the time that was left, less a few seconds. A session without a limit is locked after a restart too, and goes on when you unlock it.
 - **When the time is over**, the games stop and the station is locked, and nothing is lost yet: more time goes on where it was. The tile counts down until the session is closed. How long that takes is in the app's settings for all stations, and in a station's own settings for that one; 0 means never. A station that you locked with time left isn't closed.
 - **Get games ready** brings up to date what games run in, so that no visitor waits for it. Stations do it by themselves after an update. If a session can't be made ready, the tile says why, and you can try again or start anyway.
 - **No other computer on the network can give a station time, or update it.** Only the desks you added it to can: the code for that works once and for five minutes, and everything a desk and a station say to each other is encrypted. A station's name and address are announced openly on the network.

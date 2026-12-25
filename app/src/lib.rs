@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #[macro_use]
 pub mod i18n;
+mod customers;
 mod dialogs;
 mod fonts;
 mod games;
@@ -122,6 +123,15 @@ pub struct App {
     player: (String, bool),
     /// The stations that was typed for.
     named: (HashSet<Public>, Option<String>),
+    /// The time given next has no end.
+    no_limit: bool,
+    /// Who it is for, when it is a customer.
+    customer: customers::Pick,
+    /// Whether a customer's saves wait for a choice, and the state of the list that is from.
+    twice: (u64, bool),
+    /// Something slow for a customer, and how often one was done.
+    working: Option<customers::Working>,
+    worked: u32,
     /// The last things that happened, and the state of the log they are from.
     last: (u64, Vec<Arc<pogue_arcade_protocol::journal::Entry>>),
     /// When time was last given: a double click isn't to give it twice.
@@ -214,6 +224,14 @@ fn kind(v: &View) -> Kind {
             State::Restarted => Kind::Restarted,
         },
     }
+}
+
+/// What is shown for the time left.
+fn left(v: &View) -> String {
+    if unlimited(v) { t!("Unlimited").into() } else { clock(v.left_secs) }
+}
+fn unlimited(v: &View) -> bool {
+    v.status.as_ref().is_some_and(|s| s.unlimited)
 }
 
 /// A station's session now: "" for none.
@@ -310,6 +328,11 @@ impl App {
             message: String::new(),
             player: Default::default(),
             named: Default::default(),
+            no_limit: false,
+            customer: Default::default(),
+            twice: Default::default(),
+            working: None,
+            worked: 0,
             last: (0, vec![]),
             gave: None,
             dialog: None,
@@ -367,6 +390,11 @@ impl App {
     /// Begins a session: `new` destroys the one there is. One station alone can have its player's name with it.
     fn begin(&mut self, ctx: &egui::Context, views: &[View], secs: u64, new: bool) {
         let (name, fixed) = std::mem::take(&mut self.player);
+        let customer = std::mem::take(&mut self.customer);
+        if let ([v], Some(id)) = (views, customer.id()) {
+            self.give_customer(ctx, v, secs, id, false);
+            return;
+        }
         let what = match views {
             [v] if has_names(v) && !name.trim().is_empty() => Command::NewSessionFor { secs, name: name.trim().into(), fixed },
             _ if new => Command::NewSession { secs },
@@ -395,6 +423,7 @@ impl App {
     /// Goes on with everything that doesn't need the window.
     fn go_on(&mut self, ctx: &egui::Context) {
         self.went_on = Instant::now();
+        self.console.stats().local(customers::offset());
         self.stations = self.console.stations();
         self.stations.sort_by_cached_key(|v| (natural(&v.name), v.key));
         let keys: HashSet<Public> = self.stations.iter().map(|v| v.key).collect();
@@ -490,6 +519,14 @@ impl App {
                 _ => {}
             }
         }
+        if let Some(r) = self.working.as_ref().map(|s| s.try_recv()).filter(|r| *r != Err(std::sync::mpsc::TryRecvError::Empty)) {
+            (self.working, self.worked) = (None, self.worked + 1);
+            match r {
+                Ok(Some(Ok(text))) if !text.is_empty() => self.notice(ctx, false, text),
+                Ok(Some(Err(error))) => self.notice(ctx, true, t!("It didn't work: {error}", error)),
+                _ => {}
+            }
+        }
         self.notices.retain(|n| n.until > Instant::now());
         ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
     }
@@ -518,6 +555,8 @@ impl App {
     fn about(&self, v: &View) -> String {
         let files = shared::says(v);
         let now = if files.is_empty() { self.games.says(v) } else { files };
+        let theirs = self.says_of_customer(v);
+        let now = if theirs.is_empty() { now } else { theirs };
         let now = if now.is_empty() { station::getting_ready(v) } else { now };
         match self.setting_up(v) {
             // what is coming now has its own percent
@@ -601,6 +640,10 @@ impl App {
                     }
                     if ui.button(t!("Games")).on_hover_text(t!("Games on this computer, to send to the stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Games(station::Sending::to(self.chosen())));
+                    }
+                    let r = if self.has_to_choose() { theme::colored(ui, true, theme::AMBER, RichText::new(t!("Customers")), egui::Vec2::ZERO).on_hover_text(t!("Somebody's saves were changed in two places: choose which count")) } else { ui.button(t!("Customers")).on_hover_text(t!("Those whose saves and settings are kept, and what they played")) };
+                    if r.clicked() {
+                        self.dialog = Some(dialogs::Dialog::Customers(Box::default()));
                     }
                     if ui.button(t!("Add a station")).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
@@ -696,7 +739,7 @@ impl App {
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
-                                let r = tile::show(ui, w, v, &self.updates.how(v), &self.about(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
+                                let r = tile::show(ui, w, v, crate::customers::at(v).and_then(|c| self.name_of(c)).as_deref(), &self.updates.how(v), &self.about(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
                                     self.choose(ui, v.key, r.toggled);
                                 }

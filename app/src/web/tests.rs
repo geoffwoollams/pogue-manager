@@ -264,3 +264,71 @@ fn nobody_waits_for_ever() {
         });
     });
 }
+
+/// It takes customers, and nothing is saved there.
+#[derive(Default)]
+struct Club(Mutex<Option<std::sync::Weak<Arcade>>>);
+impl Station for Club {
+    fn begin(&self, _: &str, _: bool) {}
+    fn end(&self, _: &str) {}
+    fn lock(&self, _: State) {}
+    fn unlock(&self) {}
+    fn warn(&self, _: u64) {}
+    fn message(&self, _: &str) {}
+    fn game(&self) -> Option<String> { None }
+    fn prepares(&self) -> bool { true }
+    fn customers(&self) -> bool { true }
+    fn prepare(&self, session: &str, _: How) { self.0.lock().unwrap().as_ref().unwrap().upgrade().unwrap().session_ready(session); }
+}
+
+#[test]
+fn customers_from_a_phone() {
+    let r = rig("club");
+    let make = |name: &str| {
+        let c = Arc::new(Club::default());
+        let a = Arc::new(Arcade::start(Options { port: 0, announce: false, ..Options::new(r.dir.join(name), name, "1") }, c.clone()).unwrap());
+        *c.0.lock().unwrap() = Some(Arc::downgrade(&a));
+        let Pairing::Code { code, .. } = a.start_pairing() else { panic!() };
+        r.w.app().console.pair(&format!("127.0.0.1:{}", a.port()), &code).unwrap();
+        a
+    };
+    let (_a, _b) = (make("PC 1"), make("PC 2"));
+    let is = |v: &Value, n: usize| v["stations"][n].clone();
+    r.until("both", |v| (0..2).all(|n| is(v, n)["takes"] == true));
+    let c = r.phone();
+    let to = |n: usize| { let s = is(&r.look(), n); json!([{ "id": s["id"], "session": s["session"] }]) };
+    assert!(r.ask("give", json!({ "what": "start", "to": to(0), "minutes": 30 }), &c).get("error").is_none());
+    r.until("plays", |v| is(v, 0)["can_lock"] == true);
+    // without a name, and by somebody who doesn't exist
+    assert!(r.ask("keep", json!({ "to": to(0), "name": "  " }), &c)["error"].is_string());
+    assert!(r.ask("keep", json!({ "to": to(0), "customer": "../../x" }), &c)["error"].is_string());
+    r.ask("hold", json!({ "to": to(0) }), &c);
+    assert_eq!(r.ask("keep", json!({ "to": to(0), "name": "Mia" }), &c), json!({}));
+    r.until("theirs", |v| is(v, 0)["customer"]["name"] == "Mia");
+    let list = r.ask("customers", json!({ "find": "MI" }), &c);
+    let id = list["customers"][0]["id"].clone();
+    assert_eq!((list["customers"].as_array().unwrap().len(), &list["customers"][0]["name"]), (1, &json!("Mia")));
+    // twice, and at two places
+    assert!(r.ask("keep", json!({ "to": to(0), "name": "Mia" }), &c)["error"].is_string());
+    std::thread::sleep(Duration::from_millis(1100));
+    let give = |n: usize, more: Value| { let mut b = json!({ "what": "start", "to": to(n), "minutes": 30, "customer": id }); b.as_object_mut().unwrap().extend(more.as_object().unwrap().clone()); r.ask("give", b, &c) };
+    assert!(give(1, json!({}))["error"].as_str().unwrap().contains("Mia is playing at PC 1"));
+    assert!(give(1, json!({ "all_the_same": true }))["error"].is_string());
+    let page = r.ask("customer", json!({ "id": id }), &c);
+    assert!(page["name"] == "Mia" && page["at"] == "Is at PC 1 now" && page["figures"].as_array().unwrap().len() >= 5, "{page}");
+    r.ask("give", json!({ "what": "end", "to": to(0) }), &c);
+    r.until("ended", |v| is(v, 0)["session"] == "" && is(v, 0)["customer"].is_null());
+    r.until("free to go", |_| r.w.app().console.customers().is_at(id.as_str().unwrap()).is_none());
+    assert_eq!(give(1, json!({})), json!({}));
+    r.until("at the other", |v| is(v, 1)["customer"]["name"] == "Mia" && is(v, 1)["can_lock"] == true);
+    // without a limit, and with one again
+    std::thread::sleep(Duration::from_millis(1100));
+    assert_eq!(r.ask("give", json!({ "what": "start", "to": to(0), "minutes": 30, "unlimited": true }), &c), json!({}));
+    r.until("no limit", |v| is(v, 0)["unlimited"] == true && is(v, 0)["can_lock"] == true);
+    r.ask("give", json!({ "what": "lock", "to": to(0) }), &c);
+    r.until("locked", |v| is(v, 0)["can_unlock"] == true);
+    r.ask("give", json!({ "what": "unlock", "to": to(0) }), &c);
+    r.until("goes on", |v| is(v, 0)["unlimited"] == true && is(v, 0)["can_lock"] == true);
+    r.ask("give", json!({ "what": "time", "to": to(0), "minutes": 10 }), &c);
+    r.until("ten minutes", |v| is(v, 0)["unlimited"] == false && (590..=600).contains(&is(v, 0)["left"].as_u64().unwrap()));
+}

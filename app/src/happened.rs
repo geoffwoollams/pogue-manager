@@ -61,7 +61,7 @@ fn look(w: &What) -> (Group, &'static str, Color32) {
         SendingGame { .. } => (Group::Together, "⬆", theme::BLUE),
         Renamed { .. } => (Group::Together, "👤", theme::PURPLE),
         SessionBegan { .. } => (Group::Time, "⏱", theme::GREEN),
-        TimeAdded { .. } | TimeSet { .. } => (Group::Time, "⏱", theme::BLUE),
+        TimeAdded { .. } | TimeSet { .. } | Unlimited => (Group::Time, "⏱", theme::BLUE),
         SessionReady => (Group::Time, "▶", theme::GREEN),
         SessionNotReady { .. } => (Group::Time, "⚠", theme::RED),
         ClosedByItself => (Group::Time, "⏹", theme::RED),
@@ -170,6 +170,8 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         WrongCode => t!("A wrong code was typed at {station}", station = at),
         OwnerIn => t!("The owner's menu was opened at {station}", station = at),
         OwnerOut => t!("The owner's menu was closed at {station}", station = at),
+        SessionBegan { secs: 0 } => t!("A session without a time limit began at {station}", station),
+        Unlimited => t!("The time at {station} isn't limited any more", station = at),
         SessionBegan { secs } => tn!(minutes(*secs), "A session of {n} minute began at {station}", "A session of {n} minutes began at {station}", station),
         TimeAdded { secs } => tn!(minutes(*secs), "{station} got {n} more minute", "{station} got {n} more minutes", station = at),
         TimeSet { secs } => tn!(minutes(*secs), "The time left at {station} was set to {n} minute", "The time left at {station} was set to {n} minutes", station = at),
@@ -501,7 +503,7 @@ impl App {
             ui.add_space(30.0);
         } else {
             let day = today();
-            egui::ScrollArea::vertical().id_salt("happened").max_height(height).min_scrolled_height(height).auto_shrink([false, true]).show_rows(ui, LINE, n, |ui, range| {
+            egui::ScrollArea::vertical().id_salt("happened").max_height(height).min_scrolled_height(height).auto_shrink([false, false]).show_rows(ui, LINE, n, |ui, range| {
                 for i in range {
                     // the newest first
                     row(ui, &open.list[n - 1 - i], &log, &day, 150.0);
