@@ -62,10 +62,11 @@ impl Drop for Dir {
 }
 
 struct Bench {
-    dir: Dir,
     clock: Arc<ManualClock>,
     room: Arc<Room>,
     station: Option<Arcade>,
+    // the last: it goes when the others are closed
+    dir: Dir,
 }
 impl Bench {
     fn new() -> Bench {

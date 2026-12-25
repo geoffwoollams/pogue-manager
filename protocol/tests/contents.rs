@@ -155,11 +155,12 @@ fn pair(s: &Arcade, port: u16, d: &Console) {
 }
 
 struct Bench {
-    dir: Dir,
     p: Arc<Pogue>,
     s: Option<Arcade>,
     c: Console,
     port: u16,
+    // the last: it goes when the others are closed
+    dir: Dir,
 }
 fn start(dir: &Dir, p: &Arc<Pogue>, port: u16) -> Arcade {
     let q = p.clone();

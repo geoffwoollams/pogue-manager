@@ -232,6 +232,8 @@ struct Shared {
 
 /// For the log. It is written on a thread of its own: no lock waits for the disk.
 enum Note {
+    /// The station closes.
+    Stop,
     Told { session: String, what: What },
     Session(Turn, String, mpsc::Sender<()>),
 }
@@ -318,9 +320,11 @@ fn guarded(f: impl FnOnce()) -> bool {
     ok
 }
 
-/// A station that is listening. Dropping it stops that; the session is kept.
+/// A station that is listening. Dropping it stops that; the session is kept, and the log is written to the end.
 pub struct Arcade {
     shared: Arc<Shared>,
+    /// Ends when the log is written.
+    log: Mutex<mpsc::Receiver<()>>,
 }
 
 fn thread(name: &str, f: impl FnOnce() + Send + 'static) -> std::io::Result<()> {
@@ -398,13 +402,16 @@ impl Arcade {
             _alone: alone,
         });
         let s = shared.clone();
+        let (writes, log) = mpsc::channel::<()>();
         thread("arcade-log", move || {
+            let _writes = writes;
             let mut alive: Option<Instant> = None;
             loop {
                 let ends = s.stop.load(Ordering::SeqCst);
-                let mut next = noted.recv_timeout(Duration::from_millis(300)).ok();
+                let mut next = noted.recv_timeout(Duration::from_millis(if ends { 20 } else { 300 })).ok();
                 while let Some(n) = next {
                     let done = match n {
+                        Note::Stop => Ok(()),
                         Note::Told { session, what } => s.events.add(&session, &what),
                         Note::Session(turn, id, done) => {
                             let r = match turn {
@@ -583,7 +590,7 @@ impl Arcade {
         let s = shared.clone();
         thread("arcade-listen", move || s.accept(listener)).map_err(|e| e.to_string())?;
         shared.announce();
-        Ok(Arcade { shared })
+        Ok(Arcade { shared, log: Mutex::new(log) })
     }
 
     pub fn status(&self) -> Status {
@@ -744,6 +751,9 @@ impl Drop for Arcade {
         for c in &lock(&self.shared.conns).open {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
+        let _ = lock(&self.shared.notes).send(Note::Stop);
+        // a disk that hangs holds nobody up for long
+        let _ = lock(&self.log).recv_timeout(Duration::from_secs(2));
     }
 }
 

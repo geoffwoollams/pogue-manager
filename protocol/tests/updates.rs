@@ -158,12 +158,13 @@ impl Cable {
 }
 
 struct Bench {
-    dir: Dir,
     program: Arc<Program>,
     clock: Arc<ManualClock>,
     station: Option<Arcade>,
     cable: Cable,
     desk: Console,
+    // the last: it goes when the others are closed
+    dir: Dir,
 }
 impl Bench {
     fn new() -> Bench {

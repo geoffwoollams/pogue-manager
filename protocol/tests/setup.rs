@@ -68,10 +68,11 @@ fn soon() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() + 3600
 }
 struct Bench {
-    d: Dir,
     c: Console,
     id: String,
     file: PathBuf,
+    // the last: it goes when the others are closed
+    d: Dir,
 }
 fn bench(most: Option<u32>) -> Bench {
     let d = Dir::new();

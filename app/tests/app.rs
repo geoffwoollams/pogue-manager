@@ -683,8 +683,14 @@ fn names_and_the_log() {
     write(&mut h, "Name (optional)", "Alex");
     click(&mut h, "Start with 30 minutes");
     until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
-    assert_eq!(room.player(), Some(Player { name: "Alex".into(), asks: false, fixed: false }));
+    until(&mut h, "named", |_| room.player() == Some(Player { name: "Alex".into(), asks: false, fixed: false }));
     click(&mut h, "Rename the player…");
+    // in place of the name that they have
+    h.step();
+    h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Name").focus();
+    h.step();
+    h.press_key_modifiers(egui::Modifiers::COMMAND, Key::A);
+    h.step();
     write(&mut h, "Name", "Sam");
     click(&mut h, "The visitor can't change it again");
     click(&mut h, "Rename");
@@ -703,6 +709,9 @@ fn names_and_the_log() {
     // it comes by itself, also under the stations
     let line = "Sam (PC 1) invited Zoe to play Quake";
     until(&mut h, "the line", |h| h.query_all_by_label(line).next().is_some());
+    // what is heard later would be there after the log was emptied
+    let began = |t: &str| t.lines().any(|l| l.contains("\"PC 2\"") && l.contains("session_began"));
+    until(&mut h, "all heard", |_| std::fs::read_dir(d.0.join("app/log")).unwrap().flatten().any(|f| std::fs::read_to_string(f.path()).is_ok_and(|t| began(&t))));
     click(&mut h, "Log");
     until(&mut h, "added", |h| h.query_all_by_label("PC 2 was added to the stations").count() == 2);
     write(&mut h, "Search", "invited quake");
