@@ -38,7 +38,7 @@ pub fn words() -> Value {
         ("take_off_text", t!("To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up.")),
         ("add_station", t!("Add a station")), ("add_text", t!("At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in.")), ("found", t!("Found on the network")),
         ("waiting", t!("Waiting for your answer")), ("dont_add", t!("Don't add it")), ("setups", t!("Setup files")), ("end_it", t!("End it")),
-        ("send_games", t!("Send games…")), ("send", t!("Send")), ("now", t!("Send them now")), ("at", t!("Send them at")), ("stop_sending", t!("Stop sending")), ("show_windows", t!("Show the Windows games to visitors as soon as they are installed")),
+        ("send_games", t!("Send games…")), ("send", t!("Send")), ("now", t!("Send them now")), ("at", t!("Send them at")), ("stop_sending", t!("Stop sending")),
         ("no_games", t!("No games here yet")), ("look", t!("Look now")), ("download", t!("Download")), ("stop", t!("Stop")), ("update_all", t!("Update all")), ("update", t!("Update")), ("stop_updates", t!("Stop the updates")),
         ("install", t!("Install as soon as a station is free")), ("files", t!("Files for the stations")), ("keep", t!("Keep them up to date and give them to every station")),
         ("search", t!("Search")), ("older", t!("Older")), ("nothing", t!("Nothing like that is in the log")), ("reports", t!("Crash reports")), ("no_reports", t!("There are none left.")),
@@ -192,7 +192,6 @@ impl App {
             "games" => Ok(json!({
                 "games": self.games.have().iter().map(|h| json!({
                     "id": h.sha256, "title": h.title(), "kind": h.games.first().map_or("", |g| station::kind(&g.kind)), "size": megabytes(h.size),
-                    "hidden": h.games.iter().any(|g| matches!(g.kind.as_str(), "windows" | "win3x")),
                 })).collect::<Vec<_>>(),
                 "stations": self.stations.iter().map(|v| json!({
                     "id": hex(&v.key), "name": v.name, "line": self.games_at(v), "failed": self.games.failed.get(&v.key),
@@ -213,9 +212,6 @@ impl App {
                 for v in &views {
                     self.games.want(&v.key, &games, BTreeMap::new(), false);
                     self.games.wait_until(&v.key, after);
-                    if on(b, "show") {
-                        self.games.show(&v.key, &games);
-                    }
                 }
                 self.done()
             }

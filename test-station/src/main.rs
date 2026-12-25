@@ -202,7 +202,7 @@ impl Contents for Library {
         }
         let mut all = self.games();
         all.retain(|g| g.id != sha);
-        all.push(Game { id: sha.clone(), title: format!("Game {sha}"), kind: "windows".into(), size, shown: false, ..Game::default() });
+        all.push(Game { id: sha.clone(), title: format!("Game {sha}"), kind: "windows".into(), size, shown: true, ..Game::default() });
         self.write("games.json", &all).map_or_else(Got::Failed, |_| Got::Games(vec![sha]))
     }
     fn show(&self, id: &str, shown: bool) -> Result<(), String> {

@@ -75,12 +75,14 @@ pub struct Channel {
     noise: snow::TransportState,
     pub remote: Public,
     buf: Vec<u8>,
+    /// So many messages have come.
+    pub came: u64,
 }
 
 impl Channel {
     fn new(stream: TcpStream, hs: snow::HandshakeState) -> Result<Channel> {
         let remote = remote(&hs)?;
-        Ok(Channel { stream, noise: hs.into_transport_mode().map_err(noise)?, remote, buf: vec![0; LONGEST + TAG] })
+        Ok(Channel { stream, noise: hs.into_transport_mode().map_err(noise)?, remote, buf: vec![0; LONGEST + TAG], came: 0 })
     }
 
     pub fn send<T: Serialize>(&mut self, m: &T) -> Result<()> {
@@ -104,6 +106,7 @@ impl Channel {
     pub fn read_bytes(&mut self, by: Instant) -> Result<Vec<u8>> {
         let b = read(&mut self.stream, LONGEST + TAG, by)?;
         let n = self.noise.read_message(&b, &mut self.buf).map_err(noise)?;
+        self.came += 1;
         Ok(self.buf[..n].to_vec())
     }
 }

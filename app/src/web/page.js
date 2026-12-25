@@ -263,7 +263,7 @@ async function settings(id) {
 // ------------------------------------------------------------------------------------------------------- the other pages
 
 const ticked = new Set();
-let at = '', show = false, person = '', find = '', where = '', far = 100;
+let at = '', person = '', find = '', where = '', far = 100;
 const pages = {
   stations: async () => tiles(),
   games: async () => {
@@ -273,9 +273,8 @@ const pages = {
     const again = () => draw(true);
     return [el('h2', {}, W.games), d.games.length ? null : say(W.no_games, 'dim'),
       d.games.map(g => el('div', { class: 'line' }, check(g.title, ticked.has(g.id), v => { v ? ticked.add(g.id) : ticked.delete(g.id); again(); }), el('span', { class: 'dim' }, g.kind + ' ' + g.size))),
-      d.games.some(g => g.hidden && ticked.has(g.id)) ? check(W.show_windows, show, v => { show = v; }) : null,
       ticked.size ? field(W.at, el('select', { onchange: e => { at = e.target.value; } }, el('option', { value: '' }, W.now), [...Array(24).keys()].map(h => el('option', { value: h, selected: at !== '' && +at === h }, String(h).padStart(2, '0') + ':00')))) : null,
-      el('div', { class: 'row' }, button(W.send + ': ' + to.length, async () => { if (await order('send_games', { to: ids, games: [...ticked], at: at === '' ? null : +at, show })) { ticked.clear(); again(); } }, 'go', !ticked.size || !to.length),
+      el('div', { class: 'row' }, button(W.send + ': ' + to.length, async () => { if (await order('send_games', { to: ids, games: [...ticked], at: at === '' ? null : +at })) { ticked.clear(); again(); } }, 'go', !ticked.size || !to.length),
         to.some(s => s.going) && button(W.stop_sending, () => order('stop_games', { to: to.filter(s => s.going).map(s => ({ id: s.id })) }))),
       el('h3', {}, W.stations), to.map(s => el('div', { class: 'line' }, el('span', {}, s.name, s.failed ? say(s.failed, 'warn') : null), el('span', { class: 'dim' }, s.line)))];
   },

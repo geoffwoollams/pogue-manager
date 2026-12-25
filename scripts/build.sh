@@ -1,11 +1,11 @@
 #!/bin/bash
 # Builds pogue-manager in the image of docker/Dockerfile, linked against glibc 2.31, into dist/, with the licences.
-# Usage: scripts/build.sh x86_64|aarch64...        both when none is named
+# Usage: scripts/build.sh [x86_64] [aarch64]        x86_64 when none is named
 #        JOBS=6 scripts/build.sh ...               at most so many compilers at once
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 image=pogue-manager-build
-[ $# -gt 0 ] || set -- x86_64 aarch64
+[ $# -gt 0 ] || set -- x86_64
 for a in "$@"; do
     case "$a" in x86_64|aarch64) ;; *) echo "usage: $0 [x86_64] [aarch64]" >&2; exit 1 ;; esac
 done

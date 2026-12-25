@@ -31,6 +31,8 @@ const ENDS: Duration = Duration::from_secs(60);
 /// So much that couldn't be kept is remembered of a station.
 const MOST_LATER: usize = 2000;
 const MOST_CHANGES: u32 = 5;
+/// The answers before the first that brings something of a file.
+const MOVED: u64 = 2;
 
 /// What is remembered between two visits to a station.
 #[derive(Default)]
@@ -43,6 +45,9 @@ pub(crate) struct Carrying {
     changed: HashMap<String, u32>,
     /// Customers of whom the station has something, as it says, and nothing came: since when.
     nothing: HashMap<String, Instant>,
+    /// What a station said that it has when it was last given something, and whether that was more than the time before.
+    has: Vec<(Blob, u64)>,
+    moved: bool,
     /// The session whose customer's saves can't be read here.
     cant: Option<String>,
     /// The session that waits for saves which another station has, and since when.
@@ -118,19 +123,27 @@ impl Inner {
             };
             let Some(what) = what else { continue };
             let gives_up = matches!(what, Do::Cant(_));
-            let done = self.reach(line).and_then(|mut c| match what {
-                Do::Cant(session) => self.request(&mut c, &Request::Bring { session, all: None, cant: true }, ANSWER).map(|_| ()),
-                Do::Forget(ids) => {
-                    let key = c.remote;
-                    self.request(&mut c, &Request::Forget { customers: ids.clone() }, SLOW)?;
-                    self.customers.told_gone(&key, &ids);
-                    Ok(())
-                }
-                Do::Bring(session, customer) => self.bring(line, &mut c, &session, &customer, &mut mind),
-                Do::Fetch(session) => self.fetch_saves(line, &mut c, &mut mind).map(|_| mind.fetched = session),
+            let mut came = 0;
+            mind.moved = false;
+            let done = self.reach(line).and_then(|mut c| {
+                let done = match what {
+                    Do::Cant(session) => self.request(&mut c, &Request::Bring { session, all: None, cant: true }, ANSWER).map(|_| ()),
+                    Do::Forget(ids) => {
+                        let key = c.remote;
+                        self.request(&mut c, &Request::Forget { customers: ids.clone() }, SLOW)?;
+                        self.customers.told_gone(&key, &ids);
+                        Ok(())
+                    }
+                    Do::Bring(session, customer) => self.bring(line, &mut c, &session, &customer, &mut mind),
+                    Do::Fetch(session) => self.fetch_saves(line, &mut c, &mut mind).map(|_| mind.fetched = session),
+                };
+                came = c.came;
+                done
             });
+            // over a line that breaks again and again it goes on at once, as long as each time brings something
+            let broke = done.as_ref().is_err_and(|e| e.kind() != ErrorKind::Other) && (came > MOVED || mind.moved);
             // the status says what is next, and it has to have been asked for since
-            let rest = if done.is_ok() && !gives_up {
+            let rest = if done.is_ok() && !gives_up || broke {
                 wait = Duration::from_millis(300);
                 wait
             } else {
@@ -191,6 +204,10 @@ impl Inner {
                 let name = lock(&line.now).kept.name.clone();
                 self.log.note_in(&c.remote, &name, session, &self.name_of(customer), What::SavesSent { kb: kb(sent) });
                 return Ok(());
+            }
+            // when the line breaks its answers can be lost, and it has what was sent all the same
+            if mind.has != lacks {
+                (mind.moved, mind.has) = (true, lacks.clone());
             }
             for (b, mut have) in lacks {
                 let blobs = out.files.get(&b.sha256);

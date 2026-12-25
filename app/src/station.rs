@@ -17,8 +17,6 @@ pub struct Sending {
     /// Empty: to all.
     to: Vec<Public>,
     ticked: HashSet<String>,
-    /// Visitors see them as soon as they are installed.
-    show: bool,
     /// Not now but at this hour.
     at: Option<u32>,
     picking: Option<Receiver<Option<Vec<PathBuf>>>>,
@@ -230,9 +228,6 @@ impl App {
         });
         let views: Vec<View> = self.stations.iter().filter(|v| open.to.is_empty() || open.to.contains(&v.key)).cloned().collect();
         let mut out = if leave { After::Close } else { After::Stay };
-        if self.games.some_hidden(&open.ticked) {
-            self.show_them(ui, &mut open.show);
-        }
         if !views.is_empty() {
             ui.add_space(8.0);
             let connected = views.iter().filter(|v| v.link == Link::Connected).count();
@@ -294,9 +289,6 @@ impl App {
                 for k in &to {
                     self.games.want(k, &games, BTreeMap::new(), false);
                     self.games.wait_until(k, open.at.and_then(crate::games::next));
-                    if open.show {
-                        self.games.show(k, &games);
-                    }
                 }
                 open.ticked.clear();
             }
@@ -314,13 +306,6 @@ impl App {
             });
         });
         out
-    }
-
-    /// Whether visitors see games that a station hides at first.
-    fn show_them(&self, ui: &mut Ui, show: &mut bool) {
-        ui.add_space(4.0);
-        theme::check(ui, show, t!("Show the Windows games to visitors as soon as they are installed"));
-        small(ui, t!("Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."));
     }
 
     /// The bundles on this computer, to be ticked.
@@ -700,13 +685,6 @@ impl App {
             let games = self.games.have().iter().map(|h| h.sha256.clone()).filter(|s| ticked.contains(s)).collect();
             let new = New { games, ..self.games.new_ones().clone() };
             self.games.set_new(new);
-        }
-        if self.games.some_hidden(&ticked) {
-            let mut show = new.show;
-            self.show_them(ui, &mut show);
-            if show != new.show {
-                self.games.set_new(New { show, ..self.games.new_ones().clone() });
-            }
         }
         if ui.button(t!("Add games…")).clicked() {
             self.next = Some(Dialog::Games(Sending::default()));

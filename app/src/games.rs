@@ -71,8 +71,9 @@ pub struct Wanted {
     pub settings: BTreeMap<String, Value>,
     /// What is new, too.
     pub updates: bool,
-    /// Games by their titles that visitors are to see once they are installed.
+    /// Games by their titles that visitors are to see once they are installed, and those that they aren't.
     pub show: Vec<String>,
+    pub hide: Vec<String>,
     /// The games are sent from then on, in seconds since 1970.
     pub after: Option<i64>,
     /// It is being given everything, which is said in one line.
@@ -88,7 +89,7 @@ impl Wanted {
         })
     }
     fn is_empty(&self) -> bool {
-        self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty() && !self.setup
+        self.games.is_empty() && self.settings.is_empty() && !self.updates && self.show.is_empty() && self.hide.is_empty() && !self.setup
     }
 }
 
@@ -100,8 +101,6 @@ pub struct New {
     pub settings: BTreeMap<String, Value>,
     /// The station the settings were taken from.
     pub from: String,
-    /// Visitors see the games as soon as they are installed.
-    pub show: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -325,19 +324,17 @@ impl Games {
         }
     }
 
-    /// Visitors there are to see the games in these bundles once they are installed.
-    pub fn show(&mut self, key: &Public, bundles: &[String]) {
-        let titles: Vec<String> = bundles.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).map(|g| g.title.clone()).collect();
-        if !titles.is_empty() {
-            self.kept.wanted.entry(hex(key)).or_default().show.extend(titles);
+    /// Visitors there are to see the games in these bundles once they are installed, and not those in the others.
+    fn show(&mut self, key: &Public, shown: &[String], hidden: &[String]) {
+        let titles = |all: &[String]| -> Vec<String> { all.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).map(|g| g.title.clone()).collect() };
+        let (show, hide) = (titles(shown), titles(hidden));
+        if !show.is_empty() || !hide.is_empty() {
+            let w = self.kept.wanted.entry(hex(key)).or_default();
+            (w.show, w.hide) = (show, hide);
             self.looked.remove(key);
             self.told.remove(key);
             self.save();
         }
-    }
-    /// Whether one of them is a game that a station hides at first.
-    pub fn some_hidden(&self, bundles: &std::collections::HashSet<String>) -> bool {
-        bundles.iter().filter_map(|b| self.get(b)).flat_map(|h| &h.games).any(|g| matches!(g.kind.as_str(), "windows" | "win3x"))
     }
 
     /// Nothing more is sent there.
@@ -450,8 +447,8 @@ impl App {
                 self.games.save();
                 self.notice(ctx, false, t!("{name} is set up.", name = v.name));
             }
-            if w.games.is_empty() && !w.show.is_empty() {
-                self.show_games(&v, &w.show);
+            if w.games.is_empty() && !(w.show.is_empty() && w.hide.is_empty()) {
+                self.show_games(&v, &w);
             }
             if self.games.asked.get(&v.key).is_some_and(|t| t.elapsed() < AGAIN) {
                 continue;
@@ -476,31 +473,38 @@ impl App {
         }
     }
 
-    /// Lets visitors see the games that were sent for that, once they are there.
-    fn show_games(&mut self, v: &View, titles: &[String]) {
+    /// Shows visitors the games that they are to see, and hides the others, once they are there.
+    fn show_games(&mut self, v: &View, w: &Wanted) {
         let Some(games) = &v.games else { return };
         let since = *self.games.looked.entry(v.key).or_insert_with(Instant::now);
-        let there: Vec<_> = games.iter().filter(|g| g.sent && titles.contains(&g.title)).collect();
-        let hidden: Vec<String> = there.iter().filter(|g| !g.shown).map(|g| g.id.clone()).collect();
-        let all = titles.iter().all(|t| there.iter().any(|g| g.title == *t));
-        if hidden.is_empty() && all || since.elapsed() > SHOWN {
+        let there = |titles: &[String]| titles.iter().all(|t| games.iter().any(|g| g.sent && g.title == *t));
+        let wrong = |titles: &[String], shown: bool| -> Vec<String> { games.iter().filter(|g| g.sent && g.shown != shown && titles.contains(&g.title)).map(|g| g.id.clone()).collect() };
+        let (show, hide) = (wrong(&w.show, true), wrong(&w.hide, false));
+        let told = self.games.told.get(&v.key).map(|t| t.elapsed());
+        let done = there(&w.show) && there(&w.hide) && show.is_empty() && hide.is_empty();
+        // one that a station never lists, as it can't be played there, holds up the others for a while only
+        let all = there(&w.show) && there(&w.hide) || since.elapsed() > SHOWN;
+        // a station may have games that it can't show to anybody, and says why
+        if done || told.is_some_and(|t| t > AGAIN) {
             if let Some(w) = self.games.kept.wanted.get_mut(&hex(&v.key)) {
                 w.show.clear();
+                w.hide.clear();
             }
             self.games.looked.remove(&v.key);
             self.games.save();
-        } else if !hidden.is_empty() && self.games.told.get(&v.key).is_none_or(|t| t.elapsed() > AGAIN) {
-            self.console.change(&v.key, Change::Show { games: hidden, shown: true });
+        } else if told.is_none() && all {
+            for (games, shown) in [(show, true), (hide, false)] {
+                if !games.is_empty() {
+                    self.console.change(&v.key, Change::Show { games, shown });
+                }
+            }
             self.games.told.insert(v.key, Instant::now());
         }
     }
 
     /// Gives a station everything: settings, updates, files and games.
-    fn set_up(&mut self, key: &Public, games: &[String], settings: BTreeMap<String, Value>, show: bool) {
+    fn set_up(&mut self, key: &Public, games: &[String], settings: BTreeMap<String, Value>) {
         self.games.want(key, games, settings, true);
-        if show {
-            self.games.show(key, games);
-        }
         if let Some(w) = self.games.kept.wanted.get_mut(&hex(key)) {
             w.setup = true;
         }
@@ -512,18 +516,16 @@ impl App {
         let settings = other.settings.iter().flat_map(|s| s.iter()).filter(|s| crate::station::for_all(&s.name)).map(|s| (s.name.clone(), s.value.clone())).collect();
         let theirs: Vec<&pogue_arcade_protocol::message::Game> = other.games.iter().flat_map(|g| g.iter()).collect();
         let is = |h: &Have, t: &pogue_arcade_protocol::message::Game| h.games.iter().any(|g| g.title == t.title && g.kind == t.kind);
-        let (mut some, mut shown) = (vec![], vec![]);
+        let (mut some, mut shown, mut hidden) = (vec![], vec![], vec![]);
         for h in self.games.have() {
             if let Some(t) = theirs.iter().find(|t| is(h, t)) {
                 some.push(h.sha256.clone());
-                if t.shown {
-                    shown.push(h.sha256.clone());
-                }
+                if t.shown { &mut shown } else { &mut hidden }.push(h.sha256.clone());
             }
         }
         let not = theirs.iter().filter(|t| !self.games.have().iter().any(|h| is(h, t))).count();
-        self.set_up(key, &some, settings, false);
-        self.games.show(key, &shown);
+        self.set_up(key, &some, settings);
+        self.games.show(key, &shown, &hidden);
         not
     }
 
@@ -531,7 +533,7 @@ impl App {
     pub(crate) fn setting_up(&self, v: &View) -> Option<String> {
         let w = self.games.wanted(&v.key).filter(|w| w.setup)?;
         let files = v.sending_files || !crate::shared::says(v).is_empty();
-        let left = [!w.settings.is_empty(), w.updates && self.updates.looked().is_some() || self.updates.how(v).going() || matches!(self.updates.how(v), crate::updates::How::Installing), files, !w.games.is_empty() || !w.show.is_empty()];
+        let left = [!w.settings.is_empty(), w.updates && self.updates.looked().is_some() || self.updates.how(v).going() || matches!(self.updates.how(v), crate::updates::How::Installing), files, !w.games.is_empty() || !w.show.is_empty() || !w.hide.is_empty()];
         let done = left.iter().filter(|l| !**l).count();
         (done < left.len()).then(|| t!("Being set up: {n} of {all} done", n = done, all = left.len()))
     }
@@ -618,7 +620,7 @@ impl App {
     /// A station that added itself gets what new ones get.
     pub(crate) fn joined(&mut self, ctx: &egui::Context, key: &Public, name: &str) {
         let new = self.games.new_ones().clone();
-        self.set_up(key, &new.games, new.settings, new.show);
+        self.set_up(key, &new.games, new.settings);
         self.notice(ctx, false, t!("{name} was added.", name));
     }
 }

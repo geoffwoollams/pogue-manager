@@ -468,7 +468,7 @@ impl pogue_arcade_protocol::contents::Contents for Library {
             Setting { name: "something.new".into(), value: Value::On(true), takes: Takes::OnOff }]
     }
     fn install(&self, _: &std::path::Path, _: &dyn Fn() -> bool) -> pogue_arcade_protocol::contents::Got {
-        self.0.lock().unwrap().push(Game { id: "a".into(), title: "SuperTux".into(), kind: "windows".into(), size: 5, shown: false, ..Game::default() });
+        self.0.lock().unwrap().push(Game { id: "a".into(), title: "SuperTux".into(), kind: "windows".into(), size: 5, shown: true, ..Game::default() });
         pogue_arcade_protocol::contents::Got::Games(vec!["a".into()])
     }
     fn show(&self, _: &str, shown: bool) -> Result<(), String> {
@@ -528,7 +528,6 @@ fn games_and_settings() {
     until(&mut h, "none yet", |h| h.query_by_label("There are no games at this station yet.").is_some());
     click(&mut h, "Send games…");
     click(&mut h, "SuperTux");
-    click(&mut h, "Show the Windows games to visitors as soon as they are installed");
     // later first, and then now after all
     click(&mut h, "Send them at");
     click(&mut h, "Send to 1 station");
@@ -543,8 +542,6 @@ fn games_and_settings() {
     until(&mut h, "told", |h| h.query_by_label("PC 1 has its games.").is_some());
     click(&mut h, "Close");
     assert!(lib2.0.lock().unwrap().is_empty());
-    // the station hides such a game at first
-    until(&mut h, "shown", |_| lib.0.lock().unwrap()[0].shown);
     // hidden from visitors, and removed: that is asked about
     click(&mut h, "Games and settings…");
     // the desk hears of it, too
@@ -621,13 +618,15 @@ fn one_like_another() {
     click(&mut h, "Games and settings…");
     click(&mut h, "Send games…");
     click(&mut h, "SuperTux");
-    click(&mut h, "Show the Windows games to visitors as soon as they are installed");
     click(&mut h, "Send to 1 station");
     until(&mut h, "installed", |_| lib.0.lock().unwrap().first().is_some_and(|g| g.shown));
     click(&mut h, "Close");
     // the desk hears of it, too
     click(&mut h, "Games and settings…");
     until(&mut h, "heard", |h| h.query_all_by_label("SuperTux").any(|n| n.toggled() == Some(egui::accesskit::Toggled::True)));
+    click(&mut h, "SuperTux");
+    until(&mut h, "hidden", |_| !lib.0.lock().unwrap()[0].shown);
+    until(&mut h, "heard", |h| h.query_all_by_label("SuperTux").any(|n| n.toggled() == Some(egui::accesskit::Toggled::False)));
     click(&mut h, "Close");
     click(&mut h, "PC 2: Free");
     click(&mut h, "Games and settings…");
@@ -636,7 +635,8 @@ fn one_like_another() {
     click(&mut h, "PC 1");
     until(&mut h, "said", |h| h.query_by_label("It gets the settings, games and files that PC 1 has.").is_some());
     until(&mut h, "set up", |h| h.query_by_label("PC 2 is set up.").is_some());
-    assert!(lib2.0.lock().unwrap()[0].shown);
+    // hidden there, hidden here
+    assert!(!lib2.0.lock().unwrap()[0].shown);
     assert!(!lib2.1.lock().unwrap().is_empty());
 }
 

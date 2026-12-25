@@ -383,12 +383,17 @@ fn a_connection_that_breaks_all_the_time() {
         a.save("g", &format!("small/{i}"), format!("{i}").as_bytes());
     }
     breaks.store(400_000, SeqCst);
+    let t = Instant::now();
     a.end();
     until("collected", || kept(&d, &id, "g").is_some() && a.waiting() == 0);
+    let back = t.elapsed();
     // a station that has nothing of it any more
     let _ = std::fs::remove_dir_all(a.dir.join("arcade/saves").join(&id).join("files"));
     std::fs::create_dir(a.dir.join("arcade/saves").join(&id).join("files")).unwrap();
+    let t = Instant::now();
     give(&d, &ka, &a, &id);
+    // each try that brought something is followed by the next one at once
+    assert!(back.max(t.elapsed()) < Duration::from_secs(20), "back {back:?}, there {:?}", t.elapsed());
     assert_eq!(a.load("g", "big").unwrap(), big);
     assert_eq!(a.load("g", "small/19").unwrap(), b"19");
     assert_eq!(a.a.status().left_secs.div_ceil(10), 60);
