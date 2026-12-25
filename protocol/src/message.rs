@@ -4,6 +4,9 @@ use serde::{Deserialize, Serialize};
 
 /// The most time one command may give, and a station may have left: a week.
 pub const MOST_SECS: u64 = 7 * 24 * 3600;
+/// Given as the time of [`Command::AddTime`], `SetTime` and the new sessions: no time runs out, until the owner locks the station,
+/// ends the session or sets a time. Unlocked again, it goes on without a limit.
+pub const UNLIMITED: u64 = u64::MAX;
 /// The longest message to a visitor, in characters.
 pub const LONGEST_MESSAGE: usize = 300;
 /// A command is good for this long after it was given.
@@ -169,7 +172,11 @@ pub struct Status {
     /// The station's program's version.
     pub version: String,
     pub state: State,
+    /// With `unlimited` it says [`MOST_SECS`] and means nothing.
     pub left_secs: u64,
+    /// The session has no time that could run out.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub unlimited: bool,
     pub game: Option<String>,
     pub session: Option<SessionInfo>,
     pub previous: Option<Ended>,

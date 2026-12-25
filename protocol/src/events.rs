@@ -40,6 +40,8 @@ const PAGE: usize = 45_000;
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "what", rename_all = "snake_case")]
 pub enum What {
+    /// The session's time isn't limited any more; one that begins so has [`What::SessionBegan`] with 0.
+    Unlimited,
     /// `with`: who else is in the lobby it was started from.
     Launched { game: String, kind: String, #[serde(default)] with: Vec<String> },
     Ended { game: String, kind: String, secs: u64 },

@@ -95,6 +95,9 @@ struct Saved {
     session: Option<Session>,
     before: Option<Before>,
     left_ms: u64,
+    /// No time runs out; then `left_ms` is 0.
+    #[serde(default)]
+    unlimited: bool,
     boot: String,
     /// When `left_ms` was right.
     at: u64,
@@ -141,7 +144,7 @@ impl Keeper {
             crate::log(format_args!("the session couldn't be read, so the station starts locked: {e}"));
             None
         });
-        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0 });
+        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, unlimited: false, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0 });
         let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, prepares, customers: false, then: How::First, how_far: Preparing::default(), close_after_ms: None, open_until: 0, told: vec![] };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
@@ -154,8 +157,9 @@ impl Keeper {
             }
             if k.s.state == State::Playing {
                 k.s.left_ms = k.s.left_ms.saturating_sub(SAVE_EVERY_MS);
-                k.stop(if k.s.left_ms == 0 { State::TimeUp } else { State::Restarted }, now);
-                k.tell(if k.s.left_ms == 0 { What::TimeUp } else { What::Locked });
+                let over = k.s.left_ms == 0 && !k.s.unlimited;
+                k.stop(if over { State::TimeUp } else { State::Restarted }, now);
+                k.tell(if over { What::TimeUp } else { What::Locked });
             }
             k.s.boot = boot;
             k.s.at = now;
@@ -223,6 +227,13 @@ impl Keeper {
             self.s.over_ms += passed;
         }
         if self.s.state != State::Playing {
+            return false;
+        }
+        if self.s.unlimited {
+            // as much as is used is given
+            if let Some(x) = &mut self.s.session {
+                x.given_ms += passed;
+            }
             return false;
         }
         self.s.left_ms = self.s.left_ms.saturating_sub(passed);
@@ -349,9 +360,9 @@ impl Keeper {
     fn begin(&mut self, secs: u64, now: u64, todo: &mut Vec<Effect>) {
         let id = new_id();
         todo.push(Effect::Begin { session: id.clone(), fresh: true });
-        self.s.left_ms = 0;
+        (self.s.left_ms, self.s.unlimited) = (0, false);
         self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64, ready: !self.prepares, customer: None, came: true });
-        self.tell(What::SessionBegan { secs });
+        self.tell(What::SessionBegan { secs: if secs == UNLIMITED { 0 } else { secs } });
     }
 
     fn end(&mut self, todo: &mut Vec<Effect>) {
@@ -365,7 +376,7 @@ impl Keeper {
             todo.push(Effect::End { session: x.id.clone() });
             self.s.before = Some(Before { id: x.id, given_ms: x.given_ms, stopped: x.stopped });
         }
-        self.s.left_ms = 0;
+        (self.s.left_ms, self.s.unlimited) = (0, false);
         self.s.state = State::Free;
     }
 
@@ -373,7 +384,19 @@ impl Keeper {
         if let Some(x) = &mut self.s.session {
             x.given_ms = (x.given_ms + left_ms).saturating_sub(self.s.left_ms);
         }
-        self.s.left_ms = left_ms;
+        (self.s.left_ms, self.s.unlimited) = (left_ms, false);
+        self.uncover(todo);
+    }
+
+    /// No time runs out from now on.
+    fn unlimit(&mut self, todo: &mut Vec<Effect>) {
+        self.give_back_unused();
+        self.s.unlimited = true;
+        self.uncover(todo);
+    }
+
+    /// Goes on, or is made ready first.
+    fn uncover(&mut self, todo: &mut Vec<Effect>) {
         self.s.over_ms = 0;
         self.open_until = 0;
         if let Some(x) = self.s.session.as_ref().filter(|x| !x.ready) {
@@ -395,6 +418,26 @@ impl Keeper {
         let mut todo = Vec::new();
         let fits = |secs: u64| if secs <= MOST_SECS { Ok(secs * 1000) } else { Err(Refusal::BadTime) };
         match what {
+            Command::AddTime { secs: UNLIMITED } | Command::SetTime { secs: UNLIMITED } => {
+                if self.s.session.is_none() {
+                    self.begin(UNLIMITED, now, &mut todo);
+                } else if !self.s.unlimited {
+                    self.tell(What::Unlimited);
+                } else if matches!(self.s.state, State::Locked | State::Restarted) {
+                    self.tell(What::Unlocked);
+                }
+                self.unlimit(&mut todo);
+            }
+            // there is nothing to add to: it goes on without a limit
+            Command::AddTime { secs } if self.s.unlimited => {
+                if fits(*secs)? == 0 {
+                    return Err(Refusal::BadTime);
+                }
+                if matches!(self.s.state, State::Locked | State::Restarted) {
+                    self.tell(What::Unlocked);
+                }
+                self.uncover(&mut todo);
+            }
             Command::AddTime { secs } => {
                 let ms = fits(*secs)?;
                 let left = self.s.left_ms + ms;
@@ -415,6 +458,7 @@ impl Keeper {
                         self.stop(State::TimeUp, now);
                     }
                     self.s.state = State::TimeUp;
+                    self.s.unlimited = false;
                     (self.s.over_ms, self.open_until) = (0, 0);
                     self.tell(What::TimeSet { secs: 0 });
                     todo.push(Effect::Lock(State::TimeUp));
@@ -446,13 +490,13 @@ impl Keeper {
                 }
             }
             Command::Unlock => {
-                if self.s.session.is_none() || self.s.left_ms == 0 {
+                if self.s.session.is_none() || self.s.left_ms == 0 && !self.s.unlimited {
                     return Err(Refusal::NoTime);
                 }
                 if self.s.state != State::Playing {
                     self.tell(What::Unlocked);
                 }
-                self.give(self.s.left_ms, &mut todo);
+                self.uncover(&mut todo);
             }
             Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } if !self.customers || !crate::cupboard::is_id(&customer.id) => return Err(Refusal::Unknown),
             Command::KeepAs { customer } => {
@@ -468,7 +512,7 @@ impl Keeper {
                 }
             }
             Command::NewSession { secs } | Command::NewSessionFor { secs, .. } | Command::NewSessionOf { secs, .. } => {
-                let ms = fits(*secs)?;
+                let ms = if *secs == UNLIMITED { 1 } else { fits(*secs)? };
                 if ms == 0 {
                     return Err(Refusal::BadTime);
                 }
@@ -481,7 +525,7 @@ impl Keeper {
                 if let Command::NewSessionFor { name, fixed, .. } | Command::NewSessionOf { name, fixed, .. } = what {
                     todo.push(Effect::Rename { name: crate::clean(name, LONGEST_PLAYER), fixed: *fixed });
                 }
-                self.give(ms, &mut todo);
+                if *secs == UNLIMITED { self.unlimit(&mut todo) } else { self.give(ms, &mut todo) }
             }
             Command::EndSession => self.end(&mut todo),
             Command::Rename { name, fixed } => {
@@ -577,7 +621,8 @@ impl Keeper {
             name: name.into(),
             version: version.into(),
             state: self.s.state,
-            left_secs: self.s.left_ms.div_ceil(1000),
+            left_secs: if self.s.unlimited { MOST_SECS } else { self.s.left_ms.div_ceil(1000) },
+            unlimited: self.s.unlimited,
             game,
             session: self.s.session.as_ref().map(|x| SessionInfo {
                 id: x.id.clone(),
@@ -687,11 +732,11 @@ mod tests {
     #[test]
     fn times() {
         let mut b = Bench::new("times");
-        for secs in [0, MOST_SECS + 1, u64::MAX] {
+        for secs in [0, MOST_SECS + 1, u64::MAX - 1] {
             assert_eq!(b.go(Command::AddTime { secs }).0, Some(Refusal::BadTime), "{secs}");
             assert_eq!(b.go(Command::NewSession { secs }).0, Some(Refusal::BadTime), "{secs}");
         }
-        assert_eq!(b.go(Command::SetTime { secs: u64::MAX }).0, Some(Refusal::BadTime));
+        assert_eq!(b.go(Command::SetTime { secs: u64::MAX - 1 }).0, Some(Refusal::BadTime));
         assert_eq!(b.status().state, State::Free);
         b.go(Command::AddTime { secs: MOST_SECS });
         assert_eq!(b.go(Command::AddTime { secs: 1 }).0, Some(Refusal::BadTime));
@@ -700,6 +745,58 @@ mod tests {
         b.wait(30);
         assert_eq!(b.go(Command::SetTime { secs: 0 }).1, [Effect::Lock(State::TimeUp)]);
         assert_eq!((b.status().left_secs, b.status().session.unwrap().given_secs), (0, 30));
+    }
+
+    #[test]
+    fn without_a_limit() {
+        let mut b = Bench::new("unlimited");
+        let is = |b: &Bench| (b.status().state, b.status().unlimited, b.status().session.map_or(0, |x| x.given_secs));
+        let (r, todo) = b.go(Command::AddTime { secs: UNLIMITED });
+        assert!(r.is_none() && matches!(&todo[..], [Effect::Begin { fresh: true, .. }, Effect::Unlock]));
+        let id = b.status().session.unwrap().id;
+        // for longer than any time that can be given, and nobody is warned
+        assert_eq!(b.wait(MOST_SECS + 1000), []);
+        assert_eq!(is(&b), (State::Playing, true, MOST_SECS + 1000));
+        // more time isn't an end
+        assert_eq!(b.go(Command::AddTime { secs: 60 }), (None, vec![]));
+        b.wait(120);
+        assert_eq!(b.go(Command::Lock).1, [Effect::Lock(State::Locked)]);
+        b.wait(500);
+        assert_eq!(is(&b), (State::Locked, true, MOST_SECS + 1120));
+        assert_eq!(b.go(Command::Unlock), (None, vec![Effect::Unlock]));
+        // the program, then the computer is started again
+        assert!(matches!(&b.again()[..], [Effect::Begin { fresh: false, .. }, Effect::Unlock]));
+        b.clock.restart("other");
+        assert!(matches!(&b.again()[..], [Effect::Begin { fresh: false, .. }, Effect::Lock(State::Restarted)]));
+        assert_eq!(b.go(Command::Unlock).1, [Effect::Unlock]);
+        assert!(b.status().unlimited && b.status().session.unwrap().id == id);
+        // a limit after all, and none again: the same visitor
+        let given = is(&b).2;
+        b.go(Command::SetTime { secs: 600 });
+        assert_eq!((is(&b), b.status().left_secs), ((State::Playing, false, given + 600), 600));
+        b.wait(100);
+        b.go(Command::SetTime { secs: UNLIMITED });
+        assert_eq!(is(&b), (State::Playing, true, given + 100));
+        assert_eq!(b.wait(5000), []);
+        // over at once
+        assert_eq!(b.go(Command::SetTime { secs: 0 }).1, [Effect::Lock(State::TimeUp)]);
+        assert_eq!((is(&b), b.status().left_secs), ((State::TimeUp, false, given + 5100), 0));
+        assert_eq!(b.go(Command::Unlock).0, Some(Refusal::NoTime));
+        b.go(Command::AddTime { secs: UNLIMITED });
+        assert_eq!(b.status().session.unwrap().id, id);
+        // nothing of it is left to the next
+        b.go(Command::NewSession { secs: 60 });
+        assert_eq!((is(&b), b.status().left_secs), ((State::Playing, false, 60), 60));
+        b.go(Command::NewSession { secs: UNLIMITED });
+        b.go(Command::EndSession);
+        assert_eq!((is(&b), b.status().left_secs), ((State::Free, false, 0), 0));
+        assert_eq!(b.go(Command::Unlock).0, Some(Refusal::NoTime));
+        b.k.told.clear();
+        b.go(Command::NewSession { secs: UNLIMITED });
+        b.go(Command::SetTime { secs: 60 });
+        b.go(Command::SetTime { secs: UNLIMITED });
+        let told: Vec<What> = b.k.told.drain(..).map(|t| t.1).collect();
+        assert_eq!(told, [What::SessionBegan { secs: 0 }, What::TimeSet { secs: 60 }, What::Unlimited]);
     }
 
     #[test]

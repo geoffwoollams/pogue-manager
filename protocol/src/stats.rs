@@ -107,6 +107,8 @@ struct Ledger {
     at: u64,
     locked: bool,
     paused: bool,
+    /// As much is given as is used.
+    unlimited: bool,
     /// The games that run, by title, and how often each does.
     open: BTreeMap<String, u32>,
     /// The station's program was started again in the middle: it ran until then, unless something better is known.
@@ -127,6 +129,9 @@ impl Ledger {
             return;
         }
         self.totals.used_ms += ms;
+        if self.unlimited {
+            self.totals.given_ms = self.totals.used_ms;
+        }
         if self.paused || self.open.is_empty() {
             return;
         }
@@ -195,15 +200,19 @@ impl Ledger {
             SessionReady => {
                 // until then it was getting ready
                 (self.totals.used_ms, self.totals.ms, self.locked) = (0, 0, false);
+                if self.unlimited {
+                    self.totals.given_ms = 0;
+                }
             }
-            SessionBegan { secs } => self.totals.given_ms = secs * 1000,
+            SessionBegan { secs } => (self.totals.given_ms, self.unlimited) = (secs * 1000, *secs == 0),
+            Unlimited => (self.totals.given_ms, self.unlimited, self.locked) = (self.totals.used_ms, true, false),
             TimeAdded { secs } => {
                 self.totals.given_ms += secs * 1000;
                 self.locked = false;
             }
             TimeSet { secs } => {
                 self.totals.given_ms = self.totals.used_ms + secs * 1000;
-                self.locked = *secs == 0;
+                (self.locked, self.unlimited) = (*secs == 0, false);
             }
             Locked | TimeUp => self.locked = true,
             Unlocked => self.locked = false,
@@ -550,6 +559,18 @@ mod tests {
         b.s.clear(&b.c, &mia).unwrap();
         assert_eq!(b.of(&mia), Totals::default());
         assert_eq!(b.s.station(&k, 0, false), t);
+    }
+
+    #[test]
+    fn without_a_limit() {
+        let mut b = Bench::new("unlimited");
+        let k = [4; 32];
+        let p = b.page("aa", &[
+            (0, SessionBegan { secs: 0 }), (3, SessionReady), (23, Locked), (40, Unlocked), (50, TimeSet { secs: 600 }), (55, Unlimited), (60, SessionEnded),
+        ]);
+        b.take(&k, &p);
+        let t = b.s.station(&k, 0, false);
+        assert_eq!((t.given_ms, t.used_ms), (40 * MIN, 40 * MIN));
     }
 
     #[test]

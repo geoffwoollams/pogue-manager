@@ -902,7 +902,7 @@ impl Line {
     fn view(&self) -> View {
         let n = lock(&self.now);
         let left_secs = match &n.status {
-            Some((s, heard)) if s.state == State::Playing => s.left_secs.saturating_sub(heard.elapsed().as_secs()),
+            Some((s, heard)) if s.state == State::Playing && !s.unlimited => s.left_secs.saturating_sub(heard.elapsed().as_secs()),
             Some((s, _)) => s.left_secs,
             None => 0,
         };
