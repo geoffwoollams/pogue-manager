@@ -114,6 +114,8 @@ pub enum NotReady {
     NoRoom,
     /// What came can't be used.
     Damaged,
+    /// Another station has what the customer saved last, and the desk hasn't got it from there yet. It goes on by itself then.
+    Elsewhere,
     #[serde(other)]
     Failed,
 }
@@ -655,10 +657,10 @@ pub(crate) enum Request {
     /// second. Of the files in `wanted` some station lacks a part. It takes the place of what was said before.
     Near { friends: Vec<Friend>, secs: u32, speed: u64, wanted: Vec<String>, at: Moment },
     /// What the desk has of the customer of this session, by the checksum of the list of it: what the station lacks is in the answer.
-    /// Without it, that is still to come.
-    Bring { session: String, all: Option<crate::saves::Blob> },
-    /// The saves that wait for the desk.
-    Waiting,
+    /// Without it, that is still to come; or with `cant` it doesn't come, because the desk can't read it.
+    Bring { session: String, all: Option<crate::saves::Blob>, #[serde(default, skip_serializing_if = "std::ops::Not::not")] cant: bool },
+    /// The saves that wait for the desk, but for these.
+    Waiting { #[serde(default, skip_serializing_if = "Vec::is_empty")] but: Vec<String> },
     /// The desk has these.
     GotSaves { ids: Vec<String> },
     /// These aren't customers any more.

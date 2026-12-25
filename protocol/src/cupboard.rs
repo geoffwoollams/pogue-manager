@@ -21,6 +21,8 @@ const STAYS_SECS: u64 = 30 * 24 * 3600;
 const STAYS_BYTES: u64 = 20 << 30;
 /// A session waits so long for the desk before it says so.
 const NO_DESK: Duration = Duration::from_secs(20);
+/// And so long for what another station has.
+const NO_OTHERS: Duration = Duration::from_secs(20);
 /// What a station lacks is said in pieces.
 const LACKS_AT_ONCE: usize = 300;
 /// What waits is said in pieces too.
@@ -122,6 +124,8 @@ struct Bringing {
     since: Instant,
     /// When the desk last said something of it.
     heard: Option<Instant>,
+    /// Since when the desk waits for another station.
+    others: Option<Instant>,
     failed: Option<NotReady>,
     all: Option<Blob>,
     missing: VecDeque<(Blob, bool)>,
@@ -175,6 +179,8 @@ struct Held {
     shelves: BTreeMap<String, Shelf>,
     /// The customers of the last sessions, the newest last: a session's saves are still taken while it ends.
     sessions: VecDeque<(String, String)>,
+    /// Those that are over, but whose saves may still be on their way here.
+    ending: Vec<(String, String)>,
     bringing: Option<Bringing>,
 }
 
@@ -214,7 +220,12 @@ impl Cupboard {
                 }
                 // it never began
                 Ok(_) => drop(std::fs::remove_dir_all(f.path())),
-                Err(e) => crate::log(format_args!("a customer's saves can't be read, and stay as they are: {e}")),
+                Err(e) => {
+                    // out of the way of what the desk gives of them the next time
+                    let kept = dir.join(format!("{id}.damaged-{}", now()));
+                    crate::log(format_args!("a customer's saves can't be read, and stay in {}: {e}", kept.display()));
+                    std::fs::rename(f.path(), kept).unwrap_or_else(crate::log);
+                }
             }
         }
         let c = Cupboard { dir, held: Mutex::new(held), copying: Mutex::default() };
@@ -276,7 +287,7 @@ impl Cupboard {
         while h.sessions.len() > 20 {
             h.sessions.pop_front();
         }
-        h.bringing = (!new).then(|| Bringing { session: session.into(), since: Instant::now(), heard: None, failed: None, all: None, missing: VecDeque::new(), lists: HashSet::new(), size: 0, got: 0 });
+        h.bringing = (!new).then(|| Bringing { session: session.into(), since: Instant::now(), heard: None, others: None, failed: None, all: None, missing: VecDeque::new(), lists: HashSet::new(), size: 0, got: 0 });
         Ok(())
     }
 
@@ -294,8 +305,17 @@ impl Cupboard {
         }
     }
 
+    /// A session is over; what it has to keep is kept from now on until [`Self::ended`].
+    pub fn ends(&self, session: &str) {
+        let mut h = lock(&self.held);
+        if let Some(x) = h.sessions.iter().find(|x| x.0 == session).cloned() {
+            h.ending.push(x);
+        }
+    }
+
     /// A session is over, and what it kept is safe: what isn't needed any more goes.
     pub fn ended(&self, session: &str) {
+        lock(&self.held).ending.retain(|x| x.0 != session);
         let mut seen = lock(&self.copying);
         seen.retain(|k, _| k.0 != session);
         if lock(&self.held).bringing.as_ref().is_some_and(|b| b.session == session) {
@@ -339,7 +359,10 @@ impl Cupboard {
     }
 
     /// The desk says what there is: what of it isn't here. Nothing: all is, and the session can begin.
-    pub fn bring(&self, desk: &str, session: &str, all: Option<&Blob>) -> Result<Vec<(Blob, u64)>, Why> {
+    pub fn bring(&self, desk: &str, session: &str, all: Option<&Blob>, cant: bool) -> Result<Vec<(Blob, u64)>, Why> {
+        if let Some(all) = all {
+            self.look_at(desk, session, all);
+        }
         let mut guard = lock(&self.held);
         let h = &mut *guard;
         let Some(b) = h.bringing.as_mut().filter(|b| b.session == session) else { return Err(Why::Overtaken) };
@@ -347,7 +370,16 @@ impl Cupboard {
         b.heard = Some(Instant::now());
         b.failed = b.failed.filter(|f| *f != NotReady::NoDesk);
         // it is there, and has to wait for something itself
-        let Some(all) = all else { return Ok(vec![]) };
+        let Some(all) = all else {
+            if cant {
+                (b.failed, b.all) = (Some(NotReady::Damaged), None);
+            } else if b.others.get_or_insert_with(Instant::now).elapsed() > NO_OTHERS && b.failed.is_none() {
+                b.failed = Some(NotReady::Elsewhere);
+            }
+            return Ok(vec![]);
+        };
+        b.others = None;
+        b.failed = b.failed.filter(|f| *f != NotReady::Elsewhere);
         if all.size > LARGEST_LIST || !crate::files::is_sha(&all.sha256) {
             return Err(Why::BadList);
         }
@@ -367,7 +399,11 @@ impl Cupboard {
         if b.missing.is_empty() {
             let last = Self::lists(s, all).and_then(|l| {
                 s.blobs.settle(s.blobs.save_files(&l).into_iter().chain([all.sha256.clone()])).ok()?;
-                l.into_iter().map(|l| Some((s.blobs.save(&l)?.game, l))).collect::<Option<BTreeMap<_, _>>>()
+                let mut last = l.into_iter().map(|l| Some((s.blobs.save(&l)?.game, l))).collect::<Option<BTreeMap<_, _>>>()?;
+                // what they chose, so that the desk can tell what comes of it
+                let chose = serde_json::from_slice::<All>(&s.blobs.list(all)?).ok()?.settings;
+                last.insert(String::new(), blob_of(&serde_json::to_vec(&chose).ok()?));
+                Some(last)
             });
             let Some(last) = last else {
                 (b.failed, b.all) = (Some(NotReady::Damaged), None);
@@ -381,6 +417,42 @@ impl Cupboard {
             return Ok(vec![]);
         }
         Ok(b.missing.iter().take(LACKS_AT_ONCE).map(|(m, _)| (m.clone(), s.blobs.have(m))).collect())
+    }
+
+    /// Compares the files that are here already with their checksums, which can take long. Whoever asks something else meanwhile
+    /// doesn't wait for it, and afterwards it is known.
+    fn look_at(&self, desk: &str, session: &str, list: &Blob) {
+        let blobs = {
+            let h = lock(&self.held);
+            if h.bringing.as_ref().is_none_or(|b| b.session != session) {
+                return;
+            }
+            let Some(s) = h.shelves.values().find(|s| s.state.session == session && s.is_desks(desk)) else { return };
+            s.blobs.clone()
+        };
+        let mut lists = vec![list.clone()];
+        lists.extend(blobs.list(list).and_then(|b| serde_json::from_slice::<All>(&b).ok()).into_iter().flat_map(|a| a.games).take(MOST_GAMES));
+        let mut there: Option<Vec<String>> = Some(vec![]);
+        for l in lists {
+            if !blobs.has(&l) {
+                there = None;
+            }
+            for f in blobs.save(&l).into_iter().flat_map(|s| s.files) {
+                if !blobs.has(&f.blob) {
+                    there = None;
+                }
+                if let Some(t) = &mut there {
+                    t.push(f.blob.sha256);
+                }
+                if let Some(b) = lock(&self.held).bringing.as_mut().filter(|b| b.session == session) {
+                    b.heard = Some(Instant::now());
+                }
+            }
+        }
+        // it is done once more when it counts, and has nothing left to wait for then
+        if let Some(Err(e)) = there.map(|t| blobs.settle(t.into_iter())) {
+            crate::log(e);
+        }
     }
 
     fn lists(s: &Shelf, all: &Blob) -> Option<Vec<Blob>> {
@@ -433,6 +505,10 @@ impl Cupboard {
         let went = if at == 0 && !self.make_room(&id, blob.size) { Err(NotReady::NoRoom) } else {
             blobs.add(&blob, at, bytes, file).map_err(|w| if w == Wrong::Damaged { NotReady::Damaged } else if crate::update::free(&self.dir) < SPARE { NotReady::NoRoom } else { NotReady::Failed })
         };
+        if !file && went.as_ref().is_ok_and(|n| *n == blob.size) {
+            let session = lock(&self.held).bringing.as_ref().map(|b| b.session.clone()).unwrap_or_default();
+            self.look_at(desk, &session, &blob);
+        }
         let mut guard = lock(&self.held);
         let h = &mut *guard;
         let b = h.bringing.as_mut().ok_or(Why::Overtaken)?;
@@ -552,15 +628,17 @@ impl Cupboard {
 
     // -------------------------------------------------------------------------------------------------------- to the desk
 
-    /// The customers of whom something waits.
+    /// The customers of whom something waits, or may in a moment.
     pub fn waiting(&self) -> Vec<String> {
-        lock(&self.held).shelves.iter().filter(|(_, s)| !s.state.waiting.is_empty()).map(|x| x.0.clone()).take(WAITS_AT_ONCE).collect()
+        let h = lock(&self.held);
+        h.shelves.iter().filter(|(id, s)| !s.state.waiting.is_empty() || h.ending.iter().any(|x| x.1 == **id)).map(|x| x.0.clone()).take(WAITS_AT_ONCE).collect()
     }
 
-    pub fn list(&self, desk: &str) -> Vec<WaitingSave> {
+    /// `but`: these the desk can't take now.
+    pub fn list(&self, desk: &str, but: &[String]) -> Vec<WaitingSave> {
         let h = lock(&self.held);
         let all = h.shelves.iter().filter(|(_, s)| s.is_desks(desk));
-        let mut list: Vec<WaitingSave> = all.flat_map(|(id, s)| s.state.waiting.iter().map(|w| WaitingSave {
+        let mut list: Vec<WaitingSave> = all.flat_map(|(id, s)| s.state.waiting.iter().filter(|w| !but.contains(&w.id)).map(|w| WaitingSave {
             id: w.id.clone(),
             customer: id.clone(),
             session: w.session.clone(),
@@ -767,5 +845,47 @@ impl Walk<'_> {
             self.files.push(SavedFile { path, blob, time: is.1.saturating_mul(1000).saturating_add(is.2 / 1_000_000) });
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// After a start the files of a customer are compared with their checksums: whatever else is asked meanwhile is answered.
+    #[test]
+    fn it_answers_while_it_looks() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-cupboard-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let who = Who { id: "a".repeat(32), name: "Mia".into(), most: MOST_BYTES, desk: "d".into() };
+        let c = Cupboard::open(dir.join("saves")).unwrap();
+        c.begin("s1", &who, true).unwrap();
+        let root = dir.join("g");
+        std::fs::create_dir_all(&root).unwrap();
+        File::create(root.join("x")).unwrap().set_len(200 << 20).unwrap();
+        c.keep("s1", &Saved { game: "g".into(), ..Saved::default() }, &root).unwrap();
+        let games = c.list("d", &[]).into_iter().map(|w| w.save).collect();
+        let all = serde_json::to_vec(&All { games, bytes: 200 << 20, ..All::default() }).unwrap();
+        let blob = lock(&c.held).shelves.values().next().unwrap().blobs.put(&all).unwrap();
+        drop(c);
+        let c = Cupboard::open(dir.join("saves")).unwrap();
+        c.begin("s2", &who, false).unwrap();
+        std::thread::scope(|s| {
+            let t = s.spawn(|| {
+                let t = Instant::now();
+                (c.bring("d", "s2", Some(&blob), false), t.elapsed())
+            });
+            let mut slowest = Duration::ZERO;
+            while !t.is_finished() {
+                let t = Instant::now();
+                c.wants();
+                slowest = slowest.max(t.elapsed());
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            let (r, took) = t.join().unwrap();
+            assert_eq!(r, Ok(vec![]));
+            assert!(slowest < took / 3, "{slowest:?} of {took:?}");
+        });
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

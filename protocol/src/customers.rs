@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 /// Of each game so many versions stay, and more only while nobody needs the room.
 pub const VERSIONS: usize = 5;
@@ -22,9 +23,12 @@ pub const MOST_EACH: u64 = 100 << 30;
 pub(crate) const SPARE: u64 = 1 << 30;
 /// Why a save isn't kept that may be as soon as somebody makes room.
 pub(crate) const NO_ROOM: &str = "there is no room for it";
+const TOO_MANY: &str = "they have saves of too many games";
 const LONGEST_NAME: usize = 100;
 const LONGEST_NOTE: usize = 2000;
 const MOST_VISITS: usize = 5000;
+/// What came of a save that couldn't be fetched to its end stays so long.
+const GATHERS: Duration = Duration::from_secs(7 * 24 * 3600);
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
 #[serde(default)]
@@ -95,6 +99,12 @@ impl GameSaves {
         self.version(self.now?)
     }
 
+    /// Whether one from this session, made from `base`, would be one more to choose from.
+    fn asks_more(&self, session: &str, base: Option<&str>) -> bool {
+        let follows = |v: &Version| Some(v.save.sha256.as_str()) == base || (!session.is_empty() && v.session == session);
+        self.current().is_some_and(|c| !follows(c)) && !self.asks.iter().any(|a| self.version(*a).is_some_and(follows))
+    }
+
     /// Takes a new version: whether it had to be put beside the one that counts.
     fn add(&mut self, mut new: Version, base: Option<&str>) -> bool {
         // of one session only the last counts, and what it made follows what it made before
@@ -114,9 +124,6 @@ impl GameSaves {
                 self.asks.remove(i);
             }
             self.asks.push(n);
-            if self.asks.len() > VERSIONS {
-                self.asks.remove(0);
-            }
         }
         !main
     }
@@ -137,6 +144,9 @@ struct Person {
     /// The session that the settings are from.
     #[serde(default)]
     chose: String,
+    /// The checksum of those that they took the place of; empty when they were only added.
+    #[serde(default)]
+    chose_over: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -213,6 +223,8 @@ pub(crate) enum Went {
 pub struct Customers {
     dir: PathBuf,
     held: Mutex<Held>,
+    /// Stations that have something of a customer which can't be fetched for now, up to when: nobody waits for that.
+    stuck: Mutex<HashMap<(Public, String), Instant>>,
     rev: AtomicU64,
 }
 
@@ -226,6 +238,11 @@ pub(crate) struct Out {
 /// The folder of a game's files.
 fn folder(game: &str) -> String {
     blob_of(game.as_bytes()).sha256[..32].into()
+}
+
+/// Where what a station has of a customer is gathered until all of it is here.
+fn gathered(key: &Public) -> String {
+    format!("in-{}", &crate::hex(key)[..32])
 }
 
 fn now_ms() -> u64 {
@@ -257,7 +274,23 @@ impl Customers {
                 Err(e) => crate::log(format_args!("a customer can't be read, and stays as they are: {e}")),
             }
         }
-        Ok(Customers { dir, held: Mutex::new(held), rev: AtomicU64::new(1) })
+        let c = Customers { dir, held: Mutex::new(held), stuck: Mutex::default(), rev: AtomicU64::new(1) };
+        c.tidy();
+        Ok(c)
+    }
+
+    /// Clears away the folders that no game has, and what was begun to be fetched long ago.
+    fn tidy(&self) {
+        for (id, o) in &lock(&self.held).all {
+            let games: HashSet<String> = o.saves.games.iter().map(|g| folder(&g.game)).collect();
+            for f in std::fs::read_dir(self.at(id)).into_iter().flatten().flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_dir())) {
+                let name = f.file_name().to_string_lossy().into_owned();
+                let old = || f.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e > GATHERS));
+                if (name.len() == 32 && !games.contains(&name)) || (name.starts_with("in-") && old()) {
+                    let _ = std::fs::remove_dir_all(f.path());
+                }
+            }
+        }
     }
 
     fn at(&self, id: &str) -> PathBuf {
@@ -362,7 +395,15 @@ impl Customers {
         let visits = h.all.remove(id).map(|o| o.person.visits).unwrap_or_default();
         self.changed();
         drop(h);
-        std::fs::remove_dir_all(self.at(id)).map_err(|e| format!("{}: {e}", self.at(id).display()))?;
+        // something of theirs may just be coming
+        for left in (0..20).rev() {
+            match std::fs::remove_dir_all(self.at(id)) {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+                Err(e) if left == 0 => return Err(format!("{}: {e}", self.at(id).display())),
+                Err(_) => std::thread::sleep(Duration::from_millis(50)),
+                Ok(()) => break,
+            }
+        }
         Ok(visits)
     }
 
@@ -400,8 +441,8 @@ impl Customers {
     /// Room for so many bytes more of this customer's: older versions make it, down to [`VERSIONS`] of each game. With `busy` locked.
     fn make_room(&self, id: &str, bytes: u64) -> Result<(), String> {
         let enough = || {
-            let theirs: u64 = lock(&self.held).all.get(id).map_or(0, |o| o.saves.games.iter().map(|g| g.room).sum());
-            theirs.saturating_add(bytes) <= MOST_EACH && self.free() >= bytes.saturating_add(SPARE)
+            // with what is being fetched
+            room(&self.at(id)).saturating_add(bytes) <= MOST_EACH && self.free() >= bytes.saturating_add(SPARE)
         };
         if enough() {
             return Ok(());
@@ -414,19 +455,50 @@ impl Customers {
         if enough() { Ok(()) } else { Err(NO_ROOM.into()) }
     }
 
-    /// Where the files of a save from a station go, while it is fetched. `need`: so many bytes aren't here.
-    pub(crate) fn begin<'a>(&'a self, id: &str, game: &str, busy: &'a Mutex<()>) -> Result<(std::sync::MutexGuard<'a, ()>, Arc<Blobs>), String> {
-        let g = lock(busy);
+    /// Where a save from a station goes while it is fetched, however long that takes: nothing of the customer's is locked
+    /// meanwhile. What came of the same files before is still there, and nothing else. The other one: what the game has already.
+    pub(crate) fn gather(&self, id: &str, key: &Public, save: &Save) -> Result<(Blobs, Blobs), String> {
+        let busy = self.busy(id)?;
+        let _busy = lock(&busy);
         if !lock(&self.held).all.contains_key(id) {
             return Err("no such customer".into());
         }
-        Ok((g, self.blobs(id, game)?))
+        let new = Blobs::open(self.at(id).join(gathered(key)))?;
+        new.keep_only(&save.files.iter().flat_map(|f| [f.blob.sha256.clone(), format!("{}.part", f.blob.sha256)]).collect());
+        Ok((new, Blobs::at(self.at(id).join(folder(&save.game)))))
     }
-    pub(crate) fn busy_of(&self, id: &str) -> Result<Arc<Mutex<()>>, String> {
-        self.busy(id)
+    /// Nothing is left of it.
+    pub(crate) fn gathered(&self, id: &str, key: &Public) {
+        let _ = std::fs::remove_dir_all(self.at(id).join(gathered(key)));
     }
     pub(crate) fn room_for(&self, id: &str, bytes: u64) -> Result<(), String> {
+        let busy = self.busy(id)?;
+        let _busy = lock(&busy);
         self.make_room(id, bytes)
+    }
+
+    /// Makes a save count that was gathered. None: some of it isn't here any more.
+    pub(crate) fn keep_gathered(&self, id: &str, (new, has): (&Blobs, &Blobs), list: &[u8], save: &Save, base: Option<&str>, from: (&str, &str)) -> Result<Option<Went>, String> {
+        let busy = self.busy(id)?;
+        let _busy = lock(&busy);
+        self.may_keep(id, list, save, base, from.0)?;
+        store::folder(&self.at(id).join(folder(&save.game)))?;
+        let went = if save.files.iter().all(|f| new.give(has, &f.blob)) { self.keep(id, has, list, save, base, from).map(Some) } else { Ok(None) };
+        if !matches!(went, Ok(Some(_))) {
+            self.sweep(id, &save.game);
+        }
+        went
+    }
+
+    /// Whether there is a place for it among the others.
+    fn may_keep(&self, id: &str, list: &[u8], save: &Save, base: Option<&str>, session: &str) -> Result<(), String> {
+        let h = lock(&self.held);
+        let games = &h.all.get(id).ok_or("no such customer")?.saves.games;
+        match games.iter().find(|g| g.game == save.game) {
+            None if games.len() >= MOST_GAMES => Err(TOO_MANY.into()),
+            Some(g) if g.asks.len() >= VERSIONS && g.asks_more(session, base) && g.current().is_none_or(|c| c.save != blob_of(list)) => Err("there are too many to choose from already".into()),
+            _ => Ok(()),
+        }
     }
 
     /// Makes a save count whose files are all here. With `busy` locked.
@@ -517,7 +589,12 @@ impl Customers {
         files.sort_by(|a, b| a.path.cmp(&b.path));
         let save = Save { game: saved.game.clone(), title: crate::clean(&saved.title, 200), made_with: crate::clean(&saved.made_with, 200), files };
         save.check(most)?;
-        let base = self.saves(id).iter().find(|g| g.game == save.game).and_then(|g| g.current()).map(|v| v.save.sha256.clone());
+        let there = self.saves(id);
+        if there.len() >= MOST_GAMES && !there.iter().any(|g| g.game == save.game) {
+            self.sweep(id, &save.game);
+            return Err(TOO_MANY.into());
+        }
+        let base = there.iter().find(|g| g.game == save.game).and_then(|g| g.current()).map(|v| v.save.sha256.clone());
         self.keep(id, &b, &serde_json::to_vec(&save).map_err(|e| e.to_string())?, &save, base.as_deref(), ("", ""))?;
         Ok(left_out)
     }
@@ -542,14 +619,37 @@ impl Customers {
         Ok(Out { all: blob_of(&list), list, files })
     }
 
-    /// Keeps what they chose in a session, unless they have chosen in a later one.
-    pub(crate) fn keep_settings(&self, id: &str, session: &str, settings: BTreeMap<String, Value>) -> Result<(), String> {
+    /// Keeps what they chose in a session, unless they have chosen in a later one. `base`: what it was made from. A session that
+    /// didn't have what is here only adds to it.
+    pub(crate) fn keep_settings(&self, id: &str, session: &str, base: Option<&str>, settings: BTreeMap<String, Value>) -> Result<(), String> {
         self.change_person(&mut lock(&self.held), id, |p| {
             let at = |s: &str| p.visits.iter().position(|v| v.session == s);
-            if at(session) >= at(&p.chose) {
-                (p.customer.settings, p.chose) = (settings, session.into());
+            if at(session) < at(&p.chose) {
+                return;
             }
+            let had = &mut p.customer.settings;
+            let over = base.unwrap_or("nothing");
+            // or it is a later one of the same session
+            if had.is_empty() || base == Some(&sum_of(had)) || (p.chose == session && p.chose_over == over) {
+                (*had, p.chose_over) = (settings, over.into());
+            } else {
+                for (k, v) in settings {
+                    had.entry(k).or_insert(v);
+                }
+                p.chose_over.clear();
+            }
+            p.chose = session.into();
         })
+    }
+
+    pub(crate) fn is_stuck(&self, key: &Public, customer: &str) -> bool {
+        lock(&self.stuck).get(&(*key, customer.to_string())).is_some_and(|t| *t > Instant::now())
+    }
+    /// The customers of whom a station has something that can't be fetched for now.
+    pub(crate) fn stuck_at(&self, key: &Public, all: Vec<String>, until: Instant) {
+        let mut s = lock(&self.stuck);
+        s.retain(|k, _| k.0 != *key);
+        s.extend(all.into_iter().map(|c| ((*key, c), until)));
     }
 
     // ------------------------------------------------------------------------------------------------------- who is where
@@ -574,12 +674,24 @@ impl Customers {
     /// They are about to be put there. On the disk before the order goes out, so that it is known whatever happens then.
     pub(crate) fn place(&self, id: &str, key: &Public, station: &str) -> Result<(), String> {
         let mut h = lock(&self.held);
-        let mut new: Vec<Placed> = h.placed.iter().filter(|p| if p.key == *key { p.session.is_some() } else { p.customer != id }).cloned().collect();
+        let (mut new, old): (Vec<Placed>, Vec<Placed>) = h.placed.iter().cloned().partition(|p| if p.key == *key { p.session.is_some() } else { p.customer != id });
+        // an order that nothing was heard of may have been carried out
+        self.may_have_been(&mut h, old.into_iter().filter(|p| p.session.is_none()).collect());
         new.push(Placed { key: *key, station: station.into(), customer: id.into(), session: None, ordered: true });
         store::write_json(&self.dir.join("placed.json"), &new)?;
         h.placed = new;
         self.changed();
         Ok(())
+    }
+
+    fn may_have_been(&self, h: &mut Held, lost: Vec<Placed>) {
+        if lost.is_empty() {
+            return;
+        }
+        h.maybe.extend(lost.into_iter().map(|p| Maybe { key: p.key, station: p.station, customer: p.customer }));
+        let more = h.maybe.len().saturating_sub(200);
+        h.maybe.drain(..more);
+        store::write_json(&self.dir.join("maybe.json"), &h.maybe).unwrap_or_else(crate::log);
     }
 
     /// The order was refused, or never went out.
@@ -590,23 +702,20 @@ impl Customers {
         self.changed();
     }
 
-    /// What a station says of its session, and whose it says that is. True: their session began.
-    pub(crate) fn seen(&self, key: &Public, station: &str, session: Option<(&str, Option<&str>)>, answered: bool) -> bool {
+    /// What a station says of its session, and whose it says that is; `answered`: to the order for this customer. True: their
+    /// session began.
+    pub(crate) fn seen(&self, key: &Public, station: &str, session: Option<(&str, Option<&str>)>, answered: Option<&str>) -> bool {
         let mut h = lock(&self.held);
         if !h.placed.iter().any(|p| p.key == *key) {
             return false;
         }
         let was = h.placed.clone();
         let mut new = None;
-        let lost: Vec<Maybe> = h.placed.iter().filter(|p| p.key == *key && p.session.is_none() && !p.ordered && !answered && session.is_none_or(|s| s.1 != Some(p.customer.as_str()))).map(|p| Maybe { key: p.key, station: p.station.clone(), customer: p.customer.clone() }).collect();
-        if !lost.is_empty() {
-            h.maybe.extend(lost);
-            let more = h.maybe.len().saturating_sub(200);
-            h.maybe.drain(..more);
-            store::write_json(&self.dir.join("maybe.json"), &h.maybe).unwrap_or_else(crate::log);
-        }
+        // also one that was carried out and is over already: only the answer to the same order, sent again, says so
+        let lost: Vec<Placed> = h.placed.iter().filter(|p| p.key == *key && p.session.is_none() && (!p.ordered || answered == Some(&p.customer)) && session.is_none_or(|s| s.1 != Some(p.customer.as_str()))).cloned().collect();
+        self.may_have_been(&mut h, lost);
         for p in h.placed.iter_mut().filter(|p| p.key == *key && p.session.is_none()) {
-            p.ordered &= !answered;
+            p.ordered &= answered != Some(&p.customer);
             // only whom this desk put there
             if let Some((s, _)) = session.filter(|s| s.1 == Some(p.customer.as_str())) {
                 if !was.iter().any(|w| w.key == *key && w.session.as_deref() == Some(s)) {
@@ -682,5 +791,54 @@ impl Customers {
         let mut h = lock(&self.held);
         h.gone.iter_mut().filter(|g| ids.contains(&g.id)).for_each(|g| g.left.retain(|k| *k != key));
         store::write_json(&self.dir.join("gone.json"), &h.gone).unwrap_or_else(crate::log);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keep(c: &Customers, id: &str, game: &str, n: u32) -> Result<Option<Went>, String> {
+        let save = Save { game: game.into(), title: format!("v{n}"), made_with: String::new(), files: vec![] };
+        let (new, has) = c.gather(id, &[7; 32], &save)?;
+        c.keep_gathered(id, (&new, &has), &serde_json::to_vec(&save).unwrap(), &save, None, (&format!("s{n}"), "PC"))
+    }
+    fn open(name: &str) -> (PathBuf, Customers, String) {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let c = Customers::open(dir.clone()).unwrap();
+        let id = c.add("Mia").unwrap();
+        (dir, c, id)
+    }
+
+    /// Changed at more stations than there are places for, and nobody has chosen: the rest stays where it is.
+    #[test]
+    fn many_to_choose_from() {
+        let (dir, c, id) = open("asks");
+        assert_eq!(keep(&c, &id, "g", 0), Ok(Some(Went::Kept)));
+        for n in 1..=VERSIONS as u32 {
+            assert_eq!(keep(&c, &id, "g", n), Ok(Some(Went::Beside)));
+        }
+        keep(&c, &id, "g", 9).unwrap_err();
+        // a later one of a session that is among them takes its place; what is there already is no other one
+        assert_eq!(keep(&c, &id, "g", 3), Ok(Some(Went::Beside)));
+        assert_eq!(keep(&c, &id, "g", 0), Ok(Some(Went::Kept)));
+        let g = c.saves(&id)[0].clone();
+        assert_eq!((g.asks.len(), g.versions.len()), (VERSIONS, VERSIONS + 1));
+        c.choose(&id, "g", g.asks[2]).unwrap();
+        assert_eq!(keep(&c, &id, "g", 9), Ok(Some(Went::Beside)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// No more games are kept than a station takes.
+    #[test]
+    fn many_games() {
+        let (dir, c, id) = open("games");
+        c.change_saves(&mut lock(&c.held), &id, |s| s.games.extend((0..MOST_GAMES).map(|n| GameSaves { game: format!("g{n}"), ..GameSaves::default() }))).unwrap();
+        keep(&c, &id, "one more", 1).unwrap_err();
+        c.take_in(&id, &Saved { game: "one more".into(), ..Saved::default() }, &dir).unwrap_err();
+        assert!(!c.at(&id).join(folder("one more")).exists());
+        assert_eq!(keep(&c, &id, "g5", 1), Ok(Some(Went::Kept)));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -7,7 +7,7 @@ use crate::message::*;
 use crate::owner::{Inner, Line, Link};
 use crate::saves::*;
 use crate::wire::Channel;
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::io::{Error, ErrorKind, Result};
 use std::time::{Duration, Instant};
 
@@ -26,11 +26,25 @@ const GENTLY: Duration = Duration::from_millis(4);
 /// So many pieces are on their way at once: where an answer takes long to come, one at a time would be slow.
 const AHEAD: usize = 8;
 
+/// The end of a session, with all that it saves, takes no longer.
+const ENDS: Duration = Duration::from_secs(60);
+/// So much that couldn't be kept is remembered of a station.
+const MOST_LATER: usize = 2000;
+const MOST_CHANGES: u32 = 5;
+
 /// What is remembered between two visits to a station.
 #[derive(Default)]
 pub(crate) struct Carrying {
-    /// Not before this, by the id of what waits.
-    later: HashMap<String, Instant>,
+    /// Not before this, by the id of what waits; and whose it is.
+    later: HashMap<String, (Instant, String)>,
+    /// What was written into the log, by customer and game, and up to when it isn't written again.
+    told: HashMap<(String, String), Instant>,
+    /// How often each wasn't there as the station had said.
+    changed: HashMap<String, u32>,
+    /// Customers of whom the station has something, as it says, and nothing came: since when.
+    nothing: HashMap<String, Instant>,
+    /// The session whose customer's saves can't be read here.
+    cant: Option<String>,
     /// The session that waits for saves which another station has, and since when.
     waits: Option<(String, Instant)>,
     /// The session before which what waits at its station was fetched, as far as that can be.
@@ -40,6 +54,8 @@ pub(crate) struct Carrying {
 enum Do {
     Forget(Vec<String>),
     Bring(String, String),
+    /// It can't be given to this session.
+    Cant(String),
     /// For this session, which waits for it.
     Fetch(Option<String>),
 }
@@ -76,18 +92,22 @@ impl Inner {
                 let what = n.status.as_ref().filter(|_| n.link == Link::Connected).and_then(|(s, _)| {
                     let saves = s.saves.as_ref().filter(|x| x.version == crate::SAVES)?;
                     let gone = self.customers.gone_for(&key);
-                    // one that failed waits for its owner, but for a desk that wasn't there
-                    let failed = s.preparing.as_ref().and_then(|p| p.failed).is_some_and(|f| f != NotReady::NoDesk);
+                    // one that failed waits for its owner, unless only the desk or another station wasn't there
+                    let failed = s.preparing.as_ref().and_then(|p| p.failed).is_some_and(|f| !matches!(f, NotReady::NoDesk | NotReady::Elsewhere));
                     let wants = saves.wants.as_ref().filter(|_| !failed).and_then(|w| Some((w.clone(), self.customers.at_station(&key, w)?)));
                     let mine = |w: &String| wants.as_ref().is_some_and(|x| x.1 == *w);
                     if !gone.is_empty() {
                         return Some(Do::Forget(gone));
                     }
+                    if let Some(s) = mind.cant.take().filter(|s| wants.as_ref().is_some_and(|w| w.0 == *s)) {
+                        return Some(Do::Cant(s));
+                    }
                     // first what they left here before
                     if let Some((session, customer)) = wants.clone().filter(|x| !saves.waiting.iter().any(mine) || mind.fetched.as_ref() == Some(&x.0)) {
                         return Some(Do::Bring(session, customer));
                     }
-                    mind.later.retain(|_, t| *t > Instant::now());
+                    mind.later.retain(|_, t| t.0 > Instant::now());
+                    mind.told.retain(|_, t| *t > Instant::now());
                     let some = !saves.waiting.is_empty() && (wants.is_some() || !mind.later.contains_key(""));
                     some.then(|| Do::Fetch(wants.map(|w| w.0)))
                 });
@@ -97,7 +117,9 @@ impl Inner {
                 what
             };
             let Some(what) = what else { continue };
+            let gives_up = matches!(what, Do::Cant(_));
             let done = self.reach(line).and_then(|mut c| match what {
+                Do::Cant(session) => self.request(&mut c, &Request::Bring { session, all: None, cant: true }, ANSWER).map(|_| ()),
                 Do::Forget(ids) => {
                     let key = c.remote;
                     self.request(&mut c, &Request::Forget { customers: ids.clone() }, SLOW)?;
@@ -108,7 +130,7 @@ impl Inner {
                 Do::Fetch(session) => self.fetch_saves(line, &mut c, &mut mind).map(|_| mind.fetched = session),
             });
             // the status says what is next, and it has to have been asked for since
-            let rest = if done.is_ok() {
+            let rest = if done.is_ok() && !gives_up {
                 wait = Duration::from_millis(300);
                 wait
             } else {
@@ -137,7 +159,7 @@ impl Inner {
     fn held_elsewhere(&self, but: &Public, customer: &str) -> bool {
         self.lines().iter().any(|l| {
             let n = lock(&l.now);
-            n.kept.key != *but && n.link == Link::Connected && n.status.as_ref().and_then(|s| s.0.saves.as_ref()).is_some_and(|s| s.waiting.iter().any(|w| w == customer)) && self.customers.visits(customer).iter().any(|v| v.key == n.kept.key)
+            n.kept.key != *but && n.link == Link::Connected && n.status.as_ref().and_then(|s| s.0.saves.as_ref()).is_some_and(|s| s.waiting.iter().any(|w| w == customer)) && !self.customers.is_stuck(&n.kept.key, customer) && self.customers.visits(customer).iter().any(|v| v.key == n.kept.key)
         })
     }
 
@@ -147,15 +169,18 @@ impl Inner {
             let since = mind.waits.take().filter(|w| w.0 == session).map_or(Instant::now(), |w| w.1);
             mind.waits = Some((session.into(), since));
             if since.elapsed() < FOR_OTHERS {
-                self.request(c, &Request::Bring { session: session.into(), all: None }, ANSWER)?;
+                self.request(c, &Request::Bring { session: session.into(), all: None, cant: false }, ANSWER)?;
                 return Ok(());
             }
         }
         // what can't be read here isn't begun without in silence: the station says that the desk doesn't give it
-        let out = self.customers.out(customer).map_err(other)?;
+        let out = self.customers.out(customer).map_err(|e| {
+            mind.cant = Some(session.into());
+            other(e)
+        })?;
         let mut sent = 0;
         loop {
-            let a = self.request(c, &Request::Bring { session: session.into(), all: Some(out.all.clone()) }, SLOW)?;
+            let a = self.request(c, &Request::Bring { session: session.into(), all: Some(out.all.clone()), cant: false }, SLOW)?;
             let lacks = match (a.lacks, a.why) {
                 (Some(l), _) => l,
                 // it doesn't wait for this any more
@@ -193,6 +218,7 @@ impl Inner {
                         }
                         let n = (m.len() - from) as u64;
                         if n == 0 && next < b.size {
+                            mind.cant = Some(session.into());
                             return Err(other("a file is gone"));
                         }
                         c.send_bytes(&m)?;
@@ -220,12 +246,18 @@ impl Inner {
 
     /// Fetches what a station has saved. Only once it is on the disk here, the station hears that it may let go of it.
     fn fetch_saves(&self, line: &Line, c: &mut Channel, mind: &mut Carrying) -> Result<()> {
-        let a = self.request(c, &Request::Waiting, ANSWER)?;
+        if mind.later.len() > MOST_LATER {
+            return Ok(());
+        }
+        let but = mind.later.keys().filter(|k| !k.is_empty()).cloned().collect();
+        let a = self.request(c, &Request::Waiting { but }, ANSWER)?;
         let key = c.remote;
+        let named = a.status.saves.map(|s| s.waiting).unwrap_or_default();
         let station = lock(&line.now).kept.name.clone();
         let mut list = a.waiting.unwrap_or_default();
         list.truncate(100);
         let mut some = false;
+        let listed: HashSet<String> = list.iter().map(|w| w.customer.clone()).collect();
         for w in list {
             if self.closed() || line.place().is_err() {
                 return Ok(());
@@ -238,11 +270,28 @@ impl Inner {
                 continue;
             }
             // only of a session that this desk gave to this customer there
-            let done = if self.customers.was_there(&w.customer, &key, &w.session) {
+            let there = self.customers.was_there(&w.customer, &key, &w.session);
+            let done = if there {
                 self.fetch_one(line, c, &w, &station)
             } else {
                 Err(Failed::Not("they weren't there".into()))
             };
+            let done = match done {
+                // another one has taken its place at the station; or it has lost a file, and says the same every time
+                Err(Failed::Changed) => {
+                    if mind.changed.len() > MOST_LATER {
+                        mind.changed.clear();
+                    }
+                    let n = mind.changed.entry(w.id.clone()).or_default();
+                    *n += 1;
+                    if *n < MOST_CHANGES {
+                        continue;
+                    }
+                    Err(Failed::Not("the station doesn't have all of it any more".into()))
+                }
+                done => done,
+            };
+            mind.changed.remove(&w.id);
             match done {
                 Ok(what) => {
                     some = true;
@@ -254,23 +303,33 @@ impl Inner {
                     (self.wake)();
                 }
                 Err(Failed::Connection(e)) => return Err(e),
-                // another one has taken its place at the station
                 Err(Failed::Changed) => {}
                 Err(Failed::Not(why)) => {
                     let again = if why == NO_ROOM { SOON } else { LATER };
                     crate::log(format_args!("a save at {station} isn't kept: {why}"));
-                    if !mind.later.contains_key(&format!("told {}", w.id)) {
-                        mind.later.insert(format!("told {}", w.id), Instant::now() + 20 * LATER);
+                    if mind.told.insert((w.customer.clone(), w.game.clone()), Instant::now() + 20 * LATER).is_none() {
                         if self.customers.get(&w.customer).is_some() {
-                            self.log.note_in(&key, &station, &w.session, &self.name_of(&w.customer), What::SavesNotKept { game: crate::clean(&w.game, 100), why });
+                            // of a session that wasn't theirs nothing is known, and it isn't said to be theirs
+                            let name = if there { self.name_of(&w.customer) } else { String::new() };
+                            self.log.note_in(&key, &station, &w.session, &name, What::SavesNotKept { game: crate::clean(&w.game, 100), why });
                         }
                     }
-                    mind.later.insert(w.id, Instant::now() + again);
+                    mind.later.insert(w.id, (Instant::now() + again, w.customer));
                 }
             }
         }
+        // for whom nobody has to wait elsewhere: nothing of theirs can be had here for now
+        mind.nothing.retain(|c, _| named.contains(c) && !listed.contains(c));
+        let mut stuck = vec![];
+        for c in named {
+            let failed = mind.later.iter().any(|(k, l)| !k.is_empty() && l.1 == c);
+            if failed || !listed.contains(&c) && mind.nothing.entry(c.clone()).or_insert_with(Instant::now).elapsed() > ENDS {
+                stuck.push(c);
+            }
+        }
+        self.customers.stuck_at(&key, stuck, Instant::now() + ENDS);
         if !some {
-            mind.later.insert(String::new(), Instant::now() + Duration::from_secs(5));
+            mind.later.insert(String::new(), (Instant::now() + Duration::from_secs(5), String::new()));
         }
         Ok(())
     }
@@ -339,36 +398,45 @@ impl Inner {
         if w.game.is_empty() {
             let b = self.fetch_list(line, c, id, &w.save, LARGEST_SETTINGS)?;
             let s: BTreeMap<String, Value> = serde_json::from_slice(&b).ok().filter(settings_fit).ok_or_else(|| Failed::Not("settings that can't be right".into()))?;
-            return people.keep_settings(id, &w.session, s).map(|_| None).map_err(Failed::Not);
+            return people.keep_settings(id, &w.session, w.base.as_deref(), s).map(|_| None).map_err(Failed::Not);
         }
         let list = self.fetch_list(line, c, id, &w.save, LARGEST_LIST)?;
         let most = people.get(id).map_or(0, |c| c.most);
         let save = Save::read(&list, most).ok().filter(|s| s.game == w.game).ok_or_else(|| Failed::Not("a list that can't be right".into()))?;
-        let busy = people.busy_of(id).map_err(Failed::Not)?;
-        let (_busy, blobs) = people.begin(id, &w.game, &busy).map_err(Failed::Not)?;
-        let lacks: Vec<Blob> = {
-            let mut seen = std::collections::HashSet::new();
-            save.files.iter().map(|f| f.blob.clone()).filter(|b| seen.insert(b.sha256.clone()) && !blobs.has(b)).collect()
-        };
-        people.room_for(id, lacks.iter().map(|b| b.size - blobs.have(b)).sum()).map_err(Failed::Not)?;
-        for b in &lacks {
-            let have = blobs.have(b);
-            // all of it came before, and it wasn't looked at any more
-            let have = if have == b.size { 0 } else { have };
-            self.fetch_file(line, c, id, b, have, |at, d| {
-                match blobs.add(b, at, d, true) {
-                    Ok(n) if n == at + d.len() as u64 => Ok(()),
-                    Ok(_) | Err(Wrong::Disk) => Err(Failed::Not(if people.free() < SPARE { NO_ROOM.into() } else { "this computer's disk".into() })),
-                    Err(Wrong::Damaged) => Err(Failed::Not("a file that isn't right, or that could be run".into())),
-                }
-            })?;
+        let went = self.fetch_files(line, c, w, station, (&list, &save));
+        // when the connection broke, it goes on from there
+        if matches!(went, Ok(_) | Err(Failed::Not(_))) {
+            people.gathered(id, &c.remote);
         }
-        let went = people.keep(id, &blobs, &list, &save, w.base.as_deref(), (&w.session, station)).map_err(Failed::Not)?;
+        let went = went?;
         let game = if save.title.is_empty() { save.game.clone() } else { save.title.clone() };
         Ok(Some(match went {
             Went::Kept => What::SavesKept { game, kb: kb(save.bytes()) },
             Went::Beside => What::SavesTwice { game },
         }))
+    }
+
+    fn fetch_files(&self, line: &Line, c: &mut Channel, w: &WaitingSave, station: &str, (list, save): (&[u8], &Save)) -> std::result::Result<Went, Failed> {
+        let people: &Customers = &self.customers;
+        let id = w.customer.as_str();
+        let (new, has) = people.gather(id, &c.remote, save).map_err(Failed::Not)?;
+        let lacks: Vec<Blob> = {
+            let mut seen = HashSet::new();
+            save.files.iter().map(|f| f.blob.clone()).filter(|b| seen.insert(b.sha256.clone()) && !has.has(b) && !new.has(b)).collect()
+        };
+        people.room_for(id, lacks.iter().map(|b| b.size - new.have(b)).sum()).map_err(Failed::Not)?;
+        for b in &lacks {
+            self.fetch_file(line, c, id, b, new.have(b), |at, d| {
+                match new.add(b, at, d, true) {
+                    Ok(n) if n == at + d.len() as u64 => Ok(()),
+                    // they were deleted meanwhile
+                    Ok(_) | Err(Wrong::Disk) if people.get(id).is_none() => Err(Failed::Changed),
+                    Ok(_) | Err(Wrong::Disk) => Err(Failed::Not(if people.free() < SPARE { NO_ROOM.into() } else { "this computer's disk".into() })),
+                    Err(Wrong::Damaged) => Err(Failed::Not("a file that isn't right, or that could be run".into())),
+                }
+            })?;
+        }
+        people.keep_gathered(id, (&new, &has), list, save, w.base.as_deref(), (&w.session, station)).map_err(Failed::Not)?.ok_or(Failed::Changed)
     }
 }
 

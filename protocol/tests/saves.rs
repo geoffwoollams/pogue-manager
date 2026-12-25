@@ -7,7 +7,9 @@ use pogue_arcade_protocol::customers::{Customers, GameSaves, NotGiven};
 use pogue_arcade_protocol::saves::MOST_BYTES;
 use pogue_arcade_protocol::station::*;
 use pogue_arcade_protocol::wire;
-use std::collections::BTreeMap;
+use serde_json::{json, Value as Json};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, HashMap};
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -23,6 +25,8 @@ struct Program {
     known: OnceLock<()>,
     settings: Mutex<BTreeMap<String, Value>>,
     out: Mutex<Vec<Result<KeptNow, NotKept>>>,
+    /// Its games take so many milliseconds to close.
+    slow: AtomicU64,
 }
 impl Program {
     fn arcade(&self) -> Arc<Arcade> {
@@ -49,6 +53,7 @@ impl Station for Program {
         std::fs::create_dir_all(self.root(session)).unwrap();
     }
     fn end(&self, session: &str) {
+        std::thread::sleep(Duration::from_millis(self.slow.load(SeqCst)));
         self.keep(session);
         std::fs::remove_dir_all(self.root(session)).unwrap();
         self.settings.lock().unwrap().clear();
@@ -796,4 +801,478 @@ fn told_after_they_were_deleted() {
         assert!(l.iter().any(|e| e.player == "Bo" && matches!(&e.what, What::Launched { with, .. } if *with == [FORMER, "Cy"])));
     });
     assert_eq!(d.customer_stats()[&bo].with.keys().collect::<Vec<_>>(), ["Cy"]);
+}
+
+/// Between a desk and a station; while `mute` nothing of what the station says comes through.
+fn muting(to: u16, mute: Arc<AtomicU64>) -> u16 {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = l.local_addr().unwrap().port();
+    std::thread::spawn(move || for a in l.incoming().flatten() {
+        let Ok(b) = TcpStream::connect(("127.0.0.1", to)) else { continue };
+        for (mut from, mut into, back) in [(a.try_clone().unwrap(), b.try_clone().unwrap(), false), (b, a, true)] {
+            let mute = mute.clone();
+            std::thread::spawn(move || {
+                let mut buf = [0; 16384];
+                while let Ok(n @ 1..) = from.read(&mut buf) {
+                    if back && mute.load(SeqCst) == 1 {
+                        continue;
+                    }
+                    if into.write_all(&buf[..n]).is_err() {
+                        break;
+                    }
+                }
+                let _ = (from.shutdown(Shutdown::Both), into.shutdown(Shutdown::Both));
+            });
+        }
+    });
+    port
+}
+
+fn sha(b: &[u8]) -> String {
+    Sha256::digest(b).iter().map(|x| format!("{x:02x}")).collect()
+}
+/// The folder of a game at the desk.
+fn folder(game: &str) -> String {
+    sha(game.as_bytes())[..32].into()
+}
+fn bytes(dir: &Path) -> u64 {
+    std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| if f.path().is_dir() { bytes(&f.path()) } else { f.metadata().map_or(0, |m| m.len()) }).sum()
+}
+
+/// A station where a customer played once, and that answers as a test likes from then on.
+struct Odd {
+    dir: PathBuf,
+    port: u16,
+    status: Json,
+    key: Public,
+    session: String,
+}
+impl Odd {
+    fn new(dir: &Path, d: &Console, customer: &str) -> Odd {
+        let a = Pc::new(dir, "odd");
+        let key = pair(&a, d);
+        give(d, &key, &a, customer);
+        a.end();
+        until("over", || d.customers().is_at(customer).is_none());
+        let mut status = serde_json::to_value(a.a.status()).unwrap();
+        status["saves"]["waiting"] = json!([customer]);
+        let session = d.customers().visits(customer).iter().find(|v| v.key == key).unwrap().session.clone();
+        Odd { dir: a.dir.clone(), port: a.a.port(), status, key, session }
+    }
+    /// `f` is given each request, and its JSON when it is any; None: the answer is only the status.
+    fn answers(&self, f: impl Fn(&[u8], &Json) -> Option<Vec<u8>> + Send + Sync + 'static) {
+        let keys = Arc::new(Keys::load(&self.dir.join("arcade/station.key")).unwrap());
+        let mut l = None;
+        until("its port is free", || TcpListener::bind(("127.0.0.1", self.port)).is_ok());
+        let end = Instant::now() + Duration::from_secs(20);
+        while l.is_none() && Instant::now() < end {
+            l = TcpListener::bind(("127.0.0.1", self.port)).ok();
+        }
+        let (l, f, status) = (l.unwrap(), Arc::new(f), self.status.clone());
+        std::thread::spawn(move || for mut s in l.incoming().flatten() {
+            let (keys, status, f) = (keys.clone(), status.clone(), f.clone());
+            std::thread::spawn(move || {
+                let by = || Instant::now() + Duration::from_secs(60);
+                if wire::greeted(&mut s, by()).is_err() {
+                    return;
+                }
+                let Ok(mut c) = wire::answer_talk(s, &keys, |_| true, by()) else { return };
+                while let Ok(r) = c.read_bytes(by()) {
+                    let j = serde_json::from_slice(&r).unwrap_or(Json::Null);
+                    let a = f(&r, &j).unwrap_or_else(|| serde_json::to_vec(&json!({ "status": status })).unwrap());
+                    if c.send_bytes(&a).is_err() {
+                        return;
+                    }
+                }
+            });
+        });
+    }
+    fn waits(&self, id: &str, customer: &str, game: &str, list: &[u8]) -> Json {
+        json!({ "id": id, "customer": customer, "session": self.session, "game": game, "save": { "sha256": sha(list), "size": list.len() }, "base": null, "ago_secs": 1 })
+    }
+    fn list(&self, waiting: Vec<Json>) -> Option<Vec<u8>> {
+        Some(serde_json::to_vec(&json!({ "status": self.status, "waiting": waiting })).unwrap())
+    }
+    fn again(&self) -> Odd {
+        Odd { dir: self.dir.clone(), port: self.port, status: self.status.clone(), key: self.key, session: self.session.clone() }
+    }
+}
+fn list_of(game: &str, files: &[(&str, &[u8])]) -> Vec<u8> {
+    let f: Vec<Json> = files.iter().map(|(p, b)| json!({ "path": p, "sha256": sha(b), "size": b.len(), "time": 0 })).collect();
+    serde_json::to_vec(&json!({ "game": game, "title": game, "made_with": "", "files": f })).unwrap()
+}
+/// What is asked of a file.
+fn piece(r: &[u8], all: &HashMap<String, Vec<u8>>) -> Option<Vec<u8>> {
+    let s: String = r[1..33].iter().map(|x| format!("{x:02x}")).collect();
+    let at = u64::from_be_bytes(r[33..41].try_into().unwrap()) as usize;
+    Some(all.get(&s).map(|b| b[at.min(b.len())..(at + 60_000).min(b.len())].to_vec()).unwrap_or_default())
+}
+const SAVE_OUT: u8 = 6;
+
+/// However long a station takes: the owner can delete, and the customer isn't kept from their other saves.
+#[test]
+fn a_station_that_takes_for_ever() {
+    let dir = Dir::new();
+    let d = desk(&dir.0);
+    let id = d.customers().add("Mia").unwrap();
+    let o = Odd::new(&dir.0, &d, &id);
+    let big = noise(5_000_000);
+    let l = list_of("g", &[("x", &big)]);
+    let all: HashMap<_, _> = [(sha(&big), big), (sha(&l), l.clone())].into();
+    let (w, me, asked) = (o.waits("w1", &id, "g", &l), o.again(), Arc::new(AtomicU64::new(0)));
+    let n = asked.clone();
+    o.answers(move |r, j| {
+        if r[0] == SAVE_OUT {
+            let p = piece(r, &all);
+            if p.as_ref().unwrap().len() == 60_000 {
+                n.fetch_add(1, SeqCst);
+                std::thread::sleep(Duration::from_secs(3));
+            }
+            return p;
+        }
+        if j["ask"] == "waiting" { me.list(vec![w.clone()]) } else { None }
+    });
+    until("it is being fetched", || asked.load(SeqCst) > 1);
+    let t = Instant::now();
+    d.customers().drop_game(&id, "other").unwrap();
+    d.customers().each_save(&id, |_, _| Ok(())).unwrap();
+    d.drop_customer(&id).unwrap();
+    assert!(t.elapsed() < Duration::from_secs(2), "{:?}", t.elapsed());
+    std::thread::sleep(Duration::from_secs(4));
+    assert!(!dir.0.join("desk/customers").join(&id).exists());
+}
+
+#[test]
+fn nothing_stays_of_what_isnt_kept() {
+    let dir = Dir::new();
+    let d = desk(&dir.0);
+    let id = d.customers().add("Mia").unwrap();
+    let o = Odd::new(&dir.0, &d, &id);
+    let (n, all) = (Arc::new(AtomicU64::new(0)), Mutex::new(HashMap::new()));
+    let (i, me, them, some) = (n.clone(), o.again(), id.clone(), noise(100_000));
+    o.answers(move |r, j| {
+        if r[0] == SAVE_OUT {
+            return piece(r, &all.lock().unwrap());
+        }
+        if j["ask"] != "waiting" {
+            return None;
+        }
+        me.list((0..20).map(|_| {
+            let i = i.fetch_add(1, SeqCst);
+            let mut a = some.clone();
+            a[..8].copy_from_slice(&i.to_be_bytes());
+            // the second one isn't what it should be
+            let b = format!("right {i}").into_bytes();
+            let l = list_of(&format!("g{i}"), &[("a", &a), ("b", &b)]);
+            let mut h = all.lock().unwrap();
+            h.insert(sha(&b), format!("wrong {i}").into_bytes());
+            h.insert(sha(&a), a);
+            h.insert(sha(&l), l.clone());
+            me.waits(&format!("w{i}"), &them, &format!("g{i}"), &l)
+        }).collect())
+    });
+    until("many came", || d.log().read(|l| l.iter().filter(|e| matches!(e.what, What::SavesNotKept { .. })).count()) > 20);
+    let there = dir.0.join("desk/customers").join(&id);
+    assert!(bytes(&there) < 500_000, "{}", bytes(&there));
+    drop(d);
+    // what a program that was stopped has left
+    std::fs::create_dir_all(there.join(folder("nothing"))).unwrap();
+    std::fs::write(there.join(folder("nothing")).join("x"), "x").unwrap();
+    let _d = desk(&dir.0);
+    assert!(!there.join(folder("nothing")).exists());
+}
+
+/// A station that lost a file isn't asked for it for ever, and the owner hears of it.
+#[test]
+fn a_file_gone_at_the_station() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let ka = pair(&a, &d);
+    let id = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &id);
+    drop(d);
+    a.save("g", "x", b"lost");
+    a.save("h", "x", b"kept");
+    a.end();
+    std::fs::remove_file(dir.0.join("a/arcade/saves").join(&id).join("files").join(sha(b"lost"))).unwrap();
+    let d = desk(&dir.0);
+    until("the other one came", || kept(&d, &id, "h").as_deref() == Some(b"kept"));
+    until("it is said", || d.log().read(|l| l.iter().any(|e| e.player == "Mia" && matches!(&e.what, What::SavesNotKept { game, .. } if game == "g"))));
+}
+
+/// The same again and again under other numbers is said once, and all that a station causes counts against what it may tell.
+#[test]
+fn it_is_said_once() {
+    let dir = Dir::new();
+    let d = desk(&dir.0);
+    let id = d.customers().add("Mia").unwrap();
+    let o = Odd::new(&dir.0, &d, &id);
+    let (n, me, them) = (Arc::new(AtomicU64::new(0)), o.again(), id.clone());
+    let i = n.clone();
+    o.answers(move |r, j| {
+        if r[0] == SAVE_OUT {
+            return Some(vec![]);
+        }
+        if j["ask"] != "waiting" {
+            return None;
+        }
+        me.list((0..100).map(|_| {
+            let mut w = me.waits(&format!("w{}", i.fetch_add(1, SeqCst)), &them, "g", b"x");
+            w["session"] = json!("nosuch");
+            w
+        }).collect())
+    });
+    until("many", || n.load(SeqCst) >= 300);
+    d.log().read(|l| {
+        let said: Vec<_> = l.iter().filter(|e| matches!(e.what, What::SavesNotKept { .. })).collect();
+        assert_eq!(said.len(), 1);
+        // it wasn't a session of theirs
+        assert_eq!(said[0].player, "");
+    });
+}
+
+/// Another station says that it has something of a customer, and nothing comes: that can be gone without, and isn't waited for long.
+#[test]
+fn it_waits_for_another_station() {
+    let dir = Dir::new();
+    let (b, d) = (Pc::new(&dir.0, "b"), desk(&dir.0));
+    let kb = pair(&b, &d);
+    let id = d.customers().add("Mia").unwrap();
+    let o = Odd::new(&dir.0, &d, &id);
+    o.answers(|_, _| None);
+    until("there", || view(&d, &o.key).link == Link::Connected && view(&d, &o.key).status.unwrap().saves.unwrap().waiting.len() == 1);
+    let t = Instant::now();
+    d.give_to(&kb, "", 600, &id, false, false).unwrap();
+    until("it says so", || b.a.status().preparing.is_some_and(|p| p.failed == Some(NotReady::Elsewhere)));
+    assert!(t.elapsed() > Duration::from_secs(15));
+    // and goes on by itself
+    let end = Instant::now() + Duration::from_secs(100);
+    while !b.plays() {
+        assert!(Instant::now() < end);
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    b.end();
+    // or without it
+    until("over", || d.customers().is_at(&id).is_none());
+    drop(d);
+    let d = desk(&dir.0);
+    connected(&d, &kb);
+    connected(&d, &o.key);
+    d.give_to(&kb, "", 600, &id, false, false).unwrap();
+    until("it says so", || b.a.status().preparing.is_some_and(|p| p.failed == Some(NotReady::Elsewhere)));
+    assert!(d.give(&kb, None, Command::StartAnyway));
+    until("begun", || b.plays());
+}
+
+/// The desk had written the last piece, and was stopped before it had compared the file with its checksum.
+#[test]
+fn stopped_before_the_last_look() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let ka = pair(&a, &d);
+    let id = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &id);
+    drop(d);
+    let big = noise(300_000);
+    a.save("g", "x", &big);
+    a.end();
+    let key: String = ka.iter().take(16).map(|b| format!("{b:02x}")).collect();
+    let f = dir.0.join("desk/customers").join(&id).join(format!("in-{key}"));
+    std::fs::create_dir_all(&f).unwrap();
+    std::fs::write(f.join(format!("{}.part", sha(&big))), &big).unwrap();
+    let d = desk(&dir.0);
+    until("it came", || kept(&d, &id, "g").is_some_and(|x| x == big) && a.waiting() == 0);
+    until("nothing is left of it", || !f.exists());
+}
+
+/// The order to begin arrived, and the answer didn't: what is saved there is the customer's all the same.
+#[test]
+fn an_answer_that_was_lost() {
+    for elsewhere in [false, true] {
+        let dir = Dir::new();
+        let (a, b, d) = (Pc::new(&dir.0, "a"), Pc::new(&dir.0, "b"), desk(&dir.0));
+        let mute = Arc::new(AtomicU64::new(0));
+        let (ka, kb) = (pair(&a, &d), pair_at(&b, muting(b.a.port(), mute.clone()), &d));
+        let id = d.customers().add("Miranda").unwrap();
+        mute.store(1, SeqCst);
+        d.give_to(&kb, "", 600, &id, false, false).unwrap();
+        until("it arrived", || !b.session().is_empty());
+        until("no desk", || b.a.status().preparing.is_some_and(|p| p.failed.is_some()));
+        b.a.command(&Command::StartAnyway).unwrap();
+        until("plays", || b.plays());
+        b.save("g", "x", b"hours of it");
+        if elsewhere {
+            until("the desk lost it", || view(&d, &kb).link != Link::Connected);
+            assert!(matches!(d.give_to(&ka, "", 600, &id, false, false), Err(NotGiven::MayBeAt(_))));
+            d.give_to(&ka, "", 600, &id, false, true).unwrap();
+            until("begun", || a.plays());
+            a.end();
+        }
+        b.end();
+        mute.store(0, SeqCst);
+        until("it came", || kept(&d, &id, "g").as_deref() == Some(b"hours of it") && b.waiting() == 0);
+        d.drop_customer(&id).unwrap();
+        assert!(!d.log().read(|l| format!("{l:?}").contains("Miranda")));
+    }
+}
+
+#[test]
+fn moved_while_the_old_session_ends() {
+    let dir = Dir::new();
+    let (a, b, d) = (Pc::new(&dir.0, "a"), Pc::new(&dir.0, "b"), desk(&dir.0));
+    let (ka, kb) = (pair(&a, &d), pair(&b, &d));
+    let id = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &id);
+    a.save("g", "x", b"old");
+    a.p.keep(&a.session());
+    until("collected", || kept(&d, &id, "g").is_some());
+    a.save("g", "x", b"new");
+    a.p.slow.store(3000, SeqCst);
+    assert!(d.give(&ka, Some(&a.session()), Command::EndSession));
+    until("given", || d.give_to(&kb, "", 600, &id, false, false).is_ok());
+    until("begun", || b.plays());
+    assert_eq!(b.load("g", "x").as_deref(), Some(&b"new"[..]));
+    assert!(game(d.customers(), &id, "g").asks.is_empty());
+}
+
+#[test]
+fn a_file_gone_at_the_desk() {
+    let dir = Dir::new();
+    let (a, b, d) = (Pc::new(&dir.0, "a"), Pc::new(&dir.0, "b"), desk(&dir.0));
+    let (ka, kb) = (pair(&a, &d), pair(&b, &d));
+    let id = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &id);
+    a.save("g", "x", b"one");
+    a.end();
+    until("collected", || kept(&d, &id, "g").is_some() && a.waiting() == 0);
+    std::fs::remove_file(dir.0.join("desk/customers").join(&id).join(folder("g")).join(sha(b"one"))).unwrap();
+    until("given", || d.give_to(&kb, "", 600, &id, false, false).is_ok());
+    until("it says so", || b.a.status().preparing.is_some_and(|p| p.failed == Some(NotReady::Damaged)));
+    assert!(d.give(&kb, None, Command::StartAnyway));
+    until("begun", || b.plays());
+}
+
+#[test]
+fn a_damaged_list_at_the_station() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let ka = pair(&a, &d);
+    let id = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &id);
+    drop(d);
+    a.save("g", "x", b"only here");
+    a.end();
+    assert_eq!(a.waiting(), 1);
+    drop(a);
+    let all = dir.0.join("a/arcade/saves");
+    let mut b = std::fs::read(all.join(&id).join("state.json")).unwrap();
+    b.truncate(b.len() - 1);
+    std::fs::write(all.join(&id).join("state.json"), &b).unwrap();
+    let a = Pc::new(&dir.0, "a");
+    let d = desk(&dir.0);
+    let Pairing::Code { code, .. } = a.a.start_pairing() else { panic!() };
+    d.pair(&format!("127.0.0.1:{}", a.a.port()), &code).unwrap();
+    connected(&d, &ka);
+    give(&d, &ka, &a, &id);
+    a.end();
+    until("over", || d.customers().is_at(&id).is_none());
+    // what couldn't be read is still there, out of the way
+    let aside = std::fs::read_dir(&all).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with(&format!("{id}.damaged-"))).unwrap();
+    assert_eq!(std::fs::read(aside.path().join("files").join(sha(b"only here"))).unwrap(), b"only here");
+}
+
+/// Their name goes out of the log before they do: if that can't be done, they are still there to be deleted again.
+#[test]
+fn deleted_only_with_their_name() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let ka = pair(&a, &d);
+    let id = d.customers().add("Miranda").unwrap();
+    give(&d, &ka, &a, &id);
+    a.end();
+    until("over", || d.customers().is_at(&id).is_none());
+    let log = std::fs::read_dir(dir.0.join("desk/log")).unwrap().flatten().map(|f| f.path()).find(|f| f.extension().is_some_and(|e| e == "log")).unwrap();
+    let aside = dir.0.join("aside");
+    std::fs::rename(&log, &aside).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    d.drop_customer(&id).unwrap_err();
+    assert!(d.customers().get(&id).is_some());
+    std::fs::remove_dir(&log).unwrap();
+    std::fs::rename(&aside, &log).unwrap();
+    d.drop_customer(&id).unwrap();
+    assert!(d.customers().get(&id).is_none());
+    assert!(!String::from_utf8_lossy(&std::fs::read(&log).unwrap()).contains("Miranda"));
+}
+
+/// A session that began without what the desk has only adds to what they had chosen; any other changes it.
+#[test]
+fn what_they_chose() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let mute = Arc::new(AtomicU64::new(0));
+    let ka = pair_at(&a, muting(a.a.port(), mute.clone()), &d);
+    let id = d.customers().add("Mia").unwrap();
+    let set = |k: &str, n| a.p.settings.lock().unwrap().insert(k.into(), Value::Number(n));
+    let has = |all: &[(&str, i64)]| {
+        let want: BTreeMap<String, Value> = all.iter().map(|(k, n)| (k.to_string(), Value::Number(*n))).collect();
+        until("they are kept", || a.waiting() == 0 && d.customers().get(&id).unwrap().settings == want);
+    };
+    give(&d, &ka, &a, &id);
+    set("pad", 1);
+    set("theme", 1);
+    a.p.keep(&a.session());
+    has(&[("pad", 1), ("theme", 1)]);
+    set("pad", 2);
+    a.end();
+    has(&[("pad", 2), ("theme", 1)]);
+    give(&d, &ka, &a, &id);
+    a.p.settings.lock().unwrap().remove("theme");
+    set("pad", 3);
+    a.end();
+    has(&[("pad", 3)]);
+    until("over", || d.customers().is_at(&id).is_none());
+    // the desk is away when the next one begins
+    until("given", || d.give_to(&ka, "", 600, &id, false, false).is_ok());
+    while a.session().is_empty() {
+        std::thread::yield_now();
+    }
+    mute.store(1, SeqCst);
+    until("no desk", || a.a.status().preparing.is_some_and(|p| p.failed.is_some()));
+    a.a.command(&Command::StartAnyway).unwrap();
+    until("plays", || a.plays());
+    set("pad", 9);
+    set("volume", 5);
+    mute.store(0, SeqCst);
+    until("the desk sees them", || d.customers().visits(&id).len() == 3);
+    a.p.keep(&a.session());
+    has(&[("pad", 3), ("volume", 5)]);
+    set("volume", 6);
+    a.end();
+    has(&[("pad", 3), ("volume", 5)]);
+}
+
+/// Saves that can't be kept don't stand in the way of others from the same station.
+#[test]
+fn many_that_cant_be_kept() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let ka = pair(&a, &d);
+    let (id, bo) = (d.customers().add("Mia").unwrap(), d.customers().add("Bo").unwrap());
+    give(&d, &ka, &a, &id);
+    drop(d);
+    for i in 0..60 {
+        a.save(&format!("g{i}"), "x", &noise(2 << 20)[i..]);
+    }
+    a.end();
+    // the owner gives them less room meanwhile
+    let c = Customers::open(dir.0.join("desk/customers")).unwrap();
+    c.change(&id, |c| c.most = 1 << 20).unwrap();
+    drop(c);
+    let d = desk(&dir.0);
+    connected(&d, &ka);
+    give(&d, &ka, &a, &bo);
+    a.save("mine", "x", b"bo's");
+    a.end();
+    until("it came", || kept(&d, &bo, "mine").is_some());
+    assert_eq!(a.waiting(), 1);
 }

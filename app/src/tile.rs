@@ -62,6 +62,7 @@ pub fn not_ready(why: NotReady) -> &'static str {
     match why {
         NotReady::NoDesk => t!("It needs something from this app, and couldn't reach it."),
         NotReady::NoRoom => t!("There isn't enough room on its disk."),
+        NotReady::Elsewhere => t!("What they saved last is still at another station. It goes on by itself once that has arrived."),
         NotReady::Damaged => t!("What it was sent can't be used."),
         NotReady::Failed => t!("Something went wrong at the station."),
     }

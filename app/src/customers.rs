@@ -306,7 +306,7 @@ impl App {
         }
         self.console.keep_as(&v.key, session(v), &id, anyway).map_err(|e| {
             if new {
-                let _ = self.console.drop_customer(&id);
+                self.console.drop_customer_later(&id, |_| {});
             }
             (e, name.clone())
         })?;
@@ -755,7 +755,14 @@ impl App {
                 para(ui, t!("Delete everything {name} saved in {game}, the earlier ones too? This can't be undone.", name = c.name, game = title));
                 match crate::dialogs::answers(ui, t!("Delete")) {
                     Some(true) => {
-                        failed(self, all.drop_game(&p.id, &g.game));
+                        // somebody may just be saving a copy of it
+                        let (all, id, game) = (all.clone(), p.id.clone(), g.game.clone());
+                        let ctx = ctx.clone();
+                        self.deleting.push(crate::later(move || {
+                            let r = all.drop_game(&id, &game);
+                            ctx.request_repaint();
+                            r
+                        }));
                         p.ask = Ask::Nothing;
                     }
                     Some(false) => p.ask = Ask::Nothing,
@@ -834,9 +841,12 @@ impl App {
             para(ui, t!("Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."));
             match crate::dialogs::answers(ui, t!("Delete")) {
                 Some(true) => {
-                    if let Err(error) = self.console.drop_customer(&p.id) {
-                        self.notice(&ctx, true, t!("It didn't work: {error}", error));
-                    }
+                    let ((tx, rx), ctx) = (std::sync::mpsc::channel(), ctx.clone());
+                    self.console.drop_customer_later(&p.id, move |r| {
+                        let _ = tx.send(r);
+                        ctx.request_repaint();
+                    });
+                    self.deleting.push(rx);
                     return false;
                 }
                 Some(false) => p.ask = Ask::Nothing,

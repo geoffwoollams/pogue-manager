@@ -57,8 +57,8 @@ struct Line {
 /// A customer who was deleted, for what is only heard of them afterwards. Their names aren't in it as such.
 #[derive(Serialize, Deserialize, Clone)]
 struct Former {
-    /// Which station, which session there, and when it began.
-    sessions: Vec<(String, String, u64)>,
+    /// Which station, which session there, when it began, and when it went on for the last time as far as is known.
+    sessions: Vec<(String, String, u64, u64)>,
     salt: String,
     /// The checksums of the names they had.
     names: HashSet<String>,
@@ -97,7 +97,14 @@ impl Held {
         let key = crate::hex(&e.key);
         let mut in_it = e.what.names();
         for f in &mut self.former {
-            let own = !e.session.is_empty() && f.sessions.iter().any(|s| s.1 == e.session && s.0 == key);
+            let own = f.sessions.iter_mut().find(|s| !e.session.is_empty() && s.1 == e.session && s.0 == key);
+            let own = own.is_some_and(|s| {
+                if e.when > s.3 + DAY_MS / 24 {
+                    s.3 = e.when;
+                    learned = true;
+                }
+                true
+            });
             if own {
                 let renamed = if let What::Renamed { from, to, .. } = &e.what { vec![from.clone(), to.clone()] } else { vec![] };
                 for n in renamed.into_iter().chain([e.player.clone()]).filter(|n| !n.is_empty() && n != FORMER && *n != e.station) {
@@ -108,7 +115,7 @@ impl Held {
                     e.player = FORMER.into();
                 }
             }
-            if in_it.is_empty() || !own && !f.sessions.iter().any(|s| (s.2.saturating_sub(60_000)..s.2 + DAY_MS).contains(&e.when)) {
+            if in_it.is_empty() || !own && !f.sessions.iter().any(|s| (s.2.saturating_sub(60_000)..s.3 + DAY_MS).contains(&e.when)) {
                 continue;
             }
             let theirs: HashSet<String> = in_it.iter().filter(|n| f.names.contains(&f.sum(n))).cloned().collect();
@@ -196,7 +203,7 @@ impl Journal {
         let mut h = Held { ready: true, ..Held::default() };
         let kept = store::read_json::<Vec<(String, String, u64)>>(&self.have_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         h.have = kept.into_iter().filter_map(|(k, era, n)| Some((crate::keys::from_hex(&k)?, (era, n)))).collect();
-        h.former = store::read_json(&self.former_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        h.former = store::read_large(&self.former_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         d.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
         d.files.sort_unstable();
         for n in &d.files {
@@ -299,11 +306,16 @@ impl Journal {
         });
         {
             let mut h = lock(&self.held);
-            let mut f = Former { sessions: visits.iter().map(|v| (crate::hex(&v.key), v.session.clone(), v.when)).collect(), salt: crate::hex(&crate::random::<16>()), names: HashSet::new() };
+            let now = now_ms();
+            let old = now.saturating_sub(OLDEST_MS);
+            // the last one at a station may still go on
+            let is_last = |i: usize| !visits[i + 1..].iter().any(|v| v.key == visits[i].key);
+            let last = |i: usize, v: &crate::customers::Visit| if is_last(i) { now } else { when.get(&(v.key, v.session.clone())).map_or(v.when, |w| w.1.max(v.when)) };
+            let sessions = visits.iter().enumerate().map(|(i, v)| (crate::hex(&v.key), v.session.clone(), v.when, last(i, v))).filter(|s| s.3 >= old).collect();
+            let mut f = Former { sessions, salt: crate::hex(&crate::random::<16>()), names: HashSet::new() };
             f.names = names.iter().map(|n| f.sum(n)).collect();
             h.former.push(f);
-            let old = now_ms().saturating_sub(OLDEST_MS);
-            h.former.retain(|f| f.sessions.iter().any(|s| s.2 >= old));
+            h.former.retain(|f| f.sessions.iter().any(|s| s.3 >= old));
             let more = h.former.len().saturating_sub(MOST_FORMER);
             h.former.drain(..more);
             store::write_json(&self.former_file(), &h.former)?;
@@ -438,7 +450,7 @@ impl Journal {
 
     fn note_of(&self, key: &Public, station: &str, when: u64, (session, player): (&str, &str), what: What) {
         // a station can cause these as often as it likes
-        if matches!(what, What::Updated | What::WentAway | What::CameBack) {
+        if matches!(what, What::Updated | What::WentAway | What::CameBack | What::SavesSent { .. } | What::SavesKept { .. } | What::SavesTwice { .. } | What::SavesNotKept { .. }) {
             let mut h = self.ready();
             let t = h.tokens(key);
             if t.left < 1.0 {
@@ -499,5 +511,46 @@ impl Journal {
             };
         }
         r
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::customers::Visit;
+    use crate::events::Told;
+
+    fn open(dir: &Path) -> Arc<Journal> {
+        store::folder(dir).unwrap();
+        Journal::open(dir, Arc::new(|| {})).unwrap()
+    }
+
+    /// Customers with as many visits as are kept: who they were is known after a start too.
+    #[test]
+    fn many_visits_of_former_ones() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-former-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let j = open(&dir);
+        for i in 0..9 {
+            let v: Vec<_> = (0..5000).map(|n| Visit { session: format!("{:032x}", i * 5000 + n), key: [7; 32], station: "PC".into(), when: now_ms() }).collect();
+            j.forget(&v, [format!("Name{i}"), String::new()]).unwrap();
+        }
+        drop(j);
+        assert_eq!(open(&dir).ready().former.len(), 9);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Sessions without an end can last for days.
+    #[test]
+    fn long_sessions_of_former_ones() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-days-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let j = open(&dir);
+        let v = Visit { session: "s".into(), key: [7; 32], station: "PC".into(), when: now_ms() - 3 * DAY_MS };
+        j.forget(&[v], ["Miranda".into(), String::new()]).unwrap();
+        let t = Told { n: 1, ago_ms: 0, session: "o".into(), player: "Bo".into(), what: What::Launched { game: "x".into(), kind: "windows".into(), with: vec!["Miranda".into()] } };
+        j.take(&[8; 32], "PC 2", Page { era: "e".into(), list: vec![t], lost: 0 }, now_ms()).unwrap();
+        assert!(!j.read(|l| format!("{l:?}").contains("Miranda")));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

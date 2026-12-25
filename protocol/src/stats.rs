@@ -486,7 +486,7 @@ mod tests {
         }
         fn visit(&self, id: &str, key: &Public, session: &str) {
             self.c.place(id, key, "PC").unwrap();
-            assert!(self.c.seen(key, "PC", Some((session, Some(id))), true));
+            assert!(self.c.seen(key, "PC", Some((session, Some(id))), Some(id)));
         }
         /// Minutes after T, and what happened then.
         fn page(&mut self, session: &str, all: &[(u64, What)]) -> Page {

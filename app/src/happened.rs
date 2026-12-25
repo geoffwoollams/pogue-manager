@@ -204,7 +204,7 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         SavesKept { kb, .. } => t!("The saves of {name} for {game} came from {station} ({size})", name = theirs, game, station, size = size(*kb)),
         SavesTwice { .. } => t!("There are two different saves of {name} for {game}: choose which one counts", name = theirs, game),
         SavesNotKept { why, .. } => {
-            let why = if why.contains("no room") { t!("there isn't enough room on this computer's disk") } else { t!("something went wrong") };
+            let why = if why.contains("no room") { t!("there isn't enough room on this computer's disk") } else if why.contains("to choose from") { t!("choose first which of the others to go on with") } else { t!("something went wrong") };
             t!("The saves of {name} for {game} at {station} couldn't be kept: {why}", name = theirs, game, station, why)
         }
         CutOff => t!("{station} went off in the middle of a session", station = at),

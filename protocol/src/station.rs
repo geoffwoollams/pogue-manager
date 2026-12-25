@@ -884,6 +884,10 @@ impl Shared {
                 let _ = tx.send(Note::Told { session, what });
             }
         }
+        // whoever sees that a session is over sees too that something may come of it
+        if let Some(c) = &self.cupboard {
+            todo.iter().for_each(|e| if let Effect::End { session } = e { c.ends(session) });
+        }
         let tx = lock(&self.todo);
         for e in todo {
             self.undone.fetch_add(1, Ordering::SeqCst);
@@ -1265,8 +1269,8 @@ impl Shared {
                 events = self.events.page(from, &desks, &era, after).map_err(crate::log).ok();
                 None
             }
-            Ok(Request::Bring { session, all }) if self.cupboard.is_some() => {
-                match self.cupboard.as_ref().expect("there is one").bring(&crate::hex(from), &session, all.as_ref()) {
+            Ok(Request::Bring { session, all, cant }) if self.cupboard.is_some() => {
+                match self.cupboard.as_ref().expect("there is one").bring(&crate::hex(from), &session, all.as_ref(), cant) {
                     Ok(l) => {
                         if l.is_empty() && all.is_some() {
                             let mut k = lock(&self.keeper);
@@ -1279,8 +1283,8 @@ impl Shared {
                 }
                 None
             }
-            Ok(Request::Waiting) if self.cupboard.is_some() => {
-                waiting = self.cupboard.as_ref().map(|c| c.list(&crate::hex(from)));
+            Ok(Request::Waiting { but }) if self.cupboard.is_some() => {
+                waiting = self.cupboard.as_ref().map(|c| c.list(&crate::hex(from), &but));
                 None
             }
             Ok(Request::GotSaves { ids }) if self.cupboard.is_some() => {

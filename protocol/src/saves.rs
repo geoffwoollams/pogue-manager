@@ -102,9 +102,13 @@ impl Save {
             return Err("too much, or no game".into());
         }
         let mut all = HashSet::new();
+        let mut sizes = std::collections::HashMap::new();
         for f in &self.files {
             if !is_path(&f.path) || runs_by_name(&f.path) || !crate::files::is_sha(&f.blob.sha256) || !all.insert(f.path.as_str()) {
                 return Err("a file that can't be in a save".into());
+            }
+            if *sizes.entry(&f.blob.sha256).or_insert(f.blob.size) != f.blob.size {
+                return Err("a file of two sizes".into());
             }
         }
         // a file that is a folder too
@@ -130,6 +134,11 @@ pub(crate) fn blob_of(b: &[u8]) -> Blob {
     Blob { sha256: crate::hex(&Sha256::digest(b)), size: b.len() as u64 }
 }
 
+/// The checksum of what somebody chose.
+pub(crate) fn sum_of(settings: &BTreeMap<String, Value>) -> String {
+    blob_of(&serde_json::to_vec(settings).expect("plain fields")).sha256
+}
+
 /// Why something that came isn't kept.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Wrong {
@@ -148,7 +157,11 @@ pub(crate) struct Blobs {
 impl Blobs {
     pub fn open(dir: PathBuf) -> Result<Blobs, String> {
         store::folder(&dir)?;
-        Ok(Blobs { dir, sure: Mutex::default() })
+        Ok(Blobs::at(dir))
+    }
+    /// The same without making the folder.
+    pub fn at(dir: PathBuf) -> Blobs {
+        Blobs { dir, sure: Mutex::default() }
     }
 
     pub fn path(&self, sha: &str) -> PathBuf {
@@ -216,6 +229,19 @@ impl Blobs {
             lock(&self.sure).insert(b.sha256.clone());
         }
         Ok(have)
+    }
+
+    /// Hands a file that is here whole over to another folder on the same disk: whether it is there now.
+    pub fn give(&self, to: &Blobs, b: &Blob) -> bool {
+        if to.has(b) {
+            return true;
+        }
+        if !self.has(b) || std::fs::rename(self.path(&b.sha256), to.path(&b.sha256)).is_err() {
+            return false;
+        }
+        lock(&self.sure).remove(&b.sha256);
+        lock(&to.sure).insert(b.sha256.clone());
+        true
     }
 
     /// Keeps a list.
@@ -334,6 +360,8 @@ mod tests {
         assert!(save(vec![file("a", u64::MAX), file("b", 2)]).check(u64::MAX).is_err());
         assert!(save(vec![file("a", 1), file("a", 1)]).check(10).is_err());
         assert!(save(vec![file("a/b", 1), file("a", 1)]).check(10).is_err());
+        // all of these have the same checksum
+        assert!(save(vec![file("a", 1), file("b", 2)]).check(10).is_err());
         assert!(save((0..=MOST_FILES).map(|n| file(&n.to_string(), 0)).collect()).check(10).is_err());
         assert!(Save { game: "a\nb".into(), ..save(vec![]) }.check(10).is_err());
     }

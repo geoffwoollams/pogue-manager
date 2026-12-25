@@ -548,16 +548,14 @@ impl Console {
         self.give_theirs(key, session, customer, Command::KeepAs { customer: who })
     }
 
-    /// Deletes a customer, here and at the stations.
+    /// Deletes a customer, here and at the stations. This can take a while: until a copy of their saves is written, for one.
     pub fn drop_customer(&self, id: &str) -> Result<(), String> {
-        let stations = self.inner.lines().iter().map(|l| crate::hex(&lock(&l.now).kept.key)).collect();
-        let called = self.inner.customers.get(id).map(|c| [c.plays_as().to_string(), c.name]).unwrap_or_default();
-        let visits = self.inner.customers.remove(id, stations)?;
-        self.inner.stats.forget(id);
-        let names = self.inner.log.forget(&visits, called)?;
-        self.inner.stats.forget_names(&names, &self.inner.customers);
-        self.inner.lines().iter().for_each(|l| l.bell.notify_all());
-        Ok(())
+        self.inner.drop_customer(id)
+    }
+    /// The same on a thread of its own. `done` is called there.
+    pub fn drop_customer_later(&self, id: &str, done: impl FnOnce(Result<(), String>) + Send + 'static) {
+        let (inner, id) = (self.inner.clone(), id.to_string());
+        std::thread::spawn(move || done(inner.drop_customer(&id)));
     }
 
     /// Sends an update to a station, in the background and slowly while anybody plays. `id` is this app's name for it: the same
@@ -1368,6 +1366,26 @@ impl Inner {
         }
     }
 
+    fn drop_customer(&self, id: &str) -> Result<(), String> {
+        let stations = self.lines().iter().map(|l| crate::hex(&lock(&l.now).kept.key)).collect();
+        let called = self.customers.get(id).map(|c| [c.plays_as().to_string(), c.name]).unwrap_or_default();
+        // first the log: only as long as they are there is it known which sessions were theirs
+        let before = self.customers.visits(id);
+        if self.customers.get(id).is_some() {
+            let names = self.log.forget(&before, called.clone())?;
+            self.stats.forget_names(&names, &self.customers);
+        }
+        let visits = self.customers.remove(id, stations)?;
+        self.stats.forget(id);
+        // one that began meanwhile
+        if visits != before {
+            let names = self.log.forget(&visits, called)?;
+            self.stats.forget_names(&names, &self.customers);
+        }
+        self.lines().iter().for_each(|l| l.bell.notify_all());
+        Ok(())
+    }
+
     pub fn lines(&self) -> Vec<Arc<Line>> {
         lock(&self.lines).clone()
     }
@@ -1546,7 +1564,7 @@ impl Inner {
             if let Some(id) = theirs.filter(|_| a.refused.is_some()) {
                 self.customers.not_placed(&c.remote, id);
             }
-            if self.customers.seen(&c.remote, &name, session.as_ref().map(|s| (s.id.as_str(), s.customer.as_deref())), theirs.is_some()) {
+            if self.customers.seen(&c.remote, &name, session.as_ref().map(|s| (s.id.as_str(), s.customer.as_deref())), theirs) {
                 let what = if order.as_ref().is_some_and(|o| matches!(o.what, Command::KeepAs { .. })) { What::KeptAsCustomer } else { What::CustomerCame };
                 let who = session.as_ref().and_then(|s| self.customers.whose(&c.remote, &s.id)).and_then(|id| self.customers.get(&id)).map(|c| c.name).unwrap_or_default();
                 self.log.note_in(&c.remote, &name, &session.map(|s| s.id).unwrap_or_default(), &who, what);

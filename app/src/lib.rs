@@ -139,6 +139,8 @@ pub struct App {
     twice: (u64, bool),
     /// Something slow for a customer, and how often one was done.
     working: Option<customers::Working>,
+    /// What is being deleted.
+    deleting: Vec<std::sync::mpsc::Receiver<Result<(), String>>>,
     worked: u32,
     /// The last things that happened, and the state of the log they are from.
     last: (u64, Vec<Arc<pogue_arcade_protocol::journal::Entry>>),
@@ -342,6 +344,7 @@ impl App {
             customer: Default::default(),
             twice: Default::default(),
             working: None,
+            deleting: vec![],
             worked: 0,
             last: (0, vec![]),
             gave: None,
@@ -536,6 +539,17 @@ impl App {
                 Ok(Some(Err(error))) => self.notice(ctx, true, t!("It didn't work: {error}", error)),
                 _ => {}
             }
+        }
+        let mut failed = vec![];
+        self.deleting.retain(|r| match r.try_recv() {
+            Ok(r) => {
+                failed.extend(r.err());
+                false
+            }
+            Err(e) => e == std::sync::mpsc::TryRecvError::Empty,
+        });
+        for error in failed {
+            self.notice(ctx, true, t!("It didn't work: {error}", error));
         }
         self.notices.retain(|n| n.until > Instant::now());
         ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
