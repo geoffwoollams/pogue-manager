@@ -24,7 +24,7 @@ impl Files for Pogue {
     }
     fn take(&self, f: &SharedFile, path: &Path) -> Put {
         assert_eq!(sha256(path).unwrap(), (f.sha256.clone(), f.size));
-        if self.later.load(SeqCst) {
+        if self.later.load(SeqCst) || f.name.starts_with("later") {
             return Put::Later;
         }
         if f.name.contains("unknown") {
@@ -202,6 +202,15 @@ fn it_goes_on_after_a_break() {
     until("it goes on", || b.now().plan == "one" && b.now().have >= had * CHUNK);
     b.done("one");
     assert_eq!((b.took(), b.now().not, b.left()), (vec!["large".to_string()], 0, 0));
+}
+
+#[test]
+fn one_for_later_holds_up_nothing() {
+    let b = Bench::new();
+    b.send("one", ["later1", "a", "later2", "b"].map(|n| b.stock(n, 5000)).into());
+    until("the others", || b.took().len() == 2);
+    assert_eq!(b.took(), ["a", "b"]);
+    assert_ne!(b.now().step, Step::Done);
 }
 
 #[test]

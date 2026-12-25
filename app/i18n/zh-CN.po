@@ -17,7 +17,7 @@ msgid "A file arrived damaged. Try again."
 msgstr "有文件在传输中损坏。请重试。"
 
 msgid "A former customer"
-msgstr "以前的顾客"
+msgstr "以前的会员"
 
 msgid "A game waits for a file"
 msgstr "有游戏在等待文件"
@@ -50,11 +50,14 @@ msgstr "机位时间用完时播放提示音"
 msgid "A wrong code was typed at {station}"
 msgstr "有人在 {station} 输入了错误的密码"
 
+msgid "About keeping saves"
+msgstr "关于保留存档"
+
 msgid "Add"
 msgstr "添加"
 
 msgid "Add a customer"
-msgstr "添加顾客"
+msgstr "添加会员"
 
 msgid "Add a phone"
 msgstr "添加手机"
@@ -75,7 +78,7 @@ msgid "Add time"
 msgstr "加时"
 
 msgid "Add {name} as a customer"
-msgstr "将 {name} 添加为顾客"
+msgstr "将 {name} 添加为会员"
 
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
@@ -98,7 +101,7 @@ msgid "Again"
 msgstr "再输一次"
 
 msgid "All customers"
-msgstr "所有顾客"
+msgstr "所有会员"
 
 msgid "All games"
 msgstr "所有游戏"
@@ -134,7 +137,7 @@ msgid "Ask at the desk to play."
 msgstr "想玩游戏，请到前台办理。"
 
 msgid "Ask each visitor for a name"
-msgstr "询问每位顾客的名字"
+msgstr "询问每位访客的名字"
 
 msgid "Ask me before each station is added"
 msgstr "添加每个机位前先询问我"
@@ -174,7 +177,7 @@ msgid "Being set up: {n} of {all} done"
 msgstr "正在设置：已完成 {n}/{all}"
 
 msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
-msgstr "更新游戏运行所需的内容，这样顾客就不必等待。更新后机位会自动进行。"
+msgstr "更新游戏运行所需的内容，这样访客就不必等待。更新后机位会自动进行。"
 
 msgid "Buy content"
 msgstr "购买内容"
@@ -201,7 +204,7 @@ msgid "Chinese, Japanese and Korean text"
 msgstr "中文、日文和韩文文字"
 
 msgid "Choose a customer, or leave the name empty."
-msgstr "请选择一位顾客，或将名字留空。"
+msgstr "请选择一位会员，或将名字留空。"
 
 msgid "Choose a file…"
 msgstr "选择文件…"
@@ -276,16 +279,16 @@ msgid "Crashes"
 msgstr "崩溃"
 
 msgid "Customer"
-msgstr "顾客"
+msgstr "会员"
 
 msgid "Customer since"
-msgstr "成为顾客的日期"
+msgstr "成为会员的日期"
 
 msgid "Customers"
-msgstr "顾客"
+msgstr "会员"
 
 msgid "Customers and their saves"
-msgstr "顾客及其存档"
+msgstr "会员及其存档"
 
 msgid "DOS games"
 msgstr "DOS 游戏"
@@ -309,7 +312,7 @@ msgid "Delete them"
 msgstr "全部删除"
 
 msgid "Delete this customer…"
-msgstr "删除这位顾客…"
+msgstr "删除这位会员…"
 
 msgid "Delete {name}?"
 msgstr "删除 {name}？"
@@ -340,6 +343,9 @@ msgstr "前台的操作"
 
 msgid "Download"
 msgstr "下载"
+
+msgid "Download a missing file itself when this desk doesn't answer"
+msgstr "此前台没有响应时，由机位自行下载缺少的文件"
 
 msgid "Download {size}"
 msgstr "下载 {size}"
@@ -411,7 +417,7 @@ msgid "For the next visitor: closes the games and destroys everything the last v
 msgstr "供下一位访客使用：关闭游戏，并销毁上一位访客保存的所有内容。"
 
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
-msgstr "供下一位访客使用：关闭游戏。顾客保存的内容会保留在这台电脑上。"
+msgstr "供下一位访客使用：关闭游戏。会员保存的内容会保留在这台电脑上。"
 
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "清除 {name} 的统计数据？存档和日志会保留。"
@@ -606,10 +612,10 @@ msgid "Keep"
 msgstr "保留"
 
 msgid "Keep as a customer"
-msgstr "保留为顾客"
+msgstr "保留为会员"
 
 msgid "Keep as a customer…"
-msgstr "保留为顾客…"
+msgstr "保留为会员…"
 
 msgid "Keep them up to date and give them to every station"
 msgstr "保持最新并发给每个机位"
@@ -737,10 +743,10 @@ msgid "Nintendo and Sega"
 msgstr "任天堂和世嘉"
 
 msgid "No customer has that name"
-msgstr "没有叫这个名字的顾客"
+msgstr "没有叫这个名字的会员"
 
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
-msgstr "还没有顾客。请在此处添加，或在访客游戏时选择“保留为顾客…”。"
+msgstr "还没有会员。请在此处添加，或在访客游戏时选择“保留为会员…”。"
 
 msgid "No games here yet"
 msgstr "这里还没有游戏"
@@ -806,7 +812,7 @@ msgid "On"
 msgstr "开"
 
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
-msgstr "在每台新电脑上放入 Pogue 和这个文件，并在顾客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
+msgstr "在每台新电脑上放入 Pogue 和这个文件，并在访客使用的账户中运行一次以下命令。名称可自行决定；不填则使用电脑自身的名称。"
 
 msgid "Only for this many stations:"
 msgstr "限制机位数量："
@@ -836,7 +842,7 @@ msgid "Others see this name when they play together, and it is in the log. Games
 msgstr "一起玩时其他人会看到这个名字，日志中也会记录。已打开的游戏在重新启动后使用新名字。"
 
 msgid "Otherwise a station hides them until you tick them in its list of games: some Windows games keep what a visitor saved for the next one."
-msgstr "否则机位会隐藏这些游戏，直到您在它的游戏列表中勾选：有些 Windows 游戏会把顾客保存的内容留给下一位顾客。"
+msgstr "否则机位会隐藏这些游戏，直到您在它的游戏列表中勾选：有些 Windows 游戏会把访客保存的内容留给下一位访客。"
 
 msgid "Overview"
 msgstr "概览"
@@ -1071,7 +1077,7 @@ msgid "Show all"
 msgstr "显示全部"
 
 msgid "Show the Windows games to visitors as soon as they are installed"
-msgstr "Windows 游戏安装好后立即向顾客显示"
+msgstr "Windows 游戏安装好后立即向访客显示"
 
 msgid "Show the latest under the stations"
 msgstr "在机位下方显示最新动态"
@@ -1095,7 +1101,7 @@ msgid "Somebody else"
 msgstr "其他人"
 
 msgid "Somebody new"
-msgstr "新顾客"
+msgstr "新会员"
 
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "有存档在两处被更改：请选择使用哪一个"
@@ -1179,6 +1185,9 @@ msgstr "从列表中移除此机位…"
 msgid "Take {name} off the list?"
 msgstr "要从列表中移除 {name} 吗？"
 
+msgid "Tell visitors that the desk can keep their saves"
+msgstr "告诉访客可以在前台保留存档"
+
 msgid "Texts on the locked screen"
 msgstr "锁定屏幕上的文字"
 
@@ -1186,7 +1195,7 @@ msgid "That can't be done."
 msgstr "无法这样做。"
 
 msgid "That customer isn't in the list any more."
-msgstr "该顾客已不在列表中。"
+msgstr "该会员已不在列表中。"
 
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "这不是该机位显示的配对码。请检查机位是否选对：输错三次后需要新的配对码。"
@@ -1198,7 +1207,7 @@ msgid "That isn't the password."
 msgstr "密码不正确。"
 
 msgid "That station can't be reached, or its Pogue is too old for customers."
-msgstr "无法连接该机位，或其 Pogue 版本过旧，不支持顾客功能。"
+msgstr "无法连接该机位，或其 Pogue 版本过旧，不支持会员功能。"
 
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "这台电脑上的 Pogue 版本太旧，无法这样做。请先更新它。"
@@ -1238,7 +1247,7 @@ msgid "The games there are closed and everything their last visitors saved is de
 msgstr "那里的游戏将被关闭，上一批访客保存的所有内容将被销毁。此操作无法撤销。"
 
 msgid "The games there are closed. What a customer saved is kept on this computer."
-msgstr "那里的游戏会被关闭。顾客保存的内容会保留在这台电脑上。"
+msgstr "那里的游戏会被关闭。会员保存的内容会保留在这台电脑上。"
 
 msgid "The list of known games"
 msgstr "已知游戏列表"
@@ -1355,19 +1364,19 @@ msgid "The update failed"
 msgstr "更新失败"
 
 msgid "The visitor at {station} is kept as a customer: {name}"
-msgstr "{station} 的访客已保留为顾客：{name}"
+msgstr "{station} 的访客已保留为会员：{name}"
 
 msgid "The visitor can't change it"
-msgstr "顾客不能更改"
+msgstr "访客不能更改"
 
 msgid "The visitor can't change it again"
-msgstr "顾客不能再更改"
+msgstr "访客不能再更改"
 
 msgid "Their name"
-msgstr "顾客的名字"
+msgstr "会员的名字"
 
 msgid "Their page…"
-msgstr "顾客页面…"
+msgstr "会员页面…"
 
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "他们的存档和设置只保存在这台电脑上，可在任何机位使用。"
@@ -1385,7 +1394,7 @@ msgid "There are two different saves of {name} for {game}: choose which one coun
 msgstr "{name} 的 {game} 有两个不同的存档：请选择使用哪一个"
 
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
-msgstr "已有同名顾客。如果是同一个人，请从列表中选择。"
+msgstr "已有同名会员。如果是同一个人，请从列表中选择。"
 
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "这台电脑的此账户中没有 Pogue。请先在这里安装，或添加另一台电脑上的 .pogue 文件。"
@@ -1515,7 +1524,7 @@ msgid "Unlocks the station for a new visitor."
 msgstr "为新访客解锁机位。"
 
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
-msgstr "在此之前，加时后可从原处继续。之后游戏会被关闭，顾客保存的所有内容都会被销毁。可以在单个机位的设置中使用不同的数值。"
+msgstr "在此之前，加时后可从原处继续。之后游戏会被关闭，访客保存的所有内容都会被销毁。可以在单个机位的设置中使用不同的数值。"
 
 msgid "Up to date"
 msgstr "已是最新"
@@ -1557,13 +1566,13 @@ msgid "Video chat"
 msgstr "视频聊天"
 
 msgid "Visitors can see, invite and join each other"
-msgstr "顾客可以互相看到、邀请和加入"
+msgstr "访客可以互相看到、邀请和加入"
 
 msgid "Visitors see the games that are ticked."
-msgstr "顾客能看到已勾选的游戏。"
+msgstr "访客能看到已勾选的游戏。"
 
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
-msgstr "顾客能看到已勾选的游戏。从前台发送的游戏可以在这里移除，其他游戏请在机位上移除。"
+msgstr "访客能看到已勾选的游戏。从前台发送的游戏可以在这里移除，其他游戏请在机位上移除。"
 
 msgid "Visits"
 msgstr "光顾次数"
@@ -1573,6 +1582,9 @@ msgstr "正在排队"
 
 msgid "Waiting for your answer"
 msgstr "等待您的答复"
+
+msgid "Want to keep your saves? Ask at the desk."
+msgstr "想保留存档吗？请到前台办理。"
 
 msgid "Web pages in Windows apps"
 msgstr "Windows 应用中的网页"
@@ -1584,7 +1596,7 @@ msgid "What Pogue on this computer has already is taken from there."
 msgstr "这台电脑上的 Pogue 已有的文件会直接取用。"
 
 msgid "What every customer's visits come to."
-msgstr "每位顾客光顾情况的合计。"
+msgstr "每位会员光顾情况的合计。"
 
 msgid "What games made for the Xbox network may do"
 msgstr "为 Xbox 网络制作的游戏可以做什么"
@@ -1635,7 +1647,7 @@ msgid "When the time is over"
 msgstr "时间用完时"
 
 msgid "Whoever has this file can add a computer here, and gets the games and settings for it. Keep it where visitors can't read it."
-msgstr "拥有此文件的人可以在这里添加电脑，并获得相应的游戏和设置。请把它保存在顾客无法读取的地方。"
+msgstr "拥有此文件的人可以在这里添加电脑，并获得相应的游戏和设置。请把它保存在访客无法读取的地方。"
 
 msgid "Windows 3.x games"
 msgstr "Windows 3.x 游戏"
@@ -1692,7 +1704,7 @@ msgid "something went wrong"
 msgstr "出了问题"
 
 msgid "the saves of {game} are larger than this customer has room for"
-msgstr "{game} 的存档超出了这位顾客的可用空间"
+msgstr "{game} 的存档超出了这位会员的可用空间"
 
 msgid "there isn't enough room on its disk"
 msgstr "那里的磁盘空间不足"
@@ -1701,7 +1713,7 @@ msgid "there isn't enough room on this computer's disk"
 msgstr "这台电脑的磁盘空间不足"
 
 msgid "this isn't a copy of a customer's saves"
-msgstr "这不是顾客存档的副本"
+msgstr "这不是会员存档的副本"
 
 msgid "until {time}"
 msgstr "至 {time}"
@@ -1758,7 +1770,7 @@ msgid "{name} has the new code."
 msgstr "{name} 已设置新密码。"
 
 msgid "{name} is a customer now, and what they saved is being fetched."
-msgstr "{name} 现在是顾客，正在取回其保存的内容。"
+msgstr "{name} 现在是会员，正在取回其保存的内容。"
 
 msgid "{name} is playing at {station}. End that session first."
 msgstr "{name} 正在 {station} 游戏。请先结束那个会话。"
@@ -1767,7 +1779,7 @@ msgid "{name} is set up."
 msgstr "{name} 已设置完毕。"
 
 msgid "{name} plays at {station} as a customer"
-msgstr "{name} 以顾客身份在 {station} 游戏"
+msgstr "{name} 以会员身份在 {station} 游戏"
 
 msgid "{name} shows the message."
 msgstr "{name} 正在显示消息。"
@@ -1812,7 +1824,7 @@ msgstr[0] "{n} 份崩溃报告"
 
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
-msgstr[0] "{n} 位顾客，存档占用 {size}。磁盘剩余 {free}。"
+msgstr[0] "{n} 位会员，存档占用 {size}。磁盘剩余 {free}。"
 
 msgid "{n} day"
 msgid_plural "{n} days"

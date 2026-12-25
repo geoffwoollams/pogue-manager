@@ -99,11 +99,14 @@ pub fn setting(name: &str) -> Option<&'static str> {
         "ask_name" => t!("Ask each visitor for a name"),
         "play_together" => t!("Visitors can see, invite and join each other"),
         "session.close_after" => t!("Minutes until a session is closed whose time is over (0: never)"),
+        "say_keep" => t!("Tell visitors that the desk can keep their saves"),
+        "own_downloads" => t!("Download a missing file itself when this desk doesn't answer"),
         "lock.title" => t!("Heading"),
         "lock.free" => t!("When nobody plays"),
         "lock.time_up" => t!("When the time is over"),
         "lock.locked" => t!("When it was locked from the desk"),
         "lock.restarted" => t!("After a restart"),
+        "lock.keep" => t!("About keeping saves"),
         _ => return None,
     })
 }
@@ -111,10 +114,10 @@ pub fn setting(name: &str) -> Option<&'static str> {
 /// The settings that belong together, with their heading.
 pub(crate) fn groups() -> [(&'static str, &'static [&'static str]); 4] {
     [
-        ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag"]),
-        (t!("Players"), &["ask_name", "play_together", "session.close_after"]),
+        ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag", "own_downloads"]),
+        (t!("Players"), &["ask_name", "play_together", "session.close_after", "say_keep"]),
         (t!("What games made for the Xbox network may do"), &["allow.multiplayer", "allow.parties", "allow.chat", "allow.video", "allow.ugc", "allow.purchases", "allow.friends", "allow.profiles", "allow.sharing"]),
-        (t!("Texts on the locked screen"), &["lock.title", "lock.free", "lock.time_up", "lock.locked", "lock.restarted"]),
+        (t!("Texts on the locked screen"), &["lock.title", "lock.free", "lock.time_up", "lock.locked", "lock.restarted", "lock.keep"]),
     ]
 }
 
@@ -126,6 +129,7 @@ pub(crate) fn own_text(name: &str) -> &'static str {
         "lock.time_up" => t!("Your time is over. You can get more at the desk."),
         "lock.locked" => t!("It was locked from the desk."),
         "lock.restarted" => t!("This computer was started again. Ask at the desk to go on."),
+        "lock.keep" => t!("Want to keep your saves? Ask at the desk."),
         _ => "",
     }
 }

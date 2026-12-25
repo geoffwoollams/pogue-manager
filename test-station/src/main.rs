@@ -179,10 +179,10 @@ impl Contents for Library {
         let one_of = |name: &str, all: &[&str]| (name.to_string(), Value::Text(all[0].into()), Takes::OneOf(all.iter().map(|a| a.to_string()).collect()));
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
+            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), on("say_keep"), on("own_downloads"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
         all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
-        all.extend(["title", "free", "time_up", "locked", "restarted"].map(|a| (format!("lock.{a}"), Value::Text(String::new()), Takes::Text { longest: 200 })));
+        all.extend(["title", "free", "time_up", "locked", "restarted", "keep"].map(|a| (format!("lock.{a}"), Value::Text(String::new()), Takes::Text { longest: 200 })));
         all.into_iter().map(|(name, value, takes)| Setting { value: is.get(&name).cloned().unwrap_or(value), name, takes }).collect()
     }
     fn install(&self, bundle: &Path, stop: &dyn Fn() -> bool) -> Got {

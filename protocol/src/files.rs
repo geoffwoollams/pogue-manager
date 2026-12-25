@@ -159,7 +159,8 @@ struct Held {
     /// From each that sends.
     flights: HashMap<Public, Flight>,
     heard: Option<Instant>,
-    later: Option<Instant>,
+    /// Those that the program wants later, and when. The others don't wait for them.
+    later: HashMap<String, Instant>,
     said: HashMap<Public, u64>,
     asked: Vec<(String, Instant)>,
     /// Those the desk hasn't got.
@@ -519,7 +520,7 @@ impl Keep {
         h.open.clear();
         h.whole.clear();
         h.flights.clear();
-        h.later = None;
+        h.later.clear();
         h.own_known = false;
         h.turn += 1;
         self.tidy(h);
@@ -836,7 +837,8 @@ impl Keep {
         h.open.clear();
         h.whole.clear();
         h.flights.clear();
-        (h.later, h.own_known) = (None, true);
+        h.later.clear();
+        h.own_known = true;
         h.turn += 1;
         h.list = Some(match by {
             Some((by, file)) => List { id: "one".into(), by, places: [(file.sha256.clone(), 0)].into(), all: vec![Entry { file, at: At::Coming, wrong: 0 }] },
@@ -932,12 +934,10 @@ impl Keep {
     /// Gives the program one file. False when there is none.
     fn put(&self, ends: &dyn Fn() -> bool) -> bool {
         let (turn, n, file, checked) = {
-            let h = lock(&self.held);
+            let mut h = lock(&self.held);
+            h.later.retain(|_, t| Instant::now() < *t);
             let Some(l) = &h.list else { return false };
-            if h.later.is_some_and(|t| Instant::now() < t) {
-                return false;
-            }
-            let here = |e: &Entry| matches!(e.at, At::Here(_));
+            let here = |e: &Entry| matches!(e.at, At::Here(_)) && !h.later.contains_key(&e.file.sha256);
             let first = h.asked.iter().filter_map(|a| l.places.get(&a.0).copied()).find(|n| here(&l.all[*n]));
             let Some(n) = first.or_else(|| l.all.iter().position(here)) else { return false };
             (h.turn, n, l.all[n].file.clone(), l.all[n].at == At::Here(true))
@@ -981,7 +981,7 @@ impl Keep {
             return false;
         }
         if matches!(at, At::Here(_)) {
-            h.later = Some(Instant::now() + LATER);
+            h.later.insert(file.sha256.clone(), Instant::now() + LATER);
         }
         if let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)) {
             e.at = at;
