@@ -1,4 +1,5 @@
 //! New stations that add themselves with a file from the desk, and those who would like to.
+mod left;
 use pogue_arcade_protocol::keys::Keys;
 use pogue_arcade_protocol::message::*;
 use pogue_arcade_protocol::owner::*;
@@ -28,7 +29,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static N: AtomicU32 = AtomicU32::new(0);
-        let d = std::env::temp_dir().join(format!("pogue-arcade-setup-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+        let d = left::temp("pogue-arcade-setup-").join(format!("pogue-arcade-setup-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         Dir(d)

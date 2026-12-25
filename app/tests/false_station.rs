@@ -1,4 +1,6 @@
 //! A false station against the app itself: nothing goes on without end.
+#[path = "../../protocol/tests/left/mod.rs"]
+mod left;
 use eframe::egui;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
@@ -10,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 fn run(name: &str, says: impl Fn(&Value, u32, &Mutex<String>) -> Value + Send + Sync + 'static) -> (Harness<'static>, Arc<AtomicU32>, std::path::PathBuf) {
-    let d = std::env::temp_dir().join(format!("pogue-manager-false-{}-{name}", std::process::id()));
+    let d = left::temp("pogue-manager-false-").join(format!("pogue-manager-false-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let put = |p: &str, b: &[u8]| { let p = d.join(p); std::fs::create_dir_all(p.parent().unwrap()).unwrap(); std::fs::write(p, b).unwrap(); };
     let data = vec![3u8; if name == "doubt" { 60_000_000 } else { 3_000_000 }];

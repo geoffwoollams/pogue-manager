@@ -1,4 +1,5 @@
 //! The log: from a station to the desk, and whose doings they were.
+mod left;
 use pogue_arcade_protocol::events::{self, What, MOST};
 use pogue_arcade_protocol::journal::Entry;
 use pogue_arcade_protocol::message::*;
@@ -60,7 +61,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static N: AtomicU32 = AtomicU32::new(0);
-        let d = std::env::temp_dir().join(format!("pogue-arcade-events-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+        let d = left::temp("pogue-arcade-events-").join(format!("pogue-arcade-events-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         Dir(d)

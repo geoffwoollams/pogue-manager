@@ -1,4 +1,5 @@
 //! Customers' saves: from the desk to the stations and back, with faults on the way.
+mod left;
 use pogue_arcade_protocol::events::What;
 use pogue_arcade_protocol::keys::{Keys, Public};
 use pogue_arcade_protocol::message::*;
@@ -94,7 +95,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static N: AtomicU32 = AtomicU32::new(0);
-        let d = std::env::temp_dir().join(format!("pogue-arcade-saves-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+        let d = left::temp("pogue-arcade-saves-").join(format!("pogue-arcade-saves-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         Dir(d)

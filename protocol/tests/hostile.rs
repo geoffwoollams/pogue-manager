@@ -1,4 +1,5 @@
 //! A station that does what no station does, against the desk.
+mod left;
 use pogue_arcade_protocol::keys::Keys;
 use pogue_arcade_protocol::message::*;
 use pogue_arcade_protocol::owner::*;
@@ -14,7 +15,7 @@ fn by() -> Instant {
     Instant::now() + Duration::from_secs(30)
 }
 fn dir(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("pogue-arcade-hostile-{}-{name}", std::process::id()));
+    let d = left::temp("pogue-arcade-hostile-").join(format!("pogue-arcade-hostile-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("desk")).unwrap();
     d

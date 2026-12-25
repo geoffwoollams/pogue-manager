@@ -1,4 +1,6 @@
 //! The windows in every language.
+#[path = "../../protocol/tests/left/mod.rs"]
+mod left;
 use eframe::egui;
 use egui_kittest::kittest::Queryable;
 use egui_kittest::Harness;
@@ -7,7 +9,7 @@ use pogue_manager::i18n::{tr, LANGUAGES};
 #[test]
 fn buttons_stand_beside_each_other() {
     for l in LANGUAGES {
-        let d = std::env::temp_dir().join(format!("pogue-manager-lang-{}-{}", std::process::id(), l.code));
+        let d = left::temp("pogue-manager-lang-").join(format!("pogue-manager-lang-{}-{}", std::process::id(), l.code));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("app")).unwrap();
         std::fs::write(d.join("app/settings.json"), format!(r#"{{"language":"{}","sound":false}}"#, l.code)).unwrap();

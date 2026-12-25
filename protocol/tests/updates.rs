@@ -1,4 +1,5 @@
 //! Updates from the desk, over the real connection, with faults on the way.
+mod left;
 use pogue_arcade_protocol::clock::ManualClock;
 use pogue_arcade_protocol::{keys::Keys, wire};
 use pogue_arcade_protocol::message::*;
@@ -81,7 +82,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static N: AtomicU32 = AtomicU32::new(0);
-        let d = std::env::temp_dir().join(format!("pogue-arcade-updates-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+        let d = left::temp("pogue-arcade-updates-").join(format!("pogue-arcade-updates-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         Dir(d)

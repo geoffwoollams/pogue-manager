@@ -1,4 +1,6 @@
 //! The app itself, clicked through without a display, with real stations.
+#[path = "../../protocol/tests/left/mod.rs"]
+mod left;
 use eframe::egui;
 use egui::Key;
 use egui_kittest::kittest::Queryable;
@@ -39,7 +41,7 @@ impl Drop for Dir {
     }
 }
 fn dir(name: &str) -> Dir {
-    let d = std::env::temp_dir().join(format!("pogue-manager-app-{}-{name}", std::process::id()));
+    let d = left::temp("pogue-manager-app-").join(format!("pogue-manager-app-{}-{name}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("app")).unwrap();
     std::fs::write(d.join("app/settings.json"), r#"{"language":"en","sound":false}"#).unwrap();

@@ -1,4 +1,5 @@
 //! What goes wrong while stations pass files on to each other: power cuts, damage, and stations that lie or do nothing.
+mod left;
 use pogue_arcade_protocol::contents::*;
 use pogue_arcade_protocol::files::*;
 use pogue_arcade_protocol::keys::Keys;
@@ -68,7 +69,7 @@ impl Drop for Dir {
 }
 fn dir() -> Dir {
     static N: AtomicU32 = AtomicU32::new(0);
-    let d = std::env::temp_dir().join(format!("pogue-arcade-near-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+    let d = left::temp("pogue-arcade-near-").join(format!("pogue-arcade-near-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("desk")).unwrap();
     Dir(d)

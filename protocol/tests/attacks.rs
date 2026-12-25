@@ -1,4 +1,5 @@
 //! Someone on the same network who wants to play for free, tried against a real station and a real owner's app.
+mod left;
 use pogue_arcade_protocol::clock::ManualClock;
 use pogue_arcade_protocol::message::*;
 use pogue_arcade_protocol::owner::*;
@@ -50,7 +51,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static N: AtomicU32 = AtomicU32::new(0);
-        let d = std::env::temp_dir().join(format!("pogue-arcade-test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+        let d = left::temp("pogue-arcade-test-").join(format!("pogue-arcade-test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
         let _ = std::fs::remove_dir_all(&d);
         Dir(d)
     }

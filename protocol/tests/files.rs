@@ -1,4 +1,5 @@
 //! The files that games run on, from the desk, over the real connection.
+mod left;
 use pogue_arcade_protocol::files::*;
 use pogue_arcade_protocol::message::*;
 use pogue_arcade_protocol::owner::*;
@@ -66,7 +67,7 @@ impl Drop for Dir {
 }
 fn dir() -> Dir {
     static N: AtomicU32 = AtomicU32::new(0);
-    let d = std::env::temp_dir().join(format!("pogue-arcade-files-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
+    let d = left::temp("pogue-arcade-files-").join(format!("pogue-arcade-files-{}-{}", std::process::id(), N.fetch_add(1, SeqCst)));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
     Dir(d)
