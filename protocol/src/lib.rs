@@ -14,6 +14,9 @@
 pub mod clock;
 pub mod code;
 pub mod contents;
+mod cupboard;
+pub mod customers;
+mod carry;
 mod discover;
 pub mod events;
 pub mod files;
@@ -24,9 +27,11 @@ pub mod message;
 mod near;
 pub mod owner;
 pub mod reports;
+pub mod saves;
 mod sender;
 pub mod setup;
 pub mod station;
+pub mod stats;
 mod store;
 pub mod update;
 #[doc(hidden)]
@@ -44,6 +49,8 @@ pub const UPDATES: u32 = 1;
 pub const CONTENTS: u32 = 1;
 /// The same for the files that games run on.
 pub const FILES: u32 = 1;
+/// The same for customers and their saves.
+pub const SAVES: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

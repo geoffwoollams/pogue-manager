@@ -40,19 +40,29 @@ pub fn write_json<T: Serialize>(file: &Path, v: &T) -> Result<(), String> {
 
 /// None when there is no such file; an error when it can't be read or isn't what it should be.
 pub fn read(file: &Path) -> Result<Option<Vec<u8>>, String> {
+    read_most(file, LARGEST)
+}
+
+fn read_most(file: &Path, most: u64) -> Result<Option<Vec<u8>>, String> {
     let f = match std::fs::File::open(file) {
         Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(format!("{}: {e}", file.display())),
     };
     let mut b = Vec::new();
-    f.take(LARGEST).read_to_end(&mut b).map_err(|e| format!("{}: {e}", file.display()))?;
+    f.take(most).read_to_end(&mut b).map_err(|e| format!("{}: {e}", file.display()))?;
     Ok(Some(b))
 }
 
+fn parse<T: DeserializeOwned>(file: &Path, b: Option<Vec<u8>>) -> Result<Option<T>, String> {
+    b.map(|b| serde_json::from_slice(&b).map_err(|e| format!("{}: {e}", file.display()))).transpose()
+}
+
 pub fn read_json<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String> {
-    match read(file)? {
-        None => Ok(None),
-        Some(b) => serde_json::from_slice(&b).map(Some).map_err(|e| format!("{}: {e}", file.display())),
-    }
+    parse(file, read(file)?)
+}
+
+/// The same for one that this desk wrote itself, and that may have grown.
+pub fn read_large<T: DeserializeOwned>(file: &Path) -> Result<Option<T>, String> {
+    parse(file, read_most(file, 64 * LARGEST)?)
 }

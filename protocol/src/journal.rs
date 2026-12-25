@@ -1,11 +1,11 @@
 //! The log at the desk: what happened at every station, a line each, in files that are only added to.
 //!
 //! There are at most [`MOST`] lines: the oldest file goes as a whole. A line that is damaged loses only itself.
-use crate::events::{loose, EventsNow, Page, What};
+use crate::events::{loose, EventsNow, Page, What, FORMER};
 use crate::keys::{as_hex, Public};
 use crate::{lock, store};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
@@ -219,6 +219,64 @@ impl Journal {
         Ok(())
     }
 
+    /// Takes somebody's name out of all of it: in what they did in these sessions, and in what others did with them meanwhile. The
+    /// names that were theirs.
+    pub(crate) fn forget(&self, theirs: &HashSet<(Public, String)>) -> Result<HashSet<String>, String> {
+        let d = self.ready_disk();
+        let mut names = HashSet::new();
+        let mut when: HashMap<&(Public, String), (u64, u64)> = HashMap::new();
+        self.read(|all| for e in all {
+            let Some(s) = theirs.get(&(e.key, e.session.clone())) else { continue };
+            let w = when.entry(s).or_insert((e.when, e.when));
+            *w = (w.0.min(e.when), w.1.max(e.when));
+            names.insert(e.player.clone());
+            if let What::Renamed { from, to, .. } = &e.what {
+                names.extend([from.clone(), to.clone()]);
+            }
+        });
+        // one without a name goes by the station's
+        self.read(|all| {
+            let stations: HashSet<&String> = all.iter().map(|e| &e.station).collect();
+            names.retain(|n| !n.is_empty() && n != FORMER && !stations.contains(n));
+        });
+        let when: Vec<(u64, u64)> = when.into_values().map(|w| (w.0.saturating_sub(60_000), w.1 + 60_000)).collect();
+        let new = |e: &Entry| -> Option<Entry> {
+            let own = theirs.contains(&(e.key, e.session.clone()));
+            if !own && !when.iter().any(|w| (w.0..=w.1).contains(&e.when)) {
+                return None;
+            }
+            let player = if own && !e.player.is_empty() { FORMER.into() } else { e.player.clone() };
+            let new = Entry { player, what: e.what.without(&names), ..e.clone() };
+            (new != *e).then_some(new)
+        };
+        for n in &d.files {
+            let file = self.file(*n);
+            let b = std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+            let mut changed = false;
+            let mut all = Vec::with_capacity(b.len());
+            for l in b.split_inclusive(|c| *c == b'\n') {
+                match serde_json::from_slice::<Line>(l).ok().and_then(|l| Some((l.from, new(&l.entry)?))) {
+                    Some((from, entry)) => {
+                        changed = true;
+                        serde_json::to_writer(&mut all, &Line { from, entry }).map_err(|e| e.to_string())?;
+                        all.push(b'\n');
+                    }
+                    None => all.extend(l),
+                }
+            }
+            if changed {
+                store::write(&file, &all)?;
+            }
+        }
+        for e in &mut lock(&self.held).all {
+            if let Some(n) = new(e) {
+                *e = Arc::new(n);
+            }
+        }
+        self.rev.fetch_add(1, Ordering::SeqCst);
+        Ok(names)
+    }
+
     fn save_have(&self) -> Result<(), String> {
         let all: Vec<(String, String, u64)> = lock(&self.held).have.iter().map(|(k, (era, n))| (crate::hex(k), era.clone(), *n)).collect();
         store::write_json(&self.have_file(), &all)
@@ -278,6 +336,15 @@ impl Journal {
 
     /// Something that this desk knows by itself.
     pub(crate) fn note(&self, key: &Public, station: &str, when: u64, what: What) {
+        self.note_of(key, station, when, ("", ""), what);
+    }
+
+    /// The same, in a session, of a customer by this name.
+    pub(crate) fn note_in(&self, key: &Public, station: &str, session: &str, name: &str, what: What) {
+        self.note_of(key, station, now_ms(), (session, name), what);
+    }
+
+    fn note_of(&self, key: &Public, station: &str, when: u64, (session, player): (&str, &str), what: What) {
         // a station can cause these as often as it likes
         if matches!(what, What::Updated | What::WentAway | What::CameBack) {
             let mut h = self.ready();
@@ -287,7 +354,7 @@ impl Journal {
             }
             t.left -= 1.0;
         }
-        let entry = Entry { when, key: *key, station: station.into(), session: String::new(), player: String::new(), what: what.clean() };
+        let entry = Entry { when, key: *key, station: station.into(), session: session.into(), player: crate::clean(player, 64), what: what.clean() };
         if let Err(e) = self.write(&mut self.ready_disk(), vec![Line { from: None, entry }]) {
             crate::log(e);
         }
@@ -309,8 +376,8 @@ impl Journal {
     }
 
     /// Takes what a station told: it is asked for what follows once this is on the disk.
-    pub(crate) fn take(&self, key: &Public, station: &str, page: Page) -> Result<(), String> {
-        let now = now_ms();
+    /// `now`: when it came.
+    pub(crate) fn take(&self, key: &Public, station: &str, page: Page, now: u64) -> Result<(), String> {
         let mut d = self.ready_disk();
         let have = self.has(key).filter(|x| x.0 == page.era).map_or(0, |x| x.1);
         let mut lines = Vec::new();

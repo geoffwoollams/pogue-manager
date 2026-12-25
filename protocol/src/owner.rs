@@ -1,11 +1,13 @@
 //! The owner's side: every station that was paired, each with a thread of its own that stays connected to it.
 use crate::contents::MOST_GAMES;
+use crate::customers::{Customers, NotGiven};
 use crate::discover::Search;
 use crate::events::What;
 use crate::journal::{now_ms, Journal};
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::reports::{self, From, Head, Report, Shelf};
+use crate::stats::Stats;
 use crate::sender::{FilesRun, GamesRun, Pace, Run, Sums};
 use crate::setup::{self, Given};
 use crate::wire::{self, Channel, PairError};
@@ -50,10 +52,10 @@ const NEAR_FAST: u64 = 80 << 20;
 const NEAR_GENTLE: u64 = 8 << 20;
 
 #[derive(Serialize, Deserialize, Clone)]
-struct Kept {
+pub(crate) struct Kept {
     #[serde(with = "as_hex")]
-    key: Public,
-    name: String,
+    pub key: Public,
+    pub name: String,
     addr: Option<SocketAddr>,
 }
 
@@ -79,6 +81,16 @@ struct Order {
     what: Command,
 }
 
+impl Order {
+    /// The customer it is about.
+    fn whose(&self) -> Option<&str> {
+        match &self.what {
+            Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } => Some(&customer.id),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone)]
 struct ChangeOrder {
     id: String,
@@ -99,6 +111,8 @@ impl<T> Known<T> {
 }
 
 pub(crate) struct Now {
+    /// To be asked how it is at once.
+    hurry: bool,
     changes: VecDeque<ChangeOrder>,
     games: Option<Known<Game>>,
     settings: Option<Known<Setting>>,
@@ -115,11 +129,11 @@ pub(crate) struct Now {
     /// The stations it is introduced to, and when it was told; None: it is to be told.
     near: Introduced,
     near_told: Option<Instant>,
-    kept: Kept,
-    link: Link,
-    status: Option<(Status, Instant)>,
+    pub kept: Kept,
+    pub link: Link,
+    pub status: Option<(Status, Instant)>,
     orders: VecDeque<Order>,
-    removed: bool,
+    pub removed: bool,
     /// What it said it has, and the start and number of when that was asked.
     parts: Option<(String, u32, Vec<Part>)>,
     /// The update that is being sent.
@@ -372,7 +386,9 @@ pub(crate) struct Inner {
     name: String,
     lines: Mutex<Vec<Arc<Line>>>,
     events: Mutex<VecDeque<Event>>,
-    log: Arc<Journal>,
+    pub log: Arc<Journal>,
+    pub customers: Arc<Customers>,
+    stats: Stats,
     shelf: Shelf,
     received: Mutex<Vec<Received>>,
     /// The ids of reports that came and may still be at their stations.
@@ -401,8 +417,11 @@ impl Console {
         let kept = store::read_json::<Vec<Kept>>(&file)?.unwrap_or_default();
         let shelf = Shelf::new(dir);
         let received = shelf.list().into_iter().filter_map(|(report, h)| h.from.map(|f| Received { key: f.key, station: f.name, report })).collect();
+        let customers = Arc::new(Customers::open(dir.join("customers"))?);
         let inner = Arc::new(Inner {
             log: Journal::open(dir, wake.clone())?,
+            stats: Stats::open(dir.join("stats"), &customers)?,
+            customers,
             shelf,
             received: Mutex::new(received),
             had: Mutex::new(store::read_json(&dir.join("fetched.json")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default()),
@@ -458,6 +477,86 @@ impl Console {
         n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what });
         line.bell.notify_all();
         true
+    }
+
+    /// The customers, and what is kept of them.
+    pub fn customers(&self) -> &Arc<Customers> {
+        &self.inner.customers
+    }
+
+    pub fn stats(&self) -> &Stats {
+        &self.inner.stats
+    }
+    /// What every customer's visits come to, by their id, with what they play now.
+    pub fn customer_stats(&self) -> HashMap<String, crate::stats::Totals> {
+        let there: HashSet<Public> = self.inner.lines().iter().filter_map(|l| { let n = lock(&l.now); (n.link == Link::Connected).then_some(n.kept.key) }).collect();
+        self.inner.stats.customers(&self.inner.customers, now_ms(), |k| there.contains(k))
+    }
+    /// All that was played at a station.
+    pub fn station_stats(&self, key: &Public) -> crate::stats::Totals {
+        let there = self.inner.line(key).is_some_and(|l| lock(&l.now).link == Link::Connected);
+        self.inner.stats.station(key, now_ms(), there)
+    }
+
+    /// Whether a customer can be put at this station now; `anyway`: also when they may still be at one that can't be reached.
+    pub fn may_give(&self, key: &Public, customer: &str, anyway: bool) -> Result<(), NotGiven> {
+        let here = |l: &Arc<Line>| { let n = lock(&l.now); (n.link == Link::Connected, n.kept.name.clone(), n.kept.key, n.status.as_ref().and_then(|s| s.0.saves.clone())) };
+        let there = self.inner.line(key).map(|l| here(&l)).filter(|l| l.0 && l.3.as_ref().is_some_and(|s| s.version == crate::SAVES));
+        if there.is_none() {
+            return Err(NotGiven::NotThere);
+        }
+        if self.inner.customers.get(customer).is_none() {
+            return Err(NotGiven::Unknown);
+        }
+        let at = self.inner.customers.is_at(customer).filter(|a| a.0 != *key);
+        if let Some((k, name)) = at {
+            match self.inner.line(&k).map(|l| here(&l)) {
+                Some(l) if l.0 => return Err(NotGiven::IsAt(l.1)),
+                _ if !anyway => return Err(NotGiven::MayBeAt(name)),
+                _ => {}
+            }
+        }
+        let last = self.inner.lines().iter().map(here).find(|l| l.2 != *key && !l.0 && l.3.as_ref().is_some_and(|s| s.waiting.iter().any(|w| w == customer)));
+        match last {
+            Some(l) if !anyway => Err(NotGiven::MayBeAt(l.1)),
+            _ => Ok(()),
+        }
+    }
+
+    fn give_theirs(&self, key: &Public, session: &str, customer: &str, what: Command) -> Result<(), NotGiven> {
+        let name = self.inner.line(key).map(|l| lock(&l.now).kept.name.clone()).ok_or(NotGiven::NotThere)?;
+        self.inner.customers.place(customer, key, &name).map_err(NotGiven::Failed)?;
+        if !self.give(key, Some(session), what) {
+            self.inner.customers.not_placed(key, customer);
+            return Err(NotGiven::NotThere);
+        }
+        Ok(())
+    }
+
+    /// Ends the session there is (`session`, "" for none) and begins one for a customer, whose saves are brought there first.
+    pub fn give_to(&self, key: &Public, session: &str, secs: u64, customer: &str, fixed: bool, anyway: bool) -> Result<(), NotGiven> {
+        self.may_give(key, customer, anyway)?;
+        let c = self.inner.customers.get(customer).ok_or(NotGiven::Unknown)?;
+        let who = self.inner.customers.who(customer).ok_or(NotGiven::Unknown)?;
+        self.give_theirs(key, session, customer, Command::NewSessionOf { secs, name: c.plays_as().into(), customer: who, fixed })
+    }
+
+    /// The visitor of this session is this customer from now on: what they have saved is fetched.
+    pub fn keep_as(&self, key: &Public, session: &str, customer: &str, anyway: bool) -> Result<(), NotGiven> {
+        self.may_give(key, customer, anyway)?;
+        let who = self.inner.customers.who(customer).ok_or(NotGiven::Unknown)?;
+        self.give_theirs(key, session, customer, Command::KeepAs { customer: who })
+    }
+
+    /// Deletes a customer, here and at the stations.
+    pub fn drop_customer(&self, id: &str) -> Result<(), String> {
+        let stations = self.inner.lines().iter().map(|l| crate::hex(&lock(&l.now).kept.key)).collect();
+        let visits = self.inner.customers.remove(id, stations)?;
+        self.inner.stats.forget(id);
+        let names = self.inner.log.forget(&visits.into_iter().map(|v| (v.key, v.session)).collect())?;
+        self.inner.stats.forget_names(&names, &self.inner.customers);
+        self.inner.lines().iter().for_each(|l| l.bell.notify_all());
+        Ok(())
     }
 
     /// Sends an update to a station, in the background and slowly while anybody plays. `id` is this app's name for it: the same
@@ -680,6 +779,7 @@ fn tame(s: &mut Status) {
     s.now.ms = s.now.ms.min(1 << 60);
     if let Some(x) = &mut s.session {
         x.id = crate::clean(&x.id, 64);
+        x.customer = x.customer.take().filter(|c| crate::cupboard::is_id(c));
         (x.age_secs, x.given_secs, x.idle_secs) = (x.age_secs.min(SECS), x.given_secs.min(SECS), x.idle_secs.min(SECS));
     }
     if let Some(p) = &mut s.previous {
@@ -705,6 +805,10 @@ fn tame(s: &mut Status) {
         p.percent = p.percent.map(|n| n.min(100));
     }
     s.closes_in = s.closes_in.map(|n| n.min(SECS));
+    if let Some(x) = &mut s.saves {
+        x.waiting.retain(|c| crate::cupboard::is_id(c));
+        x.waiting.truncate(200);
+    }
     if let Some(g) = &mut s.games_ready {
         g.done = g.done.min(g.of);
         g.failed.truncate(20);
@@ -824,7 +928,13 @@ impl Line {
         }
     }
 
-    fn sleep<'a>(&self, n: MutexGuard<'a, Now>, t: Duration) -> MutexGuard<'a, Now> {
+    /// Has it asked how it is without waiting for the next turn.
+    pub fn ask_now(&self) {
+        lock(&self.now).hurry = true;
+        self.bell.notify_all();
+    }
+
+    pub fn sleep<'a>(&self, n: MutexGuard<'a, Now>, t: Duration) -> MutexGuard<'a, Now> {
         self.bell.wait_timeout(n, t).map(|x| x.0).unwrap_or_else(|e| e.into_inner().0)
     }
 }
@@ -860,13 +970,18 @@ impl Inner {
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new(), given: HashSet::new(), near: Introduced::default(), near_told: Some(Instant::now()) }),
+            now: Mutex::new(Now { hurry: false, kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new(), given: HashSet::new(), near: Introduced::default(), near_told: Some(Instant::now()) }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
         std::thread::Builder::new().name("arcade-station".into()).spawn(move || me.keep_up(l)).map_err(|e| e.to_string())?;
         let (me, l) = (self.clone(), line.clone());
         std::thread::Builder::new().name("arcade-ask".into()).spawn(move || me.keep_asking(&l)).map_err(|e| {
+            line.end();
+            e.to_string()
+        })?;
+        let (me, l) = (self.clone(), line.clone());
+        std::thread::Builder::new().name("arcade-saves".into()).spawn(move || me.keep_carrying(&l)).map_err(|e| {
             line.end();
             e.to_string()
         })?;
@@ -1252,7 +1367,18 @@ impl Inner {
         }
     }
 
-    fn closed(&self) -> bool {
+    pub fn lines(&self) -> Vec<Arc<Line>> {
+        lock(&self.lines).clone()
+    }
+    /// A connection of its own to a station.
+    pub fn reach(&self, line: &Line) -> std::io::Result<Channel> {
+        let Ok(Some((addr, key))) = line.place() else { return Err(ErrorKind::NotConnected.into()) };
+        let c = TcpStream::connect_timeout(&addr, CONNECT).and_then(|s| wire::talk(s, &self.keys, &key, Instant::now() + ANSWER))?;
+        c.stream.set_write_timeout(Some(ANSWER))?;
+        Ok(c)
+    }
+
+    pub fn closed(&self) -> bool {
         self.closed.load(Ordering::SeqCst)
     }
 
@@ -1414,6 +1540,16 @@ impl Inner {
                 }
                 (n.kept.name.clone(), changed)
             };
+            let session = lock(&line.now).status.as_ref().and_then(|s| s.0.session.clone());
+            let theirs = order.as_ref().and_then(|o| o.whose());
+            if let Some(id) = theirs.filter(|_| a.refused.is_some()) {
+                self.customers.not_placed(&c.remote, id);
+            }
+            if self.customers.seen(&c.remote, &name, session.as_ref().map(|s| (s.id.as_str(), s.customer.as_deref())), theirs.is_some()) {
+                let what = if order.as_ref().is_some_and(|o| matches!(o.what, Command::KeepAs { .. })) { What::KeptAsCustomer } else { What::CustomerCame };
+                let who = session.as_ref().and_then(|s| self.customers.whose(&c.remote, &s.id)).and_then(|id| self.customers.get(&id)).map(|c| c.name).unwrap_or_default();
+                self.log.note_in(&c.remote, &name, &session.map(|s| s.id).unwrap_or_default(), &who, what);
+            }
             // there may be something to ask it now
             line.bell.notify_all();
             if changed {
@@ -1429,9 +1565,11 @@ impl Inner {
             }
             (self.wake)();
             let mut n = lock(&line.now);
-            if n.orders.is_empty() && !n.removed {
-                n = line.sleep(n, ASK_EVERY);
+            let end = Instant::now() + ASK_EVERY;
+            while n.orders.is_empty() && !n.removed && !n.hurry && Instant::now() < end {
+                n = line.sleep(n, end.saturating_duration_since(Instant::now()));
             }
+            n.hurry = false;
             if n.removed {
                 return Ok(());
             }
@@ -1562,12 +1700,16 @@ impl Inner {
                 asks.parts = Some(Instant::now());
             }
             (Ask::Events(_, _, again), Some(a)) => {
+                // before the disk is waited for: the ages are counted from here
+                let now = now_ms();
                 let name = lock(&line.now).kept.name.clone();
                 let page = a.events.unwrap_or(crate::events::Page { era: String::new(), list: vec![], lost: 0 });
                 // whatever comes with that, it is asked for in its turn, and counted
                 if !again {
+                    // counted first: what is in the log doesn't come again
+                    let counted = self.stats.take(&c.remote, &page, now, &self.customers);
                     asks.has_them = !page.list.is_empty();
-                    if let Err(e) = self.log.take(&c.remote, &name, page) {
+                    if let Err(e) = counted.and_then(|_| self.log.take(&c.remote, &name, page, now)) {
                         asks.has_them = false;
                         crate::log(e);
                     }

@@ -363,6 +363,8 @@ fn a_disk_that_is_put_back() {
     let copy = |a: &Path, b: &Path| assert!(std::process::Command::new("cp").arg("-a").arg(a).arg(b).status().unwrap().success());
     copy(&d.station(), &image);
     for day in 0..3 {
+        // the one that was stopped is there for a moment longer, and would make the folder again
+        until("that it ended", || std::fs::File::open(d.station().join("lock")).unwrap().try_lock().is_ok());
         std::fs::remove_dir_all(d.station()).unwrap();
         copy(&image, &d.station());
         restarted(&d.station());

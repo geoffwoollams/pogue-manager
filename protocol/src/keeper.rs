@@ -36,6 +36,12 @@ pub enum Effect {
     Rename { name: String, fixed: bool },
     Prepare { session: String, how: How },
     GetGamesReady,
+    /// The session is a customer's: what the desk has of them is to come, unless they are `new`.
+    Customer { session: String, who: Who, new: bool },
+    /// It begins without that.
+    WithoutSaves { session: String },
+    /// Keep what it has saved so far.
+    Collect { session: String },
 }
 
 /// How a session is made ready.
@@ -63,6 +69,11 @@ struct Session {
     /// Everything was made ready for it, so that its time can run.
     #[serde(default = "yes")]
     ready: bool,
+    #[serde(default)]
+    customer: Option<Who>,
+    /// What the desk has of them is here, or isn't waited for.
+    #[serde(default = "yes")]
+    came: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -105,6 +116,10 @@ pub struct Keeper {
     held: bool,
     /// The program makes sessions ready, and says when they are.
     prepares: bool,
+    /// It has customers' saves put in their places.
+    pub customers: bool,
+    /// How the program is to make the session ready once its saves are here.
+    then: How,
     how_far: Preparing,
     /// A session is closed when its time has been over for so long; 0: never. None: the program knows nothing of it.
     pub close_after_ms: Option<u64>,
@@ -127,7 +142,7 @@ impl Keeper {
             None
         });
         let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0 });
-        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, prepares, how_far: Preparing::default(), close_after_ms: None, open_until: 0, told: vec![] };
+        let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, prepares, customers: false, then: How::First, how_far: Preparing::default(), close_after_ms: None, open_until: 0, told: vec![] };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
             if let Some(x) = &mut k.s.session {
@@ -140,6 +155,7 @@ impl Keeper {
             if k.s.state == State::Playing {
                 k.s.left_ms = k.s.left_ms.saturating_sub(SAVE_EVERY_MS);
                 k.stop(if k.s.left_ms == 0 { State::TimeUp } else { State::Restarted }, now);
+                k.tell(if k.s.left_ms == 0 { What::TimeUp } else { What::Locked });
             }
             k.s.boot = boot;
             k.s.at = now;
@@ -148,6 +164,10 @@ impl Keeper {
         let mut todo = Vec::new();
         if let Some(x) = &k.s.session {
             todo.push(Effect::Begin { session: x.id.clone(), fresh: false });
+            // it may have become a customer's just before
+            if let Some(who) = x.customer.clone().filter(|_| x.came) {
+                todo.push(Effect::Customer { session: x.id.clone(), who, new: true });
+            }
         }
         todo.push(if k.s.state == State::Playing { Effect::Unlock } else { Effect::Lock(k.s.state) });
         if k.s.state == State::Preparing {
@@ -253,7 +273,16 @@ impl Keeper {
     fn prepare(&mut self, how: How, todo: &mut Vec<Effect>) {
         self.how_far = Preparing::default();
         self.s.state = State::Preparing;
-        if let Some(x) = &self.s.session {
+        self.then = how;
+        if let Some(x) = &mut self.s.session {
+            if let Some(who) = x.customer.as_ref().filter(|_| !x.came) {
+                if how != How::Without {
+                    todo.push(Effect::Customer { session: x.id.clone(), who: who.clone(), new: false });
+                    return;
+                }
+                x.came = true;
+                todo.push(Effect::WithoutSaves { session: x.id.clone() });
+            }
             todo.push(Effect::Prepare { session: x.id.clone(), how });
         }
     }
@@ -271,6 +300,35 @@ impl Keeper {
         // not saved: it is tried again, and the station locks when that goes on
         self.save(now);
         todo
+    }
+
+    /// Everything that the desk has of the customer is here: the program goes on.
+    pub fn came(&mut self, session: &str, now: u64) -> Vec<Effect> {
+        let mut todo = self.tick(now);
+        let Some(x) = self.s.session.as_mut().filter(|x| x.id == session && !x.came) else { return todo };
+        x.came = true;
+        if self.s.state == State::Preparing {
+            self.prepare(self.then, &mut todo);
+        }
+        self.save(now);
+        todo
+    }
+
+    /// The customer isn't one any more: the session goes on as a visitor's.
+    pub fn forget(&mut self, customers: &[String], now: u64) -> Vec<Effect> {
+        let mut todo = Vec::new();
+        let Some(x) = self.s.session.as_mut().filter(|x| x.customer.as_ref().is_some_and(|c| customers.contains(&c.id))) else { return todo };
+        x.customer = None;
+        if !std::mem::replace(&mut x.came, true) && self.s.state == State::Preparing {
+            self.prepare(self.then, &mut todo);
+        }
+        self.save(now);
+        todo
+    }
+
+    /// The session that waits for what the desk has.
+    pub fn waits_for_saves(&self) -> Option<&str> {
+        self.s.session.as_ref().filter(|x| !x.came && self.s.state == State::Preparing).map(|x| x.id.as_str())
     }
 
     /// How far the program is with it, or that it can't be done.
@@ -292,7 +350,7 @@ impl Keeper {
         let id = new_id();
         todo.push(Effect::Begin { session: id.clone(), fresh: true });
         self.s.left_ms = 0;
-        self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64, ready: !self.prepares });
+        self.s.session = Some(Session { id, given_ms: 0, began: now as i64, stopped: now as i64, ready: !self.prepares, customer: None, came: true });
         self.tell(What::SessionBegan { secs });
     }
 
@@ -331,7 +389,7 @@ impl Keeper {
     }
 
     fn carry_out(&mut self, what: &Command, now: u64) -> Result<Vec<Effect>, Refusal> {
-        if self.held && matches!(what, Command::AddTime { .. } | Command::SetTime { secs: 1.. } | Command::NewSession { .. } | Command::NewSessionFor { .. } | Command::Unlock) {
+        if self.held && matches!(what, Command::AddTime { .. } | Command::SetTime { secs: 1.. } | Command::NewSession { .. } | Command::NewSessionFor { .. } | Command::NewSessionOf { .. } | Command::Unlock) {
             return Err(Refusal::Updating);
         }
         let mut todo = Vec::new();
@@ -396,7 +454,20 @@ impl Keeper {
                 }
                 self.give(self.s.left_ms, &mut todo);
             }
-            Command::NewSession { secs } | Command::NewSessionFor { secs, .. } => {
+            Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } if !self.customers || !crate::cupboard::is_id(&customer.id) => return Err(Refusal::Unknown),
+            Command::KeepAs { customer } => {
+                let x = self.s.session.as_mut().ok_or(Refusal::NoSession)?;
+                match &x.customer {
+                    Some(c) if c.id == customer.id => {}
+                    Some(_) => return Err(Refusal::OtherSession),
+                    None => {
+                        x.customer = Some(customer.clone());
+                        todo.push(Effect::Customer { session: x.id.clone(), who: customer.clone(), new: true });
+                        todo.push(Effect::Collect { session: x.id.clone() });
+                    }
+                }
+            }
+            Command::NewSession { secs } | Command::NewSessionFor { secs, .. } | Command::NewSessionOf { secs, .. } => {
                 let ms = fits(*secs)?;
                 if ms == 0 {
                     return Err(Refusal::BadTime);
@@ -404,7 +475,10 @@ impl Keeper {
                 self.end(&mut todo);
                 self.begin(*secs, now, &mut todo);
                 // before it is uncovered, so that nobody is asked
-                if let Command::NewSessionFor { name, fixed, .. } = what {
+                if let (Command::NewSessionOf { customer, .. }, Some(x)) = (what, &mut self.s.session) {
+                    (x.customer, x.came) = (Some(customer.clone()), false);
+                }
+                if let Command::NewSessionFor { name, fixed, .. } | Command::NewSessionOf { name, fixed, .. } = what {
                     todo.push(Effect::Rename { name: crate::clean(name, LONGEST_PLAYER), fixed: *fixed });
                 }
                 self.give(ms, &mut todo);
@@ -487,6 +561,11 @@ impl Keeper {
         self.s.state == State::Free && self.s.session.is_none() && !self.held
     }
 
+    /// The session in which somebody plays now.
+    pub fn playing(&self) -> Option<String> {
+        self.s.session.as_ref().filter(|_| self.s.state == State::Playing).map(|x| x.id.clone())
+    }
+
     pub fn state(&self) -> State {
         self.s.state
     }
@@ -505,6 +584,7 @@ impl Keeper {
                 age_secs: ago(x.began),
                 given_secs: x.given_ms / 1000,
                 idle_secs: if matches!(self.s.state, State::Playing | State::Preparing) { 0 } else { ago(x.stopped) },
+                customer: x.customer.as_ref().map(|c| c.id.clone()),
             }),
             previous: self.s.before.as_ref().map(|b| Ended { id: b.id.clone(), given_secs: b.given_ms / 1000, ago_secs: ago(b.stopped) }),
             update: None,
@@ -517,6 +597,7 @@ impl Keeper {
             close_after: self.close_after_ms.map(|ms| (ms / 60_000) as u32),
             closes_in: self.closes_in(now).map(|ms| ms.div_ceil(1000)),
             games_ready: None,
+            saves: None,
             now: Moment { start: self.start.clone(), ms: now },
         }
     }
@@ -586,7 +667,7 @@ mod tests {
         // the same visitor goes on
         let (_, todo) = b.go(Command::AddTime { secs: 120 });
         assert_eq!(todo, [Effect::Unlock]);
-        assert_eq!(b.status().session.unwrap(), SessionInfo { id: id.clone(), age_secs: 664, given_secs: 720, idle_secs: 0 });
+        assert_eq!(b.status().session.unwrap(), SessionInfo { id: id.clone(), age_secs: 664, given_secs: 720, idle_secs: 0, customer: None });
         // locked by the owner: the time stands still
         b.wait(20);
         b.go(Command::Lock);

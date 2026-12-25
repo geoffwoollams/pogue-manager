@@ -38,6 +38,23 @@ pub enum Command {
     KeepOpen { secs: u64 },
     /// Brings the games up to date that need it before they start well, as after an update.
     GetGamesReady,
+    /// As `NewSessionFor`, for a customer: what the desk has of them comes before the time begins to run.
+    NewSessionOf { secs: u64, customer: Who, name: String, #[serde(default)] fixed: bool },
+    /// The visitor who is here is a customer from now on: what this session has saved is kept.
+    KeepAs { customer: Who },
+}
+
+/// A customer, as a station knows them.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Who {
+    /// By chance, in small hexadecimal digits.
+    pub id: String,
+    pub name: String,
+    /// So many bytes are kept of each game at most.
+    pub most: u64,
+    /// The desk whose customer it is, as the station found it.
+    pub desk: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,6 +97,9 @@ pub struct SessionInfo {
     pub given_secs: u64,
     /// How long it has been locked; 0 while playing.
     pub idle_secs: u64,
+    /// The customer whose it is, by their id; None for a visitor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub customer: Option<String>,
 }
 
 /// Why a session couldn't be made ready.
@@ -187,6 +207,22 @@ pub struct Status {
     /// None: this station doesn't say.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub games_ready: Option<GamesReady>,
+    /// None: this station knows no customers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saves: Option<SavesStatus>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct SavesStatus {
+    /// [`crate::SAVES`] of the station.
+    pub version: u32,
+    /// The session that waits for what the desk has of its customer.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wants: Option<String>,
+    /// The customers of whom the desk hasn't fetched everything yet.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub waiting: Vec<String>,
 }
 
 /// A game at a station.
@@ -611,6 +647,28 @@ pub(crate) enum Request {
     /// The stations that this one may get large files from, and give them to, for so many seconds and at most so many bytes a
     /// second. Of the files in `wanted` some station lacks a part. It takes the place of what was said before.
     Near { friends: Vec<Friend>, secs: u32, speed: u64, wanted: Vec<String>, at: Moment },
+    /// What the desk has of the customer of this session, by the checksum of the list of it: what the station lacks is in the answer.
+    /// Without it, that is still to come.
+    Bring { session: String, all: Option<crate::saves::Blob> },
+    /// The saves that wait for the desk.
+    Waiting,
+    /// The desk has these.
+    GotSaves { ids: Vec<String> },
+    /// These aren't customers any more.
+    Forget { customers: Vec<String> },
+}
+
+/// A save that waits for the desk; with an empty `game` it is what the customer chose.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct WaitingSave {
+    pub id: String,
+    pub customer: String,
+    pub session: String,
+    pub game: String,
+    pub save: crate::saves::Blob,
+    /// The list that it was made from.
+    pub base: Option<String>,
+    pub ago_secs: u64,
 }
 
 /// What a station asks another one that it was introduced to.
@@ -679,6 +737,13 @@ pub(crate) const SUMS: u8 = 4;
 /// So many checksums in one message.
 pub(crate) const SUMS_AT_ONCE: usize = 1800;
 
+/// Some of a file of a save, to a station: this one, its SHA-256, where in it the bytes begin, and the bytes.
+pub(crate) const SAVE_IN: u8 = 5;
+pub(crate) const SAVE_HEAD: usize = 1 + 32 + 8;
+/// Asks for some of a file of a save, which is the whole answer: this one, its SHA-256, where in it that begins, and the
+/// customer's id.
+pub(crate) const SAVE_OUT: u8 = 6;
+
 /// The answer to a piece.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub(crate) struct Took {
@@ -705,6 +770,11 @@ pub(crate) struct Answer {
     /// Of each file of the update, how much is there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub have: Option<Vec<u64>>,
+    /// Of a customer's files, those that aren't there, and how much of each is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lacks: Option<Vec<(crate::saves::Blob, u64)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waiting: Option<Vec<WaitingSave>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<Why>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

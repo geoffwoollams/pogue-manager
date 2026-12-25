@@ -5,7 +5,7 @@ use crate::log::field;
 use crate::{clock, theme, App};
 use chrono::{Local, NaiveDate, TimeZone};
 use eframe::egui::{self, Color32, RichText, Ui};
-use pogue_arcade_protocol::events::What;
+use pogue_arcade_protocol::events::{What, FORMER};
 use pogue_arcade_protocol::journal::{Entry, Journal};
 use pogue_arcade_protocol::keys::Public;
 use pogue_arcade_protocol::owner::View;
@@ -29,9 +29,10 @@ enum Group {
     Time,
     Stations,
     Desk,
+    Customers,
 }
 impl Group {
-    const ALL: [Group; 5] = [Group::Play, Group::Together, Group::Time, Group::Stations, Group::Desk];
+    const ALL: [Group; 6] = [Group::Play, Group::Together, Group::Time, Group::Stations, Group::Desk, Group::Customers];
     fn name(self) -> &'static str {
         match self {
             Group::Play => t!("Games played"),
@@ -39,6 +40,7 @@ impl Group {
             Group::Time => t!("Sessions and time"),
             Group::Stations => t!("The computers"),
             Group::Desk => t!("Done from the desk"),
+            Group::Customers => t!("Customers and their saves"),
         }
     }
 }
@@ -83,6 +85,12 @@ fn look(w: &What) -> (Group, &'static str, Color32) {
         MessageSent => (Group::Desk, "💬", theme::BLUE),
         SettingsChanged { .. } | CodeChanged | NameChanged { .. } => (Group::Desk, "⚙", theme::BLUE),
         Updated => (Group::Desk, "⬇", theme::BLUE),
+        CustomerCame | KeptAsCustomer => (Group::Customers, "👤", theme::GREEN),
+        SavesSent { .. } => (Group::Customers, "⬆", theme::BLUE),
+        SavesKept { .. } => (Group::Customers, "⬇", theme::GREEN),
+        SavesTwice { .. } => (Group::Customers, "⚠", theme::AMBER),
+        SavesNotKept { .. } => (Group::Customers, "⚠", theme::RED),
+        CutOff => (Group::Stations, "🖥", theme::RED),
     };
     (g, i, c)
 }
@@ -93,7 +101,8 @@ fn about(w: &What) -> (&str, &[String]) {
     let one = std::slice::from_ref::<String>;
     match w {
         Launched { game, with, .. } => (game, with),
-        Ended { game, .. } | Crashed { game, .. } | NotStarted { game, .. } | LobbyOpened { game } | LobbyClosed { game } | GameInstalled { game } | GameRemoved { game } => (game, &[]),
+        Ended { game, .. } | Crashed { game, .. } | NotStarted { game, .. } | LobbyOpened { game } | LobbyClosed { game } | GameInstalled { game } | GameRemoved { game }
+        | SavesKept { game, .. } | SavesTwice { game } | SavesNotKept { game, .. } => (game, &[]),
         Invited { to, game } | Withdrawn { to, game } => (game, to),
         Accepted { from, game } | Declined { from, game } | Expired { from, game } => (game, one(from)),
         Joined { host, game } | Left { host, game } => (game, one(host)),
@@ -106,6 +115,7 @@ fn about(w: &What) -> (&str, &[String]) {
 
 /// "Alex (PC 4)"; the station alone when there is no name, or it is the station's.
 fn who(player: &str, station: &str) -> String {
+    let player = if player == FORMER { t!("A former customer") } else { player };
     if player.is_empty() || player == station { station.into() } else { format!("{player} ({station})") }
 }
 
@@ -120,8 +130,12 @@ fn other(name: &str, all: &[Arc<Entry>], e: &Entry) -> String {
 fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
     use What::*;
     let player = who(&e.player, &e.station);
+    // a customer goes by their own name
+    let theirs = if e.player.is_empty() { &e.station } else { &e.player };
+    let theirs = if theirs == FORMER { t!("A former customer") } else { theirs };
+    let size = |kb: u64| crate::dialogs::megabytes(kb.saturating_mul(1000));
     // the station first, where it is about the station
-    let at = if e.player.is_empty() || e.player == e.station { e.station.clone() } else { format!("{} ({})", e.station, e.player) };
+    let at = if e.player.is_empty() || e.player == e.station { e.station.clone() } else { format!("{} ({})", e.station, if e.player == FORMER { t!("A former customer") } else { &e.player }) };
     let station = &e.station;
     let (game, names) = about(&e.what);
     let others = names.iter().map(|n| other(n, all, e)).collect::<Vec<_>>().join(", ");
@@ -182,6 +196,16 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         CodeChanged => t!("The owner's code of {station} was changed", station),
         NameChanged { to } => t!("{station} was given the name {to}", station, to),
         Updated => t!("{station} was updated", station),
+        CustomerCame => t!("{name} plays at {station} as a customer", name = theirs, station),
+        KeptAsCustomer => t!("The visitor at {station} is kept as a customer: {name}", name = theirs, station),
+        SavesSent { kb } => t!("The saves of {name} were sent to {station} ({size})", name = theirs, station, size = size(*kb)),
+        SavesKept { kb, .. } => t!("The saves of {name} for {game} came from {station} ({size})", name = theirs, game, station, size = size(*kb)),
+        SavesTwice { .. } => t!("There are two different saves of {name} for {game}: choose which one counts", name = theirs, game),
+        SavesNotKept { why, .. } => {
+            let why = if why.contains("no room") { t!("there isn't enough room on this computer's disk") } else { t!("something went wrong") };
+            t!("The saves of {name} for {game} at {station} couldn't be kept: {why}", name = theirs, game, station, why)
+        }
+        CutOff => t!("{station} went off in the middle of a session", station = at),
         Lost { count } => tn!(*count, "{n} thing that happened at {station} is missing here", "{n} things that happened at {station} are missing here", station),
         Other { name } => t!("Something happened at {station} that this app doesn't know yet: {name}", station, name),
     }
@@ -266,6 +290,28 @@ impl Filter {
     }
 }
 
+/// The sessions of a customer, each with its station.
+#[derive(Default, PartialEq)]
+pub struct Theirs(HashMap<String, Public>);
+impl Theirs {
+    pub fn new(visits: &[pogue_arcade_protocol::customers::Visit]) -> Theirs {
+        Theirs(visits.iter().map(|v| (v.session.clone(), v.key)).collect())
+    }
+
+    /// What they did in them, and what others did meanwhile with somebody of their name.
+    fn of(&self, all: &[Arc<Entry>]) -> Vec<Arc<Entry>> {
+        let own = |e: &Entry| !e.session.is_empty() && self.0.get(&e.session) == Some(&e.key);
+        // under each name, from when to when in each session
+        let mut names: HashMap<&str, HashMap<&str, (u64, u64)>> = HashMap::new();
+        for e in all.iter().filter(|e| own(e) && !e.player.is_empty() && e.player != e.station) {
+            let t = names.entry(&e.player).or_default().entry(&e.session).or_insert((e.when, e.when));
+            *t = (t.0.min(e.when), t.1.max(e.when));
+        }
+        let with = |e: &Entry| about(&e.what).1.iter().filter_map(|n| names.get(n.as_str())).any(|s| s.values().any(|t| (t.0.saturating_sub(60_000)..=t.1 + 60_000).contains(&e.when)));
+        all.iter().filter(|e| own(e) || with(e)).cloned().collect()
+    }
+}
+
 #[derive(Default)]
 pub struct Open {
     /// The list of sessions instead.
@@ -273,6 +319,8 @@ pub struct Open {
     filter: Filter,
     /// What the list below was made from.
     made: Option<(u64, Filter, &'static str, Instant)>,
+    /// Only what one customer did, and what others did with them.
+    pub(crate) theirs: Option<Theirs>,
     list: Vec<Arc<Entry>>,
     stations: Vec<(Public, String)>,
     players: Vec<String>,
@@ -280,6 +328,10 @@ pub struct Open {
     pub sure: bool,
 }
 impl Open {
+    pub(crate) fn of(&mut self, theirs: Theirs) {
+        (self.theirs, self.made) = (Some(theirs), None);
+    }
+
     pub fn at(v: &View) -> Open {
         Open { filter: Filter { station: Some(v.key), ..Filter::default() }, ..Open::default() }
     }
@@ -294,6 +346,7 @@ impl Open {
         }
         // taken out first, so that nothing waits for the search
         let all = log.read(|all| all.to_vec());
+        let all = self.theirs.as_ref().map(|t| t.of(&all)).unwrap_or(all);
         self.list = self.filter.pick(&all);
         if self.made.as_ref().is_none_or(|m| m.0 != rev) {
             let (mut stations, mut players, mut games) = (HashMap::new(), HashSet::new(), HashSet::new());
@@ -314,6 +367,7 @@ impl Open {
                 v.sort_by_cached_key(|s| s.to_lowercase());
                 v
             };
+            players.remove(&FORMER.to_string());
             self.players = sorted(players.into_iter().cloned().collect());
             self.games = sorted(games.into_iter().map(String::from).collect());
         }
@@ -354,7 +408,8 @@ fn csv(list: &[Arc<Entry>], all: &[Arc<Entry>]) -> String {
     let mut o = String::from("\u{feff}");
     o += &([t!("Time"), t!("Station"), t!("Player"), t!("What happened"), t!("Game")].map(field).join(",") + "\r\n");
     for e in list {
-        o += &[moment(e.when, "-"), field(&e.station), field(&e.player), field(&sentence(e, all)), field(about(&e.what).0)].join(",");
+        let player = if e.player == FORMER { t!("A former customer") } else { &e.player };
+        o += &[moment(e.when, "-"), field(&e.station), field(player), field(&sentence(e, all)), field(about(&e.what).0)].join(",");
         o += "\r\n";
     }
     o
@@ -385,8 +440,13 @@ impl App {
         if open.sessions {
             return self.log_dialog(ui, &mut open.sure);
         }
-        let log = self.console.log().clone();
         para(ui, RichText::new(t!("Kept on this computer only.")).color(theme::dim(ui)));
+        self.happened_list(ui, open, 330.0)
+    }
+
+    /// The list with what it can be narrowed by; `rest`: what else there is on the screen, in height.
+    pub(crate) fn happened_list(&mut self, ui: &mut Ui, open: &mut Open, rest: f32) -> After {
+        let log = self.console.log().clone();
         open.make(&log);
         ui.add_space(4.0);
         let f = &mut open.filter;
@@ -428,7 +488,7 @@ impl App {
         open.make(&log);
         ui.add_space(4.0);
         let n = open.list.len();
-        let height = (ui.ctx().screen_rect().height() - 330.0).max(140.0);
+        let height = (ui.ctx().screen_rect().height() - rest).max(140.0);
         if n == 0 {
             ui.add_space(30.0);
             ui.vertical_centered(|ui| {
@@ -449,7 +509,7 @@ impl App {
             });
         }
         ui.add_space(8.0);
-        if theme::check(ui, &mut self.settings.latest, t!("Show the latest under the stations")).changed() {
+        if open.theirs.is_none() && theme::check(ui, &mut self.settings.latest, t!("Show the latest under the stations")).changed() {
             self.save_settings(&ui.ctx().clone());
         }
         let mut out = After::Stay;
@@ -463,7 +523,8 @@ impl App {
                     r
                 }));
             }
-            if open.sure {
+            if open.theirs.is_some() {
+            } else if open.sure {
                 ui.label(t!("Empty the whole log?"));
                 if theme::colored(ui, true, theme::RED, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
                     if let Err(error) = self.console.log().clear() {
@@ -569,6 +630,28 @@ mod tests {
         assert!(c.lines().count() == 7 && c.contains(",\"Quake, \"\"1\"\"\"\r\n"), "{c}");
         // a name at the beginning isn't a formula
         assert!(csv(&[entry(1, 1, "=1+1", "@x", What::Started)], &[]).contains(",'=1+1,'@x,"));
+    }
+
+    #[test]
+    fn of_one_customer() {
+        let at = |when, key, station: &str, session: &str, player: &str, what| Arc::new(Entry { session: session.into(), ..(*entry(when, key, station, player, what)).clone() });
+        let to = |name: &str| What::Invited { to: vec![name.into()], game: "Tux".into() };
+        let all = [
+            // somebody else of that name, before
+            at(1_000, 2, "PC 2", "z", "Zoe", to("Kiri")),
+            at(1_000_000, 1, "PC 1", "a", "", What::SessionBegan { secs: 60 }),
+            at(1_001_000, 1, "PC 1", "a", "Kiri", What::LobbyOpened { game: "Tux".into() }),
+            at(1_002_000, 2, "PC 2", "b", "Zoe", to("Kiri")),
+            at(1_003_000, 2, "PC 2", "b", "Zoe", to("Sam")),
+            // the same number of a session at another station
+            at(1_004_000, 2, "PC 2", "a", "Zoe", What::Paused),
+            at(1_010_000, 1, "PC 1", "a", "Kiri", What::SessionEnded),
+            at(9_000_000, 2, "PC 2", "b", "Zoe", to("Kiri")),
+            at(9_000_000, 1, "PC 1", "", "PC 1", What::Stopped),
+        ];
+        let t = Theirs([("a".to_string(), [1; 32])].into());
+        assert_eq!(t.of(&all).iter().map(|e| e.when / 1000).collect::<Vec<_>>(), [1000, 1001, 1002, 1010]);
+        assert_eq!(sentence(&entry(1, 1, "PC 1", FORMER, What::KeptAsCustomer), &[]), "The visitor at PC 1 is kept as a customer: A former customer");
     }
 
     /// Also with a full log it goes on smoothly.

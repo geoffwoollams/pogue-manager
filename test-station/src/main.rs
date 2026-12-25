@@ -8,6 +8,8 @@
 //! want SHA256 asks for one, as a game does.
 //! With FOLDER/prepare ("SECONDS", or "SECONDS fail") it makes each session ready for so long before the time runs, and with "fail" it
 //! can't the first time. The setting session.close_after is taken. FOLDER/games.json's games are "made ready", one each second.
+//! With a file FOLDER/customers it takes customers: a game's saves are the folder FOLDER/saves/SESSION/GAME. The order play GAME TEXT
+//! saves something, keep has it kept, and choose NAME TEXT is a choice of the customer's.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
@@ -30,11 +32,20 @@ struct Screen {
     arcade: std::sync::OnceLock<Arc<Arcade>>,
     root: PathBuf,
     ready: Arc<Mutex<GamesReady>>,
+    chose: Arc<Mutex<std::collections::BTreeMap<String, Value>>>,
 }
 impl Screen {
     fn prepare_file(&self) -> Option<(u64, bool)> {
         let s = std::fs::read_to_string(self.root.join("prepare")).ok()?;
         Some((s.split_whitespace().next()?.parse().ok()?, s.contains("fail")))
+    }
+    fn keep(&self, session: &str) {
+        let Some(a) = self.arcade.get().filter(|_| self.customers()) else { return };
+        for g in std::fs::read_dir(self.saves.join(session)).into_iter().flatten().flatten().filter(|g| g.path().is_dir()) {
+            let game = g.file_name().to_string_lossy().into_owned();
+            println!("the saves of {game}: {:?}", a.keep_saves(session, &Saved { title: game.clone(), game: game.clone(), made_with: "test 1".into() }, &g.path()));
+        }
+        println!("what they chose: {:?}", a.keep_settings(session, &self.chose.lock().unwrap()));
     }
     fn is(&self, p: Option<Player>) {
         let _ = pogue_arcade_protocol::events::player(&self.dir, p.as_ref().map_or(&self.name, |p| &p.name));
@@ -54,21 +65,38 @@ impl Station for Screen {
         println!("session {session} {}", if fresh { "begins" } else { "goes on" });
     }
     fn end(&self, session: &str) {
+        self.keep(session);
+        self.chose.lock().unwrap().clear();
         *self.now.lock().unwrap() = (None, None);
         self.is(None);
         let _ = std::fs::remove_dir_all(self.saves.join(session));
         println!("session {session} is over, its saves are gone");
     }
     fn prepares(&self) -> bool {
-        self.prepare_file().is_some()
+        self.prepare_file().is_some() || self.customers()
+    }
+    fn customers(&self) -> bool {
+        self.root.join("customers").exists()
+    }
+    fn collect(&self, session: &str) {
+        self.keep(session);
     }
     fn prepare(&self, session: &str, how: How) {
         println!("getting ready: {how:?}");
         let (secs, fails) = self.prepare_file().unwrap_or_default();
-        let (arcade, session) = (self.arcade.get().cloned(), session.to_string());
+        let (arcade, session, saves, chose) = (self.arcade.get().cloned(), session.to_string(), self.saves.join(session), self.chose.clone());
         std::thread::spawn(move || {
             // as it begins it isn't known yet
             let Some(a) = arcade else { return };
+            if let Some(c) = a.customer(&session) {
+                println!("{} is here{}", c.name, if c.came { "" } else { ", without their saves" });
+                *chose.lock().unwrap() = c.settings;
+                for (g, f) in c.saves.iter().flat_map(|g| g.files.iter().map(move |f| (g, f))) {
+                    let to = saves.join(&g.game).join(&f.path);
+                    let _ = std::fs::create_dir_all(to.parent().expect("a folder"));
+                    println!("{} {}: {:?}", g.title, f.path, std::fs::copy(&f.file, to));
+                }
+            }
             for i in 0..secs * 4 {
                 a.preparing(&session, Preparing { percent: Some((i * 25 / secs) as u8), secs_left: Some((secs - i / 4) as u32), failed: None });
                 std::thread::sleep(std::time::Duration::from_millis(250));
@@ -262,7 +290,7 @@ fn main() {
         std::process::exit(2);
     };
     let dir = PathBuf::from(dir);
-    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default(), dir: dir.join("arcade"), name: name.clone(), player: Mutex::default(), arcade: Default::default(), root: dir.clone(), ready: Default::default() });
+    let screen = Arc::new(Screen { saves: dir.join("saves"), now: Mutex::default(), has_code: Default::default(), dir: dir.join("arcade"), name: name.clone(), player: Mutex::default(), arcade: Default::default(), root: dir.clone(), ready: Default::default(), chose: Default::default() });
     let again = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let parts = Parts { dir: dir.clone(), again: again.clone() };
     let version = parts.parts().into_iter().find(|p| p.name == "pogue").map(|p| p.version).unwrap_or_else(|| env!("CARGO_PKG_VERSION").into());
@@ -349,6 +377,24 @@ fn main() {
                 if let Some(id) = &screen.now.lock().unwrap().0 {
                     let _ = std::fs::write(screen.saves.join(id).join("save"), b"progress");
                 }
+                continue;
+            }
+            "play" => {
+                let (game, text) = rest.split_once(' ').unwrap_or((rest, "1"));
+                if let Some(id) = &screen.now.lock().unwrap().0 {
+                    let _ = std::fs::create_dir_all(screen.saves.join(id).join(game));
+                    println!("{:?}", std::fs::write(screen.saves.join(id).join(game).join("progress"), text));
+                }
+                continue;
+            }
+            "keep" => {
+                let id = screen.now.lock().unwrap().0.clone();
+                id.iter().for_each(|id| screen.keep(id));
+                continue;
+            }
+            "choose" => {
+                let (name, text) = rest.split_once(' ').unwrap_or((rest, ""));
+                screen.chose.lock().unwrap().insert(name.into(), Value::Text(text.into()));
                 continue;
             }
             "forget" => {

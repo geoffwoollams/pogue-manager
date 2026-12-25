@@ -881,6 +881,6 @@ mod tests {
         let free = began.elapsed();
         let got = good.join().unwrap() - began;
         assert!(silent.join().unwrap() && lock(&p.line).waiting.is_empty() && lock(&p.line).busy == 0);
-        assert!(got - free < Duration::from_secs(2));
+        assert!(got.saturating_sub(free) < Duration::from_secs(2));
     }
 }

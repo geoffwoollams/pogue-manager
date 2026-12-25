@@ -23,6 +23,8 @@ const SPARE: u64 = 64 << 20;
 /// No line is longer.
 const LONGEST_LINE: u64 = 32 << 10;
 const LONGEST_NAME: usize = 64;
+/// In the log, the name of a customer who was deleted. Nobody can have it.
+pub const FORMER: &str = "\u{1}";
 const LONGEST_GAME: usize = 200;
 const MOST_NAMES: usize = 16;
 /// No number in it is larger: ten years.
@@ -79,6 +81,8 @@ pub enum What {
     SessionNotReady { why: NotReady },
     /// Its time had been over for long enough.
     ClosedByItself,
+    /// The computer went off then, or the station's program ended, without a word: known only afterwards.
+    CutOff,
     /// So many games were brought up to date, and these not.
     GamesReady { count: u64, #[serde(default)] failed: Vec<String> },
     GameInstalled { game: String },
@@ -94,6 +98,14 @@ pub enum What {
     CodeChanged,
     NameChanged { to: String },
     Updated,
+    /// A customer's session begins, or a visitor became one: whose it is, `Entry::session` says.
+    CustomerCame,
+    KeptAsCustomer,
+    SavesSent { kb: u64 },
+    SavesKept { game: String, kb: u64 },
+    /// They were changed in two places, and the owner has to choose.
+    SavesTwice { game: String },
+    SavesNotKept { game: String, why: String },
     /// So many things happened there that aren't known any more.
     Lost { count: u64 },
 
@@ -106,10 +118,31 @@ impl What {
         crate::clean(v.get("what").and_then(Value::as_str).unwrap_or("?"), LONGEST_NAME)
     }
 
+    /// Its name, as it is written.
+    pub(crate) fn word_of(&self) -> String {
+        What::word(&serde_json::to_value(self).expect("plain fields"))
+    }
+
     /// Also one that this version doesn't know.
     pub(crate) fn from_value(v: Value) -> What {
         let word = What::word(&v);
         serde_json::from_value(v).unwrap_or(What::Other { name: word })
+    }
+
+    /// With [`FORMER`] in place of these names of players.
+    pub(crate) fn without(&self, names: &std::collections::HashSet<String>) -> What {
+        fn go(v: &mut Value, names: &std::collections::HashSet<String>) {
+            match v {
+                Value::String(s) if names.contains(s) => *s = FORMER.into(),
+                Value::Array(a) => a.iter_mut().for_each(|x| go(x, names)),
+                _ => {}
+            }
+        }
+        let mut v = serde_json::to_value(self).expect("plain fields");
+        if let Value::Object(o) = &mut v {
+            o.iter_mut().filter(|(k, _)| matches!(k.as_str(), "with" | "to" | "from" | "host" | "who")).for_each(|(_, v)| go(v, names));
+        }
+        serde_json::from_value(v).unwrap_or_else(|_| self.clone())
     }
 
     /// Everything in it short enough, and safe to show.
@@ -134,7 +167,7 @@ impl What {
     /// Written at the desk only: a station can't say it.
     pub(crate) fn is_desks(&self) -> bool {
         use What::*;
-        matches!(self, StationAdded | StationRemoved | WentAway | CameBack | MessageSent | SettingsChanged { .. } | CodeChanged | NameChanged { .. } | Updated | Lost { .. })
+        matches!(self, StationAdded | StationRemoved | WentAway | CameBack | MessageSent | SettingsChanged { .. } | CodeChanged | NameChanged { .. } | Updated | Lost { .. } | CustomerCame | KeptAsCustomer | SavesSent { .. } | SavesKept { .. } | SavesTwice { .. } | SavesNotKept { .. })
     }
 
     /// Something that a session's end brings with it.
@@ -334,6 +367,10 @@ impl Files {
     }
 
     fn add(&self, who: Option<Who>, what: &What) -> Result<(), String> {
+        self.add_at(who, what, (clock().now(), clock().boot(), wall()))
+    }
+
+    fn add_at(&self, who: Option<Who>, what: &What, (at, boot, wall): (u64, String, u64)) -> Result<(), String> {
         let text = |e: std::io::Error| format!("{}: {e}", self.dir.display());
         if crate::update::free(&self.dir) < SPARE {
             return Err("the disk is full".into());
@@ -342,7 +379,7 @@ impl Files {
         let ends = self.ends().map_err(text)?;
         let n = kept.next.max(ends.map_or(0, |e| e.1 + 1)).max(kept.most_had() + 1);
         let who = who.unwrap_or_else(|| self.whose(what));
-        let line = Line { n, at: clock().now(), boot: clock().boot(), wall: wall(), session: crate::clean(&who.session, LONGEST_NAME), player: crate::clean(&who.player, LONGEST_NAME), what: what.clean() };
+        let line = Line { n, at, boot, wall, session: crate::clean(&who.session, LONGEST_NAME), player: crate::clean(&who.player, LONGEST_NAME), what: what.clean() };
         let mut b = if ends.is_some_and(|e| !e.2) { vec![b'\n'] } else { vec![] };
         serde_json::to_writer(&mut b, &line).map_err(|e| e.to_string())?;
         b.push(b'\n');
@@ -449,6 +486,28 @@ impl Events {
         let c = f.current();
         let player = [&c.now, &c.last].into_iter().find(|w| w.session == session).map(|w| w.player.clone()).unwrap_or_default();
         f.add(Some(Who { session: session.into(), player }), what)
+    }
+
+    /// Somebody plays, in this session: to be told every few seconds, and None once nobody does.
+    pub fn alive(&self, session: Option<&str>) {
+        let file = self.dir.join("events/alive.json");
+        match session {
+            Some(s) => {
+                let r = store::folder(&self.dir.join("events")).and_then(|_| store::write_json(&file, &(s, clock().now(), clock().boot(), wall())));
+                r.unwrap_or_else(crate::log);
+            }
+            None => drop(std::fs::remove_file(file)),
+        }
+    }
+    /// If somebody played when the program was there last, that ended without a word.
+    pub fn was_cut_off(&self) -> Result<(), String> {
+        let file = self.dir.join("events/alive.json");
+        let Some((session, at, boot, wall)) = store::read_json::<(String, u64, String, u64)>(&file)? else { return Ok(()) };
+        let f = Files::open(&self.dir)?;
+        let c = f.current();
+        let player = if c.now.session == session { c.now.player } else { String::new() };
+        f.add_at(Some(Who { session, player }), &What::CutOff, (at, boot, wall))?;
+        std::fs::remove_file(&file).map_err(|e| e.to_string())
     }
 
     /// A session begins, or goes on after the program was started again.

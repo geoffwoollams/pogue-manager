@@ -6,6 +6,8 @@ pub use crate::keeper::How;
 use crate::keys::{as_hex, Keys, Public};
 use crate::message::*;
 use crate::contents::{Holder, Holding};
+use crate::cupboard::Cupboard;
+pub use crate::cupboard::{Came, CameFile, Here, KeptNow, NotKept, Saved};
 use crate::files::{Asked, Keep, Keeping};
 use crate::near::{self, Near};
 use crate::reports::Shelf;
@@ -68,6 +70,14 @@ pub trait Station: Send + Sync + 'static {
     fn games_ready(&self) -> Option<GamesReady> {
         None
     }
+    /// Whether this program puts customers' saves in their places, which it is told of in `prepare`: [`Arcade::customer`]. It needs
+    /// `prepares` too.
+    fn customers(&self) -> bool {
+        false
+    }
+    /// The visitor of this session has become a customer: keep what there is of their saves and of what they chose, with
+    /// [`Arcade::keep_saves`] and [`Arcade::keep_settings`].
+    fn collect(&self, _session: &str) {}
 }
 
 pub struct Options {
@@ -139,6 +149,8 @@ pub const MOST_CLOSE_AFTER: u32 = 240;
 const HANDSHAKE: Duration = Duration::from_secs(5);
 /// A paired app that says nothing for this long is gone.
 const IDLE: Duration = Duration::from_secs(20);
+/// How often is written down that somebody plays.
+const ALIVE_EVERY: Duration = Duration::from_secs(15);
 const MOST_STRANGERS: usize = 24;
 const MOST_STRANGERS_EACH: usize = 4;
 /// For commands, an update, games and reports, and one that is ending.
@@ -196,6 +208,7 @@ struct Shared {
     announce: bool,
     announced: Mutex<Option<crate::discover::Announced>>,
     reports: Shelf,
+    cupboard: Option<Cupboard>,
     events: Events,
     notes: Mutex<mpsc::Sender<Note>>,
     /// Held while the reports are read: a disk that hangs keeps one connection waiting, and no more.
@@ -286,6 +299,7 @@ fn begin_anew_on_a_copy(dir: &Path, cards: &[String]) -> Result<(), String> {
         }
         // the other computer's
         let _ = std::fs::remove_dir_all(dir.join("reports"));
+        let _ = std::fs::remove_dir_all(dir.join("saves"));
     }
     store::write_json(&file, &cards)
 }
@@ -323,11 +337,16 @@ impl Arcade {
         let keys = Keys::load(&o.dir.join("station.key"))?;
         let owners_file = o.dir.join("owners.json");
         let owners = store::read_json::<Vec<Owner>>(&owners_file)?.unwrap_or_default();
-        let (keeper, first) = Keeper::open(o.dir.join("session.json"), &*o.clock, station.prepares());
+        let (mut keeper, first) = Keeper::open(o.dir.join("session.json"), &*o.clock, station.prepares());
+        // without it the station still takes visitors
+        let cupboard = (station.customers() && station.prepares()).then(|| Cupboard::open(o.dir.join("saves")).map_err(|e| crate::log(format_args!("no customers are taken: {e}"))).ok()).flatten();
+        keeper.customers = cupboard.is_some();
         // without it the station still keeps its time
         let updater = o.updates.and_then(|u| {
             Updater::open(u, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no updates are taken: {e}"))).ok()
         });
+        let events = Events::new(&o.dir);
+        events.was_cut_off().unwrap_or_else(crate::log);
         let (notes, noted) = mpsc::channel();
         let tx = Mutex::new(notes.clone());
         let tell = Box::new(move |what| {
@@ -362,7 +381,8 @@ impl Arcade {
             announce: o.announce,
             announced: Mutex::new(None),
             reports: Shelf::new(&o.dir),
-            events: Events::new(&o.dir),
+            cupboard,
+            events,
             notes: Mutex::new(notes),
             reading: Mutex::new(()),
             long: Mutex::default(),
@@ -379,6 +399,7 @@ impl Arcade {
         });
         let s = shared.clone();
         thread("arcade-log", move || {
+            let mut alive: Option<Instant> = None;
             loop {
                 let ends = s.stop.load(Ordering::SeqCst);
                 let mut next = noted.recv_timeout(Duration::from_millis(300)).ok();
@@ -399,6 +420,13 @@ impl Arcade {
                         crate::log(format_args!("not in the log: {e}"));
                     }
                     next = noted.try_recv().ok();
+                }
+                let plays = Some(lock(&s.keeper).playing()).flatten().filter(|_| !ends);
+                if plays.is_none() && alive.take().is_some() {
+                    s.events.alive(None);
+                } else if plays.is_some() && alive.is_none_or(|a| a.elapsed() > ALIVE_EVERY) {
+                    s.events.alive(plays.as_deref());
+                    alive = Some(Instant::now());
                 }
                 // what was told before that is written
                 if ends {
@@ -425,6 +453,9 @@ impl Arcade {
                         turn(Turn::IsEnding, &session);
                         // also when it has a fault
                         guarded(|| station.end(&session));
+                        if let Some(s) = me.upgrade() {
+                            s.cupboard.iter().for_each(|c| c.ended(&session));
+                        }
                         turn(Turn::HasEnded, &session);
                     }
                     Effect::Rename { name, fixed } => {
@@ -437,6 +468,17 @@ impl Arcade {
                     Effect::Warn(m) => station.warn(m),
                     Effect::Message(t) => station.message(&t),
                     Effect::GetGamesReady => station.get_games_ready(),
+                    Effect::Customer { session, who, new } => if let Some(s) = me.upgrade() {
+                        let r = s.cupboard.as_ref().map_or(Err("no customers are taken".into()), |c| c.begin(&session, &who, new));
+                        if let Err(e) = r {
+                            crate::log(format_args!("a customer's saves can't be kept: {e}"));
+                            lock(&s.keeper).how_far(&session, Preparing { failed: Some(NotReady::Failed), ..Preparing::default() });
+                        }
+                    },
+                    Effect::WithoutSaves { session } => if let Some(s) = me.upgrade() {
+                        s.cupboard.iter().for_each(|c| c.without(&session));
+                    },
+                    Effect::Collect { session } => station.collect(&session),
                     Effect::Prepare { session, how } => {
                         if !guarded(|| station.prepare(&session, how)) {
                             if let Some(s) = me.upgrade() {
@@ -469,6 +511,13 @@ impl Arcade {
                     k.close_after_ms = after;
                     let todo = k.tick(s.clock.now());
                     s.todo(&mut k, todo);
+                }
+                if let Some((session, far)) = s.cupboard.as_ref().and_then(|c| c.how_far()) {
+                    let mut k = lock(&s.keeper);
+                    if k.waits_for_saves() == Some(&session) {
+                        k.how_far(&session, far);
+                        s.todo(&mut k, vec![]);
+                    }
                 }
                 std::thread::sleep(Duration::from_millis(200));
             }
@@ -598,6 +647,20 @@ impl Arcade {
         self.shared.todo(&mut k, vec![]);
     }
 
+    /// The customer whose session this is, with what came of theirs; None for a visitor.
+    pub fn customer(&self, session: &str) -> Option<Here> {
+        self.shared.cupboard.as_ref()?.here(session)
+    }
+    /// Keeps the saves of a game, which is everything in the folder `root`, for the desk to fetch: when this returns the folder isn't
+    /// needed any more. Of a customer only, also while `end` runs. What hasn't changed costs little.
+    pub fn keep_saves(&self, session: &str, saved: &Saved, root: &Path) -> Result<KeptNow, NotKept> {
+        self.shared.cupboard.as_ref().map_or(Err(NotKept::Visitor), |c| c.keep(session, saved, root))
+    }
+    /// The same with everything that the customer chose: whether it changed.
+    pub fn keep_settings(&self, session: &str, settings: &std::collections::BTreeMap<String, Value>) -> Result<bool, NotKept> {
+        self.shared.cupboard.as_ref().map_or(Err(NotKept::Visitor), |c| c.keep_settings(session, settings))
+    }
+
     pub fn name(&self) -> String {
         lock(&self.shared.name).clone()
     }
@@ -662,7 +725,7 @@ impl Arcade {
         for c in lock(&self.shared.conns).open.iter().filter(|c| c.owner == Some(*key)) {
             let _ = c.stream.shutdown(Shutdown::Both);
         }
-        if self.shared.updater.is_some() || self.shared.contents.is_some() || self.shared.files.is_some() {
+        if self.shared.updater.is_some() || self.shared.contents.is_some() || self.shared.files.is_some() || self.shared.cupboard.is_some() {
             // a disk that hangs doesn't keep the owner waiting
             let (s, key, (tx, rx)) = (self.shared.clone(), *key, mpsc::channel());
             let _ = thread("arcade-forget", move || {
@@ -802,6 +865,9 @@ impl Shared {
         if let Some(k) = &self.files {
             k.forget(key);
         }
+        if let Some(c) = &self.cupboard {
+            c.unpaired(&crate::hex(key));
+        }
         self.near.forget(key);
     }
 
@@ -849,7 +915,8 @@ impl Shared {
             g
         });
         let player = player.filter(|_| status.session.is_some());
-        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), ..status }
+        let saves = self.cupboard.as_ref().map(|c| SavesStatus { version: crate::SAVES, wants: c.wants(), waiting: c.waiting() });
+        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, ..status }
     }
 
     fn near_status(&self) -> Option<NearStatus> {
@@ -979,6 +1046,7 @@ impl Shared {
             }
             // the pieces of a file come as fast as they can be written
             let piece = match (request.first(), &self.files) {
+                (Some(&SAVE_IN), _) if self.cupboard.is_some() => Some(self.save_in(&c.remote, &request)),
                 (Some(&PIECE), _) => self.piece(&c.remote, &request),
                 (Some(&FILE | &SUMS), _) if self.contents.as_ref().is_some_and(|h| request.len() > 33 && h.pieces.has_open(&request[1..33])) => {
                     let k = &self.contents.as_ref().expect("there is one").pieces;
@@ -991,6 +1059,11 @@ impl Shared {
             match &piece {
                 Some(took) => c.send(took)?,
                 None if request.first() == Some(&REPORT) => c.send_bytes(&self.report(&request))?,
+                None if request.first() == Some(&SAVE_OUT) => {
+                    c.send_bytes(&self.save_out(&c.remote, &request))?;
+                    request = c.read_bytes(Instant::now() + IDLE)?;
+                    continue;
+                }
                 None => {
                     let _one = match self.may_take_long(&c.remote, &request) {
                         // the last one hangs: it is asked again later
@@ -1009,7 +1082,7 @@ impl Shared {
 
     /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
     fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
-        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Events { .. }));
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Events { .. } | Request::Bring { .. } | Request::GotSaves { .. } | Request::Forget { .. }));
         long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
@@ -1055,6 +1128,22 @@ impl Shared {
         }
     }
 
+    /// Some of a file of a customer's saves comes.
+    fn save_in(&self, from: &Public, b: &[u8]) -> Took {
+        let Some((c, head)) = self.cupboard.as_ref().zip(b.get(1..SAVE_HEAD)) else { return Took { have: 0, why: Some(Why::Overtaken) } };
+        let at = u64::from_be_bytes(head[32..].try_into().expect("eight bytes"));
+        match c.take(&crate::hex(from), &crate::hex(&head[..32]), at, &b[SAVE_HEAD..]) {
+            Ok(have) => Took { have, why: None },
+            Err(why) => Took { have: 0, why: Some(why) },
+        }
+    }
+    /// The desk fetches some of one.
+    fn save_out(&self, from: &Public, b: &[u8]) -> Vec<u8> {
+        let Some((c, head)) = self.cupboard.as_ref().zip(b.get(1..SAVE_HEAD)) else { return vec![] };
+        let at = u64::from_be_bytes(head[32..].try_into().expect("eight bytes"));
+        std::str::from_utf8(&b[SAVE_HEAD..]).map(|id| c.read(&crate::hex(from), id, &crate::hex(&head[..32]), at)).unwrap_or_default()
+    }
+
     /// A piece of a report.
     fn report(&self, request: &[u8]) -> Vec<u8> {
         let Some((at, id)) = request[1..].split_first_chunk::<8>() else { return vec![] };
@@ -1065,9 +1154,13 @@ impl Shared {
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
         let (mut games, mut settings, mut changed, mut events) = (None, None, None, None);
+        let (mut lacks, mut waiting) = (None, None);
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
-            Ok(Request::Do { id, by, session, what }) => {
+            Ok(Request::Do { id, by, session, mut what }) => {
+                if let Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } = &mut what {
+                    *customer = Who { id: customer.id.clone(), name: crate::clean(&customer.name, 100), most: customer.most.min(crate::saves::MOST_EVER), desk: crate::hex(from) };
+                }
                 let mut k = lock(&self.keeper);
                 // it may have been unpaired a moment ago
                 if self.is_owner(from) {
@@ -1172,10 +1265,43 @@ impl Shared {
                 events = self.events.page(from, &desks, &era, after).map_err(crate::log).ok();
                 None
             }
+            Ok(Request::Bring { session, all }) if self.cupboard.is_some() => {
+                match self.cupboard.as_ref().expect("there is one").bring(&crate::hex(from), &session, all.as_ref()) {
+                    Ok(l) => {
+                        if l.is_empty() && all.is_some() {
+                            let mut k = lock(&self.keeper);
+                            let todo = k.came(&session, self.clock.now());
+                            self.todo(&mut k, todo);
+                        }
+                        lacks = Some(l);
+                    }
+                    Err(w) => why = Some(w),
+                }
+                None
+            }
+            Ok(Request::Waiting) if self.cupboard.is_some() => {
+                waiting = self.cupboard.as_ref().map(|c| c.list(&crate::hex(from)));
+                None
+            }
+            Ok(Request::GotSaves { ids }) if self.cupboard.is_some() => {
+                self.cupboard.as_ref().expect("there is one").got(&crate::hex(from), &ids);
+                None
+            }
+            Ok(Request::Forget { customers }) if self.cupboard.is_some() => {
+                let c = self.cupboard.as_ref().expect("there is one");
+                // another desk's stay
+                let theirs: Vec<String> = customers.into_iter().filter(|id| c.is_of(id, &crate::hex(from))).collect();
+                let mut k = lock(&self.keeper);
+                let todo = k.forget(&theirs, self.clock.now());
+                self.todo(&mut k, todo);
+                drop(k);
+                c.forget(&crate::hex(from), &theirs);
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { games, settings, changed, reports, events, parts, have, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.
