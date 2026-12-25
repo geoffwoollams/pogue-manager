@@ -551,9 +551,10 @@ impl Console {
     /// Deletes a customer, here and at the stations.
     pub fn drop_customer(&self, id: &str) -> Result<(), String> {
         let stations = self.inner.lines().iter().map(|l| crate::hex(&lock(&l.now).kept.key)).collect();
+        let called = self.inner.customers.get(id).map(|c| [c.plays_as().to_string(), c.name]).unwrap_or_default();
         let visits = self.inner.customers.remove(id, stations)?;
         self.inner.stats.forget(id);
-        let names = self.inner.log.forget(&visits.into_iter().map(|v| (v.key, v.session)).collect())?;
+        let names = self.inner.log.forget(&visits, called)?;
         self.inner.stats.forget_names(&names, &self.inner.customers);
         self.inner.lines().iter().for_each(|l| l.bell.notify_all());
         Ok(())
@@ -1707,7 +1708,7 @@ impl Inner {
                 // whatever comes with that, it is asked for in its turn, and counted
                 if !again {
                     // counted first: what is in the log doesn't come again
-                    let counted = self.stats.take(&c.remote, &page, now, &self.customers);
+                    let counted = self.stats.take(&c.remote, &self.log.without_former(&c.remote, &page, now), now, &self.customers);
                     asks.has_them = !page.list.is_empty();
                     if let Err(e) = counted.and_then(|_| self.log.take(&c.remote, &name, page, now)) {
                         asks.has_them = false;

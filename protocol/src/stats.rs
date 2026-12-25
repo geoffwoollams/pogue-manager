@@ -175,7 +175,7 @@ impl Ledger {
                 *self.open.entry(game.clone()).or_default() += 1;
                 let g = self.totals.games.entry(game.clone()).or_default();
                 (g.kind, g.starts, g.last) = (kind.clone(), g.starts + 1, g.last.max(when));
-                with.iter().filter(|w| !w.is_empty()).for_each(|w| *self.totals.with.entry(w.clone()).or_default() += 1);
+                with.iter().filter(|w| !w.is_empty() && *w != crate::events::FORMER).for_each(|w| *self.totals.with.entry(w.clone()).or_default() += 1);
                 self.totals.trim();
             }
             Ended { game, kind, secs } => {

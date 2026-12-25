@@ -20,6 +20,8 @@ const MOST_VERSIONS: usize = 10;
 pub const MOST_EACH: u64 = 100 << 30;
 /// Left free on this computer's disk.
 pub(crate) const SPARE: u64 = 1 << 30;
+/// Why a save isn't kept that may be as soon as somebody makes room.
+pub(crate) const NO_ROOM: &str = "there is no room for it";
 const LONGEST_NAME: usize = 100;
 const LONGEST_NOTE: usize = 2000;
 const MOST_VISITS: usize = 5000;
@@ -409,7 +411,7 @@ impl Customers {
             s.games.iter().map(|g| g.game.clone()).collect()
         })?;
         games.iter().for_each(|g| self.sweep(id, g));
-        if enough() { Ok(()) } else { Err("there is no room for it".into()) }
+        if enough() { Ok(()) } else { Err(NO_ROOM.into()) }
     }
 
     /// Where the files of a save from a station go, while it is fetched. `need`: so many bytes aren't here.
@@ -501,7 +503,7 @@ impl Customers {
         let b = self.blobs(id, &saved.game)?;
         let taken = copy(&b, &HashMap::new(), root, most, &|n| self.make_room(id, n).is_ok()).map_err(|e| match e {
             NotKept::TooLarge => "it is too large".into(),
-            NotKept::NoRoom => "there is no room for it".into(),
+            NotKept::NoRoom => NO_ROOM.into(),
             NotKept::Failed(e) => e,
             NotKept::Visitor => String::new(),
         });

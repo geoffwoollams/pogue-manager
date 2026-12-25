@@ -21,7 +21,10 @@ const SPARE: u64 = 1 << 30;
 const AT_ONCE: f64 = 6000.0;
 const EACH_MINUTE: f64 = 30.0;
 /// Older than this is as old as this.
-const OLDEST_MS: u64 = 400 * 24 * 3600 * 1000;
+const OLDEST_MS: u64 = 400 * DAY_MS;
+const DAY_MS: u64 = 24 * 3600 * 1000;
+/// Of so many deleted customers it is remembered which sessions were theirs.
+const MOST_FORMER: usize = 2000;
 
 /// A thing that happened.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -51,6 +54,21 @@ struct Line {
     entry: Entry,
 }
 
+/// A customer who was deleted, for what is only heard of them afterwards. Their names aren't in it as such.
+#[derive(Serialize, Deserialize, Clone)]
+struct Former {
+    /// Which station, which session there, and when it began.
+    sessions: Vec<(String, String, u64)>,
+    salt: String,
+    /// The checksums of the names they had.
+    names: HashSet<String>,
+}
+impl Former {
+    fn sum(&self, name: &str) -> String {
+        crate::saves::blob_of(format!("{} {name}", self.salt).as_bytes()).sha256
+    }
+}
+
 struct Tokens {
     left: f64,
     since: Instant,
@@ -66,8 +84,42 @@ struct Held {
     /// Up to where each station's are here.
     have: HashMap<Public, (String, u64)>,
     tokens: HashMap<Public, Tokens>,
+    /// The oldest first.
+    former: Vec<Former>,
 }
 impl Held {
+    /// Takes the names of deleted customers out: whether another name of theirs was learned with that.
+    fn without_former(&mut self, e: &mut Entry) -> bool {
+        let mut learned = false;
+        if self.former.is_empty() {
+            return false;
+        }
+        let key = crate::hex(&e.key);
+        let mut in_it = e.what.names();
+        for f in &mut self.former {
+            let own = !e.session.is_empty() && f.sessions.iter().any(|s| s.1 == e.session && s.0 == key);
+            if own {
+                let renamed = if let What::Renamed { from, to, .. } = &e.what { vec![from.clone(), to.clone()] } else { vec![] };
+                for n in renamed.into_iter().chain([e.player.clone()]).filter(|n| !n.is_empty() && n != FORMER && *n != e.station) {
+                    let sum = f.sum(&n);
+                    learned |= f.names.len() < 1000 && f.names.insert(sum);
+                }
+                if !e.player.is_empty() {
+                    e.player = FORMER.into();
+                }
+            }
+            if in_it.is_empty() || !own && !f.sessions.iter().any(|s| (s.2.saturating_sub(60_000)..s.2 + DAY_MS).contains(&e.when)) {
+                continue;
+            }
+            let theirs: HashSet<String> = in_it.iter().filter(|n| f.names.contains(&f.sum(n))).cloned().collect();
+            if !theirs.is_empty() {
+                e.what = e.what.without(&theirs);
+                in_it.retain(|n| !theirs.contains(n));
+            }
+        }
+        learned
+    }
+
     /// What may come from this station now.
     fn tokens(&mut self, key: &Public) -> &mut Tokens {
         let t = self.tokens.entry(*key).or_insert(Tokens { left: AT_ONCE, since: Instant::now(), after: None });
@@ -136,10 +188,15 @@ impl Journal {
         self.dir.join("have.json")
     }
 
+    fn former_file(&self) -> PathBuf {
+        self.dir.join("former.json")
+    }
+
     fn read_all(&self, d: &mut Disk) -> Held {
         let mut h = Held { ready: true, ..Held::default() };
         let kept = store::read_json::<Vec<(String, String, u64)>>(&self.have_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         h.have = kept.into_iter().filter_map(|(k, era, n)| Some((crate::keys::from_hex(&k)?, (era, n)))).collect();
+        h.former = store::read_json(&self.former_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         d.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
         d.files.sort_unstable();
         for n in &d.files {
@@ -220,10 +277,11 @@ impl Journal {
     }
 
     /// Takes somebody's name out of all of it: in what they did in these sessions, and in what others did with them meanwhile. The
-    /// names that were theirs.
-    pub(crate) fn forget(&self, theirs: &HashSet<(Public, String)>) -> Result<HashSet<String>, String> {
+    /// names that were theirs. `called`: those that are known. What is only heard later comes without them too.
+    pub(crate) fn forget(&self, visits: &[crate::customers::Visit], called: [String; 2]) -> Result<HashSet<String>, String> {
         let d = self.ready_disk();
-        let mut names = HashSet::new();
+        let theirs: &HashSet<(Public, String)> = &visits.iter().map(|v| (v.key, v.session.clone())).collect();
+        let mut names: HashSet<String> = called.into();
         let mut when: HashMap<&(Public, String), (u64, u64)> = HashMap::new();
         self.read(|all| for e in all {
             let Some(s) = theirs.get(&(e.key, e.session.clone())) else { continue };
@@ -239,6 +297,17 @@ impl Journal {
             let stations: HashSet<&String> = all.iter().map(|e| &e.station).collect();
             names.retain(|n| !n.is_empty() && n != FORMER && !stations.contains(n));
         });
+        {
+            let mut h = lock(&self.held);
+            let mut f = Former { sessions: visits.iter().map(|v| (crate::hex(&v.key), v.session.clone(), v.when)).collect(), salt: crate::hex(&crate::random::<16>()), names: HashSet::new() };
+            f.names = names.iter().map(|n| f.sum(n)).collect();
+            h.former.push(f);
+            let old = now_ms().saturating_sub(OLDEST_MS);
+            h.former.retain(|f| f.sessions.iter().any(|s| s.2 >= old));
+            let more = h.former.len().saturating_sub(MOST_FORMER);
+            h.former.drain(..more);
+            store::write_json(&self.former_file(), &h.former)?;
+        }
         let when: Vec<(u64, u64)> = when.into_values().map(|w| (w.0.saturating_sub(60_000), w.1 + 60_000)).collect();
         let new = |e: &Entry| -> Option<Entry> {
             let own = theirs.contains(&(e.key, e.session.clone()));
@@ -288,9 +357,32 @@ impl Journal {
         r
     }
 
-    fn write_lines(&self, d: &mut Disk, lines: Vec<Line>) -> Result<(), String> {
+    /// The same for what a station tells, before anything is counted of it.
+    pub(crate) fn without_former(&self, key: &Public, page: &Page, now: u64) -> Page {
+        let mut page = page.clone();
+        let mut h = self.ready();
+        let mut learned = false;
+        for t in &mut page.list {
+            let mut e = Entry { when: now.saturating_sub(t.ago_ms.min(OLDEST_MS)), key: *key, station: String::new(), session: t.session.clone(), player: String::new(), what: t.what.clone() };
+            learned |= h.without_former(&mut e);
+            t.what = e.what;
+        }
+        if learned {
+            store::write_json(&self.former_file(), &h.former).unwrap_or_else(crate::log);
+        }
+        page
+    }
+
+    fn write_lines(&self, d: &mut Disk, mut lines: Vec<Line>) -> Result<(), String> {
         if lines.is_empty() {
             return Ok(());
+        }
+        {
+            let mut h = lock(&self.held);
+            let learned = lines.iter_mut().fold(false, |l, x| h.without_former(&mut x.entry) || l);
+            if learned {
+                store::write_json(&self.former_file(), &h.former)?;
+            }
         }
         if crate::update::free(&self.dir) < SPARE {
             return Err("the disk is full: the log stops".into());

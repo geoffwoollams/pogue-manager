@@ -1,5 +1,5 @@
 //! Carries customers' saves between the desk and its stations, over a connection of its own for each station.
-use crate::customers::{Customers, Went, SPARE};
+use crate::customers::{Customers, Went, NO_ROOM, SPARE};
 use crate::events::What;
 use crate::keys::Public;
 use crate::lock;
@@ -7,7 +7,7 @@ use crate::message::*;
 use crate::owner::{Inner, Line, Link};
 use crate::saves::*;
 use crate::wire::Channel;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io::{Error, ErrorKind, Result};
 use std::time::{Duration, Instant};
 
@@ -17,10 +17,14 @@ const ANSWER: Duration = Duration::from_secs(5);
 const SLOW: Duration = Duration::from_secs(120);
 /// What couldn't be kept is tried again after this.
 const LATER: Duration = Duration::from_secs(300);
+/// The same when there was no room: somebody may be making some.
+const SOON: Duration = Duration::from_secs(15);
 /// A customer's session waits so long for what another station still has of them.
 const FOR_OTHERS: Duration = Duration::from_secs(300);
 /// Between two pieces from a station where somebody plays.
 const GENTLY: Duration = Duration::from_millis(4);
+/// So many pieces are on their way at once: where an answer takes long to come, one at a time would be slow.
+const AHEAD: usize = 8;
 
 /// What is remembered between two visits to a station.
 #[derive(Default)]
@@ -168,32 +172,45 @@ impl Inner {
                 if b.sha256 != out.all.sha256 && blobs.is_none() {
                     return Err(other("a station asks for something else"));
                 }
+                // where the next piece begins, and where each ends that is on its way
+                let mut next = have;
+                let mut under_way = VecDeque::new();
+                // the station is somewhere else in it: what is on its way comes to nothing, and then it goes on from there
+                let mut lost = false;
                 loop {
                     if self.closed() || line.place().is_err() {
                         return Ok(());
                     }
-                    let mut m = head(SAVE_IN, &b.sha256, have);
-                    let from = m.len();
-                    match blobs {
-                        Some(x) => m.extend(x.read(&b.sha256, have, PIECE_SIZE)),
-                        None => m.extend(out.list.iter().skip(have as usize).take(PIECE_SIZE)),
+                    while under_way.is_empty() || !lost && next < b.size && under_way.len() < AHEAD {
+                        if under_way.is_empty() {
+                            (next, lost) = (have, false);
+                        }
+                        let mut m = head(SAVE_IN, &b.sha256, next);
+                        let from = m.len();
+                        match blobs {
+                            Some(x) => m.extend(x.read(&b.sha256, next, PIECE_SIZE)),
+                            None => m.extend(out.list.iter().skip(next as usize).take(PIECE_SIZE)),
+                        }
+                        let n = (m.len() - from) as u64;
+                        if n == 0 && next < b.size {
+                            return Err(other("a file is gone"));
+                        }
+                        c.send_bytes(&m)?;
+                        next += n;
+                        under_way.push_back((next, n));
                     }
-                    let n = (m.len() - from) as u64;
-                    if n == 0 && have < b.size {
-                        return Err(other("a file is gone"));
-                    }
-                    c.send_bytes(&m)?;
                     // the last one is compared with its checksum first
                     let t: Took = c.read(Instant::now() + SLOW)?;
+                    let (end, n) = under_way.pop_front().expect("one was sent");
                     match t.why {
-                        None if t.have == have + n => sent += n,
-                        None if t.have <= b.size && t.have > have => {}
+                        None if !lost && t.have == end => sent += n,
+                        None if t.have <= b.size && (t.have > have || lost && t.have == have) => lost = true,
                         None => return Err(other("a station lost its place")),
                         Some(Why::Overtaken) => return Ok(()),
                         Some(w) => return Err(other(format!("a station can't take them: {w:?}"))),
                     }
                     have = t.have;
-                    if have >= b.size {
+                    if have >= b.size && under_way.is_empty() {
                         break;
                     }
                 }
@@ -240,6 +257,7 @@ impl Inner {
                 // another one has taken its place at the station
                 Err(Failed::Changed) => {}
                 Err(Failed::Not(why)) => {
+                    let again = if why == NO_ROOM { SOON } else { LATER };
                     crate::log(format_args!("a save at {station} isn't kept: {why}"));
                     if !mind.later.contains_key(&format!("told {}", w.id)) {
                         mind.later.insert(format!("told {}", w.id), Instant::now() + 20 * LATER);
@@ -247,7 +265,7 @@ impl Inner {
                             self.log.note_in(&key, &station, &w.session, &self.name_of(&w.customer), What::SavesNotKept { game: crate::clean(&w.game, 100), why });
                         }
                     }
-                    mind.later.insert(w.id, Instant::now() + LATER);
+                    mind.later.insert(w.id, Instant::now() + again);
                 }
             }
         }
@@ -257,26 +275,49 @@ impl Inner {
         Ok(())
     }
 
-    fn fetch_file(&self, line: &Line, c: &mut Channel, customer: &str, b: &Blob, mut have: u64, mut each: impl FnMut(u64, &[u8]) -> std::result::Result<(), Failed>) -> std::result::Result<(), Failed> {
-        loop {
+    fn fetch_file(&self, line: &Line, c: &mut Channel, customer: &str, b: &Blob, have: u64, each: impl FnMut(u64, &[u8]) -> std::result::Result<(), Failed>) -> std::result::Result<(), Failed> {
+        let mut under_way = VecDeque::new();
+        let done = self.fetch_pieces(line, c, customer, b, have, each, &mut under_way);
+        // the next question gets its own answer
+        if !matches!(done, Err(Failed::Connection(_))) {
+            for _ in under_way {
+                c.read_bytes(Instant::now() + ANSWER).map_err(Failed::Connection)?;
+            }
+        }
+        done
+    }
+
+    /// `under_way`: the lengths of those that were asked for and haven't come.
+    #[allow(clippy::too_many_arguments)]
+    fn fetch_pieces(&self, line: &Line, c: &mut Channel, customer: &str, b: &Blob, mut have: u64, mut each: impl FnMut(u64, &[u8]) -> std::result::Result<(), Failed>, under_way: &mut VecDeque<u64>) -> std::result::Result<(), Failed> {
+        if have >= b.size {
+            return each(have, &[]);
+        }
+        let mut next = have;
+        while have < b.size {
             if self.closed() || line.place().is_err() {
                 return Err(Failed::Changed);
             }
-            let mut ask = head(SAVE_OUT, &b.sha256, have);
-            ask.extend(customer.as_bytes());
-            let data = if b.size > have { c.send_bytes(&ask).and_then(|_| c.read_bytes(Instant::now() + ANSWER)).map_err(Failed::Connection)? } else { vec![] };
-            if data.len() as u64 != (b.size - have).min(PIECE_SIZE as u64) {
+            let ahead = if line.plays() { 1 } else { AHEAD };
+            while next < b.size && under_way.len() < ahead {
+                let mut ask = head(SAVE_OUT, &b.sha256, next);
+                ask.extend(customer.as_bytes());
+                c.send_bytes(&ask).map_err(Failed::Connection)?;
+                let n = (b.size - next).min(PIECE_SIZE as u64);
+                next += n;
+                under_way.push_back(n);
+            }
+            let data = c.read_bytes(Instant::now() + ANSWER).map_err(Failed::Connection)?;
+            if under_way.pop_front() != Some(data.len() as u64) {
                 return Err(Failed::Changed);
             }
             each(have, &data)?;
             have += data.len() as u64;
-            if have >= b.size {
-                return Ok(());
-            }
             if line.plays() {
                 std::thread::sleep(GENTLY);
             }
         }
+        Ok(())
     }
 
     fn fetch_list(&self, line: &Line, c: &mut Channel, customer: &str, b: &Blob, most: u64) -> std::result::Result<Vec<u8>, Failed> {
@@ -317,7 +358,7 @@ impl Inner {
             self.fetch_file(line, c, id, b, have, |at, d| {
                 match blobs.add(b, at, d, true) {
                     Ok(n) if n == at + d.len() as u64 => Ok(()),
-                    Ok(_) | Err(Wrong::Disk) => Err(Failed::Not(if people.free() < SPARE { "there is no room for it".into() } else { "this computer's disk".into() })),
+                    Ok(_) | Err(Wrong::Disk) => Err(Failed::Not(if people.free() < SPARE { NO_ROOM.into() } else { "this computer's disk".into() })),
                     Err(Wrong::Damaged) => Err(Failed::Not("a file that isn't right, or that could be run".into())),
                 }
             })?;

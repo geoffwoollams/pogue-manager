@@ -335,7 +335,7 @@ fn changed_in_two_places() {
     let g = game(d.customers(), &id, "g");
     // of a session its last one
     assert_eq!((g.versions.len(), g.asks.len()), (2, 1));
-    assert!(d.log().read(|l| l.iter().any(|e| matches!(e.what, What::SavesTwice { .. }))));
+    until("it is in the log", || d.log().read(|l| l.iter().any(|e| matches!(e.what, What::SavesTwice { .. }))));
     d.customers().choose(&id, "g", g.asks[0]).unwrap();
     assert_eq!(kept(&d, &id, "g").unwrap(), b"two at a");
     assert!(game(d.customers(), &id, "g").asks.is_empty());
@@ -634,4 +634,166 @@ fn nothing_of_their_name_is_left() {
         }
     }
     look(&dir.0.join("desk"));
+}
+
+/// `SMALL`: a file system of its own with 2 GB.
+#[test]
+#[ignore]
+fn full_disks() {
+    let small = PathBuf::from(std::env::var("SMALL").unwrap());
+    let filler = small.join("filler");
+    let fill = |leave: u64| {
+        let _ = std::fs::remove_file(&filler);
+        let mut f = std::fs::File::create(&filler).unwrap();
+        let block = vec![1u8; 1 << 20];
+        let out = std::process::Command::new("df").args(["-B1M", "--output=avail"]).arg(&small).output().unwrap();
+        let free: u64 = String::from_utf8(out.stdout).unwrap().split_whitespace().last().unwrap().parse().unwrap();
+        for _ in 0..free.checked_sub(leave).unwrap() {
+            f.write_all(&block).unwrap();
+        }
+    };
+    let dir = Dir::new();
+    let big = noise(200 << 20);
+    {
+        // the desk's is full: what was saved waits at the station
+        let (a, d) = (Pc::new(&dir.0, "a"), desk(&small));
+        let ka = pair(&a, &d);
+        let mia = d.customers().add("Mia").unwrap();
+        give(&d, &ka, &a, &mia);
+        fill(1100);
+        a.save("win", "big", &big);
+        a.end();
+        std::thread::sleep(Duration::from_secs(5));
+        assert_eq!((a.waiting(), kept(&d, &mia, "win")), (1, None));
+        std::fs::remove_file(&filler).unwrap();
+        until("it came", || a.waiting() == 0);
+        assert!(kept(&d, &mia, "win").unwrap() == big);
+    }
+    {
+        // the station's is full: it says so, and begins once there is room
+        let (d, b) = (desk(&dir.0), Pc::new(&small.join("b"), "b"));
+        let kb = pair(&b, &d);
+        let kim = d.customers().add("Kim").unwrap();
+        give(&d, &kb, &b, &kim);
+        b.save("win", "big", &big);
+        b.end();
+        until("it came", || b.waiting() == 0 && kept(&d, &kim, "win").is_some());
+        // another station wrote it since, so that it isn't here
+        let a = Pc::new(&dir.0, "c");
+        let ka = pair(&a, &d);
+        give(&d, &ka, &a, &kim);
+        let mut other = big.clone();
+        other.iter_mut().for_each(|x| *x ^= 0x55);
+        a.save("win", "big", &other);
+        a.end();
+        until("it came", || a.waiting() == 0 && kept(&d, &kim, "win").is_some_and(|x| x == other));
+        fill(560);
+        until("given", || d.give_to(&kb, "", 600, &kim, false, false).is_ok());
+        let why = || b.a.status().preparing.and_then(|p| p.failed);
+        until("it says so", || why() == Some(NotReady::NoRoom));
+        std::fs::remove_file(&filler).unwrap();
+        b.a.command(&Command::TryAgain).unwrap();
+        until("it plays", || b.plays());
+        assert!(b.load("win", "big").unwrap() == other);
+        // and what can't be written there is said to the program
+        fill(100);
+        b.p.out.lock().unwrap().clear();
+        let mut third = big.clone();
+        third.iter_mut().for_each(|x| *x ^= 0xaa);
+        let from = dir.0.join("third");
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("big"), &third).unwrap();
+        let r = b.a.keep_saves(&b.session(), &Saved { game: "win".into(), title: "W".into(), made_with: String::new() }, &from);
+        assert_eq!(r, Err(NotKept::NoRoom));
+        std::fs::remove_file(&filler).unwrap();
+        assert!(b.a.keep_saves(&b.session(), &Saved { game: "win".into(), title: "W".into(), made_with: String::new() }, &from).unwrap().changed);
+        until("it came", || kept(&d, &kim, "win").is_some_and(|x| x == third));
+    }
+}
+
+/// Through a slow line, there and back: the desk goes on hearing from the station, and it does what it is told.
+#[test]
+#[ignore]
+fn two_gigabytes_through_a_slow_line() {
+    let dir = Dir::new();
+    let (a, b, d) = (Pc::new(&dir.0, "a"), Pc::new(&dir.0, "b"), desk(&dir.0));
+    let (ka, kb) = (pair(&a, &d), pair(&b, &d));
+    let mia = d.customers().add("Mia").unwrap();
+    give(&d, &ka, &a, &mia);
+    let some = noise(20 << 20);
+    for g in 0..2u8 {
+        for f in 0..49u8 {
+            let one: Vec<u8> = some.iter().map(|x| x ^ (f + 1 + g * 100)).collect();
+            a.save(&format!("g{g}"), &format!("{f}"), &one);
+        }
+    }
+    let t = Instant::now();
+    a.end();
+    let slowest = Mutex::new(Duration::ZERO);
+    let answers = |pc: &Pc, key: &Public| {
+        // a message, and how long until it is known to have been taken
+        let from = Instant::now();
+        assert!(d.give(key, None, Command::Message { text: "Hello".into() }));
+        while view(&d, key).waiting {
+            assert!(from.elapsed() < Duration::from_secs(8), "the order wasn't answered");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let _ = pc;
+        let mut s = slowest.lock().unwrap();
+        *s = (*s).max(from.elapsed());
+    };
+    while a.waiting() > 0 {
+        assert!(t.elapsed() < Duration::from_secs(900));
+        answers(&a, &ka);
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    eprintln!("back: {:?}, the slowest answer {:?}", t.elapsed(), slowest.lock().unwrap());
+    *slowest.lock().unwrap() = Duration::ZERO;
+    let t = Instant::now();
+    until("given", || d.give_to(&kb, "", 600, &mia, false, false).is_ok());
+    while !b.plays() {
+        assert!(t.elapsed() < Duration::from_secs(900));
+        answers(&b, &kb);
+        std::thread::sleep(Duration::from_millis(300));
+    }
+    eprintln!("there: {:?}, the slowest answer {:?}, {} s given", t.elapsed(), slowest.lock().unwrap(), b.a.status().left_secs);
+    assert!(b.a.status().left_secs > 595);
+    let one: Vec<u8> = some.iter().map(|x| x ^ (48 + 1 + 100)).collect();
+    assert!(b.load("g1", "48").unwrap() == one);
+}
+
+/// Stations that couldn't be reached when a customer was deleted tell the desk later what happened before.
+#[test]
+fn told_after_they_were_deleted() {
+    use pogue_arcade_protocol::events::{keep, player, FORMER};
+    let dir = Dir::new();
+    let (a, b, mut d) = (Pc::new(&dir.0, "a"), Pc::new(&dir.0, "b"), desk(&dir.0));
+    let breaks = Arc::new(AtomicU64::new(u64::MAX));
+    let (ka, kb) = (pair_at(&a, frail(a.a.port(), breaks.clone()), &d), pair_at(&b, frail(b.a.port(), breaks.clone()), &d));
+    let (id, bo) = (d.customers().add("Miranda").unwrap(), d.customers().add("Bo").unwrap());
+    give(&d, &ka, &a, &id);
+    give(&d, &kb, &b, &bo);
+    breaks.store(0, SeqCst);
+    until("cut off", || [ka, kb].iter().all(|k| view(&d, k).link != Link::Connected));
+    let (ea, eb) = (a.dir.join("arcade"), b.dir.join("arcade"));
+    let plays = |with: &str| What::Launched { game: "x".into(), kind: "windows".into(), with: vec![with.into(), "Cy".into()] };
+    player(&ea, "Miranda").unwrap();
+    keep(&ea, plays("Bo")).unwrap();
+    keep(&ea, What::Renamed { from: "Miranda".into(), to: "Mimi".into(), by_desk: false }).unwrap();
+    player(&ea, "Mimi").unwrap();
+    keep(&ea, plays("Bo")).unwrap();
+    player(&eb, "Bo").unwrap();
+    keep(&eb, plays("Miranda")).unwrap();
+    d.drop_customer(&id).unwrap();
+    drop(d);
+    d = desk(&dir.0);
+    breaks.store(u64::MAX, SeqCst);
+    until("told", || d.log().read(|l| l.iter().filter(|e| matches!(e.what, What::Launched { .. })).count() == 3));
+    d.log().read(|l| {
+        let all = format!("{l:?}");
+        assert!(!all.contains("Miranda") && !all.contains("Mimi"), "{all}");
+        assert_eq!(l.iter().filter(|e| e.player == FORMER && matches!(e.what, What::Launched { .. })).count(), 2);
+        assert!(l.iter().any(|e| e.player == "Bo" && matches!(&e.what, What::Launched { with, .. } if *with == [FORMER, "Cy"])));
+    });
+    assert_eq!(d.customer_stats()[&bo].with.keys().collect::<Vec<_>>(), ["Cy"]);
 }

@@ -25,6 +25,8 @@ const LONGEST_LINE: u64 = 32 << 10;
 const LONGEST_NAME: usize = 64;
 /// In the log, the name of a customer who was deleted. Nobody can have it.
 pub const FORMER: &str = "\u{1}";
+/// The fields with names of players.
+const OF_PLAYERS: [&str; 5] = ["with", "to", "from", "host", "who"];
 const LONGEST_GAME: usize = 200;
 const MOST_NAMES: usize = 16;
 /// No number in it is larger: ten years.
@@ -131,6 +133,21 @@ impl What {
         serde_json::from_value(v).unwrap_or(What::Other { name: word })
     }
 
+    /// The names of players in it, but for whose it is.
+    pub(crate) fn names(&self) -> Vec<String> {
+        let mut all = Vec::new();
+        if let Ok(Value::Object(o)) = serde_json::to_value(self) {
+            for (_, v) in o.into_iter().filter(|(k, _)| OF_PLAYERS.contains(&k.as_str())) {
+                match v {
+                    Value::String(s) => all.push(s),
+                    Value::Array(a) => all.extend(a.into_iter().filter_map(|x| x.as_str().map(String::from))),
+                    _ => {}
+                }
+            }
+        }
+        all
+    }
+
     /// With [`FORMER`] in place of these names of players.
     pub(crate) fn without(&self, names: &std::collections::HashSet<String>) -> What {
         fn go(v: &mut Value, names: &std::collections::HashSet<String>) {
@@ -142,7 +159,7 @@ impl What {
         }
         let mut v = serde_json::to_value(self).expect("plain fields");
         if let Value::Object(o) = &mut v {
-            o.iter_mut().filter(|(k, _)| matches!(k.as_str(), "with" | "to" | "from" | "host" | "who")).for_each(|(_, v)| go(v, names));
+            o.iter_mut().filter(|(k, _)| OF_PLAYERS.contains(&k.as_str())).for_each(|(_, v)| go(v, names));
         }
         serde_json::from_value(v).unwrap_or_else(|_| self.clone())
     }
