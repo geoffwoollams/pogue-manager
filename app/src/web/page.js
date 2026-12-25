@@ -65,8 +65,20 @@ function sure(title, names, text, yes, f, more) {
 
 // ------------------------------------------------------------------------------------------------------- the stations
 
+const ORDERS = ['name', 'time', 'state', 'player', 'game'];
+let sort = 'name', held = null;
+try { sort = ORDERS.includes(localStorage.getItem('sort')) ? localStorage.getItem('sort') : 'name'; } catch { /* a phone that keeps nothing */ }
+// while several are chosen they stay where they are: nobody taps one that has just taken another's place
+function inOrder() {
+  const list = now.orders[sort].map(i => now.stations[i]);
+  if (!several) held = null;
+  else if (held) list.sort((a, b) => (held.indexOf(a.id) + 1 || 1e9) - (held.indexOf(b.id) + 1 || 1e9));
+  else held = list.map(s => s.id);
+  return list;
+}
+
 function tiles() {
-  const list = now.stations;
+  const list = inOrder();
   const top = [];
   for (const a of now.asking) {
     top.push(el('div', { class: 'line' }, el('span', {}, el('b', {}, a.name), ' ', el('span', { class: 'dim' }, a.address)), button(W.add, () => order('answer', { id: a.id, yes: true }), 'go'), button(W.dont_add, () => order('answer', { id: a.id, yes: false }))));
@@ -78,6 +90,8 @@ function tiles() {
     button(W.several, () => { several = !several; if (!several) chosen.clear(); draw(true); }, several ? 'on' : ''),
     several && button(W.all, () => { list.forEach(s => chosen.add(s.id)); draw(true); }),
     up.length > 0 && button(W.time_up, () => { several = true; chosen.clear(); up.forEach(s => chosen.add(s.id)); draw(true); })));
+  if (list.length > 1) top.push(el('label', { class: 'sort' }, W.sort, el('select', { onchange: e => { sort = e.target.value; held = null; try { localStorage.setItem('sort', sort); } catch { /* it is only kept until the page is closed */ } draw(true); } },
+    Object.keys(now.orders).sort((a, b) => ORDERS.indexOf(a) - ORDERS.indexOf(b)).map(o => el('option', { value: o, selected: o === sort }, W['order_' + o])))));
   const all = el('div', { class: 'tiles' }, list.map(s => el('button', {
     type: 'button', class: 'tile ' + s.color + (chosen.has(s.id) ? ' chosen' : '') + (s.marked ? ' marked' : ''), 'aria-pressed': String(chosen.has(s.id)),
     onclick: () => {

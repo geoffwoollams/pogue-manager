@@ -11,11 +11,12 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **All stations at a glance**: free, playing, running out of time, time up, locked or not reachable, with the game and the time left.
 - **Give time** to one station or to several at once: 15, 30 or 60 minutes, or any other number.
 - **Unlimited**: unlock a station without a timer. It goes on until you lock it, end the session or set a time.
+- **In your order**: sort the stations by name, time left, state, player or game, on the phone page too.
 - **Add time** when the same visitor goes on: their game and everything they saved stay.
 - **New session** for the next visitor: it closes the games and destroys what the last visitor saved. It asks first, and it can't be undone.
 - **Lock, unlock, send a message** to a station's screen, or end a session.
 - **A sound and a mark** when a station's time is up.
-- **Sessions close by themselves** ten minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
+- **Sessions close by themselves** three minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
 - **The paid time begins when everything is ready**, and not a second before.
 - **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
 - **Customers with saves of their own**: whoever comes back goes on where they left off, at any station. Everybody else starts clean.

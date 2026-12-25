@@ -179,7 +179,7 @@ impl Contents for Library {
         let one_of = |name: &str, all: &[&str]| (name.to_string(), Value::Text(all[0].into()), Takes::OneOf(all.iter().map(|a| a.to_string()).collect()));
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(10), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
+            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
         all.extend(["multiplayer", "parties", "chat", "video", "ugc", "purchases", "friends", "profiles", "sharing"].map(|a| on(&format!("allow.{a}"))));
         all.extend(["title", "free", "time_up", "locked", "restarted"].map(|a| (format!("lock.{a}"), Value::Text(String::new()), Takes::Text { longest: 200 })));
@@ -321,7 +321,7 @@ fn main() {
     let at = dir.join("settings.json");
     o.close_after = Some(Arc::new(move || {
         let is: std::collections::BTreeMap<String, Value> = std::fs::read(&at).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        if let Some(Value::Number(n)) = is.get("session.close_after") { *n as u32 } else { 10 }
+        if let Some(Value::Number(n)) = is.get("session.close_after") { *n as u32 } else { 3 }
     }));
     let s = match Arcade::start(o, screen.clone()) {
         Ok(s) => Arc::new(s),

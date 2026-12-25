@@ -213,6 +213,31 @@ fn without_a_time_limit() {
 }
 
 #[test]
+fn stations_in_order() {
+    let d = dir("order");
+    let mut h = open(&d);
+    let all: Vec<_> = ["PC 1", "PC 2", "PC 3"].map(|n| station(&d, n).0).into();
+    all.iter().for_each(|a| pair(&mut h, a));
+    for (i, secs) in [(0, 3000), (1, 1200)] {
+        all[i].command(&Command::NewSession { secs }).unwrap();
+    }
+    let shown = |h: &Harness| {
+        let mut all: Vec<_> = h.query_all_by(|n| n.label().is_some_and(|l| l.starts_with("PC ") && l.contains(": "))).map(|n| (n.raw_bounds().map_or(0, |r| r.y0 as i32), n.raw_bounds().map_or(0, |r| r.x0 as i32), n.label().unwrap()[..4].to_string())).collect();
+        all.sort();
+        all.into_iter().map(|x| x.2).collect::<Vec<_>>().join(", ")
+    };
+    until(&mut h, "both play", |h| h.query_all_by(|n| n.label().is_some_and(|l| l.ends_with(": Playing"))).count() == 2);
+    assert_eq!(shown(&h), "PC 1, PC 2, PC 3");
+    h.get_by_role(egui::accesskit::Role::ComboBox).click();
+    h.run_steps(3);
+    click(&mut h, "Time left");
+    until(&mut h, "by time", |h| shown(h) == "PC 2, PC 1, PC 3");
+    click(&mut h, "⏶");
+    until(&mut h, "the most first", |h| shown(h) == "PC 1, PC 2, PC 3");
+    assert!(std::fs::read_to_string(d.0.join("app/settings.json")).unwrap().contains("\"time\""));
+}
+
+#[test]
 fn updates_for_all() {
     let d = dir("updates");
     let put = |path: &str, data: &str| {

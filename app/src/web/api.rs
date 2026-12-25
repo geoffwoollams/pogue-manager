@@ -24,7 +24,8 @@ pub fn words() -> Value {
         ("password", t!("Password")), ("open", t!("Open")), ("phone_name", t!("A name for this phone")), ("add", t!("Add")), ("cancel", t!("Cancel")), ("close", t!("Close")),
         ("join", t!("Type the password for phones, and this phone is added.")), ("asleep", t!("This phone wasn't used for a while. Type the password for phones to go on.")),
         ("out", t!("This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there.")),
-        ("gone", t!("The desk can't be reached. Is this phone on its network?")), ("no_stations", t!("No stations yet")), ("several", t!("Choose several")), ("all", t!("Choose all")),
+        ("gone", t!("The desk can't be reached. Is this phone on its network?")), ("no_stations", t!("No stations yet")), ("several", t!("Choose several")), ("all", t!("Choose all")), ("sort", t!("Sort by")),
+        ("order_name", t!("Name")), ("order_time", t!("Time left")), ("order_state", t!("State")), ("order_player", t!("Player")), ("order_game", t!("Game")),
         ("time_up", t!("Choose those whose time is up")), ("minutes", t!("Minutes")), ("unlimited", t!("Unlimited")), ("start_unlimited", t!("Start without a time limit")), ("go_on_unlimited", t!("Go on without a time limit")), ("start", t!("Start")), ("add_time", t!("Add time")), ("set_time", t!("Set the time left")),
         ("new", t!("New session…")), ("new_sure", t!("Begin a new session?")), ("new_yes", t!("Destroy and begin")), ("end", t!("End session…")), ("end_sure", t!("End the session?")),
         ("end_yes", t!("Destroy and end")), ("destroys", t!("The games there are closed and everything their last visitors saved is destroyed. This can't be undone.")),
@@ -392,6 +393,7 @@ impl App {
         let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
         json!({
             "stations": stations,
+            "orders": crate::order::By::ALL.iter().map(|by| (by.id(), self.ordered(&crate::order::Order::new(*by, false)))).collect::<std::collections::BTreeMap<_, _>>(),
             "head": if self.stations.is_empty() { String::new() } else { t!("{playing} playing, {free} free", playing = count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), free = count(&[Kind::Free])) },
             "notices": self.notices.iter().map(|n| json!({ "text": n.text, "bad": n.bad })).collect::<Vec<_>>(),
             "latest": crate::happened::lines(self.console.log(), None, "", 0, 6).0,

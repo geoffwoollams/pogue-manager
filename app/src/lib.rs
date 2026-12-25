@@ -16,6 +16,7 @@ mod station;
 mod theme;
 mod tile;
 mod net;
+mod order;
 mod library;
 mod own;
 mod shared;
@@ -80,10 +81,12 @@ struct Settings {
     latest: bool,
     /// In minutes, as it was last set for all stations: when a session is closed whose time is over; 0: never.
     close_after: u32,
+    /// In which the stations are shown.
+    order: order::Order,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { language: None, sound: true, minutes: 30, install: true, latest: true, close_after: 10 }
+        Settings { language: None, sound: true, minutes: 30, install: true, latest: true, close_after: 3, order: Default::default() }
     }
 }
 
@@ -108,7 +111,12 @@ pub struct App {
     code: Arc<Code>,
     /// The code has to be typed in before anything is shown.
     closed: Option<dialogs::Opening>,
+    /// By their names.
     stations: Vec<View>,
+    /// In the order in which they are shown.
+    shown: Vec<Public>,
+    /// When the pointer last moved over them.
+    touched: Option<Instant>,
     chosen: HashSet<Public>,
     /// Where a choice with Shift goes on from.
     last_chosen: Option<Public>,
@@ -320,6 +328,8 @@ impl App {
             closed: code.is_set().then(dialogs::Opening::default),
             code,
             stations: vec![],
+            shown: vec![],
+            touched: None,
             chosen: HashSet::new(),
             last_chosen: None,
             marked: HashSet::new(),
@@ -720,6 +730,9 @@ impl App {
                 if ui.add_enabled(!self.chosen.is_empty(), egui::Button::new(t!("Choose none"))).clicked() {
                     self.chosen.clear();
                 }
+                if self.stations.len() > 1 {
+                    self.order_buttons(ui);
+                }
                 let up: HashSet<Public> = self.stations.iter().filter(|v| kind(v) == Kind::TimeUp).map(|v| v.key).collect();
                 if !up.is_empty() && ui.button(t!("Choose those whose time is up")).clicked() {
                     self.chosen = up;
@@ -735,7 +748,8 @@ impl App {
                     let columns = ((width + gap) / (tile::WIDTH + gap)).floor().max(1.0);
                     let w = ((width + gap) / columns - gap).min(tile::WIDTH * 1.45);
                     ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
-                    let list = self.stations.clone();
+                    self.put_in_order(ui);
+                    let list: Vec<View> = self.shown.iter().filter_map(|k| self.stations.iter().find(|v| v.key == *k)).cloned().collect();
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
@@ -751,11 +765,44 @@ impl App {
         });
     }
 
+    fn order_buttons(&mut self, ui: &mut egui::Ui) {
+        let before = self.settings.order.clone();
+        let mut by = before.by();
+        let label = ui.label(t!("Sort by")).id;
+        egui::ComboBox::from_id_salt("order").selected_text(by.text()).show_ui(ui, |ui| {
+            for b in order::By::ALL {
+                ui.selectable_value(&mut by, b, b.text());
+            }
+        }).response.labelled_by(label);
+        let back = before.back ^ ui.button(if before.back { "⏷" } else { "⏶" }).on_hover_text(t!("The other way round")).clicked();
+        let new = order::Order::new(by, back && by == before.by());
+        if (new.by(), new.back) != (before.by(), before.back) {
+            self.settings.order = new;
+            self.touched = None;
+            self.shown.clear();
+            self.save_settings(&ui.ctx().clone());
+        }
+    }
+
+    /// The order the stations have now, for one that they are to be shown in.
+    fn ordered(&self, by: &order::Order) -> Vec<usize> {
+        by.of(&self.stations, |v| crate::customers::at(v).and_then(|c| self.name_of(c)).or_else(|| v.status.as_ref()?.player.as_ref().map(|p| p.name.clone())))
+    }
+
+    fn put_in_order(&mut self, ui: &egui::Ui) {
+        let over = ui.input(|i| i.pointer.hover_pos().is_some_and(|p| ui.clip_rect().contains(p)) && (i.pointer.is_moving() || i.pointer.any_down() || i.raw_scroll_delta != egui::Vec2::ZERO));
+        if over {
+            self.touched = Some(Instant::now());
+        }
+        let now = self.ordered(&self.settings.order).into_iter().map(|i| self.stations[i].key).collect();
+        self.shown = if self.touched.is_some_and(|t| t.elapsed() < order::STILL) { order::keep(&self.shown, now) } else { now };
+    }
+
     fn choose(&mut self, ui: &egui::Ui, key: Public, toggle: bool) {
         let m = ui.input(|i| i.modifiers);
-        let place = |k: Public| self.stations.iter().position(|v| v.key == k);
+        let place = |k: Public| self.shown.iter().position(|v| *v == k);
         if let (true, Some(a), Some(b)) = (m.shift, self.last_chosen.and_then(place), place(key)) {
-            self.chosen.extend(self.stations[a.min(b)..=a.max(b)].iter().map(|v| v.key));
+            self.chosen.extend(&self.shown[a.min(b)..=a.max(b)]);
         } else if toggle || m.command {
             if !self.chosen.remove(&key) {
                 self.chosen.insert(key);
