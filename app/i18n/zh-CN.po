@@ -383,6 +383,12 @@ msgstr "要结束会话吗？"
 msgid "Ended"
 msgstr "已停用"
 
+msgid "Every day"
+msgstr "每天"
+
+msgid "Every week"
+msgstr "每周"
+
 msgid "Everything"
 msgstr "全部"
 
@@ -418,6 +424,9 @@ msgstr "供下一位访客使用：关闭游戏，并销毁上一位访客保存
 
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "供下一位访客使用：关闭游戏。会员保存的内容会保留在这台电脑上。"
+
+msgid "For this app and for the stations. This app is only updated after you say yes."
+msgstr "适用于此应用和各机位。只有在你确认后，此应用才会更新。"
 
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "清除 {name} 的统计数据？存档和日志会保留。"
@@ -665,6 +674,9 @@ msgstr "日志…"
 msgid "Look again"
 msgstr "重新查看"
 
+msgid "Look for updates"
+msgstr "查找更新"
+
 msgid "Look now"
 msgstr "立即检查"
 
@@ -772,6 +784,9 @@ msgstr "还没有"
 msgid "Not downloaded yet"
 msgstr "尚未下载"
 
+msgid "Not now"
+msgstr "暂不"
+
 msgid "Not reachable"
 msgstr "无法连接"
 
@@ -828,6 +843,9 @@ msgstr "仅显示最常玩的"
 
 msgid "Only what my games need"
 msgstr "只要我的游戏需要的"
+
+msgid "Only when I ask"
+msgstr "仅在我要求时"
 
 msgid "Open"
 msgstr "打开"
@@ -1255,6 +1273,12 @@ msgstr "无法保存机位列表：{error}"
 msgid "The new version didn't start, so the old one is back."
 msgstr "新版本无法启动，已恢复旧版本。"
 
+msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
+msgstr "新版本会先下载并校验，然后此应用会关闭并重新打开。在此期间各机位照常运行。"
+
+msgid "The new version starts as soon as everything else is finished."
+msgstr "其他操作全部完成后，新版本就会启动。"
+
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "下一位访客将重新开始，共有 {n} 分钟。"
@@ -1405,6 +1429,9 @@ msgstr "它们还会收到已下载到这里的更新。"
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "它们在这台电脑上最多占用 {size}，可用空间为 {room}。"
 
+msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
+msgstr "此应用无法在这里替换自己的文件。请从发布页面下载新版本，以后改用新版本启动。"
+
 msgid "This app has to be open then."
 msgstr "届时本应用必须处于打开状态。"
 
@@ -1547,14 +1574,23 @@ msgstr "更新已可安装"
 msgid "Update waits for the visitor"
 msgstr "更新正在等访客结束"
 
+msgid "Update {app}?"
+msgstr "更新 {app}？"
+
 msgid "Update: waiting for its turn"
 msgstr "更新：正在排队"
 
 msgid "Updates"
 msgstr "更新"
 
+msgid "Update…"
+msgstr "更新…"
+
 msgid "Use for new stations"
 msgstr "用于新机位"
+
+msgid "Version {version} is out. This is {current}."
+msgstr "版本 {version} 已发布，当前版本是 {current}。"
 
 msgid "Video chat"
 msgstr "视频聊天"
@@ -1607,6 +1643,9 @@ msgstr "发生了什么"
 msgid "What is being installed already is finished."
 msgstr "已经开始安装的会装完。"
 
+msgid "What is new"
+msgstr "新内容"
+
 msgid "What it was sent can't be used."
 msgstr "发送给它的内容无法使用。"
 
@@ -1657,6 +1696,9 @@ msgstr "如果没有密码，任何使用这台电脑的人都可以加时。"
 
 msgid "Without the warning"
 msgstr "消除警告"
+
+msgid "Yes, update"
+msgstr "是，更新"
 
 msgid "Your time is over. You can get more at the desk."
 msgstr "你的时间已用完。可以到前台加时。"
@@ -1717,6 +1759,9 @@ msgstr "这不是会员存档的副本"
 
 msgid "until {time}"
 msgstr "至 {time}"
+
+msgid "{app} {version} is available."
+msgstr "{app} {version} 已可用。"
 
 msgid "{file} wasn't added: {error}"
 msgstr "未添加 {file}：{error}"

@@ -427,6 +427,70 @@ fn half_of_it_failed() {
     until(&mut h, "something newer", |h| h.query_by_label(why).is_none() && h.query_by_label("Update available").is_some());
 }
 
+/// A new version of the app itself: it is told of, and nothing happens before somebody says yes.
+#[test]
+fn the_app_itself() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = dir("itself");
+    let net = Net(d.0.clone());
+    let file = format!("pogue-manager-{}", std::env::consts::ARCH);
+    let new = "#!/bin/sh\necho pogue-manager 99.0\n";
+    let out = |version: &str| {
+        net.put("github.com/new", new.as_bytes());
+        std::fs::write(d.0.join("sum"), new).unwrap();
+        net.put("github.com/sum", format!("{}  {file}\n", sha256(&d.0.join("sum")).unwrap().0).as_bytes());
+        let asset = |n: &str, at: &str| serde_json::json!({ "name": n, "browser_download_url": format!("https://github.com/{at}") });
+        let r = serde_json::json!({ "tag_name": version, "assets": [asset(&file, "new"), asset(&format!("{file}.sha256"), "sum")] });
+        net.put("api.github.com/repos/geoffwoollams/pogue-manager/releases/latest", r.to_string().as_bytes());
+    };
+    let program = d.0.join("app/pogue-manager");
+    std::fs::write(&program, "old").unwrap();
+    let wait = |h: &mut Harness| for _ in 0..50 { h.step(); std::thread::sleep(Duration::from_millis(20)); };
+    // the version this is
+    out(concat!("v", env!("CARGO_PKG_VERSION")));
+    let mut h = open(&d);
+    wait(&mut h);
+    assert!(h.query_by_label_contains("is available").is_none());
+    // only when it is asked for
+    click(&mut h, "Settings");
+    h.get_all_by_role(egui::accesskit::Role::ComboBox).last().unwrap().click();
+    h.run_steps(3);
+    click(&mut h, "Only when I ask");
+    click(&mut h, "Close");
+    drop(h);
+    std::fs::remove_file(d.0.join("app/itself.json")).unwrap();
+    out("v99.0");
+    let mut h = open(&d);
+    wait(&mut h);
+    assert!(h.query_by_label_contains("is available").is_none() && !d.0.join("app/itself.json").exists());
+    click(&mut h, "Updates");
+    click(&mut h, "Look now");
+    until(&mut h, "found", |h| h.query_all_by_label("Pogue Manager 99.0 is available.").count() > 0);
+    click(&mut h, "Close");
+    // told, and nothing else
+    wait(&mut h);
+    let is = || std::fs::read_to_string(&program).unwrap();
+    assert!(h.query_by_label("Pogue Manager 99.0 is available.").is_some() && is() == "old");
+    click(&mut h, "Update…");
+    until(&mut h, "asked", |h| h.query_by_label("Update Pogue Manager?").is_some());
+    // the answer that Return gives changes nothing
+    h.press_key(Key::Enter);
+    until(&mut h, "not now", |h| h.query_by_label("Update Pogue Manager?").is_none());
+    wait(&mut h);
+    assert_eq!(is(), "old");
+    // what came is another file
+    net.put("github.com/new", b"another");
+    click(&mut h, "Update…");
+    click(&mut h, "Yes, update");
+    until(&mut h, "said", |h| h.query_by_label_contains("It didn't work").is_some());
+    assert_eq!(is(), "old");
+    out("v99.0");
+    click(&mut h, "Yes, update");
+    until(&mut h, "in place", |h| h.query_by_label("The new version starts as soon as everything else is finished.").is_some());
+    assert_eq!(is(), new);
+    assert!(program.metadata().unwrap().permissions().mode() & 0o777 == 0o755);
+}
+
 /// A game crashes at a station: nothing leaves the desk until somebody there sends it.
 #[test]
 fn a_crash_is_reported() {

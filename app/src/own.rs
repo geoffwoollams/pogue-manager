@@ -84,6 +84,10 @@ impl OwnFiles {
         let kept = std::fs::read(dir.join("own.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         OwnFiles { dir, kept, taking: None, console: "ps2".into(), said: None }
     }
+    /// Files are being copied, or chosen.
+    pub fn busy(&self) -> bool {
+        self.taking.is_some()
+    }
 
     fn save(&self) {
         let (file, new) = (self.dir.join("own.json"), self.dir.join("own.new"));
@@ -114,7 +118,8 @@ impl OwnFiles {
         self.save();
     }
 
-    fn hear(&mut self) {
+    /// What became of the files that were being copied.
+    pub fn hear(&mut self) {
         let Some(r) = self.taking.as_ref().map(|t| t.try_recv()).filter(|r| !matches!(r, Err(TryRecvError::Empty))) else { return };
         self.taking = None;
         self.said = None;

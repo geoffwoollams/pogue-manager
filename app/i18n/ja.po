@@ -383,6 +383,12 @@ msgstr "セッションを終了しますか？"
 msgid "Ended"
 msgstr "終了済み"
 
+msgid "Every day"
+msgstr "毎日"
+
+msgid "Every week"
+msgstr "毎週"
+
 msgid "Everything"
 msgstr "すべて"
 
@@ -418,6 +424,9 @@ msgstr "次の利用者用：ゲームを閉じ、前の利用者が保存した
 
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "次の利用者用：ゲームを閉じます。会員が保存したものはこのコンピューターに残ります。"
+
+msgid "For this app and for the stations. This app is only updated after you say yes."
+msgstr "このアプリと端末が対象です。このアプリは、「はい」を選んだときだけ更新されます。"
 
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "{name} の集計を消しますか？セーブデータとログは残ります。"
@@ -665,6 +674,9 @@ msgstr "ログ…"
 msgid "Look again"
 msgstr "もう一度調べる"
 
+msgid "Look for updates"
+msgstr "更新の確認"
+
 msgid "Look now"
 msgstr "今すぐ確認"
 
@@ -772,6 +784,9 @@ msgstr "まだありません"
 msgid "Not downloaded yet"
 msgstr "まだダウンロードしていません"
 
+msgid "Not now"
+msgstr "今はしない"
+
 msgid "Not reachable"
 msgstr "接続できません"
 
@@ -828,6 +843,9 @@ msgstr "よく遊ぶゲームだけ"
 
 msgid "Only what my games need"
 msgstr "自分のゲームに必要なものだけ"
+
+msgid "Only when I ask"
+msgstr "自分で確認したときだけ"
 
 msgid "Open"
 msgstr "開く"
@@ -1255,6 +1273,12 @@ msgstr "端末の一覧を保存できませんでした：{error}"
 msgid "The new version didn't start, so the old one is back."
 msgstr "新しいバージョンが起動しなかったため、古いバージョンに戻しました。"
 
+msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
+msgstr "新しいバージョンをダウンロードして検証します。その後、このアプリはいったん閉じて、もう一度開きます。その間も端末は動き続けます。"
+
+msgid "The new version starts as soon as everything else is finished."
+msgstr "ほかの処理がすべて終わると、新しいバージョンが起動します。"
+
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "次の利用者は {n} 分で最初から始めます。"
@@ -1405,6 +1429,9 @@ msgstr "ここにダウンロードされた更新も受け取ります。"
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "このコンピューターで最大 {size} を使います。空きは {room} です。"
 
+msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
+msgstr "ここでは、このアプリが自分のファイルを置き換えることができません。新しいバージョンをページからダウンロードし、今後はそちらを起動してください。"
+
 msgid "This app has to be open then."
 msgstr "その時刻にこのアプリを開いておく必要があります。"
 
@@ -1547,14 +1574,23 @@ msgstr "更新をインストールできます"
 msgid "Update waits for the visitor"
 msgstr "利用者が終わるのを待っています"
 
+msgid "Update {app}?"
+msgstr "{app} を更新しますか？"
+
 msgid "Update: waiting for its turn"
 msgstr "更新：順番待ち"
 
 msgid "Updates"
 msgstr "更新"
 
+msgid "Update…"
+msgstr "更新…"
+
 msgid "Use for new stations"
 msgstr "新しい端末に使う"
+
+msgid "Version {version} is out. This is {current}."
+msgstr "バージョン {version} が公開されました。現在のバージョンは {current} です。"
 
 msgid "Video chat"
 msgstr "ビデオチャット"
@@ -1607,6 +1643,9 @@ msgstr "状況"
 msgid "What is being installed already is finished."
 msgstr "すでに始まっているインストールは最後まで行われます。"
 
+msgid "What is new"
+msgstr "新機能"
+
 msgid "What it was sent can't be used."
 msgstr "送られたものが使えません。"
 
@@ -1657,6 +1696,9 @@ msgstr "コードがないと、このコンピューターを使う誰でも時
 
 msgid "Without the warning"
 msgstr "警告を出さないようにする"
+
+msgid "Yes, update"
+msgstr "はい、更新する"
 
 msgid "Your time is over. You can get more at the desk."
 msgstr "ご利用時間が終了しました。延長は受付で承ります。"
@@ -1717,6 +1759,9 @@ msgstr "これは会員のセーブデータのコピーではありません"
 
 msgid "until {time}"
 msgstr "{time} まで"
+
+msgid "{app} {version} is available."
+msgstr "{app} {version} が利用できます。"
 
 msgid "{file} wasn't added: {error}"
 msgstr "{file} は追加されませんでした：{error}"

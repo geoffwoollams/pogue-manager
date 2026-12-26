@@ -21,6 +21,7 @@ mod library;
 mod own;
 mod shared;
 mod updates;
+mod itself;
 mod web;
 
 use eframe::egui::{self, RichText};
@@ -83,10 +84,12 @@ struct Settings {
     close_after: u32,
     /// In which the stations are shown.
     order: order::Order,
+    /// How often new versions are looked for.
+    look: itself::Often,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { language: None, sound: true, minutes: 30, install: true, latest: true, close_after: 3, order: Default::default() }
+        Settings { language: None, sound: true, minutes: 30, install: true, latest: true, close_after: 3, order: Default::default(), look: Default::default() }
     }
 }
 
@@ -104,6 +107,7 @@ pub struct App {
     settings: Settings,
     log: log::Log,
     updates: updates::Updates,
+    itself: itself::Itself,
     /// Updates that arrived damaged, whose files were looked at again.
     doubted: HashSet<(Public, String)>,
     /// When an update that had been broken off was last sent again.
@@ -318,6 +322,10 @@ impl App {
         console.pass_on(shared.passes_on());
         let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
         let wake = ctx.clone();
+        // and never replaces the program that runs it
+        let program = if updates.is_none() { itself::program() } else { Some(dir.join("pogue-manager")).filter(|p| p.is_file()) };
+        let itself = itself::Itself::open(dir.join("itself.json"), updates.clone(), program, move || wake.request_repaint());
+        let wake = ctx.clone();
         let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         i18n::set(settings.language.as_deref());
@@ -330,6 +338,7 @@ impl App {
             went_on: Instant::now(),
             console,
             updates,
+            itself,
             doubted: HashSet::new(),
             again: HashMap::new(),
             settings,
@@ -523,6 +532,7 @@ impl App {
             self.notice(ctx, true, text);
         }
         self.go_on_updating();
+        self.go_on_with_itself(ctx);
         self.go_on_with_files();
         self.go_on_with_library(ctx);
         self.go_on_with_games(ctx);
@@ -564,7 +574,7 @@ impl App {
 
     /// Looks for updates when it is time to, and goes on with those that were on their way.
     fn go_on_updating(&mut self) {
-        self.updates.look(&self.stations, false);
+        self.updates.look(&self.stations, self.settings.look, false);
         for v in &self.stations {
             let lately = self.again.get(&v.key).is_some_and(|t| t.elapsed() < AGAIN);
             if let Some((id, files)) = self.updates.broken_off(v).filter(|_| !lately) {
@@ -663,7 +673,7 @@ impl App {
                     if ui.button(t!("Log")).on_hover_text(t!("Everything that happened at the stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Happened(Box::default()));
                     }
-                    let new = !self.can_update(&self.stations).is_empty() || self.files_unasked();
+                    let new = !self.can_update(&self.stations).is_empty() || self.files_unasked() || self.itself.new().is_some();
                     let text = RichText::new(t!("Updates"));
                     let r = if new { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
                     if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
@@ -686,10 +696,11 @@ impl App {
 
     fn show_notices(&mut self, ctx: &egui::Context) {
         let (error, trouble) = (self.log.error(), self.console.log().trouble());
-        if error.is_none() && trouble.is_none() && self.notices.is_empty() {
+        if error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() {
             return;
         }
         egui::TopBottomPanel::bottom("notices").show(ctx, |ui| {
+            self.itself_line(ui, true);
             if let Some(error) = trouble {
                 // not translated: the next line is
                 ui.colored_label(theme::red(ui), format!("{}: {}", t!("Log"), t!("It couldn't be saved: {error}", error)));

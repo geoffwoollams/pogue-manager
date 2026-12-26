@@ -29,6 +29,8 @@ pub enum Dialog {
     /// What was played at a station.
     Played { key: Public, all: bool },
     Updates,
+    /// Whether this app is to be replaced by a new version, and whether it can.
+    Itself { can: bool },
     Files,
     Library(crate::library::Open),
     Own,
@@ -202,6 +204,7 @@ impl App {
                 Dialog::Anyway(a) => self.anyway_dialog(ui, a),
                 Dialog::Played { key, all } => self.played_dialog(ui, key, all),
                 Dialog::Updates => self.updates_dialog(ui),
+                Dialog::Itself { can } => if self.itself_dialog(ui, *can) { After::Close } else { After::Stay },
                 Dialog::Files => self.files_dialog(ui),
                 Dialog::Own => self.own_dialog(ui),
                 Dialog::Library(open) => self.library_dialog(ui, open),
@@ -212,7 +215,10 @@ impl App {
                 Dialog::Happened(open) => self.happened_dialog(ui, open),
                 Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
                 Dialog::Phones(open) => self.phones_dialog(ui, open),
-                Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
+                Dialog::Settings { first, second, said } => {
+                    let height = ctx.screen_rect().height() - 80.0;
+                    egui::ScrollArea::vertical().max_height(height).show(ui, |ui| self.settings_dialog(ui, first, second, said)).inner
+                }
             }
         });
         // while a station is being added its answer is waited for
@@ -317,17 +323,22 @@ impl App {
         ui.add_space(4.0);
         let busy = self.updates.busy();
         ui.horizontal(|ui| {
-            if busy == Busy::Looking {
+            if busy == Busy::Looking || self.itself.step() == crate::itself::Step::Looking {
                 ui.spinner();
                 ui.label(t!("Looking for updates…"));
-            } else if let Some(t) = self.updates.looked() {
+            } else if let Some(t) = self.updates.looked().max(self.itself.looked()) {
                 ui.label(t!("Last looked: {time}", time = log::time(t)));
             }
-            if ui.add_enabled(busy == Busy::No && self.stations.iter().any(|v| v.parts.is_some()), egui::Button::new(t!("Look now"))).clicked() {
-                self.updates.look(&self.stations, true);
+            if ui.add_enabled(busy == Busy::No, egui::Button::new(t!("Look now"))).clicked() {
+                self.updates.look(&self.stations, self.settings.look, true);
+                self.itself.look(self.settings.look, true);
             }
         });
-        if let Some(error) = self.updates.error() {
+        self.itself_line(ui, false);
+        if self.next.is_some() {
+            return After::Close;
+        }
+        if let Some(error) = self.updates.error().or_else(|| self.itself.unknown()) {
             ui.add(egui::Label::new(RichText::new(t!("It didn't work: {error}", error)).color(theme::warn(ui))).wrap());
         }
 
@@ -580,6 +591,19 @@ impl App {
                 crate::sound::play(&self.dir);
             }
         }
+        ui.horizontal(|ui| {
+            let l = ui.label(t!("Look for updates"));
+            let before = self.settings.look;
+            egui::ComboBox::from_id_salt("look").selected_text(before.text()).width(220.0).show_ui(ui, |ui| {
+                for o in crate::itself::Often::ALL {
+                    ui.selectable_value(&mut self.settings.look, o, o.text());
+                }
+            }).response.labelled_by(l.id);
+            if self.settings.look != before {
+                self.save_settings(&ctx);
+            }
+        });
+        para(ui, RichText::new(t!("For this app and for the stations. This app is only updated after you say yes.")).size(13.0).color(theme::dim(ui)));
         if self.stations.iter().any(crate::games::closes_itself) {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("When the time is over")).bold());

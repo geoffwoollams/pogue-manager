@@ -23,6 +23,8 @@ net=(--network none)
 for a in "$@"; do
     run cargo zigbuild --offline --locked --release -p pogue-manager ${JOBS:+-j "$JOBS"} --target "$a-unknown-linux-gnu.2.31"
     cp "$cache/$a-unknown-linux-gnu/release/pogue-manager" "$repo/dist/pogue-manager-$a"
+    # the app looks for it before it updates itself
+    (cd "$repo/dist" && sha256sum "pogue-manager-$a" > "pogue-manager-$a.sha256")
 done
 cp "$repo/NOTICE" "$repo/dist/"
 run python3 scripts/licences.py > "$repo/dist/LICENCES.txt"

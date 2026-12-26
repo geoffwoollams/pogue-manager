@@ -36,7 +36,7 @@ The desk and the stations have to be on the same network, or able to reach each 
 
 The [wiki](https://github.com/geoffwoollams/pogue-manager/wiki) has the details.
 
-- **[Updates and files](https://github.com/geoffwoollams/pogue-manager/wiki/Updates-and-files)**: the app looks for new versions once a day. You download them once, and every station gets them from the desk. Nobody who plays is interrupted.
+- **[Updates and files](https://github.com/geoffwoollams/pogue-manager/wiki/Updates-and-files)**: the app looks for new versions once a day, of itself and for the stations; **Settings** has other choices. It updates itself only after you say yes. What the stations need you download once, and all of them get it from the desk. Nobody who plays is interrupted.
 - **[Games and settings](https://github.com/geoffwoollams/pogue-manager/wiki/Games-and-settings)**: take games from the Pogue on the desk's computer, or add `.pogue` bundles, and send them to the stations. Turn on **Each app gets its own prefix** in that Pogue before you add Windows games to it.
 - **[Many stations at once](https://github.com/geoffwoollams/pogue-manager/wiki/Many-stations-at-once)**: save a setup file at the desk, and new computers add themselves with one command.
 - **[Customers](https://github.com/geoffwoollams/pogue-manager/wiki/Customers)**: choose **Keep as a customer…** while a visitor plays, and they find their saves at any station the next time.

@@ -32,12 +32,21 @@ fn main() -> std::process::ExitCode {
             .with_icon(egui::IconData { rgba: icon.into_raw(), width, height }),
         ..Default::default()
     };
-    let run = eframe::run_native(pogue_manager::NAME, options, Box::new(|cc| {
+    let next = std::sync::Arc::new(std::sync::OnceLock::new());
+    let then = next.clone();
+    let run = eframe::run_native(pogue_manager::NAME, options, Box::new(move |cc| {
         let app = pogue_manager::App::new(&cc.egui_ctx, &pogue_manager::folder())?;
+        let _ = then.set(app.next());
         Ok(Box::new(pogue_manager::Window::new(app, &cc.egui_ctx)))
     }));
     if let Err(e) = run {
         eprintln!("pogue-manager: {e}");
+        return 1.into();
+    }
+    // a new version is in this one's place
+    if let Some(program) = next.get().and_then(|n| n.get()) {
+        use std::os::unix::process::CommandExt;
+        eprintln!("pogue-manager: {}: {}", program.display(), std::process::Command::new(program).exec());
         return 1.into();
     }
     0.into()

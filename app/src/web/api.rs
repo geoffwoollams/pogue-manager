@@ -225,7 +225,7 @@ impl App {
             "updates" => Ok(self.phone_updates()),
             "update" => {
                 match text(b, "what") {
-                    "look" => self.updates.look(&self.stations, true),
+                    "look" => self.updates.look(&self.stations, self.settings.look, true),
                     "stop" => self.updates.stop(),
                     "fetch" => {
                         let missing = self.phone_missing();

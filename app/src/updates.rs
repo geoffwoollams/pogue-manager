@@ -4,6 +4,7 @@
 use pogue_arcade_protocol::message::{Item, Part, State, Step, Why};
 use pogue_arcade_protocol::owner::{Link, Package, View};
 use pogue_arcade_protocol::update::{is_name, is_version, newer, sha256, LARGEST, MOST_ITEMS};
+use crate::itself::Often;
 use crate::net::{Failed, Net};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -12,8 +13,6 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-/// Looked for this often, in seconds.
-const EVERY: i64 = 24 * 3600;
 /// After it didn't work.
 const AGAIN: Duration = Duration::from_secs(1800);
 /// So many updates that were sent are remembered.
@@ -132,6 +131,8 @@ struct Now {
     /// The SHA-256 of files that couldn't be fetched: the stations are updated without them.
     failed: Vec<String>,
     tried: Option<Instant>,
+    /// The groups it was looked for since the start.
+    since: BTreeSet<String>,
     /// The size of each file that is here, by its SHA-256.
     here: Vec<(String, u64)>,
 }
@@ -157,6 +158,36 @@ pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// A project's latest release: its version, and the SHA-256 and address of this file in it.
+pub(crate) fn release(net: &Net, repo: &str, file: &str) -> Result<(String, String, String), Failed> {
+    #[derive(Deserialize)]
+    struct Asset {
+        name: String,
+        browser_download_url: String,
+    }
+    #[derive(Deserialize)]
+    struct Release {
+        tag_name: String,
+        assets: Vec<Asset>,
+    }
+    let other = |e: &dyn std::fmt::Display| Failed::Other(e.to_string());
+    let r: Release = serde_json::from_slice(&net.read(&format!("https://api.github.com/repos/geoffwoollams/{repo}/releases/latest"))?).map_err(|e| other(&e))?;
+    let asset = |n: &str| r.assets.iter().find(|a| a.name == n).map(|a| a.browser_download_url.clone());
+    let (Some(url), Some(sum)) = (asset(file), asset(&format!("{file}.sha256"))) else { return Err(Failed::Nothing) };
+    if !url.starts_with("https://") || !sum.starts_with("https://") {
+        return Err(other(&"not an https address"));
+    }
+    let sum = String::from_utf8_lossy(&net.read(&sum)?).split_whitespace().next().unwrap_or("").to_lowercase();
+    if !is_sum(&sum) {
+        return Err(other(&"its checksum can't be read"));
+    }
+    let version = r.tag_name.trim_start_matches('v');
+    if !is_version(version) {
+        return Err(other(&"its version can't be read"));
+    }
+    Ok((version.into(), sum, url))
+}
+
 impl Inner {
     fn file(&self, sha: &str) -> PathBuf {
         self.dir.join(sha)
@@ -168,28 +199,8 @@ impl Inner {
         let raw = |repo: &str, file: &str| format!("https://raw.githubusercontent.com/geoffwoollams/{repo}/main/{file}");
         match from {
             From::Release { repo, file } => {
-                #[derive(Deserialize)]
-                struct Asset {
-                    name: String,
-                    browser_download_url: String,
-                }
-                #[derive(Deserialize)]
-                struct Release {
-                    tag_name: String,
-                    assets: Vec<Asset>,
-                }
-                let r: Release = serde_json::from_slice(&self.net.read(&format!("https://api.github.com/repos/geoffwoollams/{repo}/releases/latest"))?).map_err(|e| other(&e))?;
-                let asset = |n: &str| r.assets.iter().find(|a| a.name == n).map(|a| a.browser_download_url.clone());
-                let (Some(url), Some(sum)) = (asset(file), asset(&format!("{file}.sha256"))) else { return Err(Failed::Nothing) };
-                let sum = String::from_utf8_lossy(&self.net.read(&sum)?).split_whitespace().next().unwrap_or("").to_lowercase();
-                if !is_sum(&sum) {
-                    return Err(other(&"its checksum can't be read"));
-                }
-                let version = r.tag_name.trim_start_matches('v');
-                if !is_version(version) {
-                    return Err(other(&"its version can't be read"));
-                }
-                Ok(vec![Found { part: group.into(), version: version.into(), sha256: sum, min: String::new(), from: vec![url] }])
+                let (version, sha256, url) = release(&self.net, repo, file)?;
+                Ok(vec![Found { part: group.into(), version, sha256, min: String::new(), from: vec![url] }])
             }
             From::File { repo, file } => {
                 let url = raw(repo, file);
@@ -229,6 +240,7 @@ impl Inner {
         found.extend(n.known.found.iter().filter(|f| !done.contains(group(&f.part))).cloned());
         n.known.before = n.known.found.iter().filter(|o| !found.contains(o)).map(|o| o.sha256.clone()).collect();
         n.known.found = found;
+        n.since.extend(done.iter().cloned());
         n.known.groups.extend(done);
         if error.is_none() {
             n.known.looked = crate::log::now();
@@ -482,8 +494,6 @@ impl Updates {
         let known: Known = std::fs::read(dir.join("found.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let u = Updates(Arc::new(Inner { dir: dir.into(), net: Net::new(instead), now: Mutex::new(Now { known, ..Now::default() }), wake: Box::new(wake) }));
         u.0.tidy();
-        // once at each start
-        lock(&u.0.now).known.groups.clear();
         u
     }
 
@@ -505,14 +515,16 @@ impl Updates {
         });
     }
 
-    /// Looks when it is time to, for what these stations have. `now` when the owner asks.
-    pub fn look(&self, stations: &[View], now: bool) {
+    /// Looks when it is time to, for what these stations have: once at each start too, when it is to be every day. `now` when
+    /// the owner asks.
+    pub fn look(&self, stations: &[View], often: Often, now: bool) {
         let mut groups: BTreeSet<String> = stations.iter().filter_map(|v| v.parts.as_ref()).flatten().map(|p| group(&p.name).to_string()).collect();
         groups.retain(|g| SOURCES.iter().any(|(s, _)| s == g));
         {
             let mut n = lock(&self.0.now);
             let age = crate::log::now() - n.known.looked;
-            let time = !(0..EVERY).contains(&age) || !groups.is_subset(&n.known.groups);
+            let had = if often == Often::Day { &n.since } else { &n.known.groups };
+            let time = often.is_time(age) || often != Often::Never && !groups.is_subset(had);
             let wait = n.tried.is_some_and(|t| t.elapsed() < AGAIN) && n.error.is_some();
             if n.busy != Busy::No || groups.is_empty() || !(now || time && !wait) {
                 return;

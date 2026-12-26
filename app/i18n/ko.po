@@ -383,6 +383,12 @@ msgstr "세션을 종료할까요?"
 msgid "Ended"
 msgstr "종료됨"
 
+msgid "Every day"
+msgstr "매일"
+
+msgid "Every week"
+msgstr "매주"
+
 msgid "Everything"
 msgstr "전체"
 
@@ -418,6 +424,9 @@ msgstr "다음 방문자용: 게임을 닫고 이전 방문자가 저장한 모�
 
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "다음 방문자용: 게임을 닫습니다. 고객이 저장한 내용은 이 컴퓨터에 보관됩니다."
+
+msgid "For this app and for the stations. This app is only updated after you say yes."
+msgstr "이 앱과 좌석에 적용됩니다. 이 앱은 동의한 뒤에만 업데이트됩니다."
 
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "{name} 님의 집계를 지울까요? 저장 데이터와 기록은 남습니다."
@@ -665,6 +674,9 @@ msgstr "기록…"
 msgid "Look again"
 msgstr "다시 살펴보기"
 
+msgid "Look for updates"
+msgstr "업데이트 확인"
+
 msgid "Look now"
 msgstr "지금 확인"
 
@@ -772,6 +784,9 @@ msgstr "아직 없음"
 msgid "Not downloaded yet"
 msgstr "아직 다운로드하지 않음"
 
+msgid "Not now"
+msgstr "나중에"
+
 msgid "Not reachable"
 msgstr "연결할 수 없음"
 
@@ -828,6 +843,9 @@ msgstr "많이 한 게임만"
 
 msgid "Only what my games need"
 msgstr "내 게임에 필요한 것만"
+
+msgid "Only when I ask"
+msgstr "내가 요청할 때만"
 
 msgid "Open"
 msgstr "열기"
@@ -1255,6 +1273,12 @@ msgstr "좌석 목록을 저장하지 못했습니다: {error}"
 msgid "The new version didn't start, so the old one is back."
 msgstr "새 버전이 시작되지 않아 이전 버전으로 되돌렸습니다."
 
+msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
+msgstr "새 버전을 다운로드해 확인합니다. 그런 다음 이 앱이 닫혔다가 다시 열립니다. 그동안 좌석은 계속 작동합니다."
+
+msgid "The new version starts as soon as everything else is finished."
+msgstr "다른 작업이 모두 끝나면 새 버전이 시작됩니다."
+
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "다음 방문자는 {n}분으로 처음부터 시작합니다."
@@ -1405,6 +1429,9 @@ msgstr "여기에 다운로드된 업데이트도 받습니다."
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "이 컴퓨터에서 최대 {size}를 차지합니다. {room}가 비어 있습니다."
 
+msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
+msgstr "여기서는 이 앱이 자기 파일을 바꿀 수 없습니다. 페이지에서 새 버전을 다운로드하고 앞으로는 그 버전을 실행하세요."
+
 msgid "This app has to be open then."
 msgstr "그때 이 앱이 열려 있어야 합니다."
 
@@ -1547,14 +1574,23 @@ msgstr "업데이트 설치 준비됨"
 msgid "Update waits for the visitor"
 msgstr "방문자가 끝나기를 기다리는 중"
 
+msgid "Update {app}?"
+msgstr "{app} 앱을 업데이트할까요?"
+
 msgid "Update: waiting for its turn"
 msgstr "업데이트: 차례를 기다리는 중"
 
 msgid "Updates"
 msgstr "업데이트"
 
+msgid "Update…"
+msgstr "업데이트…"
+
 msgid "Use for new stations"
 msgstr "새 좌석에 사용"
+
+msgid "Version {version} is out. This is {current}."
+msgstr "{version} 버전이 나왔습니다. 현재 버전은 {current}입니다."
 
 msgid "Video chat"
 msgstr "영상 채팅"
@@ -1607,6 +1643,9 @@ msgstr "발생한 일"
 msgid "What is being installed already is finished."
 msgstr "이미 설치 중인 것은 끝까지 설치됩니다."
 
+msgid "What is new"
+msgstr "새로운 기능"
+
 msgid "What it was sent can't be used."
 msgstr "받은 것을 사용할 수 없습니다."
 
@@ -1657,6 +1696,9 @@ msgstr "코드가 없으면 이 컴퓨터를 쓰는 누구나 시간을 줄 수 
 
 msgid "Without the warning"
 msgstr "경고 없애기"
+
+msgid "Yes, update"
+msgstr "예, 업데이트"
 
 msgid "Your time is over. You can get more at the desk."
 msgstr "이용 시간이 끝났습니다. 카운터에서 시간을 추가할 수 있습니다."
@@ -1717,6 +1759,9 @@ msgstr "고객의 저장 데이터 사본이 아닙니다"
 
 msgid "until {time}"
 msgstr "{time}까지"
+
+msgid "{app} {version} is available."
+msgstr "{app} {version} 버전이 나왔습니다."
 
 msgid "{file} wasn't added: {error}"
 msgstr "{file}을(를) 추가하지 못했습니다: {error}"
