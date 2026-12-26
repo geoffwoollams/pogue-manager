@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::fs::File;
 use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 /// Left free on the disk.
@@ -27,6 +27,8 @@ const NO_OTHERS: Duration = Duration::from_secs(20);
 const LACKS_AT_ONCE: usize = 300;
 /// What waits is said in pieces too.
 const WAITS_AT_ONCE: usize = 50;
+/// In the name of a folder that is being deleted, after the customer.
+const GONE: &str = ".gone-";
 /// A save that changes while it is copied is copied again so often.
 const TRIES: u32 = 3;
 
@@ -192,10 +194,26 @@ pub(crate) struct Cupboard {
     held: Mutex<Held>,
     /// One save is copied at a time, and nothing is cleared away meanwhile. Locked before `held`.
     copying: Mutex<HashMap<(String, String), Looks>>,
+    /// How many are deleting folders now, whose room comes only then.
+    deleting: Mutex<usize>,
+    deleted: Condvar,
 }
 
 fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Gives a customer's folder another name, so that nobody has to wait while it is deleted.
+fn aside(dir: &Path) -> Option<PathBuf> {
+    let mut name = dir.as_os_str().to_owned();
+    name.push(format!("{GONE}{}", crate::hex(&crate::random::<8>())));
+    let to = PathBuf::from(name);
+    if std::fs::rename(dir, &to).is_err() {
+        // it goes at once, before the customer can have a new one
+        let _ = std::fs::remove_dir_all(dir);
+        return None;
+    }
+    Some(to)
 }
 
 pub(crate) fn is_id(id: &str) -> bool {
@@ -208,6 +226,10 @@ impl Cupboard {
         let mut held = Held::default();
         for f in std::fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten() {
             let id = f.file_name().to_string_lossy().into_owned();
+            if id.split_once(GONE).is_some_and(|(id, _)| is_id(id)) {
+                // it was being deleted
+                let _ = std::fs::remove_dir_all(f.path());
+            }
             if !is_id(&id) {
                 continue;
             }
@@ -228,13 +250,14 @@ impl Cupboard {
                 }
             }
         }
-        let c = Cupboard { dir, held: Mutex::new(held), copying: Mutex::default() };
+        let c = Cupboard { dir, held: Mutex::new(held), copying: Mutex::default(), deleting: Mutex::default(), deleted: Condvar::new() };
         c.clear_away("", false);
         Ok(c)
     }
 
     /// Room is made of what the desk has too, but for this customer's.
     fn clear_away(&self, but: &str, all: bool) {
+        let mut gone = vec![];
         let mut h = lock(&self.held);
         let mut old: Vec<(u64, String)> = h.shelves.iter().filter(|(id, s)| s.state.waiting.is_empty() && *id != but).map(|(id, s)| (s.state.used, id.clone())).collect();
         old.sort();
@@ -245,9 +268,21 @@ impl Cupboard {
             if all || room > STAYS_BYTES || now().saturating_sub(used) > STAYS_SECS {
                 let s = h.shelves.remove(&id).expect("it is there");
                 h.sessions.retain(|x| x.1 != id);
-                let _ = std::fs::remove_dir_all(&s.dir);
+                gone.extend(aside(&s.dir));
             }
         }
+        *lock(&self.deleting) += 1;
+        drop(h);
+        self.delete(gone);
+    }
+
+    /// Deletes what was put aside, for which `deleting` was counted up while it was still held.
+    fn delete(&self, gone: Vec<PathBuf>) {
+        for d in gone {
+            let _ = std::fs::remove_dir_all(d);
+        }
+        *lock(&self.deleting) -= 1;
+        self.deleted.notify_all();
     }
 
     /// Room for so many bytes for this customer.
@@ -255,6 +290,12 @@ impl Cupboard {
         let enough = || crate::update::free(&self.dir) >= bytes.saturating_add(SPARE);
         enough() || {
             self.clear_away(id, true);
+            // what somebody else is deleting makes room too
+            let mut n = lock(&self.deleting);
+            while *n > 0 {
+                n = self.deleted.wait(n).unwrap_or_else(|e| e.into_inner());
+            }
+            drop(n);
             enough()
         }
     }
@@ -692,6 +733,7 @@ impl Cupboard {
 
     /// These aren't customers any more: nothing stays of them.
     pub fn forget(&self, desk: &str, ids: &[String]) {
+        let mut gone = vec![];
         let mut seen = lock(&self.copying);
         let mut h = lock(&self.held);
         for id in ids {
@@ -702,9 +744,13 @@ impl Cupboard {
                 }
                 seen.retain(|k, _| k.0 != s.state.session);
                 h.sessions.retain(|x| x.1 != *id);
-                let _ = std::fs::remove_dir_all(&s.dir);
+                gone.extend(aside(&s.dir));
             }
         }
+        *lock(&self.deleting) += 1;
+        drop(h);
+        drop(seen);
+        self.delete(gone);
     }
 
     /// Its desk isn't this station's any more: only what it hasn't got stays, for when it is again.
@@ -851,6 +897,59 @@ impl Walk<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A customer goes with everything, also what a station that was closed meanwhile hadn't deleted yet.
+    #[test]
+    fn nothing_stays_of_a_customer() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-cupboard-gone-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let names = || {
+            let mut n: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|f| f.file_name().to_string_lossy().into_owned()).collect();
+            n.sort();
+            n
+        };
+        let who = |c: &str| Who { id: c.repeat(32), name: "Mia".into(), most: MOST_BYTES, desk: "d".into() };
+        let (a, b) = (who("a"), who("b"));
+        let c = Cupboard::open(dir.clone()).unwrap();
+        c.begin("s1", &a, true).unwrap();
+        c.begin("s2", &b, true).unwrap();
+        assert!(c.keep_settings("s1", &[("x".to_string(), Value::On(true))].into()).unwrap());
+        // room is made of what doesn't wait for the desk only
+        c.clear_away("", true);
+        assert_eq!(names(), std::slice::from_ref(&a.id));
+        c.forget("another desk", std::slice::from_ref(&a.id));
+        assert_eq!(names(), std::slice::from_ref(&a.id));
+        c.forget("d", std::slice::from_ref(&a.id));
+        assert!(names().is_empty() && c.here("s1").is_none());
+        // the same one can come again
+        c.begin("s3", &a, true).unwrap();
+        drop(c);
+        let (gone, damaged) = (format!("{}{GONE}0011", b.id), format!("{}.damaged-1", b.id));
+        for d in [&gone, &damaged] {
+            std::fs::create_dir_all(dir.join(d).join("files")).unwrap();
+        }
+        drop(Cupboard::open(dir.clone()).unwrap());
+        assert_eq!(names(), [a.id, damaged]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Whoever needs room waits for what is just being deleted, and nobody else does.
+    #[test]
+    fn room_that_is_being_made() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-cupboard-room-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let c = Cupboard::open(dir.clone()).unwrap();
+        *lock(&c.deleting) += 1;
+        std::thread::scope(|s| {
+            // more than any disk has
+            let t = s.spawn(|| c.make_room("", u64::MAX));
+            std::thread::sleep(Duration::from_millis(200));
+            assert!(!t.is_finished() && c.wants().is_none() && c.make_room("", 0));
+            c.delete(vec![]);
+            assert!(!t.join().unwrap());
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// After a start the files of a customer are compared with their checksums: whatever else is asked meanwhile is answered.
     #[test]
