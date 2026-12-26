@@ -3,6 +3,8 @@
 //! An update is code that runs here, so a paired desk only says which of the station's own parts a file is for. The station
 //! refuses what is older, checks each file against its SHA-256 when it has come and again right before it is installed, and
 //! goes on where a broken transfer stopped.
+//!
+//! A new version of the program itself goes first and alone: the program starts again, and the new one installs the rest.
 use crate::keys::{as_hex, Public};
 use crate::message::*;
 use crate::{lock, store};
@@ -27,6 +29,8 @@ const SILENT: Duration = Duration::from_secs(60);
 const LATER: Duration = Duration::from_secs(30);
 /// A program that said it restarts has done so by then.
 const RESTART: Duration = Duration::from_secs(120);
+/// The part that is the program itself.
+const OWN: &str = "pogue";
 /// The SHA-256 of former files remembered.
 const REMEMBERED: usize = 500;
 /// An order is older than this only if it was held back.
@@ -45,7 +49,8 @@ pub trait Updates: Send + Sync + 'static {
         items.iter().map(|i| i.size).sum::<u64>().saturating_mul(3)
     }
     /// Installs these, in this order: each part whole or not at all. The files have been checked, the station is free, and
-    /// no session begins before this returns.
+    /// no session begins before this returns. The program itself, "pogue", always comes alone and before the others. What
+    /// starts again then may still have to show that it works: until it has, it answers `Later`.
     fn install(&self, files: &[Ready]) -> Outcome;
 }
 
@@ -82,6 +87,10 @@ struct Plan {
     install: bool,
     /// Installing began. Found at a start, it says that the program ended in the middle of it.
     begun: bool,
+    /// The program's own part was tried. It never is twice for one plan: a new version that gets as far as reading this and
+    /// ends then would otherwise be installed again by the old one, without end.
+    #[serde(default)]
+    own: bool,
     /// The SHA-256 of what each of these replaces; empty when it isn't known.
     before: Vec<String>,
 }
@@ -193,13 +202,33 @@ impl Updater {
             me.show(|s| (s.version, s.rev) = (crate::UPDATES, u32::from_le_bytes(crate::random::<4>())));
             match plan {
                 Some(p) if p.begun => {
-                    let missing = me.missing(&p.items);
+                    let to_do = me.to_do(&p.items);
+                    let missing = to_do.iter().find(|i| i.part == OWN).or(to_do.first()).map(|i| i.part.clone());
                     me.show(|s| (s.plan, s.install) = (p.id.clone(), p.install));
                     me.remember(&mut up, &p);
                     up.plan = Some(p);
                     match missing {
                         None => me.clear(&mut up, Step::Done),
                         Some(part) => me.fail(&mut up, Why::DidNotStart, Some(part)),
+                    }
+                }
+                Some(p) if p.own => {
+                    me.show(|s| (s.plan, s.install) = (p.id.clone(), p.install));
+                    me.remember(&mut up, &p);
+                    let to_do = me.to_do(&p.items);
+                    if to_do.is_empty() {
+                        up.plan = Some(p);
+                        me.clear(&mut up, Step::Done);
+                    } else if to_do.iter().any(|i| i.part == OWN) {
+                        up.plan = Some(p);
+                        me.fail(&mut up, Why::DidNotStart, Some(OWN.into()));
+                    } else if !is_owner(&p.by) {
+                        me.clear(&mut up, Step::Idle);
+                    } else if let Some((why, part)) = me.wrong(&to_do, &up.had) {
+                        me.fail(&mut up, why, part);
+                    } else {
+                        // the new version is here, and goes on with the rest
+                        me.begin(&mut up, p);
                     }
                 }
                 Some(p) if is_owner(&p.by) && me.wrong(&me.to_do(&p.items), &up.had).is_none() => me.begin(&mut up, p),
@@ -347,7 +376,7 @@ impl Updater {
             self.clear(&mut up, Step::Idle);
             return Err(Why::NoRoom);
         }
-        let p = Plan { id, by: *by, items: items.clone(), install, begun: false, before: vec![] };
+        let p = Plan { id, by: *by, items: items.clone(), install, begun: false, own: false, before: vec![] };
         if store::write_json(&self.plan_file(), &p).is_err() {
             self.clear(&mut up, Step::Idle);
             return Err(Why::Disk);
@@ -485,7 +514,7 @@ impl Updater {
         };
         match self.step() {
             Step::Checking => {
-                let r = self.check(&plan.items);
+                let r = self.check(&self.to_do(&plan.items));
                 let mut up = lock(&self.up);
                 if up.turn == turn {
                     match r {
@@ -551,9 +580,10 @@ impl Updater {
         self.show(|s| (s.step, s.why, s.part) = (Step::Failed, Some(why), Some(i.part.clone())));
     }
 
-    /// Installs these, which have just been checked. No session begins meanwhile.
-    fn install(&self, turn: u64, items: Vec<Item>, is_owner: impl Fn(&Public) -> bool, ends: impl Fn() -> bool) {
-        let plan = {
+    /// Installs these, which have just been checked, or only the program itself if it is one of them. No session begins
+    /// meanwhile.
+    fn install(&self, turn: u64, mut items: Vec<Item>, is_owner: impl Fn(&Public) -> bool, ends: impl Fn() -> bool) {
+        let (plan, tried) = {
             let mut up = lock(&self.up);
             // it may have been taken back, or its desk unpaired, a moment ago
             let Some(p) = up.plan.clone().filter(|_| up.turn == turn && self.step() == Step::Waiting) else { return };
@@ -567,15 +597,23 @@ impl Updater {
             if let Some((why, part)) = self.wrong(&items, &up.had) {
                 return self.fail(&mut up, why, part);
             }
+            let own = items.iter().any(|i| i.part == OWN);
+            if own && p.own {
+                return self.fail(&mut up, Why::DidNotStart, Some(OWN.into()));
+            }
+            if own {
+                items.retain(|i| i.part == OWN);
+            }
             let here = self.parts();
             let before = p.items.iter().map(|i| here.iter().find(|h| h.name == i.part).map(|h| h.sha256.clone()).unwrap_or_default()).collect();
-            let p = Plan { begun: true, before, ..p };
+            let tried = p.own;
+            let p = Plan { begun: !own, own: own || tried, before, ..p };
             if store::write_json(&self.plan_file(), &p).is_err() {
                 return self.fail(&mut up, Why::Disk, None);
             }
             up.plan = Some(p.clone());
             self.show(|s| s.step = Step::Installing);
-            p
+            (p, tried)
         };
         // From here on the step keeps every other change away
         let files: Vec<Ready> = items.iter().map(|i| Ready { item: i.clone(), file: self.whole_file(i) }).collect();
@@ -590,11 +628,17 @@ impl Updater {
             }
         }
         let mut up = lock(&self.up);
-        let plan = Plan { begun: outcome != Outcome::Later, ..plan };
+        let later = outcome == Outcome::Later;
+        let plan = Plan { begun: plan.begun && !later, own: if later { tried } else { plan.own }, ..plan };
         self.remember(&mut up, &plan);
         match outcome {
-            Outcome::Done => match self.missing(&plan.items) {
-                None => self.clear(&mut up, Step::Done),
+            Outcome::Done => match self.missing(&items) {
+                None if self.missing(&plan.items).is_none() => self.clear(&mut up, Step::Done),
+                // without starting again: the rest is next
+                None => {
+                    up.plan = Some(plan);
+                    self.show(|s| s.step = Step::Waiting);
+                }
                 Some(part) => self.fail(&mut up, Why::NotInstalled, Some(part)),
             },
             Outcome::Later => {
@@ -603,10 +647,10 @@ impl Updater {
                 up.later = Some(Instant::now() + LATER);
                 self.show(|s| s.step = Step::Waiting);
             }
-            Outcome::Restarts => self.fail(&mut up, Why::DidNotStart, None),
+            Outcome::Restarts => self.fail(&mut up, Why::DidNotStart, self.missing(&items)),
             Outcome::Failed(e) => {
                 crate::log(e);
-                let part = self.missing(&plan.items);
+                let part = self.missing(&items);
                 self.fail(&mut up, Why::NotInstalled, part);
             }
         }

@@ -238,7 +238,8 @@ fn two_parts_for_a_free_station() {
     let (one, two) = (data(300_000, 1), data(5, 2));
     b.give("a", &[b.package("ps2/runtime", "2", &one), b.package("pogue", "2", &two)], true);
     b.step(Step::Done);
-    assert_eq!(*b.program.did.lock().unwrap(), [("ps2/runtime".to_string(), one), ("pogue".to_string(), two)]);
+    // the program itself before the rest, whatever the desk's order
+    assert_eq!(*b.program.did.lock().unwrap(), [("pogue".to_string(), two), ("ps2/runtime".to_string(), one)]);
     // the desk hears it, and asks again what is there
     until("the new version", || b.desk.stations()[0].parts.as_ref().unwrap().iter().all(|p| p.version == "2"));
     assert_eq!(b.files(), Vec::<String>::new());
@@ -464,6 +465,155 @@ fn a_new_version_that_doesnt_start() {
     b.program.put(&p.item);
     b.restart();
     assert_eq!((b.now().step, b.s().status().state), (Step::Done, State::Free));
+}
+
+/// The program itself and a runner, given to a free station whose program starts again for its own part.
+fn both() -> (Bench, Vec<Package>) {
+    let b = Bench::new();
+    *b.program.outcome.lock().unwrap() = Outcome::Restarts;
+    let p = vec![b.package("ps2/runtime", "2", &data(300_000, 1)), b.package("pogue", "2", &data(1000, 2))];
+    b.give("a", &p, true);
+    until("installing", || b.program.count() == 1);
+    until("sent", || !b.desk.stations()[0].sending);
+    (b, p)
+}
+impl Program {
+    fn names(&self) -> Vec<String> {
+        self.did.lock().unwrap().iter().map(|d| d.0.clone()).collect()
+    }
+    fn says(&self, o: Outcome) {
+        *self.outcome.lock().unwrap() = o;
+    }
+}
+
+#[test]
+fn the_new_program_installs_the_rest() {
+    let (mut b, p) = both();
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!((b.program.names(), b.now().step), (vec!["pogue".to_string()], Step::Installing));
+    let before = b.cable.bytes.load(SeqCst);
+    // the new one is there, but hasn't shown yet that it works
+    b.program.put(&p[1].item);
+    b.program.says(Outcome::Later);
+    b.restart();
+    until("asked", || b.program.count() == 2);
+    b.step(Step::Waiting);
+    // the power goes, and somebody plays before it is installed
+    b.program.says(Outcome::Done);
+    b.program.slow.store(true, SeqCst);
+    b.restart();
+    b.step(Step::Installing);
+    assert_eq!(b.s().command(&Command::AddTime { secs: 60 }), Err(Refusal::Updating));
+    b.program.slow.store(false, SeqCst);
+    b.step(Step::Done);
+    assert_eq!(b.program.names(), ["pogue", "ps2/runtime", "ps2/runtime"]);
+    assert_eq!((b.program.version("pogue"), b.program.version("ps2/runtime")), ("2".into(), "2".into()));
+    // nothing was sent twice
+    assert!(b.cable.bytes.load(SeqCst) - before < 50_000);
+    assert_eq!(b.files(), Vec::<String>::new());
+    until("the desk knows", || b.desk.stations()[0].status.as_ref().and_then(|s| s.update.clone()).is_some_and(|u| u.step == Step::Done && u.plan == "a"));
+}
+
+#[test]
+fn the_rest_waits_for_a_visitor() {
+    let (mut b, p) = both();
+    b.program.put(&p[1].item);
+    b.program.says(Outcome::Later);
+    b.restart();
+    until("asked", || b.program.count() == 2);
+    b.step(Step::Waiting);
+    until("open", || b.s().command(&Command::AddTime { secs: 600 }).is_ok());
+    b.program.says(Outcome::Done);
+    b.restart();
+    b.step(Step::Waiting);
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!((b.program.count(), b.s().status().session.is_some()), (2, true));
+    b.s().command(&Command::EndSession).unwrap();
+    b.step(Step::Done);
+    assert_eq!(b.program.version("ps2/runtime"), "2");
+}
+
+#[test]
+fn the_rest_is_left_alone_when_the_new_program_doesnt_start() {
+    let (mut b, _) = both();
+    b.program.says(Outcome::Done);
+    for _ in 0..3 {
+        b.restart();
+        std::thread::sleep(Duration::from_millis(500));
+        assert_eq!(b.program.names(), ["pogue"]);
+        assert_eq!(b.program.version("ps2/runtime"), "1");
+    }
+    // (as it said at the first start)
+    let (mut b, _) = both();
+    b.restart();
+    assert_eq!((b.now().step, b.now().why, b.now().part.as_deref()), (Step::Failed, Some(Why::DidNotStart), Some("pogue")));
+    assert_eq!(b.files(), Vec::<String>::new());
+    until("told", || b.desk.stations()[0].status.as_ref().unwrap().update.as_ref().unwrap().why == Some(Why::DidNotStart));
+}
+
+/// It read the plan, and even wanted to go on with it, but ended before it had shown that it works.
+#[test]
+fn a_new_program_that_fails_late_is_not_installed_again() {
+    let (mut b, p) = both();
+    let old = b.program.parts.lock().unwrap().clone();
+    b.program.put(&p[1].item);
+    b.program.says(Outcome::Later);
+    b.restart();
+    until("asked", || b.program.count() == 2);
+    b.step(Step::Waiting);
+    // the old one is back
+    *b.program.parts.lock().unwrap() = old;
+    b.program.says(Outcome::Done);
+    b.restart();
+    assert_eq!((b.now().step, b.now().why, b.now().part.as_deref()), (Step::Failed, Some(Why::DidNotStart), Some("pogue")));
+    std::thread::sleep(Duration::from_millis(700));
+    assert_eq!((b.program.count(), b.program.version("ps2/runtime")), (2, "1".into()));
+}
+
+#[test]
+fn the_rest_is_checked_again_after_the_start() {
+    let (mut b, p) = both();
+    b.program.put(&p[1].item);
+    b.program.says(Outcome::Done);
+    std::fs::write(b.dir.0.join("updates").join(&p[0].item.sha256), data(300_000, 9)).unwrap();
+    b.restart();
+    b.step(Step::Failed);
+    assert_eq!((b.now().why, b.now().part.as_deref(), b.program.count()), (Some(Why::WrongFile), Some("ps2/runtime"), 1));
+}
+
+#[test]
+fn unpaired_while_the_program_started_again() {
+    let (mut b, p) = both();
+    b.program.put(&p[1].item);
+    b.program.says(Outcome::Done);
+    let port = b.s().port();
+    b.station = None;
+    std::fs::write(b.dir.0.join("station/owners.json"), "[]").unwrap();
+    b.station = Some(start(&b.dir, &b.program, &b.clock, port));
+    assert_eq!((b.now().step, b.files()), (Step::Idle, vec![]));
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(b.program.count(), 1);
+}
+
+/// What a program of the version before wrote, which installed its own part last.
+#[test]
+fn a_plan_of_the_version_before() {
+    for there in [true, false] {
+        let (mut b, p) = both();
+        b.station = None;
+        let file = b.dir.0.join("updates/plan.json");
+        let mut plan: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        assert_eq!(plan.as_object_mut().unwrap().remove("own"), Some(json!(true)));
+        plan["begun"] = json!(true);
+        std::fs::write(&file, plan.to_string()).unwrap();
+        b.program.put(&p[0].item);
+        if there {
+            b.program.put(&p[1].item);
+        }
+        b.station = Some(start(&b.dir, &b.program, &b.clock, 0));
+        let how = if there { (Step::Done, None, None) } else { (Step::Failed, Some(Why::DidNotStart), Some("pogue".to_string())) };
+        assert_eq!((b.now().step, b.now().why, b.now().part), how);
+    }
 }
 
 #[test]
