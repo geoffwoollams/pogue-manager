@@ -311,6 +311,14 @@ const NOTHING: u8 = 0;
 const UPDATE: u8 = 1;
 const GAMES: u8 = 2;
 
+/// Waits until somebody connects, for a moment only: the station may be closed meanwhile.
+fn knock(l: &TcpListener) {
+    use rustix::event::{poll, PollFd, PollFlags, Timespec};
+    if poll(&mut [PollFd::new(l, PollFlags::IN)], Some(&Timespec { tv_sec: 0, tv_nsec: 100_000_000 })).is_err() {
+        std::thread::sleep(Duration::from_millis(30));
+    }
+}
+
 /// Runs a call of the program's, which may have a fault: whatever happens in it, the station still locks.
 fn guarded(f: impl FnOnce()) -> bool {
     let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).is_ok();
@@ -579,9 +587,9 @@ impl Arcade {
         thread("arcade-reports", move || {
             while !s.stop.load(Ordering::SeqCst) {
                 s.waiting.store(s.reports.names().len() as u32, Ordering::SeqCst);
-                for _ in 0..10 {
+                for _ in 0..4 {
                     if !s.stop.load(Ordering::SeqCst) {
-                        std::thread::sleep(Duration::from_millis(100));
+                        std::thread::sleep(Duration::from_millis(250));
                     }
                 }
             }
@@ -966,6 +974,7 @@ impl Shared {
                         let _ = me.0.serve(s, me.1, from.ip().to_canonical());
                     });
                 }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => knock(l),
                 Err(_) => std::thread::sleep(Duration::from_millis(30)),
             }
         }
