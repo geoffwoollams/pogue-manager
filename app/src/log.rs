@@ -197,7 +197,7 @@ impl Log {
 
     pub fn csv(&self) -> String {
         let mut o = String::from("\u{feff}");
-        let head = [t!("Station"), t!("Start"), t!("Minutes given"), t!("End")];
+        let head = [t!("Station"), t!("Started"), t!("Minutes given"), t!("End")];
         o += &(head.map(field).join(",") + "\r\n");
         for e in &self.entries {
             o += &format!("{},{},{},{}\r\n", field(&e.station), time(e.start), minutes(e.given_secs), e.end.map(time).unwrap_or_default());

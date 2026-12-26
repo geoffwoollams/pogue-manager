@@ -272,7 +272,7 @@ fn updates_for_all() {
     until(&mut h, "here", |h| h.query_by_label("Not downloaded yet").is_none() && h.query_by_label("Download").is_none());
     std::fs::remove_file(d.0.join("net/github.com/r")).unwrap();
     click(&mut h, "Update all");
-    until(&mut h, "one is free, the other isn't", |h| h.query_by_label("Up to date").is_some() && h.query_by_label("Update waits for the visitor").is_some());
+    until(&mut h, "one is free, the other isn't", |h| h.query_by_label("Up to date").is_some() && h.query_by_label("Updates when the visitor has finished").is_some());
     let version = |p: &Parts| p.0.lock().unwrap()[0].version.clone();
     assert_eq!((version(&p1).as_str(), version(&p2).as_str()), ("v0.1", "v0.2"));
     // only sent, not installed
@@ -292,7 +292,7 @@ fn closed_with_a_code() {
     let d = dir("code");
     let mut h = open(&d);
     click(&mut h, "Settings");
-    write(&mut h, "Code", "4711");
+    write(&mut h, "Code for this app", "4711");
     write(&mut h, "Again", "4712");
     click(&mut h, "Set the code");
     until(&mut h, "not the same", |h| h.query_by_label("The two aren't the same.").is_some());

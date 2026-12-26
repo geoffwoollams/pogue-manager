@@ -589,7 +589,7 @@ impl App {
 
     fn station_code(&mut self, ui: &mut Ui, v: &View, open: &mut Open) {
         let has = v.status.as_ref().and_then(|s| s.contents.as_ref()).and_then(|c| c.code);
-        para(ui, t!("It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."));
+        para(ui, t!("The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."));
         match has {
             Some(true) => ui.label(t!("This station has one.")),
             Some(false) => ui.label(t!("This station has none, so its owner's menu stays closed.")),
@@ -707,7 +707,7 @@ impl App {
             ui.add_enabled(open.limited, egui::DragValue::new(&mut open.most).range(1..=10_000).update_while_editing(true));
         });
         theme::check(ui, &mut open.ask, t!("Ask me before each station is added"));
-        small(ui, t!("Whoever has this file can add a computer here, and gets the games and settings for it. Keep it where visitors can't read it."));
+        small(ui, t!("Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."));
         if theme::colored(ui, self.placing.is_none(), theme::GREEN, RichText::new(t!("Save the setup file…")).bold(), egui::vec2(180.0, 34.0)).clicked() {
             let ctx = ui.ctx().clone();
             let file = crate::later(move || {

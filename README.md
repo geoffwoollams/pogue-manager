@@ -22,7 +22,7 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **Crash reports**: when a game crashes or doesn't start at a station, the report comes to the desk. It goes to Pogue's developer only if you send it.
 - **A code to open the app**, if you want one.
 
-It is in English, Māori, Chinese, French, Russian, Spanish, Portuguese, German, Japanese, Korean, Italian, Polish, Ukrainian, Turkish and Pirate.
+It is in 21 languages, the same as Pogue: English, Māori, Simplified and Traditional Chinese, Hindi, Arabic (laid out from right to left, the page for phones too), French, Russian, Spanish, Brazilian Portuguese, German, Indonesian, Japanese, Korean, Vietnamese, Thai, Italian, Polish, Ukrainian, Turkish and Pirate. It starts in your system's language, or in English when it doesn't have it; you can choose another in **Settings**.
 
 ## Getting started
 

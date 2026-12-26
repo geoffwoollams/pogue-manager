@@ -4,2053 +4,3009 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: src/dialogs.rs:617
 msgid "A code to open this app"
 msgstr "このアプリを開くためのコード"
 
+#: src/library.rs:422
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
 msgstr "各ゲームのコピーを端末用に作ります。あなたのセーブデータ、名前、プレイ時間は含まれません。"
 
+#: src/customers.rs:699
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr "ここまたは別の Pogue Manager で保存したコピーです。ここにあるものは以前のものとして残ります。"
 
+#: src/updates.rs:470
 msgid "A file arrived damaged. Try again."
 msgstr "ファイルが壊れて届きました。もう一度お試しください。"
 
+#: src/happened.rs:118
+#: src/happened.rs:135
+#: src/happened.rs:138
+#: src/happened.rs:413
 msgid "A former customer"
 msgstr "以前の会員"
 
+#: src/shared.rs:609
 msgid "A game waits for a file"
 msgstr "ゲームがファイルを待っています"
 
+#: src/happened.rs:193
 msgid "A message was sent to {station}"
 msgstr "{station} にメッセージを送りました"
 
+#: src/web/api.rs:24
 msgid "A name for this phone"
 msgstr "このスマートフォンの名前"
 
+#: src/station.rs:695
 msgid "A new setup file"
 msgstr "新しいセットアップファイル"
 
+#: src/dialogs.rs:653
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "このアプリと同じことができる、スマートフォン用のページです。オンにするまでは使えません。"
 
+#: src/web/dialog.rs:230
 msgid "A phone"
 msgstr "スマートフォン"
 
+#: src/happened.rs:175
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] "{station} で {n} 分のセッションが始まりました"
 
+#: src/happened.rs:173
 msgid "A session without a time limit began at {station}"
 msgstr "{station} で時間制限なしのセッションが始まりました"
 
+#: src/dialogs.rs:583
 msgid "A sound when a station's time is up"
 msgstr "端末の時間が終わったら音で知らせる"
 
+#: src/happened.rs:170
 msgid "A wrong code was typed at {station}"
 msgstr "{station} で間違ったコードが入力されました"
 
+#: src/station.rs:107
 msgid "About keeping saves"
 msgstr "セーブデータの保管について"
 
+#: src/dialogs.rs:301
+#: src/station.rs:657
+#: src/web/api.rs:24
 msgid "Add"
 msgstr "追加"
 
+#: src/customers.rs:508
 msgid "Add a customer"
 msgstr "会員を追加"
 
+#: src/web/dialog.rs:183
 msgid "Add a phone"
 msgstr "スマートフォンを追加"
 
+#: src/dialogs.rs:237
+#: src/lib.rs:687
+#: src/lib.rs:735
+#: src/web/api.rs:39
 msgid "Add a station"
 msgstr "端末を追加"
 
+#: src/station.rs:94
 msgid "Add friends"
 msgstr "フレンドを追加"
 
+#: src/station.rs:220
 msgid "Add from Pogue on this computer…"
 msgstr "このコンピューターの Pogue から追加…"
 
+#: src/station.rs:212
+#: src/station.rs:689
 msgid "Add games…"
 msgstr "ゲームを追加…"
 
+#: src/web/api.rs:29
 msgid "Add time"
 msgstr "時間を追加"
 
+#: src/customers.rs:143
 msgid "Add {name} as a customer"
 msgstr "{name} を会員に追加"
 
+#: src/library.rs:472
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
 msgstr[0] "{n} 本のゲームを追加"
 
+#: src/sidebar.rs:162
 msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "{n} 分追加"
 
+#: src/library.rs:501
 msgid "Added"
 msgstr "追加済み"
 
+#: src/dialogs.rs:283
+#: src/sidebar.rs:87
+#: src/web/api.rs:34
+#: src/web/dialog.rs:191
 msgid "Address"
 msgstr "アドレス"
 
+#: src/station.rs:106
 msgid "After a restart"
-msgstr "再起動のあと"
+msgstr "再起動後"
 
+#: src/dialogs.rs:621
+#: src/station.rs:599
+#: src/web/api.rs:36
+#: src/web/dialog.rs:122
 msgid "Again"
 msgstr "もう一度"
 
+#: src/customers.rs:612
 msgid "All customers"
 msgstr "すべての会員"
 
+#: src/happened.rs:465
 msgid "All games"
 msgstr "すべてのゲーム"
 
+#: src/station.rs:539
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "名前とゲーマータグを除く、ここにあるすべての設定です。電源が切れている端末には、つながったときに反映されます。"
 
+#: src/happened.rs:464
 msgid "All players"
 msgstr "すべてのプレイヤー"
 
+#: src/happened.rs:456
 msgid "All stations"
 msgstr "すべての端末"
 
+#: src/station.rs:544
 msgid "All stations get these settings."
 msgstr "すべての端末にこの設定が反映されます。"
 
+#: src/customers.rs:928
 msgid "All {n} games"
 msgstr "{n} 本すべてのゲーム"
 
+#: src/updates.rs:474
 msgid "Another desk is updating this station."
 msgstr "別の受付がこの端末を更新しています。"
 
+#: src/web/dialog.rs:119
 msgid "Another one signs all phones out."
 msgstr "変更すると、すべてのスマートフォンがサインアウトされます。"
 
+#: src/sidebar.rs:135
 msgid "Any number of minutes: click to type it"
-msgstr "好きな分数：クリックして入力できます"
+msgstr "1 分単位で自由に指定できます。クリックすると入力できます"
 
+#: src/station.rs:83
 msgid "Appearance"
 msgstr "外観"
 
+#: src/station.rs:126
 msgid "Ask at the desk to play."
 msgstr "プレイするには受付でお申し込みください。"
 
+#: src/station.rs:97
 msgid "Ask each visitor for a name"
 msgstr "利用者ごとに名前を尋ねる"
 
+#: src/station.rs:709
 msgid "Ask me before each station is added"
 msgstr "端末を追加する前に毎回確認する"
 
+#: src/library.rs:440
 msgid "Asking Pogue for its games…"
 msgstr "Pogue にゲームを問い合わせています…"
 
+#: src/lib.rs:665
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "次に開くときにコードが必要になります。端末はそのまま動き続けます。"
 
+#: src/dialogs.rs:630
+#: src/station.rs:621
+#: src/web/api.rs:37
+#: src/web/api.rs:450
 msgid "At least four characters, please."
 msgstr "4 文字以上にしてください。"
 
+#: src/web/dialog.rs:138
 msgid "At least {n} character, please."
 msgid_plural "At least {n} characters, please."
 msgstr[0] "{n} 文字以上にしてください。"
 
+#: src/dialogs.rs:238
+#: src/web/api.rs:39
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "端末で Pogue の設定からアーケードモードを開き、コードを表示させます。ここでその端末を選び、コードを入力してください。"
 
+#: src/library.rs:485
 msgid "Back to the games"
 msgstr "ゲームに戻る"
 
+#: src/sidebar.rs:69
 msgid "Began"
 msgstr "開始"
 
+#: src/dialogs.rs:147
+#: src/web/api.rs:30
 msgid "Begin a new session?"
 msgstr "新しいセッションを始めますか？"
 
+#: src/dialogs.rs:159
+#: src/web/api.rs:49
 msgid "Begin it"
 msgstr "始める"
 
+#: src/sidebar.rs:114
 msgid "Begins without what is missing."
 msgstr "足りないものなしで始めます。"
 
+#: src/games.rs:538
 msgid "Being set up: {n} of {all} done"
-msgstr "準備中: {all} 項目中 {n} 項目が完了"
+msgstr "準備中：{all} 項目中 {n} 項目が完了"
 
+#: src/sidebar.rs:242
 msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
-msgstr "お客様を待たせないように、ゲームの動作に必要なものを最新にします。更新のあとは端末が自動で行います。"
+msgstr "利用者を待たせないように、ゲームの動作に必要なものを最新にします。更新後は端末が自動で行います。"
 
+#: src/station.rs:93
 msgid "Buy content"
 msgstr "コンテンツを購入"
 
+#: src/customers.rs:285
+#: src/dialogs.rs:119
+#: src/dialogs.rs:306
+#: src/dialogs.rs:488
+#: src/dialogs.rs:546
+#: src/happened.rs:537
+#: src/reports.rs:294
+#: src/station.rs:472
+#: src/web/api.rs:24
 msgid "Cancel"
 msgstr "キャンセル"
 
+#: src/dialogs.rs:628
 msgid "Change the code"
 msgstr "コードを変更"
 
+#: src/web/dialog.rs:151
 msgid "Change the password"
 msgstr "パスワードを変更"
 
+#: src/library.rs:500
 msgid "Changed since you added it"
 msgstr "追加した後に変更されています"
 
+#: src/station.rs:90
 msgid "Chat with other players"
 msgstr "他のプレイヤーとチャット"
 
+#: src/updates.rs:455
 msgid "Checking the update"
 msgstr "更新を確認しています"
 
+#: src/shared.rs:71
 msgid "Chinese, Japanese and Korean text"
 msgstr "中国語・日本語・韓国語の文字"
 
+#: src/sidebar.rs:173
+#: src/web/api.rs:46
 msgid "Choose a customer, or leave the name empty."
 msgstr "会員を選ぶか、名前を空のままにしてください。"
 
+#: src/own.rs:184
 msgid "Choose a file…"
-msgstr "ファイルを選ぶ…"
+msgstr "ファイルを選択…"
 
+#: src/customers.rs:802
 msgid "Choose a picture…"
-msgstr "画像を選ぶ…"
+msgstr "画像を選択…"
 
+#: src/sidebar.rs:27
 msgid "Choose a station"
 msgstr "端末を選んでください"
 
+#: src/lib.rs:757
+#: src/web/api.rs:27
 msgid "Choose all"
 msgstr "すべて選択"
 
+#: src/lib.rs:760
 msgid "Choose none"
 msgstr "選択を解除"
 
+#: src/reports.rs:269
 msgid "Choose one to read it."
 msgstr "選ぶと内容を読めます。"
 
+#: src/web/api.rs:27
 msgid "Choose several"
 msgstr "複数選択"
 
+#: src/lib.rs:767
+#: src/web/api.rs:29
 msgid "Choose those whose time is up"
 msgstr "時間切れの端末を選択"
 
+#: src/tile.rs:86
 msgid "Choose {name}"
 msgstr "{name} を選択"
 
+#: src/updates.rs:79
 msgid "Classic adventures"
 msgstr "クラシックアドベンチャー"
 
+#: src/customers.rs:651
 msgid "Clear it"
 msgstr "消去する"
 
+#: src/customers.rs:661
 msgid "Clear their stats…"
 msgstr "統計を消去…"
 
+#: src/sidebar.rs:28
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "端末をクリックすると時間を追加できます。チェックを入れると、複数の端末を一度に選べます。"
 
+#: src/customers.rs:589
+#: src/customers.rs:673
+#: src/customers.rs:870
+#: src/dialogs.rs:440
+#: src/dialogs.rs:553
+#: src/dialogs.rs:665
+#: src/happened.rs:544
+#: src/own.rs:244
+#: src/reports.rs:300
+#: src/shared.rs:824
+#: src/station.rs:303
+#: src/station.rs:373
+#: src/station.rs:414
+#: src/station.rs:761
+#: src/web/api.rs:24
+#: src/web/dialog.rs:169
 msgid "Close"
 msgstr "閉じる"
 
+#: src/sidebar.rs:199
 msgid "Closes the games, destroys what the visitor saved, and leaves the station locked and free."
 msgstr "ゲームを閉じ、利用者が保存したものを破棄し、端末をロックされた空きの状態に戻します。"
 
+#: src/dialogs.rs:286
+#: src/web/api.rs:34
 msgid "Code"
 msgstr "コード"
 
+#: src/dialogs.rs:621
+msgid "Code for this app"
+msgstr "このアプリのコード"
+
+#: src/tile.rs:35
 msgid "Connecting…"
 msgstr "接続中…"
 
+#: src/own.rs:152
 msgid "Console files"
 msgstr "ゲーム機のファイル"
 
+#: src/shared.rs:830
 msgid "Console files…"
 msgstr "ゲーム機のファイル…"
 
+#: src/customers.rs:835
 msgid "Controllers, sound and more"
 msgstr "コントローラー、音など"
 
+#: src/station.rs:732
 msgid "Copy"
 msgstr "コピー"
 
+#: src/customers.rs:745
 msgid "Counts now"
 msgstr "現在使用中"
 
+#: src/reports.rs:218
+#: src/web/api.rs:44
 msgid "Crash reports"
 msgstr "クラッシュレポート"
 
+#: src/customers.rs:433
+#: src/customers.rs:888
 msgid "Crashes"
 msgstr "クラッシュ"
 
+#: src/customers.rs:116
+#: src/customers.rs:126
+#: src/sidebar.rs:62
+#: src/web/api.rs:46
 msgid "Customer"
 msgstr "会員"
 
+#: src/customers.rs:433
 msgid "Customer since"
 msgstr "会員になった日"
 
+#: src/customers.rs:497
+#: src/lib.rs:683
+#: src/lib.rs:683
+#: src/web/api.rs:46
 msgid "Customers"
 msgstr "会員"
 
+#: src/happened.rs:43
 msgid "Customers and their saves"
 msgstr "会員とそのセーブデータ"
 
+#: src/updates.rs:66
 msgid "DOS games"
 msgstr "DOS ゲーム"
 
+#: src/station.rs:142
 msgid "Dark"
 msgstr "ダーク"
 
+#: src/customers.rs:756
+#: src/customers.rs:842
+#: src/reports.rs:281
+#: src/web/api.rs:45
 msgid "Delete"
 msgstr "削除"
 
+#: src/reports.rs:286
 msgid "Delete all reports?"
 msgstr "レポートをすべて削除しますか？"
 
+#: src/reports.rs:297
 msgid "Delete all…"
 msgstr "すべて削除…"
 
+#: src/customers.rs:755
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "{name} が {game} で保存したものを、以前のものも含めてすべて削除しますか？元に戻せません。"
 
+#: src/reports.rs:287
 msgid "Delete them"
 msgstr "すべて削除"
 
+#: src/customers.rs:855
 msgid "Delete this customer…"
 msgstr "この会員を削除…"
 
+#: src/customers.rs:840
 msgid "Delete {name}?"
 msgstr "{name} を削除しますか？"
 
+#: src/customers.rs:771
 msgid "Delete…"
 msgstr "削除…"
 
+#: src/dialogs.rs:159
+#: src/web/api.rs:30
 msgid "Destroy and begin"
 msgstr "破棄して始める"
 
+#: src/dialogs.rs:179
+#: src/web/api.rs:31
 msgid "Destroy and end"
 msgstr "破棄して終わる"
 
+#: src/customers.rs:626
 msgid "Details"
 msgstr "詳細"
 
+#: src/customers.rs:224
+#: src/customers.rs:272
+#: src/web/api.rs:48
 msgid "Do it all the same"
 msgstr "それでも行う"
 
+#: src/customers.rs:221
 msgid "Do it all the same?"
 msgstr "それでも行いますか？"
 
+#: src/station.rs:658
+#: src/web/api.rs:40
 msgid "Don't add it"
 msgstr "追加しない"
 
+#: src/happened.rs:42
 msgid "Done from the desk"
 msgstr "受付での操作"
 
+#: src/dialogs.rs:398
+#: src/web/api.rs:42
 msgid "Download"
 msgstr "ダウンロード"
 
+#: src/station.rs:101
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "この受付が応答しないときは、足りないファイルを端末が自分でダウンロードする"
 
+#: src/shared.rs:774
+#: src/shared.rs:865
 msgid "Download {size}"
 msgstr "{size} をダウンロード"
 
+#: src/dialogs.rs:322
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "各ファイルはこのコンピューターに一度だけダウンロードされ、端末はここから受け取ります。"
 
+#: src/dialogs.rs:542
+#: src/happened.rs:531
 msgid "Empty it"
 msgstr "空にする"
 
+#: src/dialogs.rs:541
 msgid "Empty the list?"
 msgstr "一覧を空にしますか？"
 
+#: src/dialogs.rs:549
 msgid "Empty the list…"
 msgstr "一覧を空にする…"
 
+#: src/happened.rs:540
 msgid "Empty the log…"
 msgstr "ログを空にする…"
 
+#: src/happened.rs:530
 msgid "Empty the whole log?"
 msgstr "ログをすべて空にしますか？"
 
+#: src/dialogs.rs:515
+#: src/log.rs:200
 msgid "End"
 msgstr "終了"
 
+#: src/dialogs.rs:179
+#: src/station.rs:750
+#: src/web/api.rs:40
+#: src/web/api.rs:49
 msgid "End it"
 msgstr "終了する"
 
+#: src/sidebar.rs:199
+#: src/web/api.rs:30
 msgid "End session…"
 msgstr "セッションを終了…"
 
+#: src/dialogs.rs:171
+#: src/web/api.rs:30
 msgid "End the session?"
 msgstr "セッションを終了しますか？"
 
+#: src/station.rs:749
 msgid "Ended"
 msgstr "終了済み"
 
+#: src/itself.rs:37
 msgid "Every day"
 msgstr "毎日"
 
+#: src/itself.rs:38
 msgid "Every week"
 msgstr "毎週"
 
+#: src/happened.rs:436
+#: src/happened.rs:466
+#: src/happened.rs:467
+#: src/shared.rs:717
 msgid "Everything"
 msgstr "すべて"
 
+#: src/lib.rs:671
 msgid "Everything that happened at the stations"
 msgstr "端末で起きたことすべて"
 
+#: src/customers.rs:433
+#: src/customers.rs:522
 msgid "Favourite game"
 msgstr "お気に入りのゲーム"
 
+#: src/customers.rs:319
 msgid "Fetching what they saved…"
 msgstr "セーブデータを取得しています…"
 
+#: src/shared.rs:789
 msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
 msgstr "多くの端末にファイルやゲームが早く届きます。誰かが遊んでいる端末は参加しません。"
 
+#: src/shared.rs:610
 msgid "Files for games are coming: {percent} %"
-msgstr "ゲーム用のファイルを受信中：{percent} %"
+msgstr "ゲーム用のファイルを受信中：{percent}%"
 
+#: src/dialogs.rs:443
+#: src/shared.rs:704
+#: src/web/api.rs:43
 msgid "Files for the stations"
 msgstr "端末用のファイル"
 
+#: src/customers.rs:433
+#: src/customers.rs:886
 msgid "First visit"
 msgstr "最初の来店"
 
+#: src/station.rs:140
 msgid "Follow the desktop"
 msgstr "デスクトップに合わせる"
 
+#: src/own.rs:210
 msgid "For all stations"
 msgstr "すべての端末用"
 
+#: src/sidebar.rs:181
 msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
 msgstr "次の利用者用：ゲームを閉じ、前の利用者が保存したものをすべて破棄します。"
 
+#: src/sidebar.rs:181
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "次の利用者用：ゲームを閉じます。会員が保存したものはこのコンピューターに残ります。"
 
+#: src/dialogs.rs:601
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "このアプリと端末が対象です。このアプリは、「はい」を選んだときだけ更新されます。"
 
+#: src/customers.rs:650
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "{name} の集計を消しますか？セーブデータとログは残ります。"
 
+#: src/dialogs.rs:268
+#: src/web/api.rs:39
 msgid "Found on the network"
 msgstr "ネットワーク上で見つかった端末"
 
+#: src/tile.rs:38
 msgid "Free"
 msgstr "空き"
 
+#: src/dialogs.rs:662
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL バージョン 3 以降で提供されるフリーソフトウェアです。いかなる保証もありません。"
 
+#: src/happened.rs:476
 msgid "From"
 msgstr "開始日"
 
+#: src/customers.rs:741
 msgid "From a file"
 msgstr "ファイルから"
 
+#: src/dialogs.rs:652
 msgid "From a phone"
 msgstr "スマートフォンから"
 
+#: src/reports.rs:219
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "端末でクラッシュした、または起動しなかったゲームのレポートです。ここから送信しない限り、Pogue の開発者には届きません。"
 
+#: src/customers.rs:247
+#: src/web/api.rs:48
 msgid "From the list"
 msgstr "一覧から"
 
+#: src/happened.rs:411
+#: src/order.rs:40
+#: src/reports.rs:233
+#: src/sidebar.rs:71
+#: src/station.rs:154
+#: src/web/api.rs:28
+#: src/web/api.rs:34
 msgid "Game"
 msgstr "ゲーム"
 
+#: src/updates.rs:74
 msgid "GameCube and Wii"
 msgstr "ゲームキューブと Wii"
 
+#: src/customers.rs:433
+#: src/customers.rs:785
+#: src/station.rs:87
 msgid "Gamertag"
 msgstr "ゲーマータグ"
 
+#: src/lib.rs:680
+#: src/sidebar.rs:80
+#: src/sidebar.rs:84
+#: src/station.rs:199
+#: src/station.rs:376
+#: src/web/api.rs:23
 msgid "Games"
 msgstr "ゲーム"
 
+#: src/sidebar.rs:226
+#: src/web/api.rs:34
 msgid "Games and settings…"
 msgstr "ゲームと設定…"
 
+#: src/games.rs:400
 msgid "Games are being installed"
 msgstr "ゲームをインストールしています"
 
+#: src/games.rs:398
 msgid "Games are coming: {percent} %"
-msgstr "ゲームを受信中：{percent} %"
+msgstr "ゲームを受信中：{percent}%"
 
+#: src/station.rs:182
 msgid "Games are made ready once it is free"
 msgstr "端末が空きしだいゲームを準備します"
 
+#: src/games.rs:354
 msgid "Games come at {time}"
 msgstr "ゲームは {time} に届きます"
 
+#: src/library.rs:421
 msgid "Games from Pogue on this computer"
 msgstr "このコンピューターの Pogue にあるゲーム"
 
+#: src/lib.rs:680
 msgid "Games on this computer, to send to the stations"
 msgstr "このコンピューターにある、端末へ送れるゲーム"
 
+#: src/happened.rs:38
 msgid "Games played"
 msgstr "遊んだゲーム"
 
+#: src/station.rs:296
 msgid "Games that are installed already stay."
 msgstr "インストール済みのゲームはそのまま残ります。"
 
+#: src/reports.rs:178
 msgid "Games that crashed or didn't start at a station"
 msgstr "端末でクラッシュした、または起動しなかったゲーム"
 
+#: src/games.rs:356
 msgid "Games wait for what they run on"
-msgstr "実行に必要なものを待っています（ゲーム）"
+msgstr "ゲームの実行に必要なものを待っています"
 
+#: src/games.rs:399
 msgid "Games wait until it is free"
-msgstr "端末が空くのを待っています（ゲーム）"
+msgstr "ゲームは端末が空くのを待っています"
 
+#: src/station.rs:680
 msgid "Games:"
 msgstr "ゲーム："
 
+#: src/sidebar.rs:242
+#: src/web/api.rs:32
 msgid "Get games ready"
 msgstr "ゲームを準備"
 
+#: src/tile.rs:39
 msgid "Getting ready"
 msgstr "準備中"
 
+#: src/tile.rs:54
 msgid "Getting ready: {percent} %"
-msgstr "準備中：{percent} %"
+msgstr "準備中：{percent}%"
 
+#: src/tile.rs:53
 msgid "Getting ready: {percent} %, {time} left"
-msgstr "準備中：{percent} %、残り {time}"
+msgstr "準備中：{percent}%、残り {time}"
 
+#: src/station.rs:183
 msgid "Getting the games ready: {done} of {all}"
 msgstr "ゲームを準備中：{done} / {all}"
 
+#: src/customers.rs:747
 msgid "Go back to this one"
 msgstr "これに戻す"
 
+#: src/customers.rs:747
 msgid "Go on with this one"
 msgstr "これで続ける"
 
+#: src/sidebar.rs:159
+#: src/web/api.rs:29
 msgid "Go on without a time limit"
 msgstr "時間制限なしで続ける"
 
+#: src/sidebar.rs:196
 msgid "Goes on with the time that is left."
 msgstr "残り時間で再開します。"
 
+#: src/station.rs:697
 msgid "Good for"
 msgstr "有効期間"
 
+#: src/web/dialog.rs:213
 msgid "Good for {time}"
-msgstr "有効期限まで {time}"
+msgstr "あと {time} 有効"
 
+#: src/shared.rs:854
 msgid "Has everything"
 msgstr "すべて揃っています"
 
+#: src/tile.rs:37
 msgid "Has to be added again"
 msgstr "追加し直す必要があります"
 
+#: src/shared.rs:854
 msgid "Has what is here so far"
 msgstr "ここにある分は揃っています"
 
+#: src/station.rs:102
 msgid "Heading"
 msgstr "見出し"
 
+#: src/shared.rs:737
+#: src/shared.rs:867
 msgid "Here"
 msgstr "あり"
 
+#: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
-msgstr "今ここで遊ぶと、このコンピューターにあるものから始まります。何も失われません：後で向こうから届いたものは別に残され、どちらを使うか選べます。"
+msgstr "今ここで遊ぶと、このコンピューターにあるものから始まります。失われるものはありません。後で向こうから届いたものは別に残され、どちらを使うか選べます。"
 
+#: src/dialogs.rs:421
+#: src/web/api.rs:43
 msgid "Install as soon as a station is free"
 msgstr "端末が空いたらすぐにインストールする"
 
+#: src/updates.rs:459
 msgid "Installing the update…"
 msgstr "更新をインストールしています…"
 
+#: src/sidebar.rs:256
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "プレイ中の人を中断せずに、新しいものをインストールします。"
 
+#: src/customers.rs:621
+#: src/web/api.rs:106
 msgid "Is at {station} now"
 msgstr "現在 {station} にいます"
 
+#: src/updates.rs:472
 msgid "It couldn't be installed. The old version is still there."
 msgstr "インストールできませんでした。古いバージョンはそのまま残っています。"
 
+#: src/tile.rs:40
 msgid "It couldn't be made ready"
 msgstr "準備できませんでした"
 
+#: src/customers.rs:797
+#: src/lib.rs:546
+#: src/lib.rs:704
+#: src/station.rs:783
+#: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "保存できませんでした：{error}"
 
+#: src/reports.rs:241
+#: src/web/api.rs:265
 msgid "It crashed"
 msgstr "クラッシュした"
 
+#: src/reports.rs:241
+#: src/web/api.rs:265
 msgid "It didn't start"
 msgstr "起動しなかった"
 
+#: src/customers.rs:184
+#: src/customers.rs:514
+#: src/customers.rs:654
+#: src/customers.rs:685
+#: src/dialogs.rs:342
+#: src/dialogs.rs:640
+#: src/dialogs.rs:645
+#: src/happened.rs:533
+#: src/itself.rs:363
+#: src/lib.rs:554
+#: src/lib.rs:567
+#: src/shared.rs:752
+#: src/shared.rs:864
+#: src/station.rs:660
+#: src/station.rs:752
+#: src/web/api.rs:169
+#: src/web/api.rs:178
+#: src/web/api.rs:477
+#: src/web/api.rs:493
+#: src/web/dialog.rs:142
+#: src/web/mod.rs:502
 msgid "It didn't work: {error}"
 msgstr "うまくいきませんでした：{error}"
 
+#: src/own.rs:140
 msgid "It doesn't recognise {file}"
-msgstr "{file} を認識できません"
+msgstr "端末が {file} を認識できません"
 
+#: src/station.rs:389
 msgid "It gets the settings, games and files that {name} has."
 msgstr "{name} と同じ設定、ゲーム、ファイルが届きます。"
 
+#: src/dialogs.rs:619
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "アプリを起動するたびと、ロックした後に必要です。"
 
+#: src/station.rs:466
+#: src/web/api.rs:35
 msgid "It is removed once nobody plays there."
 msgstr "その端末で誰もプレイしていないときに削除されます。"
 
+#: src/tile.rs:63
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "このアプリから必要なものがありますが、接続できませんでした。"
 
-msgid "It opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file could have added another one."
-msgstr "端末のオーナーメニューを開くためのコードです。自分のコンピューターだと確かめた端末にだけ送ってください。セットアップファイルを持っている人なら、別のコンピューターを追加できた可能性があります。"
-
+#: src/station.rs:128
 msgid "It was locked from the desk."
 msgstr "受付でロックされました。"
 
+#: src/web/dialog.rs:218
 msgid "It was used, or its time is over."
 msgstr "使用済みか、期限切れです。"
 
+#: src/station.rs:354
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "端末の Pogue が古すぎます。先に更新してください。"
 
+#: src/station.rs:89
 msgid "Join parties"
 msgstr "パーティーに参加"
 
+#: src/customers.rs:272
+#: src/web/api.rs:48
 msgid "Keep"
 msgstr "残す"
 
+#: src/customers.rs:242
 msgid "Keep as a customer"
 msgstr "会員として残す"
 
+#: src/dialogs.rs:108
+#: src/sidebar.rs:184
+#: src/web/api.rs:47
 msgid "Keep as a customer…"
 msgstr "会員として残す…"
 
+#: src/shared.rs:783
+#: src/web/api.rs:43
 msgid "Keep them up to date and give them to every station"
 msgstr "最新に保ち、すべての端末に渡す"
 
+#: src/dialogs.rs:496
+#: src/happened.rs:445
 msgid "Kept on this computer only."
 msgstr "このコンピューターにだけ保存されます。"
 
+#: src/dialogs.rs:566
+#: src/station.rs:82
 msgid "Language"
 msgstr "言語"
 
+#: src/dialogs.rs:330
+#: src/web/api.rs:475
 msgid "Last looked: {time}"
 msgstr "前回の確認：{time}"
 
+#: src/customers.rs:433
+#: src/customers.rs:522
+#: src/customers.rs:887
+#: src/customers.rs:1114
 msgid "Last visit"
 msgstr "最後の来店"
 
+#: src/station.rs:513
 msgid "Leave one empty for Pogue's own text."
 msgstr "空欄にすると Pogue の文章が使われます。"
 
+#: src/shared.rs:801
 msgid "Left out, because what they sent other stations wasn't right: {names}"
-msgstr "ほかの端末に送った内容が正しくなかったため、除外されています: {names}"
+msgstr "他の端末に送った内容が正しくなかったため、除外されています：{names}"
 
+#: src/station.rs:141
 msgid "Light"
 msgstr "ライト"
 
+#: src/station.rs:84
 msgid "Live tiles"
 msgstr "ライブタイル"
 
+#: src/sidebar.rs:191
+#: src/web/api.rs:32
 msgid "Lock"
 msgstr "ロック"
 
+#: src/lib.rs:665
 msgid "Lock this app"
 msgstr "このアプリをロック"
 
+#: src/tile.rs:44
 msgid "Locked"
 msgstr "ロック中"
 
+#: src/tile.rs:45
 msgid "Locked: the computer was restarted"
 msgstr "ロック中：コンピューターが再起動されました"
 
+#: src/customers.rs:626
+#: src/happened.rs:434
+#: src/lib.rs:671
+#: src/lib.rs:704
+#: src/web/api.rs:23
 msgid "Log"
 msgstr "ログ"
 
+#: src/sidebar.rs:237
 msgid "Log…"
 msgstr "ログ…"
 
+#: src/library.rs:481
 msgid "Look again"
-msgstr "もう一度調べる"
+msgstr "もう一度探す"
 
+#: src/dialogs.rs:590
 msgid "Look for updates"
 msgstr "更新の確認"
 
+#: src/dialogs.rs:332
+#: src/shared.rs:827
+#: src/web/api.rs:42
 msgid "Look now"
 msgstr "今すぐ確認"
 
+#: src/dialogs.rs:265
 msgid "Looking for stations on the network…"
 msgstr "ネットワーク上の端末を探しています…"
 
+#: src/dialogs.rs:328
 msgid "Looking for updates…"
 msgstr "更新を探しています…"
 
+#: src/shared.rs:726
 msgid "Looking what there is…"
 msgstr "何があるか確認しています…"
 
+#: src/shared.rs:764
 msgid "Looking what this computer has already…"
 msgstr "このコンピューターにあるものを確認しています…"
 
+#: src/library.rs:478
 msgid "Make {n} changed game again"
 msgid_plural "Make {n} changed games again"
 msgstr[0] "変更された {n} 本のゲームを作り直す"
 
+#: src/sidebar.rs:216
+#: src/web/api.rs:32
 msgid "Message"
 msgstr "メッセージ"
 
+#: src/sidebar.rs:127
+#: src/web/api.rs:29
 msgid "Minutes"
-msgstr "分数"
+msgstr "分"
 
+#: src/customers.rs:433
+#: src/dialogs.rs:515
+#: src/log.rs:200
 msgid "Minutes given"
-msgstr "追加した分数"
+msgstr "追加した時間（分）"
 
+#: src/customers.rs:433
 msgid "Minutes played"
-msgstr "プレイした分数"
+msgstr "プレイ時間（分）"
 
+#: src/dialogs.rs:605
+#: src/station.rs:99
 msgid "Minutes until a session is closed whose time is over (0: never)"
-msgstr "時間切れのセッションを閉じるまでの分数（0：閉じない）"
+msgstr "時間切れのセッションを終了するまでの時間（分、0：終了しない）"
 
+#: src/customers.rs:433
 msgid "Minutes used"
-msgstr "使った分数"
+msgstr "使った時間（分）"
 
+#: src/web/api.rs:23
 msgid "More"
 msgstr "その他"
 
+#: src/customers.rs:257
+#: src/customers.rs:433
+#: src/customers.rs:504
+#: src/customers.rs:522
+#: src/customers.rs:782
+#: src/dialogs.rs:473
+#: src/order.rs:36
+#: src/station.rs:502
+#: src/web/api.rs:28
+#: src/web/api.rs:33
 msgid "Name"
 msgstr "名前"
 
+#: src/dialogs.rs:460
+#: src/web/api.rs:33
 msgid "Name (optional)"
 msgstr "名前（任意）"
 
+#: src/dialogs.rs:374
 msgid "New"
 msgstr "新しいもの"
 
+#: src/dialogs.rs:621
+#: src/station.rs:599
+#: src/web/api.rs:36
 msgid "New code"
 msgstr "新しいコード"
 
+#: src/web/dialog.rs:122
 msgid "New password"
 msgstr "新しいパスワード"
 
+#: src/sidebar.rs:177
 msgid "New session without a time limit…"
 msgstr "時間制限なしの新しいセッション…"
 
+#: src/sidebar.rs:177
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新しいセッション：{n} 分…"
 
+#: src/web/api.rs:30
 msgid "New session…"
 msgstr "新しいセッション…"
 
+#: src/station.rs:549
 msgid "New stations get these settings."
 msgstr "新しい端末にこの設定が反映されます。"
 
+#: src/lib.rs:677
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "すべての端末向けの、Pogue とゲームに必要なものの新しいバージョン"
 
+#: src/customers.rs:128
+#: src/web/api.rs:46
 msgid "New visitor"
 msgstr "新しい利用者"
 
+#: src/updates.rs:78
 msgid "Nintendo and Sega"
 msgstr "任天堂とセガ"
 
+#: src/customers.rs:141
+#: src/customers.rs:544
+#: src/web/api.rs:46
 msgid "No customer has that name"
 msgstr "その名前の会員はいません"
 
+#: src/customers.rs:544
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "会員はまだいません。ここで追加するか、利用者のプレイ中に「会員として残す…」を選んでください。"
 
+#: src/station.rs:316
+#: src/web/api.rs:42
 msgid "No games here yet"
 msgstr "まだゲームがありません"
 
+#: src/customers.rs:812
 msgid "No picture"
 msgstr "画像なし"
 
+#: src/dialogs.rs:501
 msgid "No sessions yet"
 msgstr "セッションはまだありません"
 
+#: src/lib.rs:732
+#: src/web/api.rs:27
 msgid "No stations yet"
 msgstr "端末はまだありません"
 
+#: src/sidebar.rs:138
 msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
 msgstr "時間切れになりません。端末をロックするか、セッションを終えるか、時間を設定するまで続きます。"
 
+#: src/dialogs.rs:425
+#: src/station.rs:262
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "プレイ中の人が中断されることはありません。利用者のいる端末はファイルをゆっくり受け取り、セッションが終わってからインストールします。"
 
+#: src/web/dialog.rs:101
 msgid "None yet"
 msgstr "まだありません"
 
+#: src/dialogs.rs:384
 msgid "Not downloaded yet"
 msgstr "まだダウンロードしていません"
 
+#: src/itself.rs:371
 msgid "Not now"
 msgstr "今はしない"
 
+#: src/tile.rs:36
 msgid "Not reachable"
 msgstr "接続できません"
 
+#: src/lib.rs:446
+#: src/station.rs:487
+#: src/web/api.rs:456
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "接続できないため、何も行われませんでした：{names}"
 
+#: src/sidebar.rs:92
 msgid "Not ready to be played: {names}"
 msgstr "まだ遊べる状態ではありません：{names}"
 
+#: src/customers.rs:788
 msgid "Note"
 msgstr "メモ"
 
+#: src/web/api.rs:490
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "このアドレスからは応答がありません。端末の電源とアーケードモードはオンになっていますか？"
 
+#: src/happened.rs:498
 msgid "Nothing has happened yet"
 msgstr "まだ何も起きていません"
 
+#: src/station.rs:750
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "このファイルではもう追加できなくなります。追加済みの端末は残ります。"
 
+#: src/customers.rs:723
 msgid "Nothing is kept of them yet."
 msgstr "まだ何も保存されていません。"
 
+#: src/happened.rs:498
+#: src/web/api.rs:44
 msgid "Nothing like that is in the log"
 msgstr "該当するものはログにありません"
 
+#: src/customers.rs:829
+#: src/customers.rs:915
+#: src/own.rs:143
+#: src/own.rs:157
+#: src/shared.rs:847
 msgid "Nothing yet"
 msgstr "まだ何もありません"
 
+#: src/customers.rs:821
 msgid "Off"
 msgstr "オフ"
 
+#: src/web/api.rs:44
 msgid "Older"
 msgstr "以前の記録"
 
+#: src/customers.rs:821
 msgid "On"
 msgstr "オン"
 
+#: src/station.rs:726
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "新しいコンピューターごとに Pogue とこのファイルを置き、利用者が使うアカウントで次のコマンドを一度実行します。名前は自由に決められます。省略するとコンピューターの名前が使われます。"
 
+#: src/station.rs:706
 msgid "Only for this many stations:"
 msgstr "端末の台数を制限する："
 
+#: src/own.rs:213
 msgid "Only for those I tick"
 msgstr "チェックした端末だけ"
 
+#: src/customers.rs:789
 msgid "Only seen here"
 msgstr "ここだけに表示されます"
 
+#: src/customers.rs:928
 msgid "Only the top games"
 msgstr "よく遊ぶゲームだけ"
 
+#: src/shared.rs:718
 msgid "Only what my games need"
 msgstr "自分のゲームに必要なものだけ"
 
+#: src/itself.rs:39
 msgid "Only when I ask"
 msgstr "自分で確認したときだけ"
 
+#: src/dialogs.rs:702
+#: src/web/api.rs:24
 msgid "Open"
 msgstr "開く"
 
+#: src/dialogs.rs:644
 msgid "Open without a code"
 msgstr "コードなしで開く"
 
+#: src/happened.rs:573
 msgid "Opens the log"
 msgstr "ログを開きます"
 
+#: src/dialogs.rs:472
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "この名前は一緒に遊ぶ人に表示され、ログにも残ります。開いているゲームには、次に起動したときに反映されます。"
 
+#: src/customers.rs:626
 msgid "Overview"
 msgstr "概要"
 
+#: src/web/api.rs:24
+#: src/web/dialog.rs:122
 msgid "Password"
 msgstr "パスワード"
 
+#: src/web/dialog.rs:117
 msgid "Password for phones"
 msgstr "スマートフォン用のパスワード"
 
+#: src/web/dialog.rs:76
 msgid "Phones"
 msgstr "スマートフォン"
 
+#: src/web/dialog.rs:84
 msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
-msgstr "ネットワーク内のスマートフォンやほかのコンピューターで、このアプリと同じことができるページを開けるようになります。スマートフォンは 1 台ずつここで追加する必要があり、パスワードも必要です。利用者がページを見つけても、何もできません。"
+msgstr "ネットワーク内のスマートフォンや他のコンピューターで、このアプリと同じことができるページを開けるようになります。スマートフォンは 1 台ずつここで追加する必要があり、パスワードも必要です。利用者がページを見つけても、何もできません。"
 
+#: src/web/dialog.rs:99
 msgid "Phones that were added"
 msgstr "追加したスマートフォン"
 
+#: src/dialogs.rs:654
 msgid "Phones…"
 msgstr "スマートフォン…"
 
+#: src/customers.rs:806
 msgid "Pictures"
 msgstr "画像"
 
+#: src/shared.rs:72
 msgid "Pictures of known games"
 msgstr "既知のゲームの画像"
 
+#: src/station.rs:88
 msgid "Play multiplayer games"
 msgstr "マルチプレイゲームをプレイ"
 
+#: src/sidebar.rs:234
 msgid "Played here…"
 msgstr "ここで遊ばれたゲーム…"
 
+#: src/customers.rs:909
 msgid "Played in the last twelve weeks"
 msgstr "過去 12 週間のプレイ時間"
 
+#: src/happened.rs:411
+#: src/order.rs:39
+#: src/sidebar.rs:65
+#: src/web/api.rs:28
+#: src/web/api.rs:33
 msgid "Player"
 msgstr "プレイヤー"
 
+#: src/station.rs:116
 msgid "Players"
 msgstr "プレイヤー"
 
+#: src/tile.rs:41
 msgid "Playing"
 msgstr "プレイ中"
 
+#: src/happened.rs:39
 msgid "Playing together"
 msgstr "一緒に遊ぶ"
 
+#: src/customers.rs:894
 msgid "Plays most with"
 msgstr "よく一緒に遊ぶ相手"
 
+#: src/library.rs:67
 msgid "Pogue couldn't do it: {error}"
-msgstr "Pogue で実行できませんでした: {error}"
+msgstr "Pogue で実行できませんでした：{error}"
 
+#: src/library.rs:443
 msgid "Pogue has no games here."
 msgstr "ここの Pogue にはゲームがありません。"
 
+#: src/own.rs:127
 msgid "Pogue on this computer has none."
 msgstr "このコンピューターの Pogue にはありません。"
 
+#: src/happened.rs:168
 msgid "Pogue started at {station}"
 msgstr "{station} で Pogue が起動しました"
 
+#: src/happened.rs:169
 msgid "Pogue was closed at {station}"
 msgstr "{station} で Pogue が終了しました"
 
+#: src/station.rs:675
 msgid "Pogue's own settings instead"
 msgstr "Pogue の標準の設定に戻す"
 
+#: src/web/dialog.rs:128
 msgid "Port"
 msgstr "ポート"
 
+#: src/station.rs:226
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "{n} 個のファイルを読み込み中…"
 
+#: src/updates.rs:454
 msgid "Receiving the update: {percent} %"
 msgstr "更新を受信中：{percent}%"
 
+#: src/station.rs:85
 msgid "Reduce motion"
 msgstr "視覚効果を減らす"
 
+#: src/station.rs:468
+#: src/web/api.rs:35
 msgid "Remove it"
 msgstr "削除する"
 
+#: src/station.rs:465
 msgid "Remove {title} from this station?"
 msgstr "この端末から {title} を削除しますか？"
 
+#: src/station.rs:457
+#: src/web/api.rs:35
 msgid "Remove…"
 msgstr "削除…"
 
+#: src/dialogs.rs:484
+#: src/web/api.rs:33
 msgid "Rename"
 msgstr "名前を変更"
 
+#: src/dialogs.rs:470
 msgid "Rename the player"
 msgstr "プレイヤーの名前を変更"
 
+#: src/sidebar.rs:204
+#: src/web/api.rs:33
 msgid "Rename the player…"
 msgstr "プレイヤーの名前を変更…"
 
+#: src/customers.rs:714
 msgid "Room for the saves of each game, in MB"
 msgstr "ゲームごとのセーブデータの容量（MB）"
 
+#: src/customers.rs:889
+#: src/customers.rs:1118
 msgid "Room of the saves"
 msgstr "セーブデータの容量"
 
+#: src/customers.rs:433
 msgid "Room of the saves in MB"
 msgstr "セーブデータの容量（MB）"
 
+#: src/customers.rs:794
+#: src/station.rs:529
 msgid "Save"
 msgstr "保存"
 
+#: src/customers.rs:689
 msgid "Save a copy to a file…"
 msgstr "コピーをファイルに保存…"
 
+#: src/station.rs:649
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "セットアップファイルを保存し、スクリプトなどで新しいコンピューターに配ってください。コンピューターはコードなしで自動的にここへ追加され、必要なものをすべてこのコンピューターから受け取ります。"
 
+#: src/customers.rs:579
+#: src/dialogs.rs:532
+#: src/happened.rs:519
 msgid "Save as CSV…"
 msgstr "CSV として保存…"
 
+#: src/station.rs:711
 msgid "Save the setup file…"
 msgstr "セットアップファイルを保存…"
 
+#: src/lib.rs:545
+#: src/station.rs:725
 msgid "Saved as {file}"
 msgstr "{file} として保存しました"
 
+#: src/customers.rs:522
+#: src/customers.rs:626
 msgid "Saves"
 msgstr "セーブデータ"
 
+#: src/happened.rs:519
 msgid "Saves what is shown here."
 msgstr "ここに表示されている内容を保存します。"
 
-msgid "Scan this with the phone's camera, and type the password there. It is good for one phone."
-msgstr "スマートフォンのカメラで読み取り、そこでパスワードを入力してください。1 台だけに使えます。"
+#: src/web/dialog.rs:211
+msgid "Scan this with the phone's camera, and type the password there. The code is good for one phone."
+msgstr "スマートフォンのカメラで読み取り、そこでパスワードを入力してください。このコードは 1 台だけに使えます。"
 
+#: src/customers.rs:501
+#: src/happened.rs:474
+#: src/library.rs:448
+#: src/web/api.rs:44
 msgid "Search"
 msgstr "検索"
 
+#: src/station.rs:92
 msgid "See content other players made"
 msgstr "他のプレイヤーが作成したコンテンツを見る"
 
+#: src/station.rs:95
 msgid "See other players' profiles"
 msgstr "他のプレイヤーのプロフィールを見る"
 
+#: src/web/api.rs:41
 msgid "Send"
 msgstr "送る"
 
+#: src/sidebar.rs:247
+#: src/station.rs:478
+#: src/web/api.rs:41
 msgid "Send games…"
 msgstr "ゲームを送る…"
 
+#: src/sidebar.rs:218
+#: src/web/api.rs:32
 msgid "Send the message"
 msgstr "メッセージを送信"
 
+#: src/station.rs:270
+#: src/web/api.rs:41
 msgid "Send them at"
 msgstr "時刻を指定して送る"
 
+#: src/station.rs:267
+#: src/web/api.rs:41
 msgid "Send them now"
 msgstr "今すぐ送る"
 
+#: src/reports.rs:277
+#: src/web/api.rs:45
 msgid "Send to Pogue's developer"
 msgstr "Pogue の開発者に送信"
 
+#: src/station.rs:285
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "{n} 台の端末に送る"
 
+#: src/reports.rs:277
 msgid "Sending…"
 msgstr "送信中…"
 
+#: src/happened.rs:436
 msgid "Sessions"
 msgstr "セッション"
 
+#: src/happened.rs:40
 msgid "Sessions and time"
 msgstr "セッションと時間"
 
+#: src/station.rs:539
 msgid "Set all stations like this"
 msgstr "すべての端末をこの設定にする"
 
+#: src/dialogs.rs:608
 msgid "Set it at all stations"
 msgstr "すべての端末に設定"
 
+#: src/station.rs:613
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "接続中の {n} 台すべてに設定"
 
+#: src/station.rs:384
+#: src/web/api.rs:36
 msgid "Set it up like…"
-msgstr "ほかの端末と同じにする…"
+msgstr "他の端末と同じにする…"
 
+#: src/dialogs.rs:628
+#: src/station.rs:610
+#: src/web/api.rs:36
 msgid "Set the code"
 msgstr "コードを設定"
 
+#: src/web/api.rs:29
 msgid "Set the time left"
 msgstr "残り時間を設定"
 
+#: src/sidebar.rs:161
+#: src/sidebar.rs:209
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "残り時間を {n} 分にする"
 
+#: src/station.rs:648
 msgid "Set up many at once"
 msgstr "まとめてセットアップ"
 
+#: src/dialogs.rs:296
+#: src/lib.rs:739
 msgid "Set up many at once…"
 msgstr "まとめてセットアップ…"
 
+#: src/dialogs.rs:562
+#: src/lib.rs:668
+#: src/station.rs:376
+#: src/web/api.rs:34
 msgid "Settings"
 msgstr "設定"
 
+#: src/happened.rs:196
 msgid "Settings of {station} were changed: {names}"
 msgstr "{station} の設定が変更されました：{names}"
 
+#: src/station.rs:671
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "設定：Pogue の標準。変えるには、端末を 1 台設定し、ここでその設定を開いて「新しい端末に使う」をクリックします。"
 
+#: src/station.rs:674
 msgid "Settings: as at {name}"
 msgstr "設定：{name} と同じ"
 
+#: src/station.rs:740
+#: src/web/api.rs:40
 msgid "Setup files"
 msgstr "セットアップファイル"
 
+#: src/station.rs:96
 msgid "Share and broadcast"
 msgstr "共有と配信"
 
+#: src/library.rs:502
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
-msgstr "プレフィックスを共有しています。インストーラーがほかの場所に置いたものは含まれません"
+msgstr "プレフィックスを共有しています。インストーラーが他の場所に置いたものは含まれません"
 
+#: src/web/dialog.rs:220
 msgid "Show a code for a phone"
 msgstr "スマートフォン用のコードを表示"
 
+#: src/happened.rs:486
 msgid "Show all"
 msgstr "すべて表示"
 
+#: src/happened.rs:514
 msgid "Show the latest under the stations"
 msgstr "最新の出来事を端末の下に表示する"
 
+#: src/sidebar.rs:217
+#: src/web/api.rs:32
 msgid "Shown on the station's screen"
 msgstr "端末の画面に表示されます"
 
+#: src/web/dialog.rs:112
 msgid "Sign all of them out"
 msgstr "すべてサインアウト"
 
+#: src/web/dialog.rs:107
 msgid "Sign out"
 msgstr "サインアウト"
 
+#: src/web/api.rs:50
 msgid "Sign this phone out"
 msgstr "このスマートフォンをサインアウト"
 
+#: src/own.rs:153
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "一部のゲーム機のゲームには、BIOS など、そのゲーム機自体のファイルが必要です。お持ちのものをここに追加すると、端末に送られます。各端末は使う前に確認します。"
 
+#: src/customers.rs:117
 msgid "Somebody else"
 msgstr "別の人"
 
+#: src/customers.rs:247
+#: src/web/api.rs:48
 msgid "Somebody new"
 msgstr "新しい人"
 
+#: src/lib.rs:683
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "2 か所で変更されたセーブデータがあります。使うほうを選んでください"
 
+#: src/happened.rs:212
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "{station} で、このアプリがまだ知らないことが起きました：{name}"
 
+#: src/tile.rs:67
 msgid "Something went wrong at the station."
 msgstr "端末で問題が起きました。"
 
+#: src/lib.rs:801
+#: src/web/api.rs:27
 msgid "Sort by"
 msgstr "並べ替え"
 
+#: src/web/api.rs:29
 msgid "Start"
-msgstr "開始"
+msgstr "始める"
 
+#: src/sidebar.rs:114
+#: src/web/api.rs:32
 msgid "Start anyway"
 msgstr "このまま開始"
 
+#: src/station.rs:86
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue がフルスクリーンのときはゲームもフルスクリーンで起動する"
 
+#: src/sidebar.rs:162
 msgid "Start with {n} minute"
 msgid_plural "Start with {n} minutes"
 msgstr[0] "{n} 分で始める"
 
+#: src/sidebar.rs:159
+#: src/web/api.rs:29
 msgid "Start without a time limit"
 msgstr "時間制限なしで始める"
 
+#: src/dialogs.rs:515
+#: src/log.rs:200
+msgid "Started"
+msgstr "開始"
+
+#: src/order.rs:38
+#: src/web/api.rs:28
 msgid "State"
 msgstr "状態"
 
+#: src/dialogs.rs:515
+#: src/happened.rs:411
+#: src/log.rs:200
+#: src/reports.rs:233
 msgid "Station"
 msgstr "端末"
 
+#: src/dialogs.rs:405
+#: src/shared.rs:805
+#: src/station.rs:238
+#: src/web/api.rs:23
 msgid "Stations"
 msgstr "端末"
 
+#: src/shared.rs:789
 msgid "Stations pass large files on to each other"
-msgstr "端末どうしで大きなファイルを受け渡す"
+msgstr "端末同士で大きなファイルを受け渡す"
 
+#: src/station.rs:546
 msgid "Stations that are added with a setup file get these settings."
 msgstr "セットアップファイルで追加された端末にこの設定が反映されます。"
 
+#: src/dialogs.rs:394
+#: src/itself.rs:353
+#: src/library.rs:409
+#: src/shared.rs:768
+#: src/web/api.rs:42
 msgid "Stop"
 msgstr "中止"
 
+#: src/station.rs:296
+#: src/web/api.rs:41
 msgid "Stop sending"
 msgstr "送信を中止"
 
+#: src/dialogs.rs:434
+#: src/web/api.rs:42
 msgid "Stop the updates"
 msgstr "更新を中止"
 
+#: src/shared.rs:68
 msgid "Store apps"
 msgstr "ストアアプリ"
 
+#: src/station.rs:200
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "このコンピューターの Pogue からゲームを取り込むか、.pogue ファイルを追加します。どのコンピューターの Pogue でも、ゲームのメニューを開いて「.pogue バンドルとして書き出す…」を選びます。そのファイルは元の場所に残ります。"
 
+#: src/customers.rs:699
 msgid "Take in from a file…"
 msgstr "ファイルから取り込む…"
 
+#: src/dialogs.rs:191
+#: src/station.rs:750
+#: src/web/api.rs:37
 msgid "Take it off"
 msgstr "外す"
 
+#: src/station.rs:335
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "この一覧から外し、このコピーを削除します。Pogue のゲームは残ります。"
 
+#: src/own.rs:165
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "この一覧から外します。すでに持っている端末には残ります。"
 
+#: src/station.rs:335
 msgid "Take it off this list. The file stays."
 msgstr "この一覧から外します。ファイルは残ります。"
 
+#: src/own.rs:192
 msgid "Take them from Pogue on this computer"
 msgstr "このコンピューターの Pogue から取り込む"
 
+#: src/sidebar.rs:267
+#: src/web/api.rs:37
 msgid "Take this station off the list…"
 msgstr "この端末を一覧から外す…"
 
+#: src/dialogs.rs:189
 msgid "Take {name} off the list?"
 msgstr "{name} を一覧から外しますか？"
 
+#: src/station.rs:100
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "受付でセーブデータを保管できることを利用者に知らせる"
 
+#: src/station.rs:118
 msgid "Texts on the locked screen"
 msgstr "ロック画面の文章"
 
+#: src/web/api.rs:76
 msgid "That can't be done."
 msgstr "それはできません。"
 
+#: src/customers.rs:183
 msgid "That customer isn't in the list any more."
 msgstr "その会員はもう一覧にありません。"
 
+#: src/web/api.rs:492
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "この端末に表示されているコードと違います。正しい端末か確認してください。3 回間違えると、新しいコードが必要になります。"
 
+#: src/dialogs.rs:714
 msgid "That isn't the code."
 msgstr "コードが違います。"
 
+#: src/web/mod.rs:483
+#: src/web/mod.rs:499
 msgid "That isn't the password."
 msgstr "パスワードが違います。"
 
+#: src/customers.rs:180
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "その端末に接続できないか、Pogue が古くて会員に対応していません。"
 
+#: src/library.rs:66
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "このコンピューターの Pogue は古すぎて対応していません。先に更新してください。"
 
+#: src/web/dialog.rs:205
 msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
 msgstr "この証明書は、このコンピューターの名前とローカルネットワーク内のアドレスにだけ有効で、インターネット上のページには使えません。"
 
+#: src/web/api.rs:50
 msgid "The certificate of this page"
 msgstr "このページの証明書"
 
+#: src/dialogs.rs:638
 msgid "The code is set."
 msgstr "コードを設定しました。"
 
+#: src/station.rs:592
+msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
+msgstr "端末のオーナーメニューを開くためのコードです。自分のコンピューターだと確かめた端末にだけ送ってください。セットアップファイルを持っている人が、すでに別のコンピューターを追加しているかもしれません。"
+
+#: src/happened.rs:41
 msgid "The computers"
 msgstr "コンピューター"
 
+#: src/web/api.rs:27
 msgid "The desk can't be reached. Is this phone on its network?"
-msgstr "受付に接続できません。このスマートフォンは同じネットワークにありますか？"
+msgstr "受付に接続できません。このスマートフォンは同じネットワークに接続していますか？"
 
+#: src/games.rs:578
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "次のゲームのファイルは移動または変更されています。もう一度追加してください：{names}"
 
+#: src/happened.rs:167
 msgid "The games at {station} go on"
 msgstr "{station} のゲームが再開しました"
 
+#: src/happened.rs:166
 msgid "The games at {station} were paused"
 msgstr "{station} のゲームが一時停止しました"
 
+#: src/shared.rs:718
 msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
-msgstr "ここの一覧と端末にあるゲームが対象です。ほかのものが必要になると、端末が要求し、その時にダウンロードされます。"
+msgstr "ここの一覧と端末にあるゲームが対象です。他のものが必要になると、端末が要求し、その時にダウンロードされます。"
 
+#: src/dialogs.rs:90
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "ゲームを閉じ、最後の利用者が保存したものをすべて破棄します。元に戻せません。"
 
+#: src/web/api.rs:31
 msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr "ゲームを閉じ、最後の利用者が保存したものをすべて破棄します。元に戻せません。"
 
+#: src/dialogs.rs:97
+#: src/web/api.rs:49
 msgid "The games there are closed. What a customer saved is kept on this computer."
 msgstr "そこのゲームは閉じられます。会員が保存したものはこのコンピューターに残ります。"
 
+#: src/updates.rs:65
 msgid "The list of known games"
 msgstr "既知のゲームの一覧"
 
+#: src/lib.rs:707
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "セッションの一覧を読み込みまたは保存できません：{error}"
 
+#: src/dialogs.rs:194
+#: src/web/api.rs:174
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "端末の一覧を保存できませんでした：{error}"
 
+#: src/updates.rs:471
 msgid "The new version didn't start, so the old one is back."
 msgstr "新しいバージョンが起動しなかったため、古いバージョンに戻しました。"
 
+#: src/itself.rs:361
 msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
 msgstr "新しいバージョンをダウンロードして検証します。その後、このアプリはいったん閉じて、もう一度開きます。その間も端末は動き続けます。"
 
+#: src/itself.rs:359
 msgid "The new version starts as soon as everything else is finished."
-msgstr "ほかの処理がすべて終わると、新しいバージョンが起動します。"
+msgstr "他の処理がすべて終わると、新しいバージョンが起動します。"
 
+#: src/dialogs.rs:150
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "次の利用者は {n} 分で最初から始めます。"
 
+#: src/dialogs.rs:150
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "次の利用者は時間制限なしで最初から始めます。"
 
+#: src/lib.rs:807
 msgid "The other way round"
 msgstr "逆の順にする"
 
+#: src/station.rs:376
+#: src/web/api.rs:36
 msgid "The owner's code"
 msgstr "オーナーコード"
 
+#: src/happened.rs:198
 msgid "The owner's code of {station} was changed"
 msgstr "{station} のオーナーコードが変更されました"
 
+#: src/happened.rs:172
 msgid "The owner's menu was closed at {station}"
 msgstr "{station} でオーナーメニューが閉じられました"
 
+#: src/happened.rs:171
 msgid "The owner's menu was opened at {station}"
 msgstr "{station} でオーナーメニューが開かれました"
 
+#: src/web/dialog.rs:87
 msgid "The page can't be opened: {error}"
 msgstr "ページを開けません：{error}"
 
+#: src/web/dialog.rs:152
 msgid "The password is set."
 msgstr "パスワードを設定しました。"
 
+#: src/web/dialog.rs:200
 msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
 msgstr "スマートフォンのブラウザーは、このページの証明書を知らないため警告を出します。このコードを読み取り、警告が出てもそのまま進み、受け取った証明書をインストールしてください。その SHA-256 フィンガープリントを下のものと見比べてください。その後は警告が出なくなります。もしまた警告が出たら、誰かが盗み見ているかもしれません。パスワードは入力しないでください。"
 
+#: src/reports.rs:198
 msgid "The report on {title} couldn't be sent: {error}"
-msgstr "{title} のレポートを送信できませんでした: {error}"
+msgstr "{title} のレポートを送信できませんでした：{error}"
 
+#: src/reports.rs:196
 msgid "The report on {title} was sent, and deleted here."
 msgstr "{title} のレポートを送信し、ここから削除しました。"
 
+#: src/sidebar.rs:173
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "同じ利用者が続けます。ゲームも保存したものもそのまま残ります。"
 
+#: src/happened.rs:208
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr "{station} の {name} の {game} のセーブデータを保存できませんでした：{why}"
 
+#: src/happened.rs:204
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr "{name} の {game} のセーブデータが {station} から届きました（{size}）"
 
+#: src/happened.rs:203
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr "{name} のセーブデータを {station} に送りました（{size}）"
 
+#: src/customers.rs:704
 msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] "{name} に {n} 本のゲームのセーブデータを取り込みました。"
 
+#: src/happened.rs:186
 msgid "The session at {station} ended"
 msgstr "{station} のセッションが終わりました"
 
+#: src/happened.rs:183
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
-msgstr "{station} のセッションは、時間切れからしばらくたったため自動で閉じられました"
+msgstr "{station} のセッションは、時間切れからしばらくたったため自動で終了しました"
 
+#: src/lib.rs:396
 msgid "The settings couldn't be saved: {error}"
 msgstr "設定を保存できませんでした：{error}"
 
+#: src/updates.rs:469
 msgid "The station couldn't write to its disk."
 msgstr "端末がディスクに書き込めませんでした。"
 
+#: src/updates.rs:475
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr "端末が受け付けませんでした。端末の Pogue を手動で更新してください。"
 
+#: src/web/api.rs:491
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "端末はこのコードを受け付けなくなりました。新しいコードを表示させてください。"
 
+#: src/tile.rs:187
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr "端末は自分で時間を数え続け、時間が終わるとロックされます。"
 
+#: src/updates.rs:473
 msgid "The station has a newer version, or had this one before."
 msgstr "端末のバージョンのほうが新しいか、以前にこのバージョンを使っていました。"
 
+#: src/dialogs.rs:371
 msgid "The stations have everything that is new."
 msgstr "端末はすべて最新です。"
 
+#: src/dialogs.rs:568
+#: src/station.rs:138
 msgid "The system's"
 msgstr "システムの言語"
 
+#: src/happened.rs:178
 msgid "The time at {station} is up"
 msgstr "{station} の時間がなくなりました"
 
+#: src/happened.rs:174
 msgid "The time at {station} isn't limited any more"
 msgstr "{station} の時間制限がなくなりました"
 
+#: src/happened.rs:177
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] "{station} の残り時間が {n} 分に設定されました"
 
+#: src/sidebar.rs:191
 msgid "The time stops, and is kept until you unlock it."
 msgstr "時間は止まり、ロックを解除するまで残ります。"
 
+#: src/dialogs.rs:632
+#: src/station.rs:623
+#: src/web/api.rs:36
+#: src/web/dialog.rs:140
 msgid "The two aren't the same."
 msgstr "2 つが一致しません。"
 
+#: src/updates.rs:460
 msgid "The update failed"
 msgstr "更新に失敗しました"
 
+#: src/happened.rs:202
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr "{station} の利用者を会員として残しました：{name}"
 
+#: src/dialogs.rs:465
+#: src/web/api.rs:33
 msgid "The visitor can't change it"
 msgstr "利用者は変更できない"
 
+#: src/dialogs.rs:478
 msgid "The visitor can't change it again"
 msgstr "利用者はもう変更できない"
 
+#: src/customers.rs:786
 msgid "Their name"
 msgstr "会員の名前"
 
+#: src/sidebar.rs:230
+#: src/web/api.rs:48
 msgid "Their page…"
 msgstr "会員のページ…"
 
+#: src/customers.rs:498
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "セーブデータと設定はこのコンピューターだけに保存され、どの端末でも使えます。"
 
+#: src/customers.rs:841
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "セーブデータ、設定、統計がここと端末から削除され、名前がログから消されます。元に戻せません。プレイ中の場合は、普通の利用者として続きます。"
 
+#: src/station.rs:438
 msgid "There are no games at this station yet."
 msgstr "この端末にはまだゲームがありません。"
 
+#: src/reports.rs:269
+#: src/web/api.rs:44
 msgid "There are none left."
 msgstr "もうありません。"
 
+#: src/happened.rs:205
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr "{name} の {game} のセーブデータが 2 種類あります。使うほうを選んでください"
 
+#: src/customers.rs:262
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
 msgstr "この名前の会員がすでにいます。同じ人なら、一覧から選んでください。"
 
+#: src/library.rs:65
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "このコンピューターのこのアカウントには Pogue がありません。先にここにインストールするか、別のコンピューターの .pogue ファイルを追加してください。"
 
+#: src/tile.rs:64
 msgid "There isn't enough room on its disk."
 msgstr "ディスクの空き容量が足りません。"
 
+#: src/updates.rs:468
 msgid "There isn't enough room on the station's disk."
 msgstr "端末のディスクの空きが足りません。"
 
+#: src/station.rs:692
 msgid "They also get the updates that were downloaded here."
 msgstr "ここにダウンロードされた更新も受け取ります。"
 
+#: src/library.rs:467
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "このコンピューターで最大 {size} を使います。空きは {room} です。"
 
+#: src/itself.rs:361
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "ここでは、このアプリが自分のファイルを置き換えることができません。新しいバージョンをページからダウンロードし、今後はそちらを起動してください。"
 
+#: src/station.rs:279
 msgid "This app has to be open then."
 msgstr "その時刻にこのアプリを開いておく必要があります。"
 
+#: src/tile.rs:185
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "このコンピューターは応答しますが、このアプリを認識しなくなりました。アーケードモードが設定し直されたか、別のコンピューターが同じアドレスを使っています。新しいコードで追加し直してください。"
 
-msgid "This computer has no font for {language}. Install Noto Sans CJK and choose it again."
-msgstr "このコンピューターにはこの言語のフォントがありません：{language}。Noto Sans CJK をインストールして、もう一度選んでください。"
-
+#: src/station.rs:125
 msgid "This computer is locked"
 msgstr "このコンピューターはロックされています"
 
+#: src/station.rs:129
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "このコンピューターは再起動されました。続けるには受付にお声がけください。"
 
+#: src/reports.rs:260
+#: src/web/api.rs:45
 msgid "This is what is sent, together with the whole log of the game's run:"
-msgstr "送信される内容です。ゲームの実行ログ全体も一緒に送信されます:"
+msgstr "送信される内容です。ゲームの実行ログ全体も一緒に送信されます："
 
+#: src/web/mod.rs:509
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "このリンクはもう使えません。受付のアプリで新しいリンクを表示してください。"
 
+#: src/customers.rs:881
 msgid "This month"
 msgstr "今月"
 
+#: src/web/api.rs:26
 msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
 msgstr "このスマートフォンは追加されていません。受付のアプリで「設定」、「スマートフォン…」の順に開き、表示されるコードを読み取ってください。"
 
+#: src/web/api.rs:25
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "このスマートフォンはしばらく使われていませんでした。続けるには、スマートフォン用のパスワードを入力してください。"
 
+#: src/station.rs:595
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "この端末にはコードがないため、オーナーメニューは開けません。"
 
+#: src/station.rs:594
 msgid "This station has one."
 msgstr "この端末にはコードがあります。"
 
+#: src/customers.rs:735
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
-msgstr "互いに知らない 2 か所で保存されました。続けるほうを選んでください。ほかのものは以前のものとしてここに残ります。"
+msgstr "別々の 2 か所で保存されたため、内容が食い違っています。続けるほうを選んでください。他のものは以前のものとしてここに残ります。"
 
+#: src/customers.rs:882
+#: src/customers.rs:1117
 msgid "This week"
 msgstr "今週"
 
+#: src/lib.rs:683
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "セーブデータと設定を残している人と、遊んだゲーム"
 
+#: src/happened.rs:411
 msgid "Time"
 msgstr "時刻"
 
+#: src/customers.rs:884
+#: src/sidebar.rs:68
 msgid "Time given"
 msgstr "追加した時間"
 
+#: src/tile.rs:42
 msgid "Time is running out"
 msgstr "まもなく時間切れ"
 
+#: src/tile.rs:43
 msgid "Time is up"
 msgstr "時間切れ"
 
+#: src/tile.rs:55
 msgid "Time is up. Closes in {time}"
 msgstr "時間切れ。あと {time} で閉じます"
 
+#: src/order.rs:37
+#: src/sidebar.rs:67
+#: src/web/api.rs:28
+#: src/web/api.rs:34
 msgid "Time left"
 msgstr "残り時間"
 
+#: src/customers.rs:522
+#: src/customers.rs:880
+#: src/customers.rs:1116
 msgid "Time played"
 msgstr "プレイ時間"
 
+#: src/customers.rs:885
 msgid "Time used"
 msgstr "使った時間"
 
+#: src/happened.rs:476
 msgid "To"
 msgstr "終了日"
 
+#: src/dialogs.rs:190
+#: src/web/api.rs:38
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "ここからまた時間を追加するには、新しいコードで追加し直す必要があります。進行中のセッションは時間が終わるまで続きます。"
 
+#: src/happened.rs:483
 msgid "Today"
 msgstr "今日"
 
+#: src/dialogs.rs:712
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "コードの間違いが多すぎます。{n} 秒お待ちください。"
 
+#: src/customers.rs:912
 msgid "Top games"
 msgstr "よく遊ぶゲーム"
 
+#: src/sidebar.rs:111
+#: src/web/api.rs:32
 msgid "Try again"
-msgstr "もう一度試す"
+msgstr "再試行"
 
+#: src/web/dialog.rs:158
 msgid "Turn it on"
 msgstr "オンにする"
 
+#: src/lib.rs:733
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "利用者が使う各コンピューターで Pogue のアーケードモードをオンにし、ここに追加してください。"
 
+#: src/web/dialog.rs:154
 msgid "Turn the page off"
 msgstr "ページをオフにする"
 
+#: src/dialogs.rs:694
 msgid "Type the code to open it"
 msgstr "開くにはコードを入力してください"
 
+#: src/web/api.rs:25
 msgid "Type the password for phones, and this phone is added."
 msgstr "スマートフォン用のパスワードを入力すると、このスマートフォンが追加されます。"
 
+#: src/lib.rs:244
+#: src/sidebar.rs:137
+#: src/web/api.rs:29
 msgid "Unlimited"
 msgstr "無制限"
 
+#: src/sidebar.rs:196
+#: src/web/api.rs:32
 msgid "Unlock"
 msgstr "ロックを解除"
 
+#: src/sidebar.rs:173
 msgid "Unlocks the station for a new visitor."
 msgstr "新しい利用者のために端末のロックを解除します。"
 
+#: src/dialogs.rs:614
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
-msgstr "それまでは、時間を追加すれば続きから再開できます。そのあとはゲームが閉じられ、お客様が保存したものはすべて消去されます。端末ごとの設定で別の値にもできます。"
+msgstr "それまでは、時間を追加すれば続きから再開できます。その後はゲームが閉じられ、利用者が保存したものはすべて破棄されます。端末ごとの設定で別の値にもできます。"
 
+#: src/updates.rs:451
 msgid "Up to date"
 msgstr "最新です"
 
+#: src/sidebar.rs:256
+#: src/web/api.rs:42
 msgid "Update"
 msgstr "更新"
 
+#: src/updates.rs:450
 msgid "Update Pogue there by hand first"
-msgstr "先に端末の Pogue を手動で更新してください"
+msgstr "先に端末で Pogue の更新が必要"
 
+#: src/own.rs:137
+#: src/shared.rs:841
 msgid "Update Pogue there first"
 msgstr "先に端末の Pogue を更新してください"
 
+#: src/dialogs.rs:430
+#: src/web/api.rs:42
 msgid "Update all"
 msgstr "すべて更新"
 
+#: src/updates.rs:452
 msgid "Update available"
 msgstr "更新があります"
 
+#: src/updates.rs:458
 msgid "Update is about to be installed"
 msgstr "まもなく更新をインストールします"
 
+#: src/updates.rs:456
 msgid "Update ready to install"
 msgstr "更新をインストールできます"
 
-msgid "Update waits for the visitor"
-msgstr "利用者が終わるのを待っています"
-
+#: src/itself.rs:342
 msgid "Update {app}?"
 msgstr "{app} を更新しますか？"
 
+#: src/updates.rs:453
 msgid "Update: waiting for its turn"
 msgstr "更新：順番待ち"
 
+#: src/dialogs.rs:321
+#: src/lib.rs:675
+#: src/sidebar.rs:76
+#: src/web/api.rs:23
 msgid "Updates"
 msgstr "更新"
 
+#: src/updates.rs:457
+msgid "Updates when the visitor has finished"
+msgstr "利用者が終わると更新します"
+
+#: src/itself.rs:329
 msgid "Update…"
 msgstr "更新…"
 
+#: src/station.rs:546
 msgid "Use for new stations"
 msgstr "新しい端末に使う"
 
+#: src/itself.rs:345
 msgid "Version {version} is out. This is {current}."
 msgstr "バージョン {version} が公開されました。現在のバージョンは {current} です。"
 
+#: src/station.rs:91
 msgid "Video chat"
 msgstr "ビデオチャット"
 
+#: src/station.rs:98
 msgid "Visitors can see, invite and join each other"
-msgstr "利用者どうしで見つけ合い、招待し、参加できる"
+msgstr "利用者同士で見つけ合い、招待し、参加できる"
 
+#: src/web/api.rs:35
 msgid "Visitors see the games that are ticked."
 msgstr "利用者にはチェックの付いたゲームが表示されます。"
 
+#: src/station.rs:423
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "利用者にはチェックの付いたゲームが表示されます。受付から送ったゲームはここから削除できます。それ以外は端末で削除してください。"
 
+#: src/customers.rs:433
+#: src/customers.rs:522
+#: src/customers.rs:883
+#: src/customers.rs:1115
 msgid "Visits"
 msgstr "来店回数"
 
+#: src/station.rs:358
 msgid "Waiting for its turn"
 msgstr "順番を待っています"
 
+#: src/station.rs:652
+#: src/web/api.rs:40
 msgid "Waiting for your answer"
 msgstr "回答待ち"
 
+#: src/station.rs:130
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "セーブデータを残しますか？受付へお申し付けください。"
 
+#: src/updates.rs:67
 msgid "Web pages in Windows apps"
-msgstr "Windows アプリ内のウェブページ"
+msgstr "Windows アプリ内の Web ページ"
 
+#: src/customers.rs:951
 msgid "Week of {date}: {time}"
 msgstr "{date} の週：{time}"
 
+#: src/shared.rs:779
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "このコンピューターの Pogue がすでに持っているものは、そこから使います。"
 
+#: src/customers.rs:579
 msgid "What every customer's visits come to."
 msgstr "会員ごとの来店の合計です。"
 
+#: src/station.rs:117
 msgid "What games made for the Xbox network may do"
 msgstr "Xbox ネットワーク向けのゲームに許可すること"
 
+#: src/dialogs.rs:445
 msgid "What games run on besides Pogue itself"
 msgstr "Pogue 本体のほかにゲームが必要とするもの"
 
+#: src/shared.rs:705
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr "Pogue 本体のほかにゲームが必要とするものです。このコンピューターに一度だけダウンロードされ、各端末は足りないものをここから受け取ります。"
 
+#: src/happened.rs:411
+#: src/reports.rs:233
 msgid "What happened"
 msgstr "状況"
 
+#: src/dialogs.rs:434
 msgid "What is being installed already is finished."
 msgstr "すでに始まっているインストールは最後まで行われます。"
 
+#: src/itself.rs:376
 msgid "What is new"
 msgstr "新機能"
 
+#: src/tile.rs:66
 msgid "What it was sent can't be used."
 msgstr "送られたものが使えません。"
 
+#: src/station.rs:668
 msgid "What new stations get"
 msgstr "新しい端末が受け取るもの"
 
+#: src/customers.rs:827
 msgid "What they chose in Pogue"
 msgstr "Pogue で選んだもの"
 
+#: src/customers.rs:320
 msgid "What they saved is kept"
 msgstr "保存したものは残っています"
 
+#: src/tile.rs:65
 msgid "What they saved last is still at another station. It goes on by itself once that has arrived."
 msgstr "最後のセーブデータがまだ別の端末にあります。届き次第、自動的に続行します。"
 
+#: src/sidebar.rs:184
 msgid "What this visitor saved is kept on this computer, for their next visit."
 msgstr "この利用者が保存したものを、次の来店のためにこのコンピューターに残します。"
 
+#: src/customers.rs:244
+#: src/web/api.rs:47
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "この利用者が保存したものと Pogue で選んだものを、このコンピューターに残します。次に時間を追加すると、どの端末でもまた使えます。"
 
+#: src/sidebar.rs:172
 msgid "What {name} saved is brought there first; then the time begins."
 msgstr "先に {name} のセーブデータをそこへ送り、それから時間が始まります。"
 
+#: src/reports.rs:233
 msgid "When"
 msgstr "日時"
 
+#: src/station.rs:105
 msgid "When it was locked from the desk"
 msgstr "受付でロックされたとき"
 
+#: src/station.rs:103
 msgid "When nobody plays"
-msgstr "だれも遊んでいないとき"
+msgstr "誰も遊んでいないとき"
 
+#: src/dialogs.rs:604
+#: src/station.rs:104
 msgid "When the time is over"
 msgstr "時間が終わったとき"
 
-msgid "Whoever has this file can add a computer here, and gets the games and settings for it. Keep it where visitors can't read it."
-msgstr "このファイルを持っている人は、ここにコンピューターを追加し、そのゲームと設定を受け取れます。利用者が読めない場所に保管してください。"
+#: src/station.rs:710
+msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
+msgstr "このファイルを持っている人は、ここにコンピューターを追加でき、そのコンピューターはこのコンピューターからゲームと設定を受け取ります。利用者が読めない場所に保管してください。"
 
+#: src/shared.rs:69
 msgid "Windows 3.x games"
 msgstr "Windows 3.x のゲーム"
 
+#: src/shared.rs:67
+#: src/updates.rs:64
 msgid "Windows games"
 msgstr "Windows ゲーム"
 
+#: src/dialogs.rs:619
 msgid "Without one, anyone at this computer can give time."
 msgstr "コードがないと、このコンピューターを使う誰でも時間を追加できます。"
 
+#: src/web/dialog.rs:183
 msgid "Without the warning"
 msgstr "警告を出さないようにする"
 
+#: src/itself.rs:368
 msgid "Yes, update"
 msgstr "はい、更新する"
 
+#: src/station.rs:127
 msgid "Your time is over. You can get more at the desk."
 msgstr "ご利用時間が終了しました。延長は受付で承ります。"
 
+#: src/games.rs:189
 msgid "another desk is sending games there"
 msgstr "別の受付がゲームを送信しています"
 
-msgid "asked at the station"
-msgstr "端末で尋ねます"
-
+#: src/happened.rs:207
 msgid "choose first which of the others to go on with"
-msgstr "先に、ほかのどのセーブデータで続けるかを選んでください"
+msgstr "先に、他のどのセーブデータで続けるかを選んでください"
 
+#: src/dialogs.rs:523
 msgid "goes on"
 msgstr "進行中"
 
+#: src/games.rs:190
 msgid "it arrived damaged"
 msgstr "届いたファイルが壊れています"
 
+#: src/games.rs:191
 msgid "it couldn't be installed"
 msgstr "インストールできませんでした"
 
+#: src/games.rs:179
 msgid "it is still being written"
 msgstr "まだ書き込み中です"
 
+#: src/games.rs:160
 msgid "it isn't a .pogue bundle"
 msgstr ".pogue バンドルではありません"
 
+#: src/own.rs:60
 msgid "it isn't such a file"
 msgstr "そのようなファイルではありません"
 
+#: src/games.rs:167
 msgid "it was made by a newer Pogue"
 msgstr "より新しい Pogue で作られています"
 
+#: src/games.rs:188
 msgid "its file isn't on this computer any more"
 msgstr "ファイルがこのコンピューターにありません"
 
+#: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "最終使用：{time}"
 
+#: src/dialogs.rs:522
 msgid "not known"
 msgstr "不明"
 
+#: src/happened.rs:207
 msgid "something went wrong"
 msgstr "問題が起きました"
 
+#: src/customers.rs:1095
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "{game} のセーブデータがこの会員の容量を超えています"
 
+#: src/games.rs:187
+#: src/library.rs:239
+#: src/own.rs:64
 msgid "there isn't enough room on its disk"
 msgstr "端末のディスクの空きが足りません"
 
+#: src/customers.rs:1098
+#: src/happened.rs:207
 msgid "there isn't enough room on this computer's disk"
 msgstr "このコンピューターのディスクの空きが足りません"
 
+#: src/customers.rs:1071
 msgid "this isn't a copy of a customer's saves"
 msgstr "これは会員のセーブデータのコピーではありません"
 
+#: src/station.rs:749
+#: src/web/api.rs:397
 msgid "until {time}"
 msgstr "{time} まで"
 
+#: src/dialogs.rs:462
+msgid "will be asked at the station"
+msgstr "端末で尋ねます"
+
+#: src/itself.rs:328
 msgid "{app} {version} is available."
 msgstr "{app} {version} が利用できます。"
 
+#: src/games.rs:433
 msgid "{file} wasn't added: {error}"
 msgstr "{file} は追加されませんでした：{error}"
 
+#: src/happened.rs:164
 msgid "{from} took the name {to}"
 msgstr "{from} の名前が {to} に変わりました"
 
+#: src/happened.rs:164
 msgid "{from} was given the name {to} from the desk"
 msgstr "受付が {from} の名前を {to} にしました"
 
+#: src/happened.rs:147
 msgid "{game} crashed for {player}"
-msgstr "{player} の {game} が異常終了しました"
+msgstr "{player} の {game} がクラッシュしました"
 
+#: src/happened.rs:148
 msgid "{game} didn't start for {player}"
 msgstr "{player} の {game} が起動しませんでした"
 
+#: src/happened.rs:187
 msgid "{game} was installed at {station}"
 msgstr "{station} に {game} がインストールされました"
 
+#: src/happened.rs:188
 msgid "{game} was removed from {station}"
 msgstr "{station} から {game} が削除されました"
 
+#: src/shared.rs:737
+#: src/shared.rs:867
 msgid "{here} of {files} are here"
 msgstr "{files} 個中 {here} 個あり"
 
+#: src/customers.rs:69
 msgid "{h} h {m} min"
 msgstr "{h} 時間 {m} 分"
 
+#: src/customers.rs:69
 msgid "{m} min"
 msgstr "{m} 分"
 
+#: src/games.rs:611
 msgid "{name} couldn't change some of its games."
 msgstr "{name} は一部のゲームを変更できませんでした。"
 
+#: src/games.rs:610
 msgid "{name} couldn't save the code."
 msgstr "{name} はコードを保存できませんでした。"
 
+#: src/games.rs:614
 msgid "{name} didn't take these settings: {names}"
 msgstr "{name} は次の設定を受け付けませんでした：{names}"
 
+#: src/games.rs:564
 msgid "{name} doesn't take the games: {error}"
 msgstr "{name} はゲームを受け付けません：{error}"
 
+#: src/games.rs:551
 msgid "{name} has its games."
 msgstr "{name} にゲームがそろいました。"
 
+#: src/lib.rs:523
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name} には時間が残っていません。ロックを解除するには時間を追加してください。"
 
+#: src/games.rs:599
 msgid "{name} has the new code."
 msgstr "{name} に新しいコードが設定されました。"
 
+#: src/customers.rs:276
 msgid "{name} is a customer now, and what they saved is being fetched."
 msgstr "{name} が会員になりました。保存したものを取得しています。"
 
+#: src/customers.rs:181
 msgid "{name} is playing at {station}. End that session first."
 msgstr "{name} は {station} でプレイ中です。先にそのセッションを終えてください。"
 
+#: src/games.rs:448
 msgid "{name} is set up."
 msgstr "{name} の準備ができました。"
 
+#: src/happened.rs:201
 msgid "{name} plays at {station} as a customer"
-msgstr "{name} が会員として {station} でプレイします"
+msgstr "{name} が会員として {station} でプレイを始めました"
 
+#: src/lib.rs:517
 msgid "{name} shows the message."
 msgstr "{name} にメッセージが表示されました。"
 
+#: src/dialogs.rs:244
+#: src/games.rs:624
 msgid "{name} was added."
 msgstr "{name} を追加しました。"
 
+#: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}（名前を尋ねています）"
 
+#: src/lib.rs:524
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}：1 台の端末に設定できるのは 1 週間までのため、何も行われませんでした。"
 
+#: src/lib.rs:526
 msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
 msgstr "{name}：更新をインストール中のため、何も行われませんでした。数分後にもう一度お試しください。"
 
+#: src/lib.rs:522
+#: src/web/api.rs:365
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}：その間に別のセッションが始まったか終わったため、何も行われませんでした。"
 
+#: src/lib.rs:527
 msgid "{name}: nothing was done, because it is still getting ready."
 msgstr "{name}：まだ準備中のため、何も行われませんでした。"
 
+#: src/games.rs:608
+#: src/lib.rs:521
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}：端末に届くのが遅すぎたため、何も行われませんでした。もう一度お試しください。"
 
+#: src/games.rs:609
+#: src/lib.rs:528
 msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
 msgstr "{name}：端末の Pogue が古すぎるため、何も行われませんでした。更新してください。"
 
+#: src/lib.rs:525
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}：端末で保存できなかったため、何も行われませんでした。ディスクがいっぱいかもしれません。"
 
+#: src/web/api.rs:318
 msgid "{name}: nothing was done, because time was given there a moment ago."
 msgstr "{name}：たった今時間が追加されたため、何も行われませんでした。"
 
+#: src/games.rs:554
 msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}：{n} 本のゲームをインストールできませんでした。"
 
+#: src/reports.rs:178
 msgid "{n} crash report"
 msgid_plural "{n} crash reports"
 msgstr[0] "クラッシュレポート {n} 件"
 
+#: src/customers.rs:576
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "会員 {n} 人、セーブデータ {size}。ディスクの空きは {free} です。"
 
+#: src/station.rs:698
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} 日間"
 
+#: src/shared.rs:749
 msgid "{n} file couldn't be downloaded"
 msgid_plural "{n} files couldn't be downloaded"
 msgstr[0] "{n} 個のファイルをダウンロードできませんでした"
 
+#: src/shared.rs:852
 msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "{n} 個のファイルが足りません"
 
+#: src/station.rs:360
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 本のゲーム"
 
+#: src/station.rs:184
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} 本のゲームを準備できませんでした"
 
+#: src/games.rs:401
 msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} 本のゲームが未インストール"
 
+#: src/station.rs:391
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "その端末のゲーム {n} 本はこのコンピューターにないため、送られません。"
 
+#: src/happened.rs:184
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] "{station} で {n} 本のゲームが準備されました"
 
+#: src/happened.rs:185
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{station} で {n} 本のゲームが準備されましたが、次のものはできませんでした：{names}"
 
+#: src/station.rs:245
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} 台で問題が発生"
 
+#: src/station.rs:241
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} 台がゲーム待ち"
 
+#: src/library.rs:415
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "このあと {n} 本"
 
+#: src/station.rs:637
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "新しい端末が {n} 台待っています"
 
+#: src/sidebar.rs:104
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "そのうち {n} 台は接続されていません"
 
+#: src/station.rs:239
 msgid "{n} of {all} connected"
 msgstr "{all} 台中 {n} 台が接続中"
 
+#: src/customers.rs:924
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] "{n} 回起動"
 
+#: src/sidebar.rs:102
+#: src/station.rs:746
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} 台の端末"
 
+#: src/happened.rs:211
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] "{station} で起きたことのうち {n} 件が抜けています"
 
+#: src/customers.rs:883
 msgid "{n}, {time} each on average"
 msgstr "{n} 回、平均 {time}"
 
+#: src/happened.rs:150
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr "{player} が {others} からの {game} への招待を受けました"
 
+#: src/happened.rs:155
 msgid "{player} closed the lobby for {game}"
 msgstr "{player} が {game} のロビーを閉じました"
 
+#: src/happened.rs:161
 msgid "{player} couldn't send {game} to {others}"
 msgstr "{player} は {others} に {game} を送れませんでした"
 
+#: src/happened.rs:151
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr "{player} が {others} からの {game} への招待を断りました"
 
+#: src/happened.rs:152
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr "{player} は {others} からの {game} への招待に応答しませんでした"
 
+#: src/happened.rs:149
 msgid "{player} invited {others} to play {game}"
 msgstr "{player} が {others} を {game} に招待しました"
 
+#: src/happened.rs:159
 msgid "{player} is sending {game} to {others}"
 msgstr "{player} が {others} に {game} を送っています"
 
+#: src/happened.rs:156
 msgid "{player} joined {others} to play {game}"
 msgstr "{player} が {others} の {game} に参加しました"
 
-msgid "{player} left the lobby of {others} for {game}"
+#: src/happened.rs:157
+msgid "{player} left the {game} lobby of {others}"
 msgstr "{player} が {others} の {game} のロビーを出ました"
 
+#: src/happened.rs:154
 msgid "{player} opened a lobby for {game}"
 msgstr "{player} が {game} のロビーを開きました"
 
+#: src/happened.rs:158
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr "{player} が {others} を {game} のロビーから外しました"
 
+#: src/happened.rs:160
 msgid "{player} sent {game} to {others}"
 msgstr "{player} が {others} に {game} を送りました"
 
+#: src/happened.rs:144
 msgid "{player} started {game}"
 msgstr "{player} が {game} を始めました"
 
+#: src/happened.rs:145
 msgid "{player} started {game} with {others}"
 msgstr "{player} が {others} と {game} を始めました"
 
+#: src/happened.rs:146
 msgid "{player} stopped playing {game} after {time}"
 msgstr "{player} が {game} を終えました（{time}）"
 
+#: src/happened.rs:153
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr "{player} が {others} への {game} の招待を取り消しました"
 
+#: src/lib.rs:662
+#: src/web/api.rs:393
 msgid "{playing} playing, {free} free"
 msgstr "プレイ中 {playing}、空き {free}"
 
+#: src/shared.rs:796
 msgid "{size} came from other stations"
-msgstr "{size} はほかの端末から届きました"
+msgstr "{size} は他の端末から届きました"
 
+#: src/shared.rs:767
+#: src/shared.rs:865
 msgid "{size} left"
 msgstr "残り {size}"
 
+#: src/station.rs:352
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}：つながったらゲームを送ります"
 
+#: src/customers.rs:182
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr "{station} に接続できません。{name} がまだそこで遊んでいるか、最後に保存したものがまだそこにあるかもしれません。"
 
+#: src/happened.rs:192
 msgid "{station} could be reached again"
 msgstr "{station} に再び接続できました"
 
+#: src/happened.rs:182
 msgid "{station} couldn't be made ready: {why}"
 msgstr "{station} を準備できませんでした：{why}"
 
+#: src/happened.rs:191
 msgid "{station} couldn't be reached any more"
 msgstr "{station} に接続できなくなりました"
 
+#: src/happened.rs:176
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station} に {n} 分追加されました"
 
+#: src/happened.rs:181
 msgid "{station} is ready, and the time runs"
 msgstr "{station} の準備ができ、時間が進み始めました"
 
+#: src/happened.rs:210
+msgid "{station} stopped in the middle of a session"
+msgstr "{station} がセッションの途中で停止しました"
+
+#: src/happened.rs:189
 msgid "{station} was added to the stations"
 msgstr "{station} が端末に追加されました"
 
+#: src/happened.rs:199
 msgid "{station} was given the name {to}"
 msgstr "{station} の名前が {to} になりました"
 
+#: src/happened.rs:179
 msgid "{station} was locked"
 msgstr "{station} がロックされました"
 
+#: src/happened.rs:190
 msgid "{station} was taken off the list of stations"
 msgstr "{station} が端末の一覧から外されました"
 
+#: src/happened.rs:180
 msgid "{station} was unlocked"
 msgstr "{station} のロックが解除されました"
 
+#: src/happened.rs:200
 msgid "{station} was updated"
 msgstr "{station} が更新されました"
 
-msgid "{station} went off in the middle of a session"
-msgstr "{station} の電源がセッションの途中で切れました"
-
+#: src/library.rs:412
 msgid "{title} is being taken from Pogue"
 msgstr "{title} を Pogue から取り込んでいます"
 
+#: src/library.rs:388
 msgid "{title} wasn't added: {error}"
-msgstr "{title} は追加されませんでした: {error}"
+msgstr "{title} は追加されませんでした：{error}"
 
+#: src/station.rs:745
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} / {n} 台"

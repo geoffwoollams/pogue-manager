@@ -154,7 +154,7 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         LobbyOpened { .. } => t!("{player} opened a lobby for {game}", player, game),
         LobbyClosed { .. } => t!("{player} closed the lobby for {game}", player, game),
         Joined { .. } => t!("{player} joined {others} to play {game}", player, others, game),
-        Left { .. } => t!("{player} left the lobby of {others} for {game}", player, others, game),
+        Left { .. } => t!("{player} left the {game} lobby of {others}", player, others, game),
         Removed { .. } => t!("{player} removed {others} from the lobby for {game}", player, others, game),
         SendingGame { .. } => t!("{player} is sending {game} to {others}", player, others, game),
         GameSent { .. } => t!("{player} sent {game} to {others}", player, others, game),
@@ -207,7 +207,7 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
             let why = if why.contains("no room") { t!("there isn't enough room on this computer's disk") } else if why.contains("to choose from") { t!("choose first which of the others to go on with") } else { t!("something went wrong") };
             t!("The saves of {name} for {game} at {station} couldn't be kept: {why}", name = theirs, game, station, why)
         }
-        CutOff => t!("{station} went off in the middle of a session", station = at),
+        CutOff => t!("{station} stopped in the middle of a session", station = at),
         Lost { count } => tn!(*count, "{n} thing that happened at {station} is missing here", "{n} things that happened at {station} are missing here", station),
         Other { name } => t!("Something happened at {station} that this app doesn't know yet: {name}", station, name),
     }

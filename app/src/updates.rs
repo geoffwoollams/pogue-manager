@@ -454,7 +454,7 @@ impl How {
             How::Receiving(percent) => t!("Receiving the update: {percent} %", percent),
             How::Checking => t!("Checking the update").into(),
             How::Ready => t!("Update ready to install").into(),
-            How::Waiting => t!("Update waits for the visitor").into(),
+            How::Waiting => t!("Updates when the visitor has finished").into(),
             How::Soon => t!("Update is about to be installed").into(),
             How::Installing => t!("Installing the update…").into(),
             How::Failed(..) => t!("The update failed").into(),

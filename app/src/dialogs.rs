@@ -459,7 +459,7 @@ impl App {
         ui.horizontal(|ui| {
             let l = ui.label(t!("Name (optional)"));
             let w = (ui.available_width() - 4.0).clamp(80.0, 180.0);
-            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(t!("asked at the station"))).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(t!("will be asked at the station"))).labelled_by(l.id);
         });
         if !self.player.0.trim().is_empty() {
             theme::check(ui, &mut self.player.1, t!("The visitor can't change it"));
@@ -512,7 +512,7 @@ impl App {
                     }
                 });
             };
-            row(ui, [t!("Station"), t!("Start"), t!("Minutes given"), t!("End")].map(|t| RichText::new(t).bold()));
+            row(ui, [t!("Station"), t!("Started"), t!("Minutes given"), t!("End")].map(|t| RichText::new(t).bold()));
             egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 310.0).max(120.0)).auto_shrink([false, true]).show_rows(ui, 20.0, n, |ui, range| {
                 for i in range {
                     // the newest first
@@ -618,7 +618,7 @@ impl App {
         let set = self.code.is_set();
         para(ui, RichText::new(if set { t!("It is asked for each time the app starts, and after you lock it.") } else { t!("Without one, anyone at this computer can give time.") }).color(theme::dim(ui)));
         egui::Grid::new("code").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-            for (label, text) in [(if set { t!("New code") } else { t!("Code") }, &mut *first), (t!("Again"), &mut *second)] {
+            for (label, text) in [(if set { t!("New code") } else { t!("Code for this app") }, &mut *first), (t!("Again"), &mut *second)] {
                 let l = ui.label(label);
                 ui.add(egui::TextEdit::singleline(text).password(true).desired_width(200.0).char_limit(100)).labelled_by(l.id);
                 ui.end_row();

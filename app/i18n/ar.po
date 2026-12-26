@@ -1,0 +1,3202 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+
+#: src/dialogs.rs:617
+msgid "A code to open this app"
+msgstr "رمز لفتح هذا التطبيق"
+
+#: src/library.rs:422
+msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
+msgstr "تُنشأ نسخة من كل لعبة للمحطات، ولا تدخل فيها ملفات حفظك ولا الأسماء ولا مدة اللعب."
+
+#: src/customers.rs:699
+msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
+msgstr "نسخة حُفظت هنا أو في Pogue Manager آخر. ويبقى الموجود هنا كإصدار سابق."
+
+#: src/updates.rs:470
+msgid "A file arrived damaged. Try again."
+msgstr "وصل ملف تالف. يُرجى إعادة المحاولة."
+
+#: src/happened.rs:118
+#: src/happened.rs:135
+#: src/happened.rs:138
+#: src/happened.rs:413
+msgid "A former customer"
+msgstr "عميل سابق"
+
+#: src/shared.rs:609
+msgid "A game waits for a file"
+msgstr "توجد لعبة تنتظر ملفاً"
+
+#: src/happened.rs:193
+msgid "A message was sent to {station}"
+msgstr "أُرسلت رسالة إلى المحطة {station}"
+
+#: src/web/api.rs:24
+msgid "A name for this phone"
+msgstr "اسم لهذا الهاتف"
+
+#: src/station.rs:695
+msgid "A new setup file"
+msgstr "ملف إعداد جديد"
+
+#: src/dialogs.rs:653
+msgid "A page for phones that does what this app does. It is off until you turn it on."
+msgstr "صفحة للهواتف تؤدي ما يؤديه هذا التطبيق. وهي متوقفة إلى أن يتم تشغيلها."
+
+#: src/web/dialog.rs:230
+msgid "A phone"
+msgstr "هاتف"
+
+#: src/happened.rs:175
+msgid "A session of {n} minute began at {station}"
+msgid_plural "A session of {n} minutes began at {station}"
+msgstr[0] "بدأت جلسة بلا دقائق في المحطة {station}"
+msgstr[1] "بدأت جلسة مدتها دقيقة واحدة في المحطة {station}"
+msgstr[2] "بدأت جلسة مدتها دقيقتان في المحطة {station}"
+msgstr[3] "بدأت جلسة مدتها {n} دقائق في المحطة {station}"
+msgstr[4] "بدأت جلسة مدتها {n} دقيقة في المحطة {station}"
+msgstr[5] "بدأت جلسة مدتها {n} دقيقة في المحطة {station}"
+
+#: src/happened.rs:173
+msgid "A session without a time limit began at {station}"
+msgstr "بدأت جلسة غير محدودة الوقت في المحطة {station}"
+
+#: src/dialogs.rs:583
+msgid "A sound when a station's time is up"
+msgstr "صوت عند انتهاء وقت محطة"
+
+#: src/happened.rs:170
+msgid "A wrong code was typed at {station}"
+msgstr "أُدخل رمز خاطئ في المحطة {station}"
+
+#: src/station.rs:107
+msgid "About keeping saves"
+msgstr "عن الاحتفاظ بملفات الحفظ"
+
+#: src/dialogs.rs:301
+#: src/station.rs:657
+#: src/web/api.rs:24
+msgid "Add"
+msgstr "إضافة"
+
+#: src/customers.rs:508
+msgid "Add a customer"
+msgstr "إضافة عميل"
+
+#: src/web/dialog.rs:183
+msgid "Add a phone"
+msgstr "إضافة هاتف"
+
+#: src/dialogs.rs:237
+#: src/lib.rs:687
+#: src/lib.rs:735
+#: src/web/api.rs:39
+msgid "Add a station"
+msgstr "إضافة محطة"
+
+#: src/station.rs:94
+msgid "Add friends"
+msgstr "إضافة أصدقاء"
+
+#: src/station.rs:220
+msgid "Add from Pogue on this computer…"
+msgstr "إضافة من Pogue على هذا الكمبيوتر…"
+
+#: src/station.rs:212
+#: src/station.rs:689
+msgid "Add games…"
+msgstr "إضافة ألعاب…"
+
+#: src/web/api.rs:29
+msgid "Add time"
+msgstr "إضافة وقت"
+
+#: src/customers.rs:143
+msgid "Add {name} as a customer"
+msgstr "إضافة {name} إلى العملاء"
+
+#: src/library.rs:472
+msgid "Add {n} game"
+msgid_plural "Add {n} games"
+msgstr[0] "لا ألعاب لإضافتها"
+msgstr[1] "إضافة لعبة واحدة"
+msgstr[2] "إضافة لعبتين"
+msgstr[3] "إضافة {n} ألعاب"
+msgstr[4] "إضافة {n} لعبة"
+msgstr[5] "إضافة {n} لعبة"
+
+#: src/sidebar.rs:162
+msgid "Add {n} minute"
+msgid_plural "Add {n} minutes"
+msgstr[0] "إضافة 0 دقيقة"
+msgstr[1] "إضافة دقيقة واحدة"
+msgstr[2] "إضافة دقيقتين"
+msgstr[3] "إضافة {n} دقائق"
+msgstr[4] "إضافة {n} دقيقة"
+msgstr[5] "إضافة {n} دقيقة"
+
+#: src/library.rs:501
+msgid "Added"
+msgstr "مضافة"
+
+#: src/dialogs.rs:283
+#: src/sidebar.rs:87
+#: src/web/api.rs:34
+#: src/web/dialog.rs:191
+msgid "Address"
+msgstr "العنوان"
+
+#: src/station.rs:106
+msgid "After a restart"
+msgstr "بعد إعادة التشغيل"
+
+#: src/dialogs.rs:621
+#: src/station.rs:599
+#: src/web/api.rs:36
+#: src/web/dialog.rs:122
+msgid "Again"
+msgstr "مرة أخرى"
+
+#: src/customers.rs:612
+msgid "All customers"
+msgstr "كل العملاء"
+
+#: src/happened.rs:465
+msgid "All games"
+msgstr "كل الألعاب"
+
+#: src/station.rs:539
+msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
+msgstr "كل هذه الإعدادات ما عدا الاسم ولقب اللاعب. وتتلقاها المحطة المتوقفة عند عودتها."
+
+#: src/happened.rs:464
+msgid "All players"
+msgstr "كل اللاعبين"
+
+#: src/happened.rs:456
+msgid "All stations"
+msgstr "كل المحطات"
+
+#: src/station.rs:544
+msgid "All stations get these settings."
+msgstr "تتلقى كل المحطات هذه الإعدادات."
+
+#: src/customers.rs:928
+msgid "All {n} games"
+msgstr "كل الألعاب ({n})"
+
+#: src/updates.rs:474
+msgid "Another desk is updating this station."
+msgstr "يعمل مكتب آخر على تحديث هذه المحطة."
+
+#: src/web/dialog.rs:119
+msgid "Another one signs all phones out."
+msgstr "تغييرها يُسجل خروج كل الهواتف."
+
+#: src/sidebar.rs:135
+msgid "Any number of minutes: click to type it"
+msgstr "أي عدد من الدقائق: يمكن النقر لكتابته"
+
+#: src/station.rs:83
+msgid "Appearance"
+msgstr "المظهر"
+
+#: src/station.rs:126
+msgid "Ask at the desk to play."
+msgstr "للّعب، يُرجى مراجعة مكتب الاستقبال."
+
+#: src/station.rs:97
+msgid "Ask each visitor for a name"
+msgstr "طلب اسم من كل زائر"
+
+#: src/station.rs:709
+msgid "Ask me before each station is added"
+msgstr "سؤالي قبل إضافة كل محطة"
+
+#: src/library.rs:440
+msgid "Asking Pogue for its games…"
+msgstr "جارٍ طلب الألعاب من Pogue…"
+
+#: src/lib.rs:665
+msgid "Asks for the code to open it again. The stations go on."
+msgstr "يُطلب الرمز لفتحه من جديد. أما المحطات فتواصل عملها."
+
+#: src/dialogs.rs:630
+#: src/station.rs:621
+#: src/web/api.rs:37
+#: src/web/api.rs:450
+msgid "At least four characters, please."
+msgstr "يجب إدخال أربعة أحرف على الأقل."
+
+#: src/web/dialog.rs:138
+msgid "At least {n} character, please."
+msgid_plural "At least {n} characters, please."
+msgstr[0] "يجب إدخال كلمة مرور."
+msgstr[1] "يجب إدخال حرف واحد على الأقل."
+msgstr[2] "يجب إدخال حرفين على الأقل."
+msgstr[3] "يجب إدخال {n} أحرف على الأقل."
+msgstr[4] "يجب إدخال {n} حرفاً على الأقل."
+msgstr[5] "يجب إدخال {n} حرف على الأقل."
+
+#: src/dialogs.rs:238
+#: src/web/api.rs:39
+msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
+msgstr "في المحطة، يجب فتح وضع الصالة من إعدادات Pogue وإظهار رمز. وبعدها تُختار المحطة هنا ويُكتب الرمز."
+
+#: src/library.rs:485
+msgid "Back to the games"
+msgstr "العودة إلى الألعاب"
+
+#: src/sidebar.rs:69
+msgid "Began"
+msgstr "البداية"
+
+#: src/dialogs.rs:147
+#: src/web/api.rs:30
+msgid "Begin a new session?"
+msgstr "هل تريد بدء جلسة جديدة؟"
+
+#: src/dialogs.rs:159
+#: src/web/api.rs:49
+msgid "Begin it"
+msgstr "بدء الجلسة"
+
+#: src/sidebar.rs:114
+msgid "Begins without what is missing."
+msgstr "البدء من دون ما ينقص."
+
+#: src/games.rs:538
+msgid "Being set up: {n} of {all} done"
+msgstr "قيد الإعداد: اكتمل {n} من {all}"
+
+#: src/sidebar.rs:242
+msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
+msgstr "تحديث ما تعمل به الألعاب، كي لا ينتظره أي زائر. وتقوم المحطات بذلك تلقائياً بعد كل تحديث."
+
+#: src/station.rs:93
+msgid "Buy content"
+msgstr "شراء المحتوى"
+
+#: src/customers.rs:285
+#: src/dialogs.rs:119
+#: src/dialogs.rs:306
+#: src/dialogs.rs:488
+#: src/dialogs.rs:546
+#: src/happened.rs:537
+#: src/reports.rs:294
+#: src/station.rs:472
+#: src/web/api.rs:24
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: src/dialogs.rs:628
+msgid "Change the code"
+msgstr "تغيير الرمز"
+
+#: src/web/dialog.rs:151
+msgid "Change the password"
+msgstr "تغيير كلمة المرور"
+
+#: src/library.rs:500
+msgid "Changed since you added it"
+msgstr "تغيّرت منذ إضافتها"
+
+#: src/station.rs:90
+msgid "Chat with other players"
+msgstr "الدردشة مع لاعبين آخرين"
+
+#: src/updates.rs:455
+msgid "Checking the update"
+msgstr "جارٍ التحقق من التحديث"
+
+#: src/shared.rs:71
+msgid "Chinese, Japanese and Korean text"
+msgstr "النصوص الصينية واليابانية والكورية"
+
+#: src/sidebar.rs:173
+#: src/web/api.rs:46
+msgid "Choose a customer, or leave the name empty."
+msgstr "يمكن اختيار عميل، أو ترك الاسم فارغاً."
+
+#: src/own.rs:184
+msgid "Choose a file…"
+msgstr "اختيار ملف…"
+
+#: src/customers.rs:802
+msgid "Choose a picture…"
+msgstr "اختيار صورة…"
+
+#: src/sidebar.rs:27
+msgid "Choose a station"
+msgstr "اختيار محطة"
+
+#: src/lib.rs:757
+#: src/web/api.rs:27
+msgid "Choose all"
+msgstr "اختيار الكل"
+
+#: src/lib.rs:760
+msgid "Choose none"
+msgstr "إلغاء اختيار الكل"
+
+#: src/reports.rs:269
+msgid "Choose one to read it."
+msgstr "يمكن اختيار تقرير لقراءته."
+
+#: src/web/api.rs:27
+msgid "Choose several"
+msgstr "اختيار عدة محطات"
+
+#: src/lib.rs:767
+#: src/web/api.rs:29
+msgid "Choose those whose time is up"
+msgstr "اختيار المحطات المنتهي وقتها"
+
+#: src/tile.rs:86
+msgid "Choose {name}"
+msgstr "اختيار {name}"
+
+#: src/updates.rs:79
+msgid "Classic adventures"
+msgstr "ألعاب المغامرات الكلاسيكية"
+
+#: src/customers.rs:651
+msgid "Clear it"
+msgstr "مسح"
+
+#: src/customers.rs:661
+msgid "Clear their stats…"
+msgstr "مسح الإحصاءات…"
+
+#: src/sidebar.rs:28
+msgid "Click a station to give it time. Tick the boxes to choose several at once."
+msgstr "يمكن النقر على محطة لمنحها وقتاً، أو تحديد المربعات لاختيار عدة محطات معاً."
+
+#: src/customers.rs:589
+#: src/customers.rs:673
+#: src/customers.rs:870
+#: src/dialogs.rs:440
+#: src/dialogs.rs:553
+#: src/dialogs.rs:665
+#: src/happened.rs:544
+#: src/own.rs:244
+#: src/reports.rs:300
+#: src/shared.rs:824
+#: src/station.rs:303
+#: src/station.rs:373
+#: src/station.rs:414
+#: src/station.rs:761
+#: src/web/api.rs:24
+#: src/web/dialog.rs:169
+msgid "Close"
+msgstr "إغلاق"
+
+#: src/sidebar.rs:199
+msgid "Closes the games, destroys what the visitor saved, and leaves the station locked and free."
+msgstr "إغلاق الألعاب ومحو ما حفظه الزائر، وترك المحطة مقفلة وشاغرة."
+
+#: src/dialogs.rs:286
+#: src/web/api.rs:34
+msgid "Code"
+msgstr "الرمز"
+
+#: src/dialogs.rs:621
+msgid "Code for this app"
+msgstr "رمز هذا التطبيق"
+
+#: src/tile.rs:35
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+#: src/own.rs:152
+msgid "Console files"
+msgstr "ملفات أجهزة الألعاب"
+
+#: src/shared.rs:830
+msgid "Console files…"
+msgstr "ملفات أجهزة الألعاب…"
+
+#: src/customers.rs:835
+msgid "Controllers, sound and more"
+msgstr "وحدات التحكم والصوت والمزيد"
+
+#: src/station.rs:732
+msgid "Copy"
+msgstr "نسخ"
+
+#: src/customers.rs:745
+msgid "Counts now"
+msgstr "المعتمد الآن"
+
+#: src/reports.rs:218
+#: src/web/api.rs:44
+msgid "Crash reports"
+msgstr "تقارير التعطل"
+
+#: src/customers.rs:433
+#: src/customers.rs:888
+msgid "Crashes"
+msgstr "مرات التعطل"
+
+#: src/customers.rs:116
+#: src/customers.rs:126
+#: src/sidebar.rs:62
+#: src/web/api.rs:46
+msgid "Customer"
+msgstr "العميل"
+
+#: src/customers.rs:433
+msgid "Customer since"
+msgstr "عميل منذ"
+
+#: src/customers.rs:497
+#: src/lib.rs:683
+#: src/lib.rs:683
+#: src/web/api.rs:46
+msgid "Customers"
+msgstr "العملاء"
+
+#: src/happened.rs:43
+msgid "Customers and their saves"
+msgstr "العملاء وملفات حفظهم"
+
+#: src/updates.rs:66
+msgid "DOS games"
+msgstr "ألعاب DOS"
+
+#: src/station.rs:142
+msgid "Dark"
+msgstr "داكن"
+
+#: src/customers.rs:756
+#: src/customers.rs:842
+#: src/reports.rs:281
+#: src/web/api.rs:45
+msgid "Delete"
+msgstr "حذف"
+
+#: src/reports.rs:286
+msgid "Delete all reports?"
+msgstr "هل تريد حذف كل التقارير؟"
+
+#: src/reports.rs:297
+msgid "Delete all…"
+msgstr "حذف الكل…"
+
+#: src/customers.rs:755
+msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
+msgstr "هل تريد حذف كل ما حفظه {name} في لعبة {game}، بما في ذلك الأقدم؟ لا يمكن التراجع عن ذلك."
+
+#: src/reports.rs:287
+msgid "Delete them"
+msgstr "حذفها"
+
+#: src/customers.rs:855
+msgid "Delete this customer…"
+msgstr "حذف هذا العميل…"
+
+#: src/customers.rs:840
+msgid "Delete {name}?"
+msgstr "هل تريد حذف {name}؟"
+
+#: src/customers.rs:771
+msgid "Delete…"
+msgstr "حذف…"
+
+#: src/dialogs.rs:159
+#: src/web/api.rs:30
+msgid "Destroy and begin"
+msgstr "محو وبدء"
+
+#: src/dialogs.rs:179
+#: src/web/api.rs:31
+msgid "Destroy and end"
+msgstr "محو وإنهاء"
+
+#: src/customers.rs:626
+msgid "Details"
+msgstr "التفاصيل"
+
+#: src/customers.rs:224
+#: src/customers.rs:272
+#: src/web/api.rs:48
+msgid "Do it all the same"
+msgstr "المتابعة رغم ذلك"
+
+#: src/customers.rs:221
+msgid "Do it all the same?"
+msgstr "هل تريد المتابعة رغم ذلك؟"
+
+#: src/station.rs:658
+#: src/web/api.rs:40
+msgid "Don't add it"
+msgstr "عدم الإضافة"
+
+#: src/happened.rs:42
+msgid "Done from the desk"
+msgstr "ما تم من مكتب الاستقبال"
+
+#: src/dialogs.rs:398
+#: src/web/api.rs:42
+msgid "Download"
+msgstr "تنزيل"
+
+#: src/station.rs:101
+msgid "Download a missing file itself when this desk doesn't answer"
+msgstr "تنزيل الملف الناقص مباشرة عندما لا يستجيب مكتب الاستقبال"
+
+#: src/shared.rs:774
+#: src/shared.rs:865
+msgid "Download {size}"
+msgstr "تنزيل {size}"
+
+#: src/dialogs.rs:322
+msgid "Each file is downloaded once, to this computer, and the stations get it from here."
+msgstr "يُنزّل كل ملف مرة واحدة إلى هذا الكمبيوتر، وتأخذه المحطات من هنا."
+
+#: src/dialogs.rs:542
+#: src/happened.rs:531
+msgid "Empty it"
+msgstr "إفراغ"
+
+#: src/dialogs.rs:541
+msgid "Empty the list?"
+msgstr "هل تريد إفراغ القائمة؟"
+
+#: src/dialogs.rs:549
+msgid "Empty the list…"
+msgstr "إفراغ القائمة…"
+
+#: src/happened.rs:540
+msgid "Empty the log…"
+msgstr "إفراغ السجل…"
+
+#: src/happened.rs:530
+msgid "Empty the whole log?"
+msgstr "هل تريد إفراغ السجل كله؟"
+
+#: src/dialogs.rs:515
+#: src/log.rs:200
+msgid "End"
+msgstr "انتهاء"
+
+#: src/dialogs.rs:179
+#: src/station.rs:750
+#: src/web/api.rs:40
+#: src/web/api.rs:49
+msgid "End it"
+msgstr "إنهاء"
+
+#: src/sidebar.rs:199
+#: src/web/api.rs:30
+msgid "End session…"
+msgstr "إنهاء الجلسة…"
+
+#: src/dialogs.rs:171
+#: src/web/api.rs:30
+msgid "End the session?"
+msgstr "هل تريد إنهاء الجلسة؟"
+
+#: src/station.rs:749
+msgid "Ended"
+msgstr "منتهٍ"
+
+#: src/itself.rs:37
+msgid "Every day"
+msgstr "كل يوم"
+
+#: src/itself.rs:38
+msgid "Every week"
+msgstr "كل أسبوع"
+
+#: src/happened.rs:436
+#: src/happened.rs:466
+#: src/happened.rs:467
+#: src/shared.rs:717
+msgid "Everything"
+msgstr "الكل"
+
+#: src/lib.rs:671
+msgid "Everything that happened at the stations"
+msgstr "كل ما حدث في المحطات"
+
+#: src/customers.rs:433
+#: src/customers.rs:522
+msgid "Favourite game"
+msgstr "اللعبة المفضلة"
+
+#: src/customers.rs:319
+msgid "Fetching what they saved…"
+msgstr "جارٍ جلب ما حفظه…"
+
+#: src/shared.rs:789
+msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
+msgstr "هكذا تصل الملفات والألعاب أسرع إلى محطات كثيرة. ولا تشارك في ذلك محطة يلعب فيها أحد."
+
+#: src/shared.rs:610
+msgid "Files for games are coming: {percent} %"
+msgstr "ملفات الألعاب في الطريق: {percent}%"
+
+#: src/dialogs.rs:443
+#: src/shared.rs:704
+#: src/web/api.rs:43
+msgid "Files for the stations"
+msgstr "ملفات المحطات"
+
+#: src/customers.rs:433
+#: src/customers.rs:886
+msgid "First visit"
+msgstr "أول زيارة"
+
+#: src/station.rs:140
+msgid "Follow the desktop"
+msgstr "مثل سطح المكتب"
+
+#: src/own.rs:210
+msgid "For all stations"
+msgstr "لكل المحطات"
+
+#: src/sidebar.rs:181
+msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
+msgstr "للزائر التالي: إغلاق الألعاب ومحو كل ما حفظه الزائر الأخير."
+
+#: src/sidebar.rs:181
+msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
+msgstr "للزائر التالي: إغلاق الألعاب. أما ما حفظه العميل فيبقى على هذا الكمبيوتر."
+
+#: src/dialogs.rs:601
+msgid "For this app and for the stations. This app is only updated after you say yes."
+msgstr "لهذا التطبيق وللمحطات. ولا يُحدّث هذا التطبيق إلا بعد موافقتك."
+
+#: src/customers.rs:650
+msgid "Forget what was counted of {name}? Their saves and the log stay."
+msgstr "هل تريد مسح إحصاءات {name}؟ تبقى ملفات الحفظ والسجل كما هي."
+
+#: src/dialogs.rs:268
+#: src/web/api.rs:39
+msgid "Found on the network"
+msgstr "عُثر عليها في الشبكة"
+
+#: src/tile.rs:38
+msgid "Free"
+msgstr "شاغرة"
+
+#: src/dialogs.rs:662
+msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
+msgstr "برنامج حر برخصة GNU GPL، الإصدار 3 أو أي إصدار أحدث، بلا أي ضمان."
+
+#: src/happened.rs:476
+msgid "From"
+msgstr "من"
+
+#: src/customers.rs:741
+msgid "From a file"
+msgstr "من ملف"
+
+#: src/dialogs.rs:652
+msgid "From a phone"
+msgstr "من هاتف"
+
+#: src/reports.rs:219
+msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
+msgstr "من ألعاب تعطلت أو لم تبدأ في إحدى المحطات. ولا يصل أي منها إلى مطوّر Pogue إلا إذا أرسلته."
+
+#: src/customers.rs:247
+#: src/web/api.rs:48
+msgid "From the list"
+msgstr "من القائمة"
+
+#: src/happened.rs:411
+#: src/order.rs:40
+#: src/reports.rs:233
+#: src/sidebar.rs:71
+#: src/station.rs:154
+#: src/web/api.rs:28
+#: src/web/api.rs:34
+msgid "Game"
+msgstr "اللعبة"
+
+#: src/updates.rs:74
+msgid "GameCube and Wii"
+msgstr "GameCube وWii"
+
+#: src/customers.rs:433
+#: src/customers.rs:785
+#: src/station.rs:87
+msgid "Gamertag"
+msgstr "لقب اللاعب (Gamertag)"
+
+#: src/lib.rs:680
+#: src/sidebar.rs:80
+#: src/sidebar.rs:84
+#: src/station.rs:199
+#: src/station.rs:376
+#: src/web/api.rs:23
+msgid "Games"
+msgstr "الألعاب"
+
+#: src/sidebar.rs:226
+#: src/web/api.rs:34
+msgid "Games and settings…"
+msgstr "الألعاب والإعدادات…"
+
+#: src/games.rs:400
+msgid "Games are being installed"
+msgstr "جارٍ تثبيت الألعاب"
+
+#: src/games.rs:398
+msgid "Games are coming: {percent} %"
+msgstr "الألعاب في الطريق: {percent}%"
+
+#: src/station.rs:182
+msgid "Games are made ready once it is free"
+msgstr "تُجهّز الألعاب عندما تصبح المحطة شاغرة"
+
+#: src/games.rs:354
+msgid "Games come at {time}"
+msgstr "تصل الألعاب في الساعة {time}"
+
+#: src/library.rs:421
+msgid "Games from Pogue on this computer"
+msgstr "ألعاب من Pogue على هذا الكمبيوتر"
+
+#: src/lib.rs:680
+msgid "Games on this computer, to send to the stations"
+msgstr "ألعاب على هذا الكمبيوتر لإرسالها إلى المحطات"
+
+#: src/happened.rs:38
+msgid "Games played"
+msgstr "الألعاب التي لُعبت"
+
+#: src/station.rs:296
+msgid "Games that are installed already stay."
+msgstr "تبقى الألعاب المثبتة بالفعل."
+
+#: src/reports.rs:178
+msgid "Games that crashed or didn't start at a station"
+msgstr "ألعاب تعطلت أو لم تبدأ في إحدى المحطات"
+
+#: src/games.rs:356
+msgid "Games wait for what they run on"
+msgstr "تنتظر الألعاب ما تعمل به"
+
+#: src/games.rs:399
+msgid "Games wait until it is free"
+msgstr "تنتظر الألعاب أن تصبح المحطة شاغرة"
+
+#: src/station.rs:680
+msgid "Games:"
+msgstr "الألعاب:"
+
+#: src/sidebar.rs:242
+#: src/web/api.rs:32
+msgid "Get games ready"
+msgstr "تجهيز الألعاب"
+
+#: src/tile.rs:39
+msgid "Getting ready"
+msgstr "قيد التجهيز"
+
+#: src/tile.rs:54
+msgid "Getting ready: {percent} %"
+msgstr "قيد التجهيز: {percent}%"
+
+#: src/tile.rs:53
+msgid "Getting ready: {percent} %, {time} left"
+msgstr "قيد التجهيز: {percent}%، المتبقي {time}"
+
+#: src/station.rs:183
+msgid "Getting the games ready: {done} of {all}"
+msgstr "جارٍ تجهيز الألعاب: {done} من {all}"
+
+#: src/customers.rs:747
+msgid "Go back to this one"
+msgstr "العودة إلى هذه"
+
+#: src/customers.rs:747
+msgid "Go on with this one"
+msgstr "المتابعة بهذه"
+
+#: src/sidebar.rs:159
+#: src/web/api.rs:29
+msgid "Go on without a time limit"
+msgstr "المتابعة من دون حد للوقت"
+
+#: src/sidebar.rs:196
+msgid "Goes on with the time that is left."
+msgstr "استئناف الجلسة بالوقت المتبقي."
+
+#: src/station.rs:697
+msgid "Good for"
+msgstr "صالح لمدة"
+
+#: src/web/dialog.rs:213
+msgid "Good for {time}"
+msgstr "صالح لمدة {time}"
+
+#: src/shared.rs:854
+msgid "Has everything"
+msgstr "لديها كل شيء"
+
+#: src/tile.rs:37
+msgid "Has to be added again"
+msgstr "يجب إضافتها من جديد"
+
+#: src/shared.rs:854
+msgid "Has what is here so far"
+msgstr "لديها كل ما وصل حتى الآن"
+
+#: src/station.rs:102
+msgid "Heading"
+msgstr "العنوان الرئيسي"
+
+#: src/shared.rs:737
+#: src/shared.rs:867
+msgid "Here"
+msgstr "موجودة"
+
+#: src/customers.rs:223
+msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
+msgstr "إذا بدأ اللعب هنا الآن، فسيكون بما هو موجود على هذا الكمبيوتر. ولا يضيع شيء: ما يصل من هناك لاحقاً يُحفظ إلى جانبه، ويمكنك اختيار المعتمد منهما."
+
+#: src/dialogs.rs:421
+#: src/web/api.rs:43
+msgid "Install as soon as a station is free"
+msgstr "التثبيت حالما تصبح المحطة شاغرة"
+
+#: src/updates.rs:459
+msgid "Installing the update…"
+msgstr "جارٍ تثبيت التحديث…"
+
+#: src/sidebar.rs:256
+msgid "Installs what is new, without interrupting anybody who plays."
+msgstr "تثبيت الجديد من دون مقاطعة أي لاعب."
+
+#: src/customers.rs:621
+#: src/web/api.rs:106
+msgid "Is at {station} now"
+msgstr "موجود الآن في المحطة {station}"
+
+#: src/updates.rs:472
+msgid "It couldn't be installed. The old version is still there."
+msgstr "تعذّر تثبيت التحديث، وما زال الإصدار القديم موجوداً."
+
+#: src/tile.rs:40
+msgid "It couldn't be made ready"
+msgstr "تعذّر التجهيز"
+
+#: src/customers.rs:797
+#: src/lib.rs:546
+#: src/lib.rs:704
+#: src/station.rs:783
+#: src/web/dialog.rs:93
+msgid "It couldn't be saved: {error}"
+msgstr "تعذّر الحفظ: {error}"
+
+#: src/reports.rs:241
+#: src/web/api.rs:265
+msgid "It crashed"
+msgstr "تعطلت"
+
+#: src/reports.rs:241
+#: src/web/api.rs:265
+msgid "It didn't start"
+msgstr "لم تبدأ"
+
+#: src/customers.rs:184
+#: src/customers.rs:514
+#: src/customers.rs:654
+#: src/customers.rs:685
+#: src/dialogs.rs:342
+#: src/dialogs.rs:640
+#: src/dialogs.rs:645
+#: src/happened.rs:533
+#: src/itself.rs:363
+#: src/lib.rs:554
+#: src/lib.rs:567
+#: src/shared.rs:752
+#: src/shared.rs:864
+#: src/station.rs:660
+#: src/station.rs:752
+#: src/web/api.rs:169
+#: src/web/api.rs:178
+#: src/web/api.rs:477
+#: src/web/api.rs:493
+#: src/web/dialog.rs:142
+#: src/web/mod.rs:502
+msgid "It didn't work: {error}"
+msgstr "لم تنجح العملية: {error}"
+
+#: src/own.rs:140
+msgid "It doesn't recognise {file}"
+msgstr "لم يُتعرف على الملف {file}"
+
+#: src/station.rs:389
+msgid "It gets the settings, games and files that {name} has."
+msgstr "تتلقى ما لدى المحطة {name} من إعدادات وألعاب وملفات."
+
+#: src/dialogs.rs:619
+msgid "It is asked for each time the app starts, and after you lock it."
+msgstr "يُطلب في كل مرة يبدأ فيها التطبيق، وبعد قفله."
+
+#: src/station.rs:466
+#: src/web/api.rs:35
+msgid "It is removed once nobody plays there."
+msgstr "تُزال حالما لا يعود أحد يلعب هناك."
+
+#: src/tile.rs:63
+msgid "It needs something from this app, and couldn't reach it."
+msgstr "تحتاج المحطة إلى شيء من هذا التطبيق، وتعذّر عليها الوصول إليه."
+
+#: src/station.rs:128
+msgid "It was locked from the desk."
+msgstr "قُفل من مكتب الاستقبال."
+
+#: src/web/dialog.rs:218
+msgid "It was used, or its time is over."
+msgstr "إما أنه استُخدم أو انتهى وقته."
+
+#: src/station.rs:354
+msgid "Its Pogue is too old for this. Update it first."
+msgstr "إصدار Pogue في المحطة أقدم من أن يدعم هذا، ويجب تحديثه أولاً."
+
+#: src/station.rs:89
+msgid "Join parties"
+msgstr "الانضمام إلى الحفلات"
+
+#: src/customers.rs:272
+#: src/web/api.rs:48
+msgid "Keep"
+msgstr "الاحتفاظ"
+
+#: src/customers.rs:242
+msgid "Keep as a customer"
+msgstr "الاحتفاظ بالزائر كعميل"
+
+#: src/dialogs.rs:108
+#: src/sidebar.rs:184
+#: src/web/api.rs:47
+msgid "Keep as a customer…"
+msgstr "الاحتفاظ بالزائر كعميل…"
+
+#: src/shared.rs:783
+#: src/web/api.rs:43
+msgid "Keep them up to date and give them to every station"
+msgstr "تحديثها باستمرار ومنحها لكل المحطات"
+
+#: src/dialogs.rs:496
+#: src/happened.rs:445
+msgid "Kept on this computer only."
+msgstr "محفوظ على هذا الكمبيوتر فقط."
+
+#: src/dialogs.rs:566
+#: src/station.rs:82
+msgid "Language"
+msgstr "اللغة"
+
+#: src/dialogs.rs:330
+#: src/web/api.rs:475
+msgid "Last looked: {time}"
+msgstr "آخر بحث: {time}"
+
+#: src/customers.rs:433
+#: src/customers.rs:522
+#: src/customers.rs:887
+#: src/customers.rs:1114
+msgid "Last visit"
+msgstr "آخر زيارة"
+
+#: src/station.rs:513
+msgid "Leave one empty for Pogue's own text."
+msgstr "عند ترك أي نص فارغاً، يُستخدم نص Pogue."
+
+#: src/shared.rs:801
+msgid "Left out, because what they sent other stations wasn't right: {names}"
+msgstr "استُبعدت هذه المحطات لأن ما أرسلته إلى محطات أخرى لم يكن سليماً: {names}"
+
+#: src/station.rs:141
+msgid "Light"
+msgstr "فاتح"
+
+#: src/station.rs:84
+msgid "Live tiles"
+msgstr "المربعات الحية"
+
+#: src/sidebar.rs:191
+#: src/web/api.rs:32
+msgid "Lock"
+msgstr "قفل"
+
+#: src/lib.rs:665
+msgid "Lock this app"
+msgstr "قفل هذا التطبيق"
+
+#: src/tile.rs:44
+msgid "Locked"
+msgstr "مقفلة"
+
+#: src/tile.rs:45
+msgid "Locked: the computer was restarted"
+msgstr "مقفلة: أُعيد تشغيل الكمبيوتر"
+
+#: src/customers.rs:626
+#: src/happened.rs:434
+#: src/lib.rs:671
+#: src/lib.rs:704
+#: src/web/api.rs:23
+msgid "Log"
+msgstr "السجل"
+
+#: src/sidebar.rs:237
+msgid "Log…"
+msgstr "السجل…"
+
+#: src/library.rs:481
+msgid "Look again"
+msgstr "البحث مرة أخرى"
+
+#: src/dialogs.rs:590
+msgid "Look for updates"
+msgstr "البحث عن تحديثات"
+
+#: src/dialogs.rs:332
+#: src/shared.rs:827
+#: src/web/api.rs:42
+msgid "Look now"
+msgstr "البحث الآن"
+
+#: src/dialogs.rs:265
+msgid "Looking for stations on the network…"
+msgstr "جارٍ البحث عن محطات في الشبكة…"
+
+#: src/dialogs.rs:328
+msgid "Looking for updates…"
+msgstr "جارٍ البحث عن تحديثات…"
+
+#: src/shared.rs:726
+msgid "Looking what there is…"
+msgstr "جارٍ البحث عن المتوفر…"
+
+#: src/shared.rs:764
+msgid "Looking what this computer has already…"
+msgstr "جارٍ التحقق مما هو موجود على هذا الكمبيوتر…"
+
+#: src/library.rs:478
+msgid "Make {n} changed game again"
+msgid_plural "Make {n} changed games again"
+msgstr[0] "لا ألعاب متغيرة لإعادة إنشائها"
+msgstr[1] "إعادة إنشاء اللعبة المتغيرة"
+msgstr[2] "إعادة إنشاء اللعبتين المتغيرتين"
+msgstr[3] "إعادة إنشاء {n} ألعاب متغيرة"
+msgstr[4] "إعادة إنشاء {n} لعبة متغيرة"
+msgstr[5] "إعادة إنشاء {n} لعبة متغيرة"
+
+#: src/sidebar.rs:216
+#: src/web/api.rs:32
+msgid "Message"
+msgstr "رسالة"
+
+#: src/sidebar.rs:127
+#: src/web/api.rs:29
+msgid "Minutes"
+msgstr "الدقائق"
+
+#: src/customers.rs:433
+#: src/dialogs.rs:515
+#: src/log.rs:200
+msgid "Minutes given"
+msgstr "الدقائق الممنوحة"
+
+#: src/customers.rs:433
+msgid "Minutes played"
+msgstr "دقائق اللعب"
+
+#: src/dialogs.rs:605
+#: src/station.rs:99
+msgid "Minutes until a session is closed whose time is over (0: never)"
+msgstr "عدد الدقائق قبل إغلاق جلسة انتهى وقتها (0: لا تُغلق أبداً)"
+
+#: src/customers.rs:433
+msgid "Minutes used"
+msgstr "الدقائق المستخدمة"
+
+#: src/web/api.rs:23
+msgid "More"
+msgstr "المزيد"
+
+#: src/customers.rs:257
+#: src/customers.rs:433
+#: src/customers.rs:504
+#: src/customers.rs:522
+#: src/customers.rs:782
+#: src/dialogs.rs:473
+#: src/order.rs:36
+#: src/station.rs:502
+#: src/web/api.rs:28
+#: src/web/api.rs:33
+msgid "Name"
+msgstr "الاسم"
+
+#: src/dialogs.rs:460
+#: src/web/api.rs:33
+msgid "Name (optional)"
+msgstr "الاسم (اختياري)"
+
+#: src/dialogs.rs:374
+msgid "New"
+msgstr "الجديد"
+
+#: src/dialogs.rs:621
+#: src/station.rs:599
+#: src/web/api.rs:36
+msgid "New code"
+msgstr "رمز جديد"
+
+#: src/web/dialog.rs:122
+msgid "New password"
+msgstr "كلمة مرور جديدة"
+
+#: src/sidebar.rs:177
+msgid "New session without a time limit…"
+msgstr "جلسة جديدة من دون حد للوقت…"
+
+#: src/sidebar.rs:177
+msgid "New session: {n} minute…"
+msgid_plural "New session: {n} minutes…"
+msgstr[0] "جلسة جديدة: 0 دقيقة…"
+msgstr[1] "جلسة جديدة: دقيقة واحدة…"
+msgstr[2] "جلسة جديدة: دقيقتان…"
+msgstr[3] "جلسة جديدة: {n} دقائق…"
+msgstr[4] "جلسة جديدة: {n} دقيقة…"
+msgstr[5] "جلسة جديدة: {n} دقيقة…"
+
+#: src/web/api.rs:30
+msgid "New session…"
+msgstr "جلسة جديدة…"
+
+#: src/station.rs:549
+msgid "New stations get these settings."
+msgstr "تتلقى المحطات الجديدة هذه الإعدادات."
+
+#: src/lib.rs:677
+msgid "New versions of Pogue and what games need, for all stations"
+msgstr "إصدارات جديدة من Pogue وما تحتاج إليه الألعاب، لكل المحطات"
+
+#: src/customers.rs:128
+#: src/web/api.rs:46
+msgid "New visitor"
+msgstr "زائر جديد"
+
+#: src/updates.rs:78
+msgid "Nintendo and Sega"
+msgstr "Nintendo وSega"
+
+#: src/customers.rs:141
+#: src/customers.rs:544
+#: src/web/api.rs:46
+msgid "No customer has that name"
+msgstr "لا يوجد عميل بهذا الاسم"
+
+#: src/customers.rs:544
+msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
+msgstr "لا يوجد عملاء بعد. يمكن إضافة عميل هنا، أو اختيار \"الاحتفاظ بالزائر كعميل…\" أثناء لعب زائر."
+
+#: src/station.rs:316
+#: src/web/api.rs:42
+msgid "No games here yet"
+msgstr "لا توجد ألعاب هنا بعد"
+
+#: src/customers.rs:812
+msgid "No picture"
+msgstr "من دون صورة"
+
+#: src/dialogs.rs:501
+msgid "No sessions yet"
+msgstr "لا توجد جلسات بعد"
+
+#: src/lib.rs:732
+#: src/web/api.rs:27
+msgid "No stations yet"
+msgstr "لا توجد محطات بعد"
+
+#: src/sidebar.rs:138
+msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
+msgstr "لا وقت ينفد: تستمر الجلسة إلى أن تُقفل المحطة أو تنتهي الجلسة أو يُحدد وقت."
+
+#: src/dialogs.rs:425
+#: src/station.rs:262
+msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
+msgstr "لا يُقاطع أي لاعب: تتلقى المحطة التي فيها زائر الملفات ببطء، وتثبّتها بعد انتهاء الجلسة."
+
+#: src/web/dialog.rs:101
+msgid "None yet"
+msgstr "لا يوجد أي منها بعد"
+
+#: src/dialogs.rs:384
+msgid "Not downloaded yet"
+msgstr "لم يُنزّل بعد"
+
+#: src/itself.rs:371
+msgid "Not now"
+msgstr "ليس الآن"
+
+#: src/tile.rs:36
+msgid "Not reachable"
+msgstr "يتعذّر الوصول إليها"
+
+#: src/lib.rs:446
+#: src/station.rs:487
+#: src/web/api.rs:456
+msgid "Not reachable, so nothing was done there: {names}"
+msgstr "لم يُنفذ شيء في محطات يتعذّر الوصول إليها: {names}"
+
+#: src/sidebar.rs:92
+msgid "Not ready to be played: {names}"
+msgstr "ألعاب غير جاهزة: {names}"
+
+#: src/customers.rs:788
+msgid "Note"
+msgstr "ملاحظة"
+
+#: src/web/api.rs:490
+msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
+msgstr "لا استجابة من هذا العنوان. هل المحطة قيد التشغيل ووضع الصالة مفعّل فيها؟"
+
+#: src/happened.rs:498
+msgid "Nothing has happened yet"
+msgstr "لم يحدث شيء بعد"
+
+#: src/station.rs:750
+msgid "Nothing is added with it any more. The stations that were stay."
+msgstr "لا تُضاف به أي محطة بعد الآن. وتبقى المحطات التي أُضيفت به."
+
+#: src/customers.rs:723
+msgid "Nothing is kept of them yet."
+msgstr "لا يوجد شيء محفوظ لهذا العميل بعد."
+
+#: src/happened.rs:498
+#: src/web/api.rs:44
+msgid "Nothing like that is in the log"
+msgstr "لا يوجد شيء كهذا في السجل"
+
+#: src/customers.rs:829
+#: src/customers.rs:915
+#: src/own.rs:143
+#: src/own.rs:157
+#: src/shared.rs:847
+msgid "Nothing yet"
+msgstr "لا شيء بعد"
+
+#: src/customers.rs:821
+msgid "Off"
+msgstr "معطّل"
+
+#: src/web/api.rs:44
+msgid "Older"
+msgstr "الأقدم"
+
+#: src/customers.rs:821
+msgid "On"
+msgstr "مفعّل"
+
+#: src/station.rs:726
+msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
+msgstr "على كل كمبيوتر جديد، يجب وضع Pogue وهذا الملف وتشغيل هذا الأمر مرة واحدة، في الحساب الذي يستخدمه الزوار. ويمكنك اختيار الاسم كما تشاء، وإلا فسيُستخدم اسم الكمبيوتر نفسه."
+
+#: src/station.rs:706
+msgid "Only for this many stations:"
+msgstr "لهذا العدد من المحطات فقط:"
+
+#: src/own.rs:213
+msgid "Only for those I tick"
+msgstr "للمحطات التي أحددها فقط"
+
+#: src/customers.rs:789
+msgid "Only seen here"
+msgstr "تظهر هنا فقط"
+
+#: src/customers.rs:928
+msgid "Only the top games"
+msgstr "أكثر الألعاب لعباً فقط"
+
+#: src/shared.rs:718
+msgid "Only what my games need"
+msgstr "ما تحتاج إليه ألعابي فقط"
+
+#: src/itself.rs:39
+msgid "Only when I ask"
+msgstr "عندما أطلب ذلك فقط"
+
+#: src/dialogs.rs:702
+#: src/web/api.rs:24
+msgid "Open"
+msgstr "فتح"
+
+#: src/dialogs.rs:644
+msgid "Open without a code"
+msgstr "الفتح من دون رمز"
+
+#: src/happened.rs:573
+msgid "Opens the log"
+msgstr "فتح السجل"
+
+#: src/dialogs.rs:472
+msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
+msgstr "يرى الآخرون هذا الاسم عند اللعب معاً، ويظهر في السجل. أما الألعاب المفتوحة فتتلقاه عند تشغيلها من جديد."
+
+#: src/customers.rs:626
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#: src/web/api.rs:24
+#: src/web/dialog.rs:122
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: src/web/dialog.rs:117
+msgid "Password for phones"
+msgstr "كلمة مرور الهواتف"
+
+#: src/web/dialog.rs:76
+msgid "Phones"
+msgstr "الهواتف"
+
+#: src/web/dialog.rs:84
+msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
+msgstr "عندها يمكن للهواتف وأجهزة الكمبيوتر الأخرى في شبكتك فتح صفحة تؤدي ما يؤديه هذا التطبيق. ويجب إضافة كل هاتف هنا، ويحتاج إلى كلمة مرور. ولا يمكن للزوار الذين يصلون إلى الصفحة فعل أي شيء بها."
+
+#: src/web/dialog.rs:99
+msgid "Phones that were added"
+msgstr "الهواتف المضافة"
+
+#: src/dialogs.rs:654
+msgid "Phones…"
+msgstr "الهواتف…"
+
+#: src/customers.rs:806
+msgid "Pictures"
+msgstr "الصور"
+
+#: src/shared.rs:72
+msgid "Pictures of known games"
+msgstr "صور الألعاب المعروفة"
+
+#: src/station.rs:88
+msgid "Play multiplayer games"
+msgstr "لعب الألعاب الجماعية"
+
+#: src/sidebar.rs:234
+msgid "Played here…"
+msgstr "ما لُعب هنا…"
+
+#: src/customers.rs:909
+msgid "Played in the last twelve weeks"
+msgstr "مدة اللعب في آخر اثني عشر أسبوعاً"
+
+#: src/happened.rs:411
+#: src/order.rs:39
+#: src/sidebar.rs:65
+#: src/web/api.rs:28
+#: src/web/api.rs:33
+msgid "Player"
+msgstr "اللاعب"
+
+#: src/station.rs:116
+msgid "Players"
+msgstr "اللاعبون"
+
+#: src/tile.rs:41
+msgid "Playing"
+msgstr "قيد اللعب"
+
+#: src/happened.rs:39
+msgid "Playing together"
+msgstr "اللعب معاً"
+
+#: src/customers.rs:894
+msgid "Plays most with"
+msgstr "يلعب غالباً مع"
+
+#: src/library.rs:67
+msgid "Pogue couldn't do it: {error}"
+msgstr "تعذّر على Pogue تنفيذ ذلك: {error}"
+
+#: src/library.rs:443
+msgid "Pogue has no games here."
+msgstr "لا توجد ألعاب في Pogue هنا."
+
+#: src/own.rs:127
+msgid "Pogue on this computer has none."
+msgstr "لا يوجد أي منها في Pogue على هذا الكمبيوتر."
+
+#: src/happened.rs:168
+msgid "Pogue started at {station}"
+msgstr "بدأ Pogue في المحطة {station}"
+
+#: src/happened.rs:169
+msgid "Pogue was closed at {station}"
+msgstr "أُغلق Pogue في المحطة {station}"
+
+#: src/station.rs:675
+msgid "Pogue's own settings instead"
+msgstr "إعدادات Pogue نفسها بدلاً منها"
+
+#: src/web/dialog.rs:128
+msgid "Port"
+msgstr "المنفذ"
+
+#: src/station.rs:226
+msgid "Reading {n} file…"
+msgid_plural "Reading {n} files…"
+msgstr[0] "جارٍ قراءة الملفات…"
+msgstr[1] "جارٍ قراءة ملف واحد…"
+msgstr[2] "جارٍ قراءة ملفين…"
+msgstr[3] "جارٍ قراءة {n} ملفات…"
+msgstr[4] "جارٍ قراءة {n} ملفاً…"
+msgstr[5] "جارٍ قراءة {n} ملف…"
+
+#: src/updates.rs:454
+msgid "Receiving the update: {percent} %"
+msgstr "جارٍ استلام التحديث: {percent}%"
+
+#: src/station.rs:85
+msgid "Reduce motion"
+msgstr "تقليل الحركة"
+
+#: src/station.rs:468
+#: src/web/api.rs:35
+msgid "Remove it"
+msgstr "إزالة"
+
+#: src/station.rs:465
+msgid "Remove {title} from this station?"
+msgstr "هل تريد إزالة لعبة {title} من هذه المحطة؟"
+
+#: src/station.rs:457
+#: src/web/api.rs:35
+msgid "Remove…"
+msgstr "إزالة…"
+
+#: src/dialogs.rs:484
+#: src/web/api.rs:33
+msgid "Rename"
+msgstr "إعادة تسمية"
+
+#: src/dialogs.rs:470
+msgid "Rename the player"
+msgstr "إعادة تسمية اللاعب"
+
+#: src/sidebar.rs:204
+#: src/web/api.rs:33
+msgid "Rename the player…"
+msgstr "إعادة تسمية اللاعب…"
+
+#: src/customers.rs:714
+msgid "Room for the saves of each game, in MB"
+msgstr "المساحة المخصصة لملفات حفظ كل لعبة، بالميغابايت (MB)"
+
+#: src/customers.rs:889
+#: src/customers.rs:1118
+msgid "Room of the saves"
+msgstr "مساحة ملفات الحفظ"
+
+#: src/customers.rs:433
+msgid "Room of the saves in MB"
+msgstr "مساحة ملفات الحفظ بالميغابايت (MB)"
+
+#: src/customers.rs:794
+#: src/station.rs:529
+msgid "Save"
+msgstr "حفظ"
+
+#: src/customers.rs:689
+msgid "Save a copy to a file…"
+msgstr "حفظ نسخة في ملف…"
+
+#: src/station.rs:649
+msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
+msgstr "يمكن حفظ ملف إعداد ووضعه على كل كمبيوتر جديد، بواسطة برنامج نصي مثلاً. فتضيف أجهزة الكمبيوتر نفسها هنا من دون رمز، وتأخذ كل ما تحتاج إليه من هذا الكمبيوتر."
+
+#: src/customers.rs:579
+#: src/dialogs.rs:532
+#: src/happened.rs:519
+msgid "Save as CSV…"
+msgstr "حفظ كملف CSV…"
+
+#: src/station.rs:711
+msgid "Save the setup file…"
+msgstr "حفظ ملف الإعداد…"
+
+#: src/lib.rs:545
+#: src/station.rs:725
+msgid "Saved as {file}"
+msgstr "تم الحفظ باسم {file}"
+
+#: src/customers.rs:522
+#: src/customers.rs:626
+msgid "Saves"
+msgstr "ملفات الحفظ"
+
+#: src/happened.rs:519
+msgid "Saves what is shown here."
+msgstr "حفظ المعروض هنا."
+
+#: src/web/dialog.rs:211
+msgid "Scan this with the phone's camera, and type the password there. The code is good for one phone."
+msgstr "يجب مسح هذا الرمز بكاميرا الهاتف وكتابة كلمة المرور هناك. والرمز صالح لهاتف واحد."
+
+#: src/customers.rs:501
+#: src/happened.rs:474
+#: src/library.rs:448
+#: src/web/api.rs:44
+msgid "Search"
+msgstr "بحث"
+
+#: src/station.rs:92
+msgid "See content other players made"
+msgstr "مشاهدة محتوى من صنع لاعبين آخرين"
+
+#: src/station.rs:95
+msgid "See other players' profiles"
+msgstr "مشاهدة الملفات الشخصية للاعبين الآخرين"
+
+#: src/web/api.rs:41
+msgid "Send"
+msgstr "إرسال"
+
+#: src/sidebar.rs:247
+#: src/station.rs:478
+#: src/web/api.rs:41
+msgid "Send games…"
+msgstr "إرسال ألعاب…"
+
+#: src/sidebar.rs:218
+#: src/web/api.rs:32
+msgid "Send the message"
+msgstr "إرسال الرسالة"
+
+#: src/station.rs:270
+#: src/web/api.rs:41
+msgid "Send them at"
+msgstr "إرسالها في الساعة"
+
+#: src/station.rs:267
+#: src/web/api.rs:41
+msgid "Send them now"
+msgstr "إرسالها الآن"
+
+#: src/reports.rs:277
+#: src/web/api.rs:45
+msgid "Send to Pogue's developer"
+msgstr "إرسال إلى مطوّر Pogue"
+
+#: src/station.rs:285
+msgid "Send to {n} station"
+msgid_plural "Send to {n} stations"
+msgstr[0] "لا محطات للإرسال إليها"
+msgstr[1] "الإرسال إلى محطة واحدة"
+msgstr[2] "الإرسال إلى محطتين"
+msgstr[3] "الإرسال إلى {n} محطات"
+msgstr[4] "الإرسال إلى {n} محطة"
+msgstr[5] "الإرسال إلى {n} محطة"
+
+#: src/reports.rs:277
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+#: src/happened.rs:436
+msgid "Sessions"
+msgstr "الجلسات"
+
+#: src/happened.rs:40
+msgid "Sessions and time"
+msgstr "الجلسات والوقت"
+
+#: src/station.rs:539
+msgid "Set all stations like this"
+msgstr "ضبط كل المحطات هكذا"
+
+#: src/dialogs.rs:608
+msgid "Set it at all stations"
+msgstr "ضبطه في كل المحطات"
+
+#: src/station.rs:613
+msgid "Set it at the {n} station that is connected"
+msgid_plural "Set it at all {n} stations that are connected"
+msgstr[0] "لا محطات متصلة لضبطه فيها"
+msgstr[1] "ضبطه في المحطة المتصلة"
+msgstr[2] "ضبطه في المحطتين المتصلتين"
+msgstr[3] "ضبطه في {n} محطات متصلة"
+msgstr[4] "ضبطه في {n} محطة متصلة"
+msgstr[5] "ضبطه في {n} محطة متصلة"
+
+#: src/station.rs:384
+#: src/web/api.rs:36
+msgid "Set it up like…"
+msgstr "إعدادها مثل…"
+
+#: src/dialogs.rs:628
+#: src/station.rs:610
+#: src/web/api.rs:36
+msgid "Set the code"
+msgstr "تعيين الرمز"
+
+#: src/web/api.rs:29
+msgid "Set the time left"
+msgstr "تعيين الوقت المتبقي"
+
+#: src/sidebar.rs:161
+#: src/sidebar.rs:209
+msgid "Set the time left to {n} minute"
+msgid_plural "Set the time left to {n} minutes"
+msgstr[0] "تعيين الوقت المتبقي إلى 0 دقيقة"
+msgstr[1] "تعيين الوقت المتبقي إلى دقيقة واحدة"
+msgstr[2] "تعيين الوقت المتبقي إلى دقيقتين"
+msgstr[3] "تعيين الوقت المتبقي إلى {n} دقائق"
+msgstr[4] "تعيين الوقت المتبقي إلى {n} دقيقة"
+msgstr[5] "تعيين الوقت المتبقي إلى {n} دقيقة"
+
+#: src/station.rs:648
+msgid "Set up many at once"
+msgstr "إعداد عدة محطات دفعة واحدة"
+
+#: src/dialogs.rs:296
+#: src/lib.rs:739
+msgid "Set up many at once…"
+msgstr "إعداد عدة محطات دفعة واحدة…"
+
+#: src/dialogs.rs:562
+#: src/lib.rs:668
+#: src/station.rs:376
+#: src/web/api.rs:34
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: src/happened.rs:196
+msgid "Settings of {station} were changed: {names}"
+msgstr "تغيّرت إعدادات المحطة {station}: {names}"
+
+#: src/station.rs:671
+msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
+msgstr "الإعدادات: إعدادات Pogue نفسها. لاختيار غيرها، يجب إعداد محطة واحدة ثم فتح إعداداتها هنا والنقر على \"استخدام للمحطات الجديدة\"."
+
+#: src/station.rs:674
+msgid "Settings: as at {name}"
+msgstr "الإعدادات: كما في المحطة {name}"
+
+#: src/station.rs:740
+#: src/web/api.rs:40
+msgid "Setup files"
+msgstr "ملفات الإعداد"
+
+#: src/station.rs:96
+msgid "Share and broadcast"
+msgstr "المشاركة والبث"
+
+#: src/library.rs:502
+msgid "Shares its prefix: what its installer put elsewhere stays behind"
+msgstr "لها بادئة مشتركة: لن يُنقل ما وضعه برنامج تثبيتها في أماكن أخرى"
+
+#: src/web/dialog.rs:220
+msgid "Show a code for a phone"
+msgstr "إظهار رمز لهاتف"
+
+#: src/happened.rs:486
+msgid "Show all"
+msgstr "إظهار الكل"
+
+#: src/happened.rs:514
+msgid "Show the latest under the stations"
+msgstr "إظهار أحدث ما جرى أسفل المحطات"
+
+#: src/sidebar.rs:217
+#: src/web/api.rs:32
+msgid "Shown on the station's screen"
+msgstr "تظهر على شاشة المحطة"
+
+#: src/web/dialog.rs:112
+msgid "Sign all of them out"
+msgstr "تسجيل خروجها كلها"
+
+#: src/web/dialog.rs:107
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#: src/web/api.rs:50
+msgid "Sign this phone out"
+msgstr "تسجيل خروج هذا الهاتف"
+
+#: src/own.rs:153
+msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
+msgstr "تحتاج ألعاب بعض أجهزة الألعاب إلى ملفات من الجهاز نفسه، مثل BIOS. يمكنك إضافة ملفاتك هنا لتصل إلى المحطات، وتتحقق كل محطة منها قبل استخدامها."
+
+#: src/customers.rs:117
+msgid "Somebody else"
+msgstr "شخص آخر"
+
+#: src/customers.rs:247
+#: src/web/api.rs:48
+msgid "Somebody new"
+msgstr "شخص جديد"
+
+#: src/lib.rs:683
+msgid "Somebody's saves were changed in two places: choose which count"
+msgstr "تغيّرت ملفات حفظ أحد العملاء في مكانين: يجب اختيار المعتمد منها"
+
+#: src/happened.rs:212
+msgid "Something happened at {station} that this app doesn't know yet: {name}"
+msgstr "حدث في المحطة {station} شيء لا يعرفه هذا التطبيق بعد: {name}"
+
+#: src/tile.rs:67
+msgid "Something went wrong at the station."
+msgstr "حدث خطأ ما في المحطة."
+
+#: src/lib.rs:801
+#: src/web/api.rs:27
+msgid "Sort by"
+msgstr "الترتيب حسب"
+
+#: src/web/api.rs:29
+msgid "Start"
+msgstr "بدء"
+
+#: src/sidebar.rs:114
+#: src/web/api.rs:32
+msgid "Start anyway"
+msgstr "البدء على أي حال"
+
+#: src/station.rs:86
+msgid "Start games fullscreen while Pogue is fullscreen"
+msgstr "بدء الألعاب بملء الشاشة عندما يكون Pogue بملء الشاشة"
+
+#: src/sidebar.rs:162
+msgid "Start with {n} minute"
+msgid_plural "Start with {n} minutes"
+msgstr[0] "البدء من دون دقائق"
+msgstr[1] "البدء بدقيقة واحدة"
+msgstr[2] "البدء بدقيقتين"
+msgstr[3] "البدء بـ {n} دقائق"
+msgstr[4] "البدء بـ {n} دقيقة"
+msgstr[5] "البدء بـ {n} دقيقة"
+
+#: src/sidebar.rs:159
+#: src/web/api.rs:29
+msgid "Start without a time limit"
+msgstr "البدء من دون حد للوقت"
+
+#: src/dialogs.rs:515
+#: src/log.rs:200
+msgid "Started"
+msgstr "البدء"
+
+#: src/order.rs:38
+#: src/web/api.rs:28
+msgid "State"
+msgstr "الحالة"
+
+#: src/dialogs.rs:515
+#: src/happened.rs:411
+#: src/log.rs:200
+#: src/reports.rs:233
+msgid "Station"
+msgstr "المحطة"
+
+#: src/dialogs.rs:405
+#: src/shared.rs:805
+#: src/station.rs:238
+#: src/web/api.rs:23
+msgid "Stations"
+msgstr "المحطات"
+
+#: src/shared.rs:789
+msgid "Stations pass large files on to each other"
+msgstr "تبادل الملفات الكبيرة بين المحطات"
+
+#: src/station.rs:546
+msgid "Stations that are added with a setup file get these settings."
+msgstr "تتلقى المحطات المضافة بملف إعداد هذه الإعدادات."
+
+#: src/dialogs.rs:394
+#: src/itself.rs:353
+#: src/library.rs:409
+#: src/shared.rs:768
+#: src/web/api.rs:42
+msgid "Stop"
+msgstr "إيقاف"
+
+#: src/station.rs:296
+#: src/web/api.rs:41
+msgid "Stop sending"
+msgstr "إيقاف الإرسال"
+
+#: src/dialogs.rs:434
+#: src/web/api.rs:42
+msgid "Stop the updates"
+msgstr "إيقاف التحديثات"
+
+#: src/shared.rs:68
+msgid "Store apps"
+msgstr "تطبيقات المتجر"
+
+#: src/station.rs:200
+msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
+msgstr "يمكن أخذ الألعاب من Pogue على هذا الكمبيوتر، أو إضافة ملفات .pogue: في Pogue على أي كمبيوتر، من قائمة اللعبة، يُختار \"تصدير كحزمة .pogue…\". وتبقى هذه الملفات في مكانها."
+
+#: src/customers.rs:699
+msgid "Take in from a file…"
+msgstr "استيراد من ملف…"
+
+#: src/dialogs.rs:191
+#: src/station.rs:750
+#: src/web/api.rs:37
+msgid "Take it off"
+msgstr "إزالة من القائمة"
+
+#: src/station.rs:335
+msgid "Take it off this list and delete this copy. The game in Pogue stays."
+msgstr "إزالة اللعبة من هذه القائمة وحذف هذه النسخة. وتبقى اللعبة في Pogue."
+
+#: src/own.rs:165
+msgid "Take it off this list. Stations that have it keep it."
+msgstr "إزالة الملف من هذه القائمة. ويبقى في المحطات التي لديها نسخة منه."
+
+#: src/station.rs:335
+msgid "Take it off this list. The file stays."
+msgstr "إزالة اللعبة من هذه القائمة. ويبقى الملف."
+
+#: src/own.rs:192
+msgid "Take them from Pogue on this computer"
+msgstr "أخذها من Pogue على هذا الكمبيوتر"
+
+#: src/sidebar.rs:267
+#: src/web/api.rs:37
+msgid "Take this station off the list…"
+msgstr "إزالة هذه المحطة من القائمة…"
+
+#: src/dialogs.rs:189
+msgid "Take {name} off the list?"
+msgstr "هل تريد إزالة المحطة {name} من القائمة؟"
+
+#: src/station.rs:100
+msgid "Tell visitors that the desk can keep their saves"
+msgstr "إخبار الزوار بأن مكتب الاستقبال يمكنه الاحتفاظ بملفات حفظهم"
+
+#: src/station.rs:118
+msgid "Texts on the locked screen"
+msgstr "نصوص الشاشة المقفلة"
+
+#: src/web/api.rs:76
+msgid "That can't be done."
+msgstr "لا يمكن فعل ذلك."
+
+#: src/customers.rs:183
+msgid "That customer isn't in the list any more."
+msgstr "لم يعد هذا العميل في القائمة."
+
+#: src/web/api.rs:492
+msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
+msgstr "هذا ليس الرمز الظاهر في هذه المحطة. يُرجى التأكد من أنها المحطة الصحيحة: فبعد ثلاثة رموز خاطئة يلزمها رمز جديد."
+
+#: src/dialogs.rs:714
+msgid "That isn't the code."
+msgstr "هذا ليس الرمز الصحيح."
+
+#: src/web/mod.rs:483
+#: src/web/mod.rs:499
+msgid "That isn't the password."
+msgstr "كلمة المرور غير صحيحة."
+
+#: src/customers.rs:180
+msgid "That station can't be reached, or its Pogue is too old for customers."
+msgstr "يتعذّر الوصول إلى هذه المحطة، أو أن إصدار Pogue فيها أقدم من أن يدعم العملاء."
+
+#: src/library.rs:66
+msgid "The Pogue on this computer is too old for this. Update it first."
+msgstr "إصدار Pogue على هذا الكمبيوتر أقدم من أن يدعم هذا، ويجب تحديثه أولاً."
+
+#: src/web/dialog.rs:205
+msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
+msgstr "الشهادة صالحة لاسم هذا الكمبيوتر وللعناوين في الشبكات المحلية فقط، وليس لأي صفحة على الإنترنت."
+
+#: src/web/api.rs:50
+msgid "The certificate of this page"
+msgstr "شهادة هذه الصفحة"
+
+#: src/dialogs.rs:638
+msgid "The code is set."
+msgstr "تم تعيين الرمز."
+
+#: src/station.rs:592
+msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
+msgstr "يفتح هذا الرمز قائمة المالك في المحطة. يُرجى إرساله فقط إلى أجهزة كمبيوتر مؤكد أنها لك: فربما أضاف كمبيوتراً آخر أي شخص لديه ملف الإعداد."
+
+#: src/happened.rs:41
+msgid "The computers"
+msgstr "أجهزة الكمبيوتر"
+
+#: src/web/api.rs:27
+msgid "The desk can't be reached. Is this phone on its network?"
+msgstr "يتعذّر الوصول إلى مكتب الاستقبال. هل هذا الهاتف متصل بشبكته؟"
+
+#: src/games.rs:578
+msgid "The files of these games were moved or changed. Add them again: {names}"
+msgstr "نُقلت ملفات هذه الألعاب أو تغيّرت، ويجب إضافتها من جديد: {names}"
+
+#: src/happened.rs:167
+msgid "The games at {station} go on"
+msgstr "استُؤنفت الألعاب في المحطة {station}"
+
+#: src/happened.rs:166
+msgid "The games at {station} were paused"
+msgstr "أُوقفت الألعاب مؤقتاً في المحطة {station}"
+
+#: src/shared.rs:718
+msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
+msgstr "الألعاب الموجودة في القائمة هنا وفي المحطات. وإذا احتاجت لعبة إلى شيء آخر، تطلبه محطتها فيُنزّل حينها."
+
+#: src/dialogs.rs:90
+msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
+msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr[0] "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر الزوار. لا يمكن التراجع عن ذلك."
+msgstr[1] "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر زائر. لا يمكن التراجع عن ذلك."
+msgstr[2] "ستُغلق الألعاب في المحطتين ويُمحى كل ما حفظه آخر زائر في كل منهما. لا يمكن التراجع عن ذلك."
+msgstr[3] "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر الزوار. لا يمكن التراجع عن ذلك."
+msgstr[4] "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر الزوار. لا يمكن التراجع عن ذلك."
+msgstr[5] "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر الزوار. لا يمكن التراجع عن ذلك."
+
+#: src/web/api.rs:31
+msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
+msgstr "ستُغلق الألعاب هناك ويُمحى كل ما حفظه آخر الزوار. لا يمكن التراجع عن ذلك."
+
+#: src/dialogs.rs:97
+#: src/web/api.rs:49
+msgid "The games there are closed. What a customer saved is kept on this computer."
+msgstr "ستُغلق الألعاب هناك. أما ما حفظه العميل فيبقى على هذا الكمبيوتر."
+
+#: src/updates.rs:65
+msgid "The list of known games"
+msgstr "قائمة الألعاب المعروفة"
+
+#: src/lib.rs:707
+msgid "The list of sessions can't be read or saved: {error}"
+msgstr "تتعذّر قراءة قائمة الجلسات أو حفظها: {error}"
+
+#: src/dialogs.rs:194
+#: src/web/api.rs:174
+msgid "The list of stations couldn't be saved: {error}"
+msgstr "تعذّر حفظ قائمة المحطات: {error}"
+
+#: src/updates.rs:471
+msgid "The new version didn't start, so the old one is back."
+msgstr "لم يبدأ الإصدار الجديد، فاستُعيد الإصدار القديم."
+
+#: src/itself.rs:361
+msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
+msgstr "يُنزّل الإصدار الجديد ويُتحقق منه، ثم يُغلق هذا التطبيق ويُفتح من جديد. وتواصل المحطات عملها في هذه الأثناء."
+
+#: src/itself.rs:359
+msgid "The new version starts as soon as everything else is finished."
+msgstr "يبدأ الإصدار الجديد حالما ينتهي كل ما عداه."
+
+#: src/dialogs.rs:150
+msgid "The next visitor starts afresh with {n} minute."
+msgid_plural "The next visitor starts afresh with {n} minutes."
+msgstr[0] "يبدأ الزائر التالي من جديد وليس لديه أي وقت."
+msgstr[1] "يبدأ الزائر التالي من جديد ولديه دقيقة واحدة."
+msgstr[2] "يبدأ الزائر التالي من جديد ولديه دقيقتان."
+msgstr[3] "يبدأ الزائر التالي من جديد ولديه {n} دقائق."
+msgstr[4] "يبدأ الزائر التالي من جديد ولديه {n} دقيقة."
+msgstr[5] "يبدأ الزائر التالي من جديد ولديه {n} دقيقة."
+
+#: src/dialogs.rs:150
+msgid "The next visitor starts afresh, without a time limit."
+msgstr "يبدأ الزائر التالي من جديد، من دون حد للوقت."
+
+#: src/lib.rs:807
+msgid "The other way round"
+msgstr "عكس الترتيب"
+
+#: src/station.rs:376
+#: src/web/api.rs:36
+msgid "The owner's code"
+msgstr "رمز المالك"
+
+#: src/happened.rs:198
+msgid "The owner's code of {station} was changed"
+msgstr "تغيّر رمز المالك في المحطة {station}"
+
+#: src/happened.rs:172
+msgid "The owner's menu was closed at {station}"
+msgstr "أُغلقت قائمة المالك في المحطة {station}"
+
+#: src/happened.rs:171
+msgid "The owner's menu was opened at {station}"
+msgstr "فُتحت قائمة المالك في المحطة {station}"
+
+#: src/web/dialog.rs:87
+msgid "The page can't be opened: {error}"
+msgstr "يتعذّر فتح الصفحة: {error}"
+
+#: src/web/dialog.rs:152
+msgid "The password is set."
+msgstr "تم تعيين كلمة المرور."
+
+#: src/web/dialog.rs:200
+msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
+msgstr "يعرض متصفح الهاتف تحذيراً لأنه لا يعرف شهادة هذه الصفحة. يجب مسح هذا الرمز، والمتابعة رغم التحذير، وتثبيت الشهادة التي تصل، ثم مقارنة بصمتها SHA-256 بالبصمة الظاهرة أدناه. بعدها لن يظهر أي تحذير، وإذا ظهر مجدداً فقد يكون هناك من يتنصت: لا ينبغي عندها كتابة كلمة المرور."
+
+#: src/reports.rs:198
+msgid "The report on {title} couldn't be sent: {error}"
+msgstr "تعذّر إرسال تقرير {title}: {error}"
+
+#: src/reports.rs:196
+msgid "The report on {title} was sent, and deleted here."
+msgstr "أُرسل تقرير {title} وحُذف من هنا."
+
+#: src/sidebar.rs:173
+msgid "The same visitor goes on: the game and everything saved are kept."
+msgstr "يتابع الزائر نفسه: تبقى اللعبة وكل ما حُفظ."
+
+#: src/happened.rs:208
+msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
+msgstr "تعذّر الاحتفاظ بملفات حفظ {name} للعبة {game} في المحطة {station}: {why}"
+
+#: src/happened.rs:204
+msgid "The saves of {name} for {game} came from {station} ({size})"
+msgstr "وصلت ملفات حفظ {name} للعبة {game} من المحطة {station} ({size})"
+
+#: src/happened.rs:203
+msgid "The saves of {name} were sent to {station} ({size})"
+msgstr "أُرسلت ملفات حفظ {name} إلى المحطة {station} ({size})"
+
+#: src/customers.rs:704
+msgid "The saves of {n} game were taken in for {name}."
+msgid_plural "The saves of {n} games were taken in for {name}."
+msgstr[0] "لم تُستورد ملفات حفظ أي لعبة إلى {name}."
+msgstr[1] "استُوردت ملفات حفظ لعبة واحدة إلى {name}."
+msgstr[2] "استُوردت ملفات حفظ لعبتين إلى {name}."
+msgstr[3] "استُوردت ملفات حفظ {n} ألعاب إلى {name}."
+msgstr[4] "استُوردت ملفات حفظ {n} لعبة إلى {name}."
+msgstr[5] "استُوردت ملفات حفظ {n} لعبة إلى {name}."
+
+#: src/happened.rs:186
+msgid "The session at {station} ended"
+msgstr "انتهت الجلسة في المحطة {station}"
+
+#: src/happened.rs:183
+msgid "The session at {station} was closed by itself, because its time had been over for a while"
+msgstr "أُغلقت الجلسة في المحطة {station} تلقائياً لأن وقتها انتهى منذ فترة"
+
+#: src/lib.rs:396
+msgid "The settings couldn't be saved: {error}"
+msgstr "تعذّر حفظ الإعدادات: {error}"
+
+#: src/updates.rs:469
+msgid "The station couldn't write to its disk."
+msgstr "تعذّرت على المحطة الكتابة على قرصها."
+
+#: src/updates.rs:475
+msgid "The station didn't take it. Update Pogue there by hand."
+msgstr "لم تقبله المحطة. يجب تحديث Pogue هناك يدوياً."
+
+#: src/web/api.rs:491
+msgid "The station doesn't take this code any more. Let it show a new one."
+msgstr "لم تعد المحطة تقبل هذا الرمز. يجب إظهار رمز جديد فيها."
+
+#: src/tile.rs:187
+msgid "The station goes on counting by itself, and locks when its time is up."
+msgstr "تواصل المحطة احتساب الوقت بنفسها، وتُقفل عند انتهائه."
+
+#: src/updates.rs:473
+msgid "The station has a newer version, or had this one before."
+msgstr "لدى المحطة إصدار أحدث، أو سبق أن كان لديها هذا الإصدار."
+
+#: src/dialogs.rs:371
+msgid "The stations have everything that is new."
+msgstr "لدى المحطات كل ما هو جديد."
+
+#: src/dialogs.rs:568
+#: src/station.rs:138
+msgid "The system's"
+msgstr "لغة النظام"
+
+#: src/happened.rs:178
+msgid "The time at {station} is up"
+msgstr "انتهى الوقت في المحطة {station}"
+
+#: src/happened.rs:174
+msgid "The time at {station} isn't limited any more"
+msgstr "لم يعد الوقت محدوداً في المحطة {station}"
+
+#: src/happened.rs:177
+msgid "The time left at {station} was set to {n} minute"
+msgid_plural "The time left at {station} was set to {n} minutes"
+msgstr[0] "عُيّن الوقت المتبقي في المحطة {station} إلى 0 دقيقة"
+msgstr[1] "عُيّن الوقت المتبقي في المحطة {station} إلى دقيقة واحدة"
+msgstr[2] "عُيّن الوقت المتبقي في المحطة {station} إلى دقيقتين"
+msgstr[3] "عُيّن الوقت المتبقي في المحطة {station} إلى {n} دقائق"
+msgstr[4] "عُيّن الوقت المتبقي في المحطة {station} إلى {n} دقيقة"
+msgstr[5] "عُيّن الوقت المتبقي في المحطة {station} إلى {n} دقيقة"
+
+#: src/sidebar.rs:191
+msgid "The time stops, and is kept until you unlock it."
+msgstr "يتوقف الوقت ويبقى محفوظاً إلى حين إلغاء القفل."
+
+#: src/dialogs.rs:632
+#: src/station.rs:623
+#: src/web/api.rs:36
+#: src/web/dialog.rs:140
+msgid "The two aren't the same."
+msgstr "الإدخالان غير متطابقين."
+
+#: src/updates.rs:460
+msgid "The update failed"
+msgstr "فشل التحديث"
+
+#: src/happened.rs:202
+msgid "The visitor at {station} is kept as a customer: {name}"
+msgstr "احتُفظ بالزائر في المحطة {station} كعميل: {name}"
+
+#: src/dialogs.rs:465
+#: src/web/api.rs:33
+msgid "The visitor can't change it"
+msgstr "لا يمكن للزائر تغييره"
+
+#: src/dialogs.rs:478
+msgid "The visitor can't change it again"
+msgstr "لا يمكن للزائر تغييره مجدداً"
+
+#: src/customers.rs:786
+msgid "Their name"
+msgstr "اسم العميل"
+
+#: src/sidebar.rs:230
+#: src/web/api.rs:48
+msgid "Their page…"
+msgstr "صفحة العميل…"
+
+#: src/customers.rs:498
+msgid "Their saves and settings are kept on this computer only, and follow them to any station."
+msgstr "تُحفظ ملفات حفظ العملاء وإعداداتهم على هذا الكمبيوتر فقط، وتتبعهم إلى أي محطة."
+
+#: src/customers.rs:841
+msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
+msgstr "تُحذف ملفات الحفظ والإعدادات والإحصاءات هنا وفي المحطات، ويُزال الاسم من السجل. لا يمكن التراجع عن ذلك. وإذا كان العميل يلعب الآن، فسيتابع كزائر."
+
+#: src/station.rs:438
+msgid "There are no games at this station yet."
+msgstr "لا توجد ألعاب في هذه المحطة بعد."
+
+#: src/reports.rs:269
+#: src/web/api.rs:44
+msgid "There are none left."
+msgstr "لم يبقَ أي منها."
+
+#: src/happened.rs:205
+msgid "There are two different saves of {name} for {game}: choose which one counts"
+msgstr "لدى {name} نسختان مختلفتان من ملفات حفظ لعبة {game}: يجب اختيار المعتمدة منهما"
+
+#: src/customers.rs:262
+msgid "There is a customer with this name already. If it is the same person, choose them from the list."
+msgstr "يوجد عميل بهذا الاسم. إذا كان الشخص نفسه، يُرجى اختياره من القائمة."
+
+#: src/library.rs:65
+msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
+msgstr "لا يوجد Pogue في هذا الحساب على هذا الكمبيوتر. يجب تثبيته هنا أولاً، أو إضافة ملفات .pogue من كمبيوتر آخر."
+
+#: src/tile.rs:64
+msgid "There isn't enough room on its disk."
+msgstr "لا توجد مساحة كافية على قرص المحطة."
+
+#: src/updates.rs:468
+msgid "There isn't enough room on the station's disk."
+msgstr "لا توجد مساحة كافية على قرص المحطة."
+
+#: src/station.rs:692
+msgid "They also get the updates that were downloaded here."
+msgstr "وتتلقى أيضاً التحديثات التي نُزّلت هنا."
+
+#: src/library.rs:467
+msgid "They take up to {size} on this computer. {room} are free."
+msgstr "تشغل ما يصل إلى {size} على هذا الكمبيوتر. المساحة المتوفرة: {room}."
+
+#: src/itself.rs:361
+msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
+msgstr "لا يمكن لهذا التطبيق استبدال ملفه هنا. يجب تنزيل الإصدار الجديد من صفحته، وتشغيله هو من الآن فصاعداً."
+
+#: src/station.rs:279
+msgid "This app has to be open then."
+msgstr "يجب أن يكون هذا التطبيق مفتوحاً حينها."
+
+#: src/tile.rs:185
+msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
+msgstr "يستجيب هذا الكمبيوتر، لكنه لم يعد يعرف هذا التطبيق: إما أن وضع الصالة أُعد فيه من جديد، أو أن كمبيوتراً آخر يستخدم عنوانه. يجب إضافته من جديد برمز جديد."
+
+#: src/station.rs:125
+msgid "This computer is locked"
+msgstr "هذا الكمبيوتر مقفل"
+
+#: src/station.rs:129
+msgid "This computer was started again. Ask at the desk to go on."
+msgstr "أُعيد تشغيل هذا الكمبيوتر. للمتابعة، يُرجى مراجعة مكتب الاستقبال."
+
+#: src/reports.rs:260
+#: src/web/api.rs:45
+msgid "This is what is sent, together with the whole log of the game's run:"
+msgstr "هذا ما يُرسل، ومعه السجل الكامل لتشغيل اللعبة:"
+
+#: src/web/mod.rs:509
+msgid "This link isn't good any more. Let the app at the desk show a new one."
+msgstr "لم يعد هذا الرابط صالحاً. يجب إظهار رابط جديد في التطبيق بمكتب الاستقبال."
+
+#: src/customers.rs:881
+msgid "This month"
+msgstr "هذا الشهر"
+
+#: src/web/api.rs:26
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
+msgstr "هذا الهاتف غير مضاف. في التطبيق بمكتب الاستقبال، يجب فتح الإعدادات ثم \"الهواتف…\" ومسح الرمز الظاهر هناك."
+
+#: src/web/api.rs:25
+msgid "This phone wasn't used for a while. Type the password for phones to go on."
+msgstr "لم يُستخدم هذا الهاتف منذ فترة. للمتابعة، يجب كتابة كلمة مرور الهواتف."
+
+#: src/station.rs:595
+msgid "This station has none, so its owner's menu stays closed."
+msgstr "ليس لدى هذه المحطة رمز، لذا تبقى قائمة المالك فيها مغلقة."
+
+#: src/station.rs:594
+msgid "This station has one."
+msgstr "لدى هذه المحطة رمز."
+
+#: src/customers.rs:735
+msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
+msgstr "حُفظت هذه اللعبة في مكانين لا يعلم أحدهما بالآخر. يجب اختيار ما ستتم المتابعة به؛ ويبقى الباقي هنا كنسخ أقدم."
+
+#: src/customers.rs:882
+#: src/customers.rs:1117
+msgid "This week"
+msgstr "هذا الأسبوع"
+
+#: src/lib.rs:683
+msgid "Those whose saves and settings are kept, and what they played"
+msgstr "من تُحفظ ملفات حفظهم وإعداداتهم، وما لعبوه"
+
+#: src/happened.rs:411
+msgid "Time"
+msgstr "الوقت"
+
+#: src/customers.rs:884
+#: src/sidebar.rs:68
+msgid "Time given"
+msgstr "الوقت الممنوح"
+
+#: src/tile.rs:42
+msgid "Time is running out"
+msgstr "الوقت يوشك على الانتهاء"
+
+#: src/tile.rs:43
+msgid "Time is up"
+msgstr "انتهى الوقت"
+
+#: src/tile.rs:55
+msgid "Time is up. Closes in {time}"
+msgstr "انتهى الوقت. الإغلاق بعد {time}"
+
+#: src/order.rs:37
+#: src/sidebar.rs:67
+#: src/web/api.rs:28
+#: src/web/api.rs:34
+msgid "Time left"
+msgstr "الوقت المتبقي"
+
+#: src/customers.rs:522
+#: src/customers.rs:880
+#: src/customers.rs:1116
+msgid "Time played"
+msgstr "مدة اللعب"
+
+#: src/customers.rs:885
+msgid "Time used"
+msgstr "الوقت المستخدم"
+
+#: src/happened.rs:476
+msgid "To"
+msgstr "إلى"
+
+#: src/dialogs.rs:190
+#: src/web/api.rs:38
+msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
+msgstr "لمنحها وقتاً من هنا مجدداً، ستجب إضافتها برمز جديد. وتستمر الجلسة الجارية هناك حتى انتهاء وقتها."
+
+#: src/happened.rs:483
+msgid "Today"
+msgstr "اليوم"
+
+#: src/dialogs.rs:712
+msgid "Too many wrong codes: wait {n} second."
+msgid_plural "Too many wrong codes: wait {n} seconds."
+msgstr[0] "رموز خاطئة كثيرة: يُرجى الانتظار لحظة."
+msgstr[1] "رموز خاطئة كثيرة: يُرجى الانتظار ثانية واحدة."
+msgstr[2] "رموز خاطئة كثيرة: يُرجى الانتظار ثانيتين."
+msgstr[3] "رموز خاطئة كثيرة: يُرجى الانتظار {n} ثوانٍ."
+msgstr[4] "رموز خاطئة كثيرة: يُرجى الانتظار {n} ثانية."
+msgstr[5] "رموز خاطئة كثيرة: يُرجى الانتظار {n} ثانية."
+
+#: src/customers.rs:912
+msgid "Top games"
+msgstr "أكثر الألعاب لعباً"
+
+#: src/sidebar.rs:111
+#: src/web/api.rs:32
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#: src/web/dialog.rs:158
+msgid "Turn it on"
+msgstr "تشغيل الصفحة"
+
+#: src/lib.rs:733
+msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
+msgstr "يجب تفعيل وضع الصالة في Pogue على كل كمبيوتر يستخدمه الزوار، ثم إضافته هنا."
+
+#: src/web/dialog.rs:154
+msgid "Turn the page off"
+msgstr "إيقاف الصفحة"
+
+#: src/dialogs.rs:694
+msgid "Type the code to open it"
+msgstr "يجب إدخال الرمز لفتح التطبيق"
+
+#: src/web/api.rs:25
+msgid "Type the password for phones, and this phone is added."
+msgstr "عند كتابة كلمة مرور الهواتف، يُضاف هذا الهاتف."
+
+#: src/lib.rs:244
+#: src/sidebar.rs:137
+#: src/web/api.rs:29
+msgid "Unlimited"
+msgstr "غير محدود"
+
+#: src/sidebar.rs:196
+#: src/web/api.rs:32
+msgid "Unlock"
+msgstr "إلغاء القفل"
+
+#: src/sidebar.rs:173
+msgid "Unlocks the station for a new visitor."
+msgstr "إلغاء قفل المحطة لزائر جديد."
+
+#: src/dialogs.rs:614
+msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
+msgstr "حتى ذلك الحين، يتابع الوقت الإضافي من حيث توقفت الجلسة. وبعدها تُغلق الألعاب ويُمحى كل ما حفظه الزائر. ويمكن تحديد عدد آخر لمحطة بعينها في إعداداتها."
+
+#: src/updates.rs:451
+msgid "Up to date"
+msgstr "محدّثة"
+
+#: src/sidebar.rs:256
+#: src/web/api.rs:42
+msgid "Update"
+msgstr "تحديث"
+
+#: src/updates.rs:450
+msgid "Update Pogue there by hand first"
+msgstr "يجب تحديث Pogue هناك يدوياً أولاً"
+
+#: src/own.rs:137
+#: src/shared.rs:841
+msgid "Update Pogue there first"
+msgstr "يجب تحديث Pogue هناك أولاً"
+
+#: src/dialogs.rs:430
+#: src/web/api.rs:42
+msgid "Update all"
+msgstr "تحديث الكل"
+
+#: src/updates.rs:452
+msgid "Update available"
+msgstr "يتوفر تحديث"
+
+#: src/updates.rs:458
+msgid "Update is about to be installed"
+msgstr "سيُثبّت التحديث بعد قليل"
+
+#: src/updates.rs:456
+msgid "Update ready to install"
+msgstr "التحديث جاهز للتثبيت"
+
+#: src/itself.rs:342
+msgid "Update {app}?"
+msgstr "هل تريد تحديث {app}؟"
+
+#: src/updates.rs:453
+msgid "Update: waiting for its turn"
+msgstr "التحديث: بانتظار الدور"
+
+#: src/dialogs.rs:321
+#: src/lib.rs:675
+#: src/sidebar.rs:76
+#: src/web/api.rs:23
+msgid "Updates"
+msgstr "التحديثات"
+
+#: src/updates.rs:457
+msgid "Updates when the visitor has finished"
+msgstr "ينتظر التحديث انتهاء جلسة الزائر"
+
+#: src/itself.rs:329
+msgid "Update…"
+msgstr "تحديث…"
+
+#: src/station.rs:546
+msgid "Use for new stations"
+msgstr "استخدام للمحطات الجديدة"
+
+#: src/itself.rs:345
+msgid "Version {version} is out. This is {current}."
+msgstr "صدر الإصدار {version}. والإصدار الحالي هو {current}."
+
+#: src/station.rs:91
+msgid "Video chat"
+msgstr "دردشة الفيديو"
+
+#: src/station.rs:98
+msgid "Visitors can see, invite and join each other"
+msgstr "رؤية الزوار بعضهم بعضاً وتبادل الدعوات وانضمام بعضهم إلى بعض"
+
+#: src/web/api.rs:35
+msgid "Visitors see the games that are ticked."
+msgstr "يرى الزوار الألعاب المحددة."
+
+#: src/station.rs:423
+msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
+msgstr "يرى الزوار الألعاب المحددة. ويمكن من هنا إزالة الألعاب المرسلة من مكتب استقبال؛ أما الباقي فمن المحطة نفسها."
+
+#: src/customers.rs:433
+#: src/customers.rs:522
+#: src/customers.rs:883
+#: src/customers.rs:1115
+msgid "Visits"
+msgstr "الزيارات"
+
+#: src/station.rs:358
+msgid "Waiting for its turn"
+msgstr "بانتظار الدور"
+
+#: src/station.rs:652
+#: src/web/api.rs:40
+msgid "Waiting for your answer"
+msgstr "بانتظار ردك"
+
+#: src/station.rs:130
+msgid "Want to keep your saves? Ask at the desk."
+msgstr "هل تريد الاحتفاظ بملفات حفظك؟ يُرجى مراجعة مكتب الاستقبال."
+
+#: src/updates.rs:67
+msgid "Web pages in Windows apps"
+msgstr "صفحات الويب في تطبيقات Windows"
+
+#: src/customers.rs:951
+msgid "Week of {date}: {time}"
+msgstr "أسبوع {date}: {time}"
+
+#: src/shared.rs:779
+msgid "What Pogue on this computer has already is taken from there."
+msgstr "يُؤخذ من هناك ما هو موجود بالفعل في Pogue على هذا الكمبيوتر."
+
+#: src/customers.rs:579
+msgid "What every customer's visits come to."
+msgstr "حصيلة زيارات كل عميل."
+
+#: src/station.rs:117
+msgid "What games made for the Xbox network may do"
+msgstr "ما يُسمح به للألعاب المصممة لشبكة Xbox"
+
+#: src/dialogs.rs:445
+msgid "What games run on besides Pogue itself"
+msgstr "ما تعمل به الألعاب عدا Pogue نفسه"
+
+#: src/shared.rs:705
+msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
+msgstr "ما تعمل به الألعاب عدا Pogue نفسه. يُنزّل مرة واحدة إلى هذا الكمبيوتر، وتأخذ كل محطة ما ينقصها من هنا."
+
+#: src/happened.rs:411
+#: src/reports.rs:233
+msgid "What happened"
+msgstr "الحدث"
+
+#: src/dialogs.rs:434
+msgid "What is being installed already is finished."
+msgstr "سيكتمل ما بدأ تثبيته بالفعل."
+
+#: src/itself.rs:376
+msgid "What is new"
+msgstr "ما الجديد"
+
+#: src/tile.rs:66
+msgid "What it was sent can't be used."
+msgstr "يتعذّر استخدام ما أُرسل إليها."
+
+#: src/station.rs:668
+msgid "What new stations get"
+msgstr "ما تتلقاه المحطات الجديدة"
+
+#: src/customers.rs:827
+msgid "What they chose in Pogue"
+msgstr "ما اختاره العميل في Pogue"
+
+#: src/customers.rs:320
+msgid "What they saved is kept"
+msgstr "جرى الاحتفاظ بما حفظه العميل"
+
+#: src/tile.rs:65
+msgid "What they saved last is still at another station. It goes on by itself once that has arrived."
+msgstr "ما زال آخر ما حفظه العميل في محطة أخرى. وتتابع المحطة تلقائياً عند وصوله."
+
+#: src/sidebar.rs:184
+msgid "What this visitor saved is kept on this computer, for their next visit."
+msgstr "يبقى ما حفظه هذا الزائر على هذا الكمبيوتر لزيارته التالية."
+
+#: src/customers.rs:244
+#: src/web/api.rs:47
+msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
+msgstr "يبقى ما حفظه هذا الزائر وما اختاره في Pogue على هذا الكمبيوتر، ويعود إليه في المرة التالية التي يُمنح فيها وقتاً، في أي محطة."
+
+#: src/sidebar.rs:172
+msgid "What {name} saved is brought there first; then the time begins."
+msgstr "يُنقل ما حفظه {name} إلى هناك أولاً، ثم يبدأ الوقت."
+
+#: src/reports.rs:233
+msgid "When"
+msgstr "متى"
+
+#: src/station.rs:105
+msgid "When it was locked from the desk"
+msgstr "عند القفل من مكتب الاستقبال"
+
+#: src/station.rs:103
+msgid "When nobody plays"
+msgstr "عندما لا يلعب أحد"
+
+#: src/dialogs.rs:604
+#: src/station.rs:104
+msgid "When the time is over"
+msgstr "عند انتهاء الوقت"
+
+#: src/station.rs:710
+msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
+msgstr "يمكن لكل من لديه هذا الملف إضافة كمبيوتر هنا، والحصول على الألعاب والإعدادات له. يجب حفظه حيث لا يستطيع الزوار قراءته."
+
+#: src/shared.rs:69
+msgid "Windows 3.x games"
+msgstr "ألعاب Windows 3.x"
+
+#: src/shared.rs:67
+#: src/updates.rs:64
+msgid "Windows games"
+msgstr "ألعاب Windows"
+
+#: src/dialogs.rs:619
+msgid "Without one, anyone at this computer can give time."
+msgstr "من دون رمز، يمكن لأي شخص على هذا الكمبيوتر منح الوقت."
+
+#: src/web/dialog.rs:183
+msgid "Without the warning"
+msgstr "من دون التحذير"
+
+#: src/itself.rs:368
+msgid "Yes, update"
+msgstr "نعم، تحديث"
+
+#: src/station.rs:127
+msgid "Your time is over. You can get more at the desk."
+msgstr "انتهى وقتك. يمكنك الحصول على المزيد من مكتب الاستقبال."
+
+#: src/games.rs:189
+msgid "another desk is sending games there"
+msgstr "يرسل مكتب آخر ألعاباً إلى هناك"
+
+#: src/happened.rs:207
+msgid "choose first which of the others to go on with"
+msgstr "يجب أولاً اختيار ما ستتم المتابعة به من النسخ الأخرى"
+
+#: src/dialogs.rs:523
+msgid "goes on"
+msgstr "مستمرة"
+
+#: src/games.rs:190
+msgid "it arrived damaged"
+msgstr "وصلت تالفة"
+
+#: src/games.rs:191
+msgid "it couldn't be installed"
+msgstr "تعذّر تثبيتها"
+
+#: src/games.rs:179
+msgid "it is still being written"
+msgstr "ما زالت كتابة الملف جارية"
+
+#: src/games.rs:160
+msgid "it isn't a .pogue bundle"
+msgstr "ليس حزمة .pogue"
+
+#: src/own.rs:60
+msgid "it isn't such a file"
+msgstr "ليس ملفاً من هذا النوع"
+
+#: src/games.rs:167
+msgid "it was made by a newer Pogue"
+msgstr "أنشأه إصدار أحدث من Pogue"
+
+#: src/games.rs:188
+msgid "its file isn't on this computer any more"
+msgstr "لم يعد ملفها موجوداً على هذا الكمبيوتر"
+
+#: src/web/dialog.rs:106
+msgid "last used {time}"
+msgstr "آخر استخدام {time}"
+
+#: src/dialogs.rs:522
+msgid "not known"
+msgstr "غير معروف"
+
+#: src/happened.rs:207
+msgid "something went wrong"
+msgstr "حدث خطأ ما"
+
+#: src/customers.rs:1095
+msgid "the saves of {game} are larger than this customer has room for"
+msgstr "ملفات حفظ لعبة {game} أكبر من المساحة المخصصة لهذا العميل"
+
+#: src/games.rs:187
+#: src/library.rs:239
+#: src/own.rs:64
+msgid "there isn't enough room on its disk"
+msgstr "لا توجد مساحة كافية على القرص"
+
+#: src/customers.rs:1098
+#: src/happened.rs:207
+msgid "there isn't enough room on this computer's disk"
+msgstr "لا توجد مساحة كافية على قرص هذا الكمبيوتر"
+
+#: src/customers.rs:1071
+msgid "this isn't a copy of a customer's saves"
+msgstr "هذه ليست نسخة من ملفات حفظ عميل"
+
+#: src/station.rs:749
+#: src/web/api.rs:397
+msgid "until {time}"
+msgstr "حتى {time}"
+
+#: src/dialogs.rs:462
+msgid "will be asked at the station"
+msgstr "سيُطلب في المحطة"
+
+#: src/itself.rs:328
+msgid "{app} {version} is available."
+msgstr "يتوفر {app} {version}."
+
+#: src/games.rs:433
+msgid "{file} wasn't added: {error}"
+msgstr "لم يُضف الملف {file}: {error}"
+
+#: src/happened.rs:164
+msgid "{from} took the name {to}"
+msgstr "غيّر {from} الاسم إلى {to}"
+
+#: src/happened.rs:164
+msgid "{from} was given the name {to} from the desk"
+msgstr "غيّر مكتب الاستقبال اسم {from} إلى {to}"
+
+#: src/happened.rs:147
+msgid "{game} crashed for {player}"
+msgstr "تعطلت لعبة {game} لدى {player}"
+
+#: src/happened.rs:148
+msgid "{game} didn't start for {player}"
+msgstr "لم تبدأ لعبة {game} لدى {player}"
+
+#: src/happened.rs:187
+msgid "{game} was installed at {station}"
+msgstr "ثُبّتت لعبة {game} في المحطة {station}"
+
+#: src/happened.rs:188
+msgid "{game} was removed from {station}"
+msgstr "أُزيلت لعبة {game} من المحطة {station}"
+
+#: src/shared.rs:737
+#: src/shared.rs:867
+msgid "{here} of {files} are here"
+msgstr "الموجود {here} من {files}"
+
+#: src/customers.rs:69
+msgid "{h} h {m} min"
+msgstr "{h} س {m} د"
+
+#: src/customers.rs:69
+msgid "{m} min"
+msgstr "{m} د"
+
+#: src/games.rs:611
+msgid "{name} couldn't change some of its games."
+msgstr "تعذّر على المحطة {name} تغيير بعض ألعابها."
+
+#: src/games.rs:610
+msgid "{name} couldn't save the code."
+msgstr "تعذّر على المحطة {name} حفظ الرمز."
+
+#: src/games.rs:614
+msgid "{name} didn't take these settings: {names}"
+msgstr "لم تقبل المحطة {name} هذه الإعدادات: {names}"
+
+#: src/games.rs:564
+msgid "{name} doesn't take the games: {error}"
+msgstr "لا تقبل المحطة {name} الألعاب: {error}"
+
+#: src/games.rs:551
+msgid "{name} has its games."
+msgstr "وصلت الألعاب إلى المحطة {name}."
+
+#: src/lib.rs:523
+msgid "{name} has no time left: add some to unlock it."
+msgstr "لا وقت متبقٍ في المحطة {name}: يجب إضافة وقت لإلغاء قفلها."
+
+#: src/games.rs:599
+msgid "{name} has the new code."
+msgstr "لدى المحطة {name} الرمز الجديد."
+
+#: src/customers.rs:276
+msgid "{name} is a customer now, and what they saved is being fetched."
+msgstr "أصبح {name} عميلاً الآن، وجارٍ جلب ما حفظه."
+
+#: src/customers.rs:181
+msgid "{name} is playing at {station}. End that session first."
+msgstr "يلعب {name} في المحطة {station}. يجب إنهاء تلك الجلسة أولاً."
+
+#: src/games.rs:448
+msgid "{name} is set up."
+msgstr "تم إعداد المحطة {name}."
+
+#: src/happened.rs:201
+msgid "{name} plays at {station} as a customer"
+msgstr "يلعب {name} في المحطة {station} كعميل"
+
+#: src/lib.rs:517
+msgid "{name} shows the message."
+msgstr "تظهر الرسالة في المحطة {name}."
+
+#: src/dialogs.rs:244
+#: src/games.rs:624
+msgid "{name} was added."
+msgstr "تمت إضافة المحطة {name}."
+
+#: src/sidebar.rs:65
+msgid "{name}, asked for a name now"
+msgstr "{name} (يُطلب إدخال اسم الآن)"
+
+#: src/lib.rs:524
+msgid "{name}: nothing was done, because a station can have a week at most."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن الحد الأقصى لوقت المحطة أسبوع."
+
+#: src/lib.rs:526
+msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن تحديثاً قيد التثبيت هناك. يُرجى إعادة المحاولة بعد بضع دقائق."
+
+#: src/lib.rs:522
+#: src/web/api.rs:365
+msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن جلسة أخرى بدأت أو انتهت هناك في هذه الأثناء."
+
+#: src/lib.rs:527
+msgid "{name}: nothing was done, because it is still getting ready."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأنها ما زالت قيد التجهيز."
+
+#: src/games.rs:608
+#: src/lib.rs:521
+msgid "{name}: nothing was done, because it reached the station too late. Try again."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن الطلب وصل إليها متأخراً. يُرجى إعادة المحاولة."
+
+#: src/games.rs:609
+#: src/lib.rs:528
+msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن إصدار Pogue فيها أقدم من أن يدعم هذا. يجب تحديثه."
+
+#: src/lib.rs:525
+msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأن الحفظ تعذّر عليها. قد يكون قرصها ممتلئاً."
+
+#: src/web/api.rs:318
+msgid "{name}: nothing was done, because time was given there a moment ago."
+msgstr "المحطة {name}: لم يُنفذ شيء، لأنها مُنحت وقتاً قبل لحظات."
+
+#: src/games.rs:554
+msgid "{name}: {n} game wasn't installed."
+msgid_plural "{name}: {n} games weren't installed."
+msgstr[0] "المحطة {name}: ثُبّتت كل الألعاب."
+msgstr[1] "المحطة {name}: تعذّر تثبيت لعبة واحدة."
+msgstr[2] "المحطة {name}: تعذّر تثبيت لعبتين."
+msgstr[3] "المحطة {name}: تعذّر تثبيت {n} ألعاب."
+msgstr[4] "المحطة {name}: تعذّر تثبيت {n} لعبة."
+msgstr[5] "المحطة {name}: تعذّر تثبيت {n} لعبة."
+
+#: src/reports.rs:178
+msgid "{n} crash report"
+msgid_plural "{n} crash reports"
+msgstr[0] "لا تقارير تعطل"
+msgstr[1] "تقرير تعطل واحد"
+msgstr[2] "تقريرا تعطل"
+msgstr[3] "{n} تقارير تعطل"
+msgstr[4] "{n} تقرير تعطل"
+msgstr[5] "{n} تقرير تعطل"
+
+#: src/customers.rs:576
+msgid "{n} customer, whose saves take {size}. The disk has {free} left."
+msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
+msgstr[0] "لا يوجد عملاء، وتشغل ملفات الحفظ {size}. المتبقي على القرص {free}."
+msgstr[1] "عميل واحد، تشغل ملفات حفظه {size}. المتبقي على القرص {free}."
+msgstr[2] "عميلان، تشغل ملفات حفظهما {size}. المتبقي على القرص {free}."
+msgstr[3] "{n} عملاء، تشغل ملفات حفظهم {size}. المتبقي على القرص {free}."
+msgstr[4] "{n} عميلاً، تشغل ملفات حفظهم {size}. المتبقي على القرص {free}."
+msgstr[5] "{n} عميل، تشغل ملفات حفظهم {size}. المتبقي على القرص {free}."
+
+#: src/station.rs:698
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "أقل من يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "{n} أيام"
+msgstr[4] "{n} يوماً"
+msgstr[5] "{n} يوم"
+
+#: src/shared.rs:749
+msgid "{n} file couldn't be downloaded"
+msgid_plural "{n} files couldn't be downloaded"
+msgstr[0] "نُزّلت كل الملفات"
+msgstr[1] "تعذّر تنزيل ملف واحد"
+msgstr[2] "تعذّر تنزيل ملفين"
+msgstr[3] "تعذّر تنزيل {n} ملفات"
+msgstr[4] "تعذّر تنزيل {n} ملفاً"
+msgstr[5] "تعذّر تنزيل {n} ملف"
+
+#: src/shared.rs:852
+msgid "{n} file is missing"
+msgid_plural "{n} files are missing"
+msgstr[0] "لا ملفات ناقصة"
+msgstr[1] "ينقص ملف واحد"
+msgstr[2] "ينقص ملفان"
+msgstr[3] "تنقص {n} ملفات"
+msgstr[4] "ينقص {n} ملفاً"
+msgstr[5] "ينقص {n} ملف"
+
+#: src/station.rs:360
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "لا ألعاب"
+msgstr[1] "لعبة واحدة"
+msgstr[2] "لعبتان"
+msgstr[3] "{n} ألعاب"
+msgstr[4] "{n} لعبة"
+msgstr[5] "{n} لعبة"
+
+#: src/station.rs:184
+msgid "{n} game couldn't be made ready"
+msgid_plural "{n} games couldn't be made ready"
+msgstr[0] "جُهّزت كل الألعاب"
+msgstr[1] "تعذّر تجهيز لعبة واحدة"
+msgstr[2] "تعذّر تجهيز لعبتين"
+msgstr[3] "تعذّر تجهيز {n} ألعاب"
+msgstr[4] "تعذّر تجهيز {n} لعبة"
+msgstr[5] "تعذّر تجهيز {n} لعبة"
+
+#: src/games.rs:401
+msgid "{n} game isn't installed"
+msgid_plural "{n} games aren't installed"
+msgstr[0] "كل الألعاب مثبتة"
+msgstr[1] "لعبة واحدة غير مثبتة"
+msgstr[2] "لعبتان غير مثبتتين"
+msgstr[3] "{n} ألعاب غير مثبتة"
+msgstr[4] "{n} لعبة غير مثبتة"
+msgstr[5] "{n} لعبة غير مثبتة"
+
+#: src/station.rs:391
+msgid "{n} game of that station isn't on this computer, so it isn't sent."
+msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
+msgstr[0] "كل ألعاب تلك المحطة موجودة على هذا الكمبيوتر."
+msgstr[1] "توجد لعبة واحدة من تلك المحطة ليست على هذا الكمبيوتر، ولذلك لا تُرسل."
+msgstr[2] "توجد لعبتان من تلك المحطة ليستا على هذا الكمبيوتر، ولذلك لا تُرسلان."
+msgstr[3] "توجد {n} ألعاب من تلك المحطة ليست على هذا الكمبيوتر، ولذلك لا تُرسل."
+msgstr[4] "توجد {n} لعبة من تلك المحطة ليست على هذا الكمبيوتر، ولذلك لا تُرسل."
+msgstr[5] "توجد {n} لعبة من تلك المحطة ليست على هذا الكمبيوتر، ولذلك لا تُرسل."
+
+#: src/happened.rs:184
+msgid "{n} game was made ready at {station}"
+msgid_plural "{n} games were made ready at {station}"
+msgstr[0] "لم تُجهّز أي لعبة في المحطة {station}"
+msgstr[1] "جُهّزت لعبة واحدة في المحطة {station}"
+msgstr[2] "جُهّزت لعبتان في المحطة {station}"
+msgstr[3] "جُهّزت {n} ألعاب في المحطة {station}"
+msgstr[4] "جُهّزت {n} لعبة في المحطة {station}"
+msgstr[5] "جُهّزت {n} لعبة في المحطة {station}"
+
+#: src/happened.rs:185
+msgid "{n} game was made ready at {station}, but not {names}"
+msgid_plural "{n} games were made ready at {station}, but not {names}"
+msgstr[0] "لم تُجهّز أي لعبة في المحطة {station}، وتعذّر تجهيز {names}"
+msgstr[1] "جُهّزت لعبة واحدة في المحطة {station}، وتعذّر تجهيز {names}"
+msgstr[2] "جُهّزت لعبتان في المحطة {station}، وتعذّر تجهيز {names}"
+msgstr[3] "جُهّزت {n} ألعاب في المحطة {station}، وتعذّر تجهيز {names}"
+msgstr[4] "جُهّزت {n} لعبة في المحطة {station}، وتعذّر تجهيز {names}"
+msgstr[5] "جُهّزت {n} لعبة في المحطة {station}، وتعذّر تجهيز {names}"
+
+#: src/station.rs:245
+msgid "{n} had a problem"
+msgid_plural "{n} had problems"
+msgstr[0] "لا مشكلات"
+msgstr[1] "حدثت مشكلة في محطة واحدة"
+msgstr[2] "حدثت مشكلة في محطتين"
+msgstr[3] "حدثت مشكلة في {n} محطات"
+msgstr[4] "حدثت مشكلة في {n} محطة"
+msgstr[5] "حدثت مشكلة في {n} محطة"
+
+#: src/station.rs:241
+msgid "{n} is still to get games"
+msgid_plural "{n} are still to get games"
+msgstr[0] "لا محطات تنتظر ألعاباً"
+msgstr[1] "محطة واحدة تنتظر ألعاباً"
+msgstr[2] "محطتان تنتظران ألعاباً"
+msgstr[3] "{n} محطات تنتظر ألعاباً"
+msgstr[4] "{n} محطة تنتظر ألعاباً"
+msgstr[5] "{n} محطة تنتظر ألعاباً"
+
+#: src/library.rs:415
+msgid "{n} more game after it"
+msgid_plural "{n} more games after it"
+msgstr[0] "لا ألعاب أخرى بعدها"
+msgstr[1] "لعبة أخرى بعدها"
+msgstr[2] "لعبتان أخريان بعدها"
+msgstr[3] "{n} ألعاب أخرى بعدها"
+msgstr[4] "{n} لعبة أخرى بعدها"
+msgstr[5] "{n} لعبة أخرى بعدها"
+
+#: src/station.rs:637
+msgid "{n} new station waits"
+msgid_plural "{n} new stations wait"
+msgstr[0] "لا محطات جديدة تنتظر"
+msgstr[1] "محطة جديدة تنتظر"
+msgstr[2] "محطتان جديدتان تنتظران"
+msgstr[3] "{n} محطات جديدة تنتظر"
+msgstr[4] "{n} محطة جديدة تنتظر"
+msgstr[5] "{n} محطة جديدة تنتظر"
+
+#: src/sidebar.rs:104
+msgid "{n} of them isn't connected"
+msgid_plural "{n} of them aren't connected"
+msgstr[0] "كلها متصلة"
+msgstr[1] "واحدة منها غير متصلة"
+msgstr[2] "اثنتان منها غير متصلتين"
+msgstr[3] "{n} منها غير متصلة"
+msgstr[4] "{n} منها غير متصلة"
+msgstr[5] "{n} منها غير متصلة"
+
+#: src/station.rs:239
+msgid "{n} of {all} connected"
+msgstr "المتصلة {n} من {all}"
+
+#: src/customers.rs:924
+msgid "{n} start"
+msgid_plural "{n} starts"
+msgstr[0] "لم تبدأ قط"
+msgstr[1] "مرة واحدة"
+msgstr[2] "مرتان"
+msgstr[3] "{n} مرات"
+msgstr[4] "{n} مرة"
+msgstr[5] "{n} مرة"
+
+#: src/sidebar.rs:102
+#: src/station.rs:746
+msgid "{n} station"
+msgid_plural "{n} stations"
+msgstr[0] "لا محطات"
+msgstr[1] "محطة واحدة"
+msgstr[2] "محطتان"
+msgstr[3] "{n} محطات"
+msgstr[4] "{n} محطة"
+msgstr[5] "{n} محطة"
+
+#: src/happened.rs:211
+msgid "{n} thing that happened at {station} is missing here"
+msgid_plural "{n} things that happened at {station} are missing here"
+msgstr[0] "لا ينقص هنا شيء مما حدث في المحطة {station}"
+msgstr[1] "ينقص هنا حدث واحد مما جرى في المحطة {station}"
+msgstr[2] "ينقص هنا حدثان مما جرى في المحطة {station}"
+msgstr[3] "تنقص هنا {n} أحداث مما جرى في المحطة {station}"
+msgstr[4] "ينقص هنا {n} حدثاً مما جرى في المحطة {station}"
+msgstr[5] "ينقص هنا {n} حدث مما جرى في المحطة {station}"
+
+#: src/customers.rs:883
+msgid "{n}, {time} each on average"
+msgstr "{n}، بمتوسط {time} لكل زيارة"
+
+#: src/happened.rs:150
+msgid "{player} accepted the invitation from {others} to play {game}"
+msgstr "قبل {player} دعوة {others} إلى لعب {game}"
+
+#: src/happened.rs:155
+msgid "{player} closed the lobby for {game}"
+msgstr "أغلق {player} ردهة لعبة {game}"
+
+#: src/happened.rs:161
+msgid "{player} couldn't send {game} to {others}"
+msgstr "تعذّر على {player} إرسال لعبة {game} إلى {others}"
+
+#: src/happened.rs:151
+msgid "{player} declined the invitation from {others} to play {game}"
+msgstr "رفض {player} دعوة {others} إلى لعب {game}"
+
+#: src/happened.rs:152
+msgid "{player} didn't answer the invitation from {others} to play {game}"
+msgstr "لم يرد {player} على دعوة {others} إلى لعب {game}"
+
+#: src/happened.rs:149
+msgid "{player} invited {others} to play {game}"
+msgstr "وجّه {player} دعوة إلى {others} للعب {game}"
+
+#: src/happened.rs:159
+msgid "{player} is sending {game} to {others}"
+msgstr "يرسل {player} لعبة {game} إلى {others}"
+
+#: src/happened.rs:156
+msgid "{player} joined {others} to play {game}"
+msgstr "انضم {player} إلى {others} للعب {game}"
+
+#: src/happened.rs:157
+msgid "{player} left the {game} lobby of {others}"
+msgstr "غادر {player} ردهة {others} للعبة {game}"
+
+#: src/happened.rs:154
+msgid "{player} opened a lobby for {game}"
+msgstr "فتح {player} ردهة للعبة {game}"
+
+#: src/happened.rs:158
+msgid "{player} removed {others} from the lobby for {game}"
+msgstr "أزال {player} من ردهة لعبة {game}: {others}"
+
+#: src/happened.rs:160
+msgid "{player} sent {game} to {others}"
+msgstr "أرسل {player} لعبة {game} إلى {others}"
+
+#: src/happened.rs:144
+msgid "{player} started {game}"
+msgstr "بدأ {player} لعبة {game}"
+
+#: src/happened.rs:145
+msgid "{player} started {game} with {others}"
+msgstr "بدأ {player} لعبة {game} مع {others}"
+
+#: src/happened.rs:146
+msgid "{player} stopped playing {game} after {time}"
+msgstr "توقف {player} عن لعب {game} بعد {time}"
+
+#: src/happened.rs:153
+msgid "{player} took back the invitation to play {game} from {others}"
+msgstr "سحب {player} الدعوة إلى لعب {game} من {others}"
+
+#: src/lib.rs:662
+#: src/web/api.rs:393
+msgid "{playing} playing, {free} free"
+msgstr "قيد اللعب: {playing}، شاغرة: {free}"
+
+#: src/shared.rs:796
+msgid "{size} came from other stations"
+msgstr "وصل {size} من محطات أخرى"
+
+#: src/shared.rs:767
+#: src/shared.rs:865
+msgid "{size} left"
+msgstr "المتبقي {size}"
+
+#: src/station.rs:352
+msgid "{state}: the games are sent when it is back"
+msgstr "{state}: تُرسل الألعاب عند عودتها"
+
+#: src/customers.rs:182
+msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
+msgstr "يتعذّر الوصول إلى المحطة {station}، وربما ما زال {name} يلعب فيها، أو ما زال آخر ما حفظه موجوداً هناك."
+
+#: src/happened.rs:192
+msgid "{station} could be reached again"
+msgstr "عادت المحطة {station} إلى الاتصال"
+
+#: src/happened.rs:182
+msgid "{station} couldn't be made ready: {why}"
+msgstr "تعذّر تجهيز المحطة {station}: {why}"
+
+#: src/happened.rs:191
+msgid "{station} couldn't be reached any more"
+msgstr "انقطع الاتصال بالمحطة {station}"
+
+#: src/happened.rs:176
+msgid "{station} got {n} more minute"
+msgid_plural "{station} got {n} more minutes"
+msgstr[0] "لم تُمنح المحطة {station} دقائق إضافية"
+msgstr[1] "مُنحت المحطة {station} دقيقة إضافية"
+msgstr[2] "مُنحت المحطة {station} دقيقتين إضافيتين"
+msgstr[3] "مُنحت المحطة {station} {n} دقائق إضافية"
+msgstr[4] "مُنحت المحطة {station} {n} دقيقة إضافية"
+msgstr[5] "مُنحت المحطة {station} {n} دقيقة إضافية"
+
+#: src/happened.rs:181
+msgid "{station} is ready, and the time runs"
+msgstr "المحطة {station} جاهزة، وبدأ احتساب الوقت"
+
+#: src/happened.rs:210
+msgid "{station} stopped in the middle of a session"
+msgstr "توقفت المحطة {station} في منتصف جلسة"
+
+#: src/happened.rs:189
+msgid "{station} was added to the stations"
+msgstr "أُضيفت المحطة {station} إلى المحطات"
+
+#: src/happened.rs:199
+msgid "{station} was given the name {to}"
+msgstr "أصبح اسم المحطة {station} الآن {to}"
+
+#: src/happened.rs:179
+msgid "{station} was locked"
+msgstr "قُفلت المحطة {station}"
+
+#: src/happened.rs:190
+msgid "{station} was taken off the list of stations"
+msgstr "أُزيلت المحطة {station} من قائمة المحطات"
+
+#: src/happened.rs:180
+msgid "{station} was unlocked"
+msgstr "أُلغي قفل المحطة {station}"
+
+#: src/happened.rs:200
+msgid "{station} was updated"
+msgstr "حُدّثت المحطة {station}"
+
+#: src/library.rs:412
+msgid "{title} is being taken from Pogue"
+msgstr "جارٍ أخذ لعبة {title} من Pogue"
+
+#: src/library.rs:388
+msgid "{title} wasn't added: {error}"
+msgstr "لم تُضف لعبة {title}: {error}"
+
+#: src/station.rs:745
+msgid "{used} of {n} station"
+msgid_plural "{used} of {n} stations"
+msgstr[0] "{used} من دون محطات"
+msgstr[1] "{used} من محطة واحدة"
+msgstr[2] "{used} من محطتين"
+msgstr[3] "{used} من {n} محطات"
+msgstr[4] "{used} من {n} محطة"
+msgstr[5] "{used} من {n} محطة"

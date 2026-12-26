@@ -208,7 +208,7 @@ impl App {
         let left = open.link.as_ref().map(|l| INVITED.saturating_sub(l.1.elapsed())).filter(|d| !d.is_zero());
         match (&open.link, left) {
             (Some((link, _)), Some(left)) if self.web.is_invited(link) => {
-                para(ui, t!("Scan this with the phone's camera, and type the password there. It is good for one phone."));
+                para(ui, t!("Scan this with the phone's camera, and type the password there. The code is good for one phone."));
                 code(ui, &format!("{at}/#{link}"));
                 ui.label(RichText::new(t!("Good for {time}", time = crate::clock(left.as_secs()))).color(theme::dim(ui)));
                 ui.ctx().request_repaint_after(Duration::from_millis(500));
