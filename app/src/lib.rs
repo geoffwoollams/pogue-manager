@@ -164,9 +164,9 @@ pub struct App {
     links: Option<Instant>,
     /// Stations whose link another desk had made.
     took_over: HashSet<Public>,
-    /// Stations that phones are adding.
     /// When a phone gave time to a station.
     phone_gave: HashMap<Public, Instant>,
+    /// Stations that phones are adding.
     phone_pairs: Vec<(u64, Instant, std::sync::mpsc::Receiver<Result<String, pogue_arcade_protocol::owner::PairFailed>>)>,
     phone_pair_id: u64,
     /// New stations that wait for an answer.
@@ -283,6 +283,12 @@ fn hex(k: &Public) -> String {
     k.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// Writes beside the file first, so that what was there stays when the disk is full.
+fn write_whole(file: &Path, data: &[u8]) -> std::io::Result<()> {
+    let new = file.with_extension("new");
+    std::fs::write(&new, data).and_then(|_| std::fs::rename(&new, file)).inspect_err(|_| drop(std::fs::remove_file(&new)))
+}
+
 fn host_name() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname").map(|s| s.trim().split('.').next().unwrap_or("").to_string()).ok()
         .filter(|s| !s.is_empty()).unwrap_or_else(|| "pogue-manager".into())
@@ -377,7 +383,7 @@ impl App {
 
     fn save_settings(&mut self, ctx: &egui::Context) {
         let r = serde_json::to_vec_pretty(&self.settings).map_err(|e| e.to_string())
-            .and_then(|d| std::fs::write(self.dir.join("settings.json"), d).map_err(|e| e.to_string()));
+            .and_then(|d| write_whole(&self.dir.join("settings.json"), &d).map_err(|e| e.to_string()));
         if let Err(error) = r {
             self.notice(ctx, true, t!("The settings couldn't be saved: {error}", error));
         }
@@ -890,6 +896,22 @@ mod tests {
         std::fs::write(old.join("owner.key"), "another").unwrap();
         assert!(folder_in(&d) == new && old.exists());
         assert_eq!(std::fs::read_to_string(new.join("owner.key")).unwrap(), "key");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn what_was_there_stays_when_it_cant_be_written() {
+        let d = std::env::temp_dir().join(format!("pogue-manager-whole-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("settings.json");
+        super::write_whole(&f, b"a longer one").unwrap();
+        super::write_whole(&f, b"two").unwrap();
+        assert_eq!(std::fs::read(&f).unwrap(), b"two");
+        // it can't be written
+        std::fs::create_dir(d.join("settings.new")).unwrap();
+        assert!(super::write_whole(&f, b"three").is_err());
+        assert_eq!(std::fs::read(&f).unwrap(), b"two");
         let _ = std::fs::remove_dir_all(&d);
     }
 

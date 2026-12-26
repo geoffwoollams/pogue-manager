@@ -241,7 +241,7 @@ impl Inner {
     }
 
     fn keep(&self, known: &Known) {
-        let kept = serde_json::to_vec_pretty(known).map_err(|e| e.to_string()).and_then(|d| std::fs::write(self.dir.join("found.json"), d).map_err(|e| e.to_string()));
+        let kept = serde_json::to_vec_pretty(known).map_err(|e| e.to_string()).and_then(|d| crate::write_whole(&self.dir.join("found.json"), &d).map_err(|e| e.to_string()));
         if let Err(e) = kept {
             eprintln!("pogue-manager: what is new couldn't be kept: {e}");
         }
