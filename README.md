@@ -27,7 +27,7 @@ It is in English, Māori, Chinese, French, Russian, Spanish, Portuguese, German,
 ## Getting started
 
 1. Download `pogue-manager-x86_64` (for computers with an Intel or AMD processor) from the [releases](https://github.com/geoffwoollams/pogue-manager/releases), make it executable and run it. It is one file, needs no installation and runs on any Linux distribution with glibc 2.31 or later.
-2. At a station, turn on arcade mode in Pogue's settings and have it show a code.
+2. At a station with Pogue 0.9.0 or later, turn on arcade mode in Pogue's settings and have it show a code.
 3. In Pogue Manager choose **Add a station**, pick the station from the list and type the code. A station on another network isn't in the list: type its address instead.
 
 The desk and the stations have to be on the same network, or able to reach each other. A station listens on TCP port 47640, and is found through mDNS (UDP port 5353): if a firewall runs on the station, open these two, and on the desk's computer the second.
