@@ -44,12 +44,13 @@ print(read(repo + "/NOTICE"))
 print("\n\npogue-manager is under the GNU General Public License:\n\n" + read(repo + "/LICENSE"))
 print("\n\nIts protocol library is under the GNU Lesser General Public License:\n\n" + read(repo + "/protocol/LICENSE"))
 print("\n\nThe typeface Inter:\n\n" + read(repo + "/app/fonts/OFL.txt"))
+print("\n\nParts of the Noto fonts:\n\n" + read(repo + "/app/fonts/noto/OFL.txt"))
 rust = subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip() + "/share/doc/rust/COPYRIGHT-library.html"
 page = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"<(style|head)\b.*?</\1>", "", read(rust), flags=re.S)))
 print("\n\nRust's standard library:\n\n" + re.sub(r"\n\s*\n\s*\n+", "\n\n", page).strip())
 print("\n\nBuilt in are also these libraries, each under its own licence:\n")
 users, bare, apache = {}, [], None
-all_crates = [p for p in crates() if p["source"]]
+all_crates = [p for p in crates() if p["source"] or "/vendor/" in p["manifest_path"]]
 for p in all_crates:
     print(f"- {p['name']} {p['version']}: {p['license'] or 'its own licence'}, {p['repository'] or 'https://crates.io/crates/' + p['name']}")
     found = texts(p)

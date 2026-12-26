@@ -1,7 +1,11 @@
 [workspace]
 members = ["protocol", "app", "test-station"]
 default-members = ["protocol", "app", "test-station"]
+exclude = ["vendor"]
 resolver = "3"
+
+[patch.crates-io]
+epaint = { path = "vendor/epaint" }
 
 [workspace.package]
 version = "0.1.0"

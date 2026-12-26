@@ -1,5 +1,8 @@
-//! The typeface, Inter (SIL Open Font License, fonts/OFL.txt), built in, in a weight for each role. Chinese, Japanese and
-//! Korean are drawn with the system's own font for them.
+//! The typeface, Inter (SIL Open Font License, fonts/OFL.txt), built in, in a weight for each role.
+//!
+//! The app's text in scripts Inter hasn't is drawn with Noto Sans (also OFL, fonts/noto/OFL.txt), built in too, with the letters
+//! of the translations only (scripts/fonts.py): regular for body text, bold for the other roles. What stations send can have
+//! any character: the system's own fonts are there for it.
 use crate::i18n::Language;
 use eframe::egui::{self, FontFamily, RichText};
 use std::collections::HashSet;
@@ -13,12 +16,22 @@ const WEIGHTS: [(&str, &[u8]); 4] = [
     ("title", include_bytes!("../fonts/Inter_24pt-Bold.ttf")),
 ];
 
-/// A font file that can draw the language, and the face in it.
+macro_rules! noto {
+    ($code:literal, $kind:literal) => {
+        ($code, include_bytes!(concat!("../fonts/noto/", $code, "-Regular.", $kind)), include_bytes!(concat!("../fonts/noto/", $code, "-Bold.", $kind)))
+    };
+}
+/// For each language Inter hasn't the letters of: regular and bold.
+const NOTO: [(&str, &[u8], &[u8]); 7] =
+    [noto!("zh-CN", "otf"), noto!("zh-TW", "otf"), noto!("ja", "otf"), noto!("ko", "otf"), noto!("hi", "ttf"), noto!("th", "ttf"), noto!("ar", "ttf")];
+
+/// A font file of the system that can draw the language, and the face in it.
 fn system_font(l: &Language) -> Option<(String, u32)> {
     let lang = l.code.to_lowercase();
     let family = match l.code {
         "ja" => "Noto Sans CJK JP",
         "ko" => "Noto Sans CJK KR",
+        "zh-TW" => "Noto Sans CJK TC",
         _ => "Noto Sans CJK SC",
     };
     let o = std::process::Command::new("fc-match").args(["-f", "%{lang}\t%{file}\t%{index}", &format!("{family}:style=Regular:lang={lang}")]).output().ok()?;
@@ -38,8 +51,20 @@ fn load(file: &str, index: u32) -> Option<egui::FontData> {
     good.then_some(d)
 }
 
-/// Loads what the language shown needs. False when the computer has no font for it: it is shown in English then.
-pub fn setup(ctx: &egui::Context) -> bool {
+/// Loads what the language shown needs.
+pub fn setup(ctx: &egui::Context) {
+    egui::epaint::text::shaping::set_right_to_left(crate::i18n::current().right_to_left());
+    ctx.set_fonts(definitions());
+    ctx.all_styles_mut(|s| {
+        for (t, f) in [(egui::TextStyle::Button, "semibold"), (egui::TextStyle::Heading, "title")] {
+            if let Some(x) = s.text_styles.get_mut(&t) {
+                x.family = FontFamily::Name(f.into());
+            }
+        }
+    });
+}
+
+fn definitions() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
     let lang = crate::i18n::current();
     let mut extra = None;
@@ -51,29 +76,30 @@ pub fn setup(ctx: &egui::Context) -> bool {
         });
     }
     let mut extra: Vec<String> = extra.into_iter().collect();
-    let readable = !lang.cjk || !extra.is_empty();
     for (i, (file, index)) in names().files.iter().enumerate() {
         if let Some(d) = load(file, *index) {
             fonts.font_data.insert(format!("names {i}"), Arc::new(d));
             extra.push(format!("names {i}"));
         }
     }
-    crate::i18n::show_english(!readable);
+    // those of the language shown first: it says how a character of several of them looks
+    let mut noto = NOTO.to_vec();
+    noto.sort_by_key(|f| f.0 != lang.code);
+    for (code, regular, bold) in &noto {
+        fonts.font_data.insert(format!("{code}-regular"), Arc::new(egui::FontData::from_static(regular)));
+        fonts.font_data.insert(format!("{code}-bold"), Arc::new(egui::FontData::from_static(bold)));
+    }
+    let after = |weight: &str| noto.iter().map(|f| format!("{}-{weight}", f.0)).chain(extra.clone()).collect::<Vec<_>>();
     let fallback = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     for (i, (name, data)) in WEIGHTS.into_iter().enumerate() {
         fonts.font_data.insert(name.into(), Arc::new(egui::FontData::from_static(data)));
-        let chain = [name.to_string()].into_iter().chain(fallback.iter().cloned()).chain(extra.clone()).collect();
+        let chain = [name.to_string()].into_iter().chain(fallback.iter().cloned()).chain(after(if i == 0 { "regular" } else { "bold" })).collect();
         fonts.families.insert(if i == 0 { FontFamily::Proportional } else { FontFamily::Name(name.into()) }, chain);
     }
-    ctx.set_fonts(fonts);
-    ctx.all_styles_mut(|s| {
-        for (t, f) in [(egui::TextStyle::Button, "semibold"), (egui::TextStyle::Heading, "title")] {
-            if let Some(x) = s.text_styles.get_mut(&t) {
-                x.family = FontFamily::Name(f.into());
-            }
-        }
-    });
-    readable
+    if let Some(mono) = fonts.families.get_mut(&FontFamily::Monospace) {
+        mono.extend(after("regular"));
+    }
+    fonts
 }
 
 /// Fonts for what stations send, which can be in any script: names of players and games.
@@ -192,6 +218,29 @@ impl Weight for RichText {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn every_translation_can_be_drawn() {
+        use super::{egui, FontFamily, NOTO, WEIGHTS};
+        use ab_glyph::Font;
+        let own = |data: &'static [u8]| ab_glyph::FontRef::try_from_slice(data).unwrap();
+        let shared = egui::FontDefinitions::default();
+        let shared: Vec<_> = shared.families[&FontFamily::Proportional].iter().map(|n| ab_glyph::FontVec::try_from_vec(shared.font_data[n].font.to_vec()).unwrap()).collect();
+        let mut lacking = Vec::new();
+        for l in crate::i18n::LANGUAGES {
+            for (role, inter) in WEIGHTS {
+                let inter = own(inter);
+                let noto = NOTO.iter().find(|f| f.0 == l.code).map(|f| own(if role == WEIGHTS[0].0 { f.1 } else { f.2 }));
+                let has = |c: char| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2060}'..='\u{2069}') || inter.glyph_id(c).0 != 0
+                    || noto.as_ref().is_some_and(|f| f.glyph_id(c).0 != 0) || shared.iter().any(|f| f.glyph_id(c).0 != 0);
+                let chars: std::collections::BTreeSet<char> = crate::i18n::texts(l).chain([l.name]).flat_map(str::chars).filter(|c| !has(*c)).collect();
+                if !chars.is_empty() {
+                    lacking.push(format!("{} {role}: {}", l.code, chars.iter().collect::<String>()));
+                }
+            }
+        }
+        assert!(lacking.is_empty(), "no built-in font has these (run scripts/fonts.py):\n{}", lacking.join("\n"));
+    }
+
     #[test]
     fn only_fonts_that_can_be_drawn_with() {
         let f = std::env::temp_dir().join(format!("pogue-manager-font-{}", std::process::id()));

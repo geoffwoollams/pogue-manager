@@ -136,7 +136,7 @@ pub(crate) fn own_text(name: &str) -> &'static str {
 pub(crate) fn choice(name: &str, value: &str) -> String {
     match (name, value) {
         ("language", "") => t!("The system's").into(),
-        ("language", c) => i18n::LANGUAGES.iter().find(|l| l.code.eq_ignore_ascii_case(c)).map(|l| if l.cjk && i18n::current().code != l.code { l.english } else { l.name }).unwrap_or(c).into(),
+        ("language", c) => i18n::LANGUAGES.iter().find(|l| l.code.eq_ignore_ascii_case(c)).map(|l| l.name).unwrap_or(c).into(),
         ("theme", "system") => t!("Follow the desktop").into(),
         ("theme", "light") => t!("Light").into(),
         ("theme", "dark") => t!("Dark").into(),

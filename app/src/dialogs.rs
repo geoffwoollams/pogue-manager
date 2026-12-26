@@ -570,21 +570,16 @@ impl App {
             egui::ComboBox::from_id_salt("language").selected_text(shown).width(220.0).height(420.0).show_ui(ui, |ui| {
                 ui.selectable_value(&mut new, None, system);
                 for l in i18n::LANGUAGES {
-                    // a name that can't be drawn in its own characters is given in English
-                    let name = if l.cjk && i18n::current().code != l.code { l.english } else { l.name };
-                    ui.selectable_value(&mut new, Some(l.code.to_string()), name);
+                    ui.selectable_value(&mut new, Some(l.code.to_string()), l.name);
                 }
             });
             if new != self.settings.language {
                 self.settings.language = new;
                 i18n::set(self.settings.language.as_deref());
-                self.no_font = !fonts::setup(&ctx);
+                fonts::setup(&ctx);
                 self.save_settings(&ctx);
             }
         });
-        if self.no_font {
-            ui.colored_label(theme::warn(ui), t!("This computer has no font for {language}. Install Noto Sans CJK and choose it again.", language = i18n::current().english));
-        }
         if theme::check(ui, &mut self.settings.sound, t!("A sound when a station's time is up")).changed() {
             self.save_settings(&ctx);
             if self.settings.sound {

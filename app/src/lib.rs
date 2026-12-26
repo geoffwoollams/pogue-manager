@@ -180,8 +180,6 @@ pub struct App {
     saved_setup: Option<PathBuf>,
     shade: egui::TextureHandle,
     logo: egui::TextureHandle,
-    /// The language chosen can't be drawn on this computer.
-    no_font: bool,
 }
 
 /// So many seconds before a station closes a session, somebody at the desk is told.
@@ -330,7 +328,7 @@ impl App {
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         i18n::set(settings.language.as_deref());
         theme::setup(ctx);
-        let no_font = !fonts::setup(ctx);
+        fonts::setup(ctx);
         let code = Arc::new(code(dir));
         let logo = image::load_from_memory(include_bytes!("../icon.png")).map_err(|e| e.to_string())?.into_rgba8();
         let logo = image::imageops::resize(&logo, 80, 80, image::imageops::FilterType::Triangle);
@@ -386,7 +384,6 @@ impl App {
             saved_setup: None,
             shade: shade::texture(ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
-            no_font,
             dir: dir.into(),
         })
     }
