@@ -309,7 +309,8 @@ impl App {
             (None, None) => reports::To::Developer,
         };
         let wake = ctx.clone();
-        let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint()))?;
+        // what many stations say at nearly the same time is shown in one picture
+        let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint_after(Duration::from_millis(100))))?;
         let wake = ctx.clone();
         // a test sees nothing of this computer's own
         let local = if updates.is_none() { shared::local() } else { vec![] };
