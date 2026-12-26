@@ -30,5 +30,5 @@ opt-level = 3
 
 [profile.release]
 strip = true
-lto = "thin"
-codegen-units = 4
+lto = "fat"
+codegen-units = 1
