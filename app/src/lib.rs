@@ -8,6 +8,7 @@ mod fonts;
 mod games;
 mod happened;
 mod log;
+mod mirror;
 mod reports;
 mod shade;
 mod sidebar;
@@ -881,6 +882,10 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl eframe::App for Window {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        mirror::input(ctx, raw);
+    }
+
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.app().show(ctx);
     }

@@ -609,7 +609,7 @@ impl App {
         }
         let mut stay = true;
         ui.horizontal(|ui| {
-            if ui.button("⏴").on_hover_text(t!("All customers")).clicked() {
+            if ui.button(if crate::mirror::on() { "⏵" } else { "⏴" }).on_hover_text(t!("All customers")).clicked() {
                 stay = false;
             }
             if let Some(t) = &p.picture {

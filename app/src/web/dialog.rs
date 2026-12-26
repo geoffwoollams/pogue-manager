@@ -39,11 +39,13 @@ fn code(ui: &mut Ui, text: &str) {
     let (rect, r) = ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::hover());
     r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Image, true, text));
     let p = ui.painter();
-    p.rect_filled(rect, 6.0, Color32::WHITE);
-    for (x, y) in (0..n).flat_map(|y| (0..n).map(move |x| (x, y))).filter(|(x, y)| q.get_module(*x, *y)) {
-        let at = rect.min + egui::vec2((x + 4) as f32, (y + 4) as f32) * one;
-        p.rect_filled(egui::Rect::from_min_size(at, egui::vec2(one, one)), 0.0, Color32::BLACK);
-    }
+    crate::mirror::unturned(p, rect, || {
+        p.rect_filled(rect, 6.0, Color32::WHITE);
+        for (x, y) in (0..n).flat_map(|y| (0..n).map(move |x| (x, y))).filter(|(x, y)| q.get_module(*x, *y)) {
+            let at = rect.min + egui::vec2((x + 4) as f32, (y + 4) as f32) * one;
+            p.rect_filled(egui::Rect::from_min_size(at, egui::vec2(one, one)), 0.0, Color32::BLACK);
+        }
+    });
 }
 
 impl App {

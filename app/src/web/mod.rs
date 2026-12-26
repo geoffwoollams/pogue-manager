@@ -574,7 +574,7 @@ impl Web {
         match (what, &known) {
             ("hello", _) => {
                 let state = match known { Known::No => "out", Known::Asleep(_) => "asleep", Known::Yes(_) => "in" };
-                Response::json(&json!({ "state": state, "words": api::words(), "language": crate::i18n::current().code }))
+                Response::json(&json!({ "state": state, "words": api::words(), "language": crate::i18n::current().code, "right_to_left": crate::i18n::current().right_to_left() }))
             }
             ("join", _) => match self.join(&text("link"), &text("password"), &text("name")) {
                 Ok(c) => Response { cookie: Some(format!("{COOKIE}={c}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={FORGOTTEN}")), ..Response::json(&json!({})) },
