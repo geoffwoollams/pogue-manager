@@ -11,6 +11,8 @@ use std::path::PathBuf;
 /// How often the time left is written while playing. As much is taken off after the computer was started again, so that doing
 /// that never gains time.
 const SAVE_EVERY_MS: u64 = 10_000;
+/// How often while the time is over and nothing is closed for that.
+const SAVE_IDLE_EVERY_MS: u64 = 300_000;
 /// Not saved is tried again after so long.
 const AGAIN_MS: u64 = 1000;
 /// When the time can't be saved, the station locks after this long.
@@ -263,7 +265,13 @@ impl Keeper {
             self.end(&mut todo);
         }
         let since = now.saturating_sub(self.written);
-        if !todo.is_empty() || (matches!(self.s.state, State::Playing | State::TimeUp) && since >= SAVE_EVERY_MS) || (self.unsaved.is_some() && since >= AGAIN_MS) {
+        let every = match self.s.state {
+            State::Playing => Some(SAVE_EVERY_MS),
+            State::TimeUp if self.closes_in(now).is_some() => Some(SAVE_EVERY_MS),
+            State::TimeUp => Some(SAVE_IDLE_EVERY_MS),
+            _ => None,
+        };
+        if !todo.is_empty() || every.is_some_and(|e| since >= e) || (self.unsaved.is_some() && since >= AGAIN_MS) {
             self.save(now);
         }
         if self.s.state == State::Playing && self.unsaved.is_some_and(|t| now.saturating_sub(t) >= UNSAVED_MOST_MS) {
@@ -695,6 +703,29 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.dir);
         }
+    }
+
+    #[test]
+    fn a_time_that_is_over_is_seldom_written() {
+        let mut b = Bench::new("seldom");
+        let writes = |b: &mut Bench, secs: u64| {
+            let mut n = 0;
+            for _ in 0..secs {
+                let _ = std::fs::remove_file(b.dir.join("s"));
+                b.wait(1);
+                n += u32::from(b.dir.join("s").exists());
+            }
+            n
+        };
+        b.go(Command::AddTime { secs: 60 });
+        assert_eq!(writes(&mut b, 50), 5);
+        b.wait(20);
+        assert_eq!(b.status().state, State::TimeUp);
+        assert_eq!(writes(&mut b, 600), 2);
+        // how long it has been over counts for one that is closed
+        b.k.close_after_ms = Some(3_600_000);
+        b.wait(300);
+        assert_eq!(writes(&mut b, 100), 10);
     }
 
     #[test]
