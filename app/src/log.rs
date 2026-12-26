@@ -32,8 +32,15 @@ pub struct Entry {
 pub struct Log {
     pub entries: Vec<Entry>,
     new: HashMap<String, (f64, Instant)>,
+    /// What each station said last, once it is all in the list.
+    said: HashMap<String, Said>,
+    /// Something isn't written yet.
+    unsaved: bool,
     saver: Saver,
 }
+
+/// The station's name, its session with the time given, and the one before that.
+type Said = (String, Option<(String, u64)>, Option<String>);
 
 /// Writes on a thread of its own, so that nothing waits for the disk; what comes last counts.
 struct Saver {
@@ -84,6 +91,14 @@ fn write(file: &Path, data: &[u8]) -> std::io::Result<()> {
     std::fs::rename(tmp, file)
 }
 
+impl Drop for Log {
+    fn drop(&mut self) {
+        if self.unsaved {
+            self.save();
+        }
+    }
+}
+
 impl Log {
     pub fn open(file: PathBuf) -> Log {
         let (entries, error) = match std::fs::read(&file) {
@@ -94,10 +109,11 @@ impl Log {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (vec![], None),
             Err(e) => (vec![], Some(e.to_string())),
         };
-        Log { entries, new: HashMap::new(), saver: Saver::start(file, error.is_some(), error) }
+        Log { entries, new: HashMap::new(), said: HashMap::new(), unsaved: false, saver: Saver::start(file, error.is_some(), error) }
     }
 
-    fn save(&self) {
+    fn save(&mut self) {
+        self.unsaved = false;
         if let (Ok(d), Some(to)) = (serde_json::to_vec(&self.entries), &self.saver.to) {
             let _ = to.send(d);
         }
@@ -120,7 +136,11 @@ impl Log {
 
     /// Takes in what a station says of itself, at `now`.
     pub fn see(&mut self, key: &str, station: &str, s: &Status, now: i64) {
-        let mut changed = false;
+        let same = |a: &Said| a.0 == station && a.1.as_ref().map(|x| (x.0.as_str(), x.1)) == s.session.as_ref().map(|x| (x.id.as_str(), x.given_secs)) && a.2.as_deref() == s.previous.as_ref().map(|p| p.id.as_str());
+        if self.said.get(key).is_some_and(same) {
+            return;
+        }
+        let (mut changed, mut whole) = (false, true);
         if let Some(p) = &s.previous {
             if let Some(e) = self.entries.iter_mut().rev().find(|e| e.id == p.id && !e.over) {
                 e.end = Some((now - p.ago_secs as i64).max(e.start));
@@ -139,20 +159,29 @@ impl Log {
                 Some(i) => {
                     let e = &mut self.entries[i];
                     if e.given_secs != x.given_secs || e.station != station {
+                        // without a limit it grows all the time: once a minute is written, and at the end
+                        self.unsaved = true;
+                        changed |= !s.unlimited || e.given_secs / 60 != x.given_secs / 60 || e.station != station;
                         e.given_secs = x.given_secs;
                         e.station = station.into();
-                        changed = true;
                     }
                 }
-                None if !self.may(key) => {}
+                None if !self.may(key) => whole = false,
                 None => {
                     self.entries.push(Entry { id: x.id.clone(), station: station.into(), key: key.into(), start: now - x.age_secs as i64, given_secs: x.given_secs, end: None, over: false });
                     if self.entries.len() > MOST {
+                        // it may be one that goes on
                         self.entries.remove(0);
+                        self.said.clear();
                     }
                     changed = true;
                 }
             }
+        }
+        if whole {
+            self.said.insert(key.into(), (station.into(), s.session.as_ref().map(|x| (x.id.clone(), x.given_secs)), s.previous.as_ref().map(|p| p.id.clone())));
+        } else {
+            self.said.remove(key);
         }
         if changed {
             self.save();
@@ -162,6 +191,7 @@ impl Log {
     /// Empties it, but for the sessions that go on.
     pub fn clear(&mut self) {
         self.entries.retain(|e| !e.over);
+        self.said.clear();
         self.save();
     }
 
@@ -214,6 +244,20 @@ mod tests {
     }
 
     #[test]
+    fn one_without_a_limit() {
+        let f = std::env::temp_dir().join(format!("pogue-manager-log-unlimited-{}", std::process::id()));
+        let _ = std::fs::remove_file(&f);
+        let mut l = Log::open(f.clone());
+        for (given, written) in [(5, true), (59, false), (60, true), (119, false)] {
+            l.see("k", "PC 1", &Status { unlimited: true, ..status(Some(("a", given, given)), None) }, 1000 + given as i64);
+            assert_eq!((l.entries[0].given_secs, !l.unsaved), (given, written));
+        }
+        drop(l);
+        assert_eq!(Log::open(f.clone()).entries[0].given_secs, 119);
+        let _ = std::fs::remove_file(f);
+    }
+
+    #[test]
     fn sessions() {
         let f = std::env::temp_dir().join(format!("pogue-manager-log-{}", std::process::id()));
         let _ = std::fs::remove_file(&f);
@@ -226,6 +270,12 @@ mod tests {
         assert_eq!(l.entries, [Entry { id: "a".into(), station: "PC 1".into(), key: "k".into(), start: 990, given_secs: 1800, end: None, over: false }]);
         l.see("k", "=PC, 1", &status(Some(("b", 5, 60)), Some(("a", 2700, 300))), 5000);
         assert_eq!((l.entries[0].end, l.entries[0].given_secs), (Some(4700), 2700));
+        // the same again changes nothing, and another time does
+        let before = l.entries.clone();
+        l.see("k", "=PC, 1", &status(Some(("b", 9, 60)), Some(("a", 2700, 304))), 5004);
+        assert_eq!(l.entries, before);
+        l.see("k", "=PC, 1", &status(Some(("b", 9, 90)), Some(("a", 2700, 304))), 5004);
+        assert_eq!(l.entries[1].given_secs, 90);
         let csv = l.csv();
         assert!(csv.lines().count() == 3 && csv.contains(",45,") && csv.contains("\"'=PC, 1\""), "{csv}");
         l.clear();
