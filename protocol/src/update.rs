@@ -172,10 +172,12 @@ pub fn newer(candidate: &str, current: &str) -> bool {
         }
         n
     }
-    fn key(v: &str) -> (Vec<u64>, u64, Vec<u64>) {
+    fn key(v: &str) -> (bool, Vec<u64>, u64, Vec<u64>) {
         let (base, own) = v.rsplit_once("-pogue").or_else(|| v.rsplit_once("-uwp")).unwrap_or((v, ""));
         let (base, rc) = base.split_once("-rc").map_or((base, u64::MAX), |(b, rc)| (b, rc.parse().unwrap_or(0)));
-        (numbers(base), rc, numbers(own))
+        // (dolphin-pogue2 comes after v0.1.0, and waydroid-pogue5 after android13-pogue4: with only a name before it, the number says it all)
+        let base = numbers(base);
+        (base.is_empty() && !own.is_empty(), base, rc, numbers(own))
     }
     if is_sum(candidate) || is_sum(current) {
         return candidate != current;
@@ -677,7 +679,8 @@ mod tests {
     #[test]
     fn which_is_newer() {
         for (new, old) in [("v0.10.0", "0.9.3"), ("0.1.1", "0.1"), ("11.22-uwp6", "11.22-uwp5"), ("11.23-uwp1", "11.22-uwp9"), ("12.0-rc1-pogue13", "11.23-uwp12"),
-            ("12.0-rc2-pogue14", "12.0-rc1-pogue13"), ("12.0-pogue15", "12.0-rc2-pogue14"), ("dosbox-x-2026.12.01-pogue4", "dosbox-x-2026.11.30-pogue9"), ("android13-pogue10", "android13-pogue9")] {
+            ("12.0-rc2-pogue14", "12.0-rc1-pogue13"), ("12.0-pogue15", "12.0-rc2-pogue14"), ("dosbox-x-2026.12.01-pogue4", "dosbox-x-2026.11.30-pogue9"), ("android13-pogue10", "android13-pogue9"),
+            ("waydroid-pogue5", "android13-pogue4"), ("waydroid-pogue10", "waydroid-pogue9"), ("dolphin-pogue2", "v0.1.0"), ("dolphin-pogue2", "0.1.0"), ("dosbox-x-pogue8", "dosbox-x-2026.12.27-pogue7")] {
             assert!(newer(new, old) && !newer(old, new), "{new} {old}");
         }
         assert!(!newer("v0.1.0", "0.1") && !newer("0.1", "0.1.0") && !newer("", "1") && !newer("x", "x"));
