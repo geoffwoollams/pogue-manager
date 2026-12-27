@@ -76,6 +76,19 @@ pub(crate) fn line(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32
     ui.fonts(|f| f.layout_job(job))
 }
 
+/// The whole text where it can be: a little smaller when it is too long for one line, and then on two.
+fn whole(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    for smaller in [0.0, 0.5, 1.0, 1.5] {
+        let g = line(ui, text, FontId::new(font.size - smaller, font.family.clone()), color, width);
+        if !g.elided {
+            return g;
+        }
+    }
+    let mut job = egui::text::LayoutJob::simple(text.into(), FontId::new(font.size - 1.0, font.family), color, width);
+    job.wrap.max_rows = 2;
+    ui.fonts(|f| f.layout_job(job))
+}
+
 pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, games: &str, chosen: bool, marked: bool) -> Clicked {
     let k = kind(v);
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
@@ -109,24 +122,24 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
             y = rect.top() + 49.0 + n.size().y;
             p.galley(egui::pos2(x, rect.top() + 49.0), n, white);
         }
-        let said = line(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
+        let said = whole(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
         let low = y + said.size().y;
         p.galley(egui::pos2(x, y), said, soft);
 
         // games, unless there is something to say about updates
         let quiet = matches!(how, How::UpToDate | How::Unknown | How::ByHand | How::New);
         let update = if quiet && !games.is_empty() { games.to_string() } else { how.text() };
-        let strip = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - STRIP), rect.max);
+        let new = matches!(how, How::New | How::Failed(..));
+        let c = Color32::from_white_alpha(if new { 255 } else { 205 });
+        let u = whole(ui, &update, FontId::proportional(12.5), c, inner);
+        let strip = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - STRIP.max(u.size().y + 8.0)), rect.max);
         if !update.is_empty() {
             let low = CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 };
-            let new = matches!(how, How::New | How::Failed(..));
             p.rect_filled(strip, low, Color32::from_black_alpha(if new { 110 } else { 55 }));
             if let How::Receiving(n) = how {
-                let done = Rect::from_min_size(strip.min, egui::vec2(strip.width() * *n as f32 / 100.0, STRIP));
+                let done = Rect::from_min_size(strip.min, egui::vec2(strip.width() * *n as f32 / 100.0, strip.height()));
                 p.with_clip_rect(done).rect_filled(strip, low, theme::mix(base, Color32::BLACK, 0.12));
             }
-            let c = Color32::from_white_alpha(if new { 255 } else { 205 });
-            let u = line(ui, &update, FontId::proportional(12.5), c, inner);
             p.galley(egui::pos2(x, strip.center().y - u.size().y / 2.0), u, c);
         }
 
@@ -144,7 +157,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         if t.size().x > inner {
             t = line(ui, &time, FontId::new((35.0 * inner / t.size().x).max(16.0), family("title")), c, inner);
         }
-        p.galley(egui::pos2(x, (rect.top() + 100.0).max(low + 19.0) - t.size().y / 2.0), t, c);
+        p.galley(egui::pos2(x, (rect.top() + 100.0).max(low + 23.0) - t.size().y / 2.0), t, c);
         if let Some(g) = s.and_then(|s| s.game.as_deref()).filter(|_| had && k != Kind::Gone) {
             let g = line(ui, g, FontId::proportional(13.5), soft, inner);
             p.galley(egui::pos2(x, strip.top() - 8.0 - g.size().y), g, soft);

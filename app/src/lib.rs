@@ -654,13 +654,18 @@ impl App {
         egui::TopBottomPanel::top("top").frame(frame).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(36.0, 36.0)));
-                ui.label(RichText::new(NAME).title().size(20.0));
                 let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
                 let (playing, free) = (count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
-                if !self.stations.is_empty() && ui.available_width() > 640.0 {
-                    ui.add_space(8.0);
-                    ui.label(RichText::new(t!("{playing} playing, {free} free", playing, free)).color(theme::dim(ui)));
-                }
+                // long words in a small window: the buttons a little closer together
+                let words = [t!("Lock this app"), t!("Settings"), t!("Log"), t!("Updates"), t!("Games"), t!("Customers"), t!("Add a station")];
+                let words = &words[usize::from(!self.code.is_set())..];
+                let n = words.len() as f32;
+                let wide: f32 = words.iter().map(|w| theme::width(ui, RichText::new(*w).text_style(egui::TextStyle::Button))).sum();
+                let s = ui.spacing().clone();
+                let over = (wide + n * 2.0 * s.button_padding.x + n * s.item_spacing.x - ui.available_width()).max(0.0);
+                ui.spacing_mut().item_spacing.x -= (over / n).min(s.item_spacing.x - 3.0);
+                let over = (wide + n * 2.0 * s.button_padding.x + n * ui.spacing().item_spacing.x - ui.available_width()).max(0.0);
+                ui.spacing_mut().button_padding.x -= (over / n / 2.0).min(s.button_padding.x - 4.0);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if self.code.is_set() && ui.button(t!("Lock this app")).on_hover_text(t!("Asks for the code to open it again. The stations go on.")).clicked() {
                         self.closed = Some(Default::default());
@@ -687,6 +692,18 @@ impl App {
                     if ui.button(t!("Add a station")).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
                     }
+                    // the name and the numbers where there is room left
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        let name = RichText::new(NAME).title().size(20.0);
+                        if theme::width(ui, name.clone()) <= ui.available_width() {
+                            ui.label(name);
+                            let numbers = RichText::new(t!("{playing} playing, {free} free", playing, free)).color(theme::dim(ui));
+                            if !self.stations.is_empty() && theme::width(ui, numbers.clone()) + 24.0 <= ui.available_width() {
+                                ui.add_space(8.0);
+                                ui.label(numbers);
+                            }
+                        }
+                    });
                 });
             });
         });
@@ -798,6 +815,13 @@ impl App {
     fn order_buttons(&mut self, ui: &mut egui::Ui) {
         let before = self.settings.order.clone();
         let mut by = before.by();
+        // on a line of its own rather than over the edge, which would make everything below too wide
+        let s = ui.spacing();
+        let (gap, padding, arrow) = (s.item_spacing.x, 2.0 * s.button_padding.x, s.icon_width + s.icon_spacing);
+        let choice = (theme::width(ui, RichText::new(by.text()).text_style(egui::TextStyle::Button)) + arrow + padding).max(s.combo_width + padding);
+        if theme::width(ui, t!("Sort by")) + gap * 2.0 + choice + 40.0 > ui.available_size_before_wrap().x {
+            ui.end_row();
+        }
         let label = ui.label(t!("Sort by")).id;
         egui::ComboBox::from_id_salt("order").selected_text(by.text()).show_ui(ui, |ui| {
             for b in order::By::ALL {

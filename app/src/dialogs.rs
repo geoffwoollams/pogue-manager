@@ -361,6 +361,7 @@ impl App {
         let cell = |ui: &mut Ui, w: f32, text: RichText| {
             ui.allocate_ui_with_layout(egui::vec2(w, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 ui.set_min_width(w);
+                let text = theme::fit(ui, text, w);
                 ui.add(egui::Label::new(text).truncate());
             });
         };
@@ -459,7 +460,8 @@ impl App {
         ui.horizontal(|ui| {
             let l = ui.label(t!("Name (optional)"));
             let w = (ui.available_width() - 4.0).clamp(80.0, 180.0);
-            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(t!("will be asked at the station"))).labelled_by(l.id);
+            let hint = theme::fit(ui, RichText::new(t!("will be asked at the station")), w - 8.0);
+            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(hint)).labelled_by(l.id);
         });
         if !self.player.0.trim().is_empty() {
             theme::check(ui, &mut self.player.1, t!("The visitor can't change it"));
@@ -507,6 +509,7 @@ impl App {
                     for (c, w) in cells.into_iter().zip(w) {
                         ui.allocate_ui_with_layout(egui::vec2(w, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                             ui.set_min_width(w);
+                            let c = theme::fit(ui, c, w);
                             ui.add(egui::Label::new(c).truncate());
                         });
                     }

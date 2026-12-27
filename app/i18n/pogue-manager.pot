@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: src/dialogs.rs:617
+#: src/dialogs.rs:620
 msgid "A code to open this app"
 msgstr ""
 
@@ -11,7 +11,7 @@ msgstr ""
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
 msgstr ""
 
-#: src/customers.rs:699
+#: src/customers.rs:713
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr ""
 
@@ -38,11 +38,11 @@ msgstr ""
 msgid "A name for this phone"
 msgstr ""
 
-#: src/station.rs:695
+#: src/station.rs:702
 msgid "A new setup file"
 msgstr ""
 
-#: src/dialogs.rs:653
+#: src/dialogs.rs:656
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr ""
 
@@ -60,7 +60,7 @@ msgstr[1] ""
 msgid "A session without a time limit began at {station}"
 msgstr ""
 
-#: src/dialogs.rs:583
+#: src/dialogs.rs:586
 msgid "A sound when a station's time is up"
 msgstr ""
 
@@ -73,7 +73,7 @@ msgid "About keeping saves"
 msgstr ""
 
 #: src/dialogs.rs:301
-#: src/station.rs:657
+#: src/station.rs:664
 #: src/web/api.rs:24
 msgid "Add"
 msgstr ""
@@ -87,8 +87,9 @@ msgid "Add a phone"
 msgstr ""
 
 #: src/dialogs.rs:237
-#: src/lib.rs:687
-#: src/lib.rs:735
+#: src/lib.rs:660
+#: src/lib.rs:692
+#: src/lib.rs:752
 #: src/web/api.rs:39
 msgid "Add a station"
 msgstr ""
@@ -97,12 +98,12 @@ msgstr ""
 msgid "Add friends"
 msgstr ""
 
-#: src/station.rs:220
+#: src/station.rs:222
 msgid "Add from Pogue on this computer…"
 msgstr ""
 
-#: src/station.rs:212
-#: src/station.rs:689
+#: src/station.rs:214
+#: src/station.rs:696
 msgid "Add games…"
 msgstr ""
 
@@ -141,14 +142,14 @@ msgstr ""
 msgid "After a restart"
 msgstr ""
 
-#: src/dialogs.rs:621
-#: src/station.rs:599
+#: src/dialogs.rs:624
+#: src/station.rs:606
 #: src/web/api.rs:36
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr ""
 
-#: src/customers.rs:612
+#: src/customers.rs:626
 msgid "All customers"
 msgstr ""
 
@@ -156,7 +157,7 @@ msgstr ""
 msgid "All games"
 msgstr ""
 
-#: src/station.rs:539
+#: src/station.rs:541
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr ""
 
@@ -168,11 +169,11 @@ msgstr ""
 msgid "All stations"
 msgstr ""
 
-#: src/station.rs:544
+#: src/station.rs:546
 msgid "All stations get these settings."
 msgstr ""
 
-#: src/customers.rs:928
+#: src/customers.rs:947
 msgid "All {n} games"
 msgstr ""
 
@@ -200,7 +201,7 @@ msgstr ""
 msgid "Ask each visitor for a name"
 msgstr ""
 
-#: src/station.rs:709
+#: src/station.rs:716
 msgid "Ask me before each station is added"
 msgstr ""
 
@@ -208,12 +209,12 @@ msgstr ""
 msgid "Asking Pogue for its games…"
 msgstr ""
 
-#: src/lib.rs:665
+#: src/lib.rs:670
 msgid "Asks for the code to open it again. The stations go on."
 msgstr ""
 
-#: src/dialogs.rs:630
-#: src/station.rs:621
+#: src/dialogs.rs:633
+#: src/station.rs:628
 #: src/web/api.rs:37
 #: src/web/api.rs:450
 msgid "At least four characters, please."
@@ -267,16 +268,16 @@ msgstr ""
 #: src/customers.rs:285
 #: src/dialogs.rs:119
 #: src/dialogs.rs:306
-#: src/dialogs.rs:488
-#: src/dialogs.rs:546
+#: src/dialogs.rs:490
+#: src/dialogs.rs:549
 #: src/happened.rs:537
-#: src/reports.rs:294
-#: src/station.rs:472
+#: src/reports.rs:295
+#: src/station.rs:474
 #: src/web/api.rs:24
 msgid "Cancel"
 msgstr ""
 
-#: src/dialogs.rs:628
+#: src/dialogs.rs:631
 msgid "Change the code"
 msgstr ""
 
@@ -309,7 +310,7 @@ msgstr ""
 msgid "Choose a file…"
 msgstr ""
 
-#: src/customers.rs:802
+#: src/customers.rs:816
 msgid "Choose a picture…"
 msgstr ""
 
@@ -317,16 +318,16 @@ msgstr ""
 msgid "Choose a station"
 msgstr ""
 
-#: src/lib.rs:757
+#: src/lib.rs:774
 #: src/web/api.rs:27
 msgid "Choose all"
 msgstr ""
 
-#: src/lib.rs:760
+#: src/lib.rs:777
 msgid "Choose none"
 msgstr ""
 
-#: src/reports.rs:269
+#: src/reports.rs:270
 msgid "Choose one to read it."
 msgstr ""
 
@@ -334,12 +335,12 @@ msgstr ""
 msgid "Choose several"
 msgstr ""
 
-#: src/lib.rs:767
+#: src/lib.rs:784
 #: src/web/api.rs:29
 msgid "Choose those whose time is up"
 msgstr ""
 
-#: src/tile.rs:86
+#: src/tile.rs:99
 msgid "Choose {name}"
 msgstr ""
 
@@ -347,11 +348,11 @@ msgstr ""
 msgid "Classic adventures"
 msgstr ""
 
-#: src/customers.rs:651
+#: src/customers.rs:665
 msgid "Clear it"
 msgstr ""
 
-#: src/customers.rs:661
+#: src/customers.rs:675
 msgid "Clear their stats…"
 msgstr ""
 
@@ -359,20 +360,20 @@ msgstr ""
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr ""
 
-#: src/customers.rs:589
-#: src/customers.rs:673
-#: src/customers.rs:870
-#: src/dialogs.rs:440
-#: src/dialogs.rs:553
-#: src/dialogs.rs:665
+#: src/customers.rs:603
+#: src/customers.rs:687
+#: src/customers.rs:884
+#: src/dialogs.rs:441
+#: src/dialogs.rs:556
+#: src/dialogs.rs:668
 #: src/happened.rs:544
 #: src/own.rs:244
-#: src/reports.rs:300
+#: src/reports.rs:301
 #: src/shared.rs:824
-#: src/station.rs:303
-#: src/station.rs:373
-#: src/station.rs:414
-#: src/station.rs:761
+#: src/station.rs:305
+#: src/station.rs:375
+#: src/station.rs:416
+#: src/station.rs:768
 #: src/web/api.rs:24
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -387,7 +388,7 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: src/dialogs.rs:621
+#: src/dialogs.rs:624
 msgid "Code for this app"
 msgstr ""
 
@@ -403,15 +404,15 @@ msgstr ""
 msgid "Console files…"
 msgstr ""
 
-#: src/customers.rs:835
+#: src/customers.rs:849
 msgid "Controllers, sound and more"
 msgstr ""
 
-#: src/station.rs:732
+#: src/station.rs:739
 msgid "Copy"
 msgstr ""
 
-#: src/customers.rs:745
+#: src/customers.rs:759
 msgid "Counts now"
 msgstr ""
 
@@ -421,7 +422,7 @@ msgid "Crash reports"
 msgstr ""
 
 #: src/customers.rs:433
-#: src/customers.rs:888
+#: src/customers.rs:902
 msgid "Crashes"
 msgstr ""
 
@@ -437,8 +438,9 @@ msgid "Customer since"
 msgstr ""
 
 #: src/customers.rs:497
-#: src/lib.rs:683
-#: src/lib.rs:683
+#: src/lib.rs:660
+#: src/lib.rs:688
+#: src/lib.rs:688
 #: src/web/api.rs:46
 msgid "Customers"
 msgstr ""
@@ -455,38 +457,38 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/customers.rs:756
-#: src/customers.rs:842
-#: src/reports.rs:281
+#: src/customers.rs:770
+#: src/customers.rs:856
+#: src/reports.rs:282
 #: src/web/api.rs:45
 msgid "Delete"
 msgstr ""
 
-#: src/reports.rs:286
+#: src/reports.rs:287
 msgid "Delete all reports?"
 msgstr ""
 
-#: src/reports.rs:297
+#: src/reports.rs:298
 msgid "Delete all…"
 msgstr ""
 
-#: src/customers.rs:755
+#: src/customers.rs:769
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr ""
 
-#: src/reports.rs:287
+#: src/reports.rs:288
 msgid "Delete them"
 msgstr ""
 
-#: src/customers.rs:855
+#: src/customers.rs:869
 msgid "Delete this customer…"
 msgstr ""
 
-#: src/customers.rs:840
+#: src/customers.rs:854
 msgid "Delete {name}?"
 msgstr ""
 
-#: src/customers.rs:771
+#: src/customers.rs:785
 msgid "Delete…"
 msgstr ""
 
@@ -500,7 +502,7 @@ msgstr ""
 msgid "Destroy and end"
 msgstr ""
 
-#: src/customers.rs:626
+#: src/customers.rs:640
 msgid "Details"
 msgstr ""
 
@@ -514,7 +516,7 @@ msgstr ""
 msgid "Do it all the same?"
 msgstr ""
 
-#: src/station.rs:658
+#: src/station.rs:665
 #: src/web/api.rs:40
 msgid "Don't add it"
 msgstr ""
@@ -523,7 +525,7 @@ msgstr ""
 msgid "Done from the desk"
 msgstr ""
 
-#: src/dialogs.rs:398
+#: src/dialogs.rs:399
 #: src/web/api.rs:42
 msgid "Download"
 msgstr ""
@@ -541,16 +543,16 @@ msgstr ""
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr ""
 
-#: src/dialogs.rs:542
+#: src/dialogs.rs:545
 #: src/happened.rs:531
 msgid "Empty it"
 msgstr ""
 
-#: src/dialogs.rs:541
+#: src/dialogs.rs:544
 msgid "Empty the list?"
 msgstr ""
 
-#: src/dialogs.rs:549
+#: src/dialogs.rs:552
 msgid "Empty the list…"
 msgstr ""
 
@@ -562,13 +564,13 @@ msgstr ""
 msgid "Empty the whole log?"
 msgstr ""
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:518
 #: src/log.rs:200
 msgid "End"
 msgstr ""
 
 #: src/dialogs.rs:179
-#: src/station.rs:750
+#: src/station.rs:757
 #: src/web/api.rs:40
 #: src/web/api.rs:49
 msgid "End it"
@@ -584,7 +586,7 @@ msgstr ""
 msgid "End the session?"
 msgstr ""
 
-#: src/station.rs:749
+#: src/station.rs:756
 msgid "Ended"
 msgstr ""
 
@@ -603,7 +605,7 @@ msgstr ""
 msgid "Everything"
 msgstr ""
 
-#: src/lib.rs:671
+#: src/lib.rs:676
 msgid "Everything that happened at the stations"
 msgstr ""
 
@@ -624,14 +626,14 @@ msgstr ""
 msgid "Files for games are coming: {percent} %"
 msgstr ""
 
-#: src/dialogs.rs:443
+#: src/dialogs.rs:444
 #: src/shared.rs:704
 #: src/web/api.rs:43
 msgid "Files for the stations"
 msgstr ""
 
 #: src/customers.rs:433
-#: src/customers.rs:886
+#: src/customers.rs:900
 msgid "First visit"
 msgstr ""
 
@@ -651,11 +653,11 @@ msgstr ""
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr ""
 
-#: src/dialogs.rs:601
+#: src/dialogs.rs:604
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr ""
 
-#: src/customers.rs:650
+#: src/customers.rs:664
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr ""
 
@@ -668,7 +670,7 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
-#: src/dialogs.rs:662
+#: src/dialogs.rs:665
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr ""
 
@@ -676,11 +678,11 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-#: src/customers.rs:741
+#: src/customers.rs:755
 msgid "From a file"
 msgstr ""
 
-#: src/dialogs.rs:652
+#: src/dialogs.rs:655
 msgid "From a phone"
 msgstr ""
 
@@ -695,7 +697,7 @@ msgstr ""
 
 #: src/happened.rs:411
 #: src/order.rs:40
-#: src/reports.rs:233
+#: src/reports.rs:234
 #: src/sidebar.rs:71
 #: src/station.rs:154
 #: src/web/api.rs:28
@@ -708,16 +710,17 @@ msgid "GameCube and Wii"
 msgstr ""
 
 #: src/customers.rs:433
-#: src/customers.rs:785
+#: src/customers.rs:799
 #: src/station.rs:87
 msgid "Gamertag"
 msgstr ""
 
-#: src/lib.rs:680
+#: src/lib.rs:660
+#: src/lib.rs:685
 #: src/sidebar.rs:80
 #: src/sidebar.rs:84
-#: src/station.rs:199
-#: src/station.rs:376
+#: src/station.rs:201
+#: src/station.rs:378
 #: src/web/api.rs:23
 msgid "Games"
 msgstr ""
@@ -735,7 +738,7 @@ msgstr ""
 msgid "Games are coming: {percent} %"
 msgstr ""
 
-#: src/station.rs:182
+#: src/station.rs:184
 msgid "Games are made ready once it is free"
 msgstr ""
 
@@ -747,7 +750,7 @@ msgstr ""
 msgid "Games from Pogue on this computer"
 msgstr ""
 
-#: src/lib.rs:680
+#: src/lib.rs:685
 msgid "Games on this computer, to send to the stations"
 msgstr ""
 
@@ -755,7 +758,7 @@ msgstr ""
 msgid "Games played"
 msgstr ""
 
-#: src/station.rs:296
+#: src/station.rs:298
 msgid "Games that are installed already stay."
 msgstr ""
 
@@ -771,7 +774,7 @@ msgstr ""
 msgid "Games wait until it is free"
 msgstr ""
 
-#: src/station.rs:680
+#: src/station.rs:687
 msgid "Games:"
 msgstr ""
 
@@ -792,15 +795,15 @@ msgstr ""
 msgid "Getting ready: {percent} %, {time} left"
 msgstr ""
 
-#: src/station.rs:183
+#: src/station.rs:185
 msgid "Getting the games ready: {done} of {all}"
 msgstr ""
 
-#: src/customers.rs:747
+#: src/customers.rs:761
 msgid "Go back to this one"
 msgstr ""
 
-#: src/customers.rs:747
+#: src/customers.rs:761
 msgid "Go on with this one"
 msgstr ""
 
@@ -813,7 +816,7 @@ msgstr ""
 msgid "Goes on with the time that is left."
 msgstr ""
 
-#: src/station.rs:697
+#: src/station.rs:704
 msgid "Good for"
 msgstr ""
 
@@ -846,7 +849,7 @@ msgstr ""
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
 msgstr ""
 
-#: src/dialogs.rs:421
+#: src/dialogs.rs:422
 #: src/web/api.rs:43
 msgid "Install as soon as a station is free"
 msgstr ""
@@ -859,7 +862,7 @@ msgstr ""
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr ""
 
-#: src/customers.rs:621
+#: src/customers.rs:635
 #: src/web/api.rs:106
 msgid "Is at {station} now"
 msgstr ""
@@ -872,39 +875,39 @@ msgstr ""
 msgid "It couldn't be made ready"
 msgstr ""
 
-#: src/customers.rs:797
+#: src/customers.rs:811
 #: src/lib.rs:546
-#: src/lib.rs:704
-#: src/station.rs:783
+#: src/lib.rs:721
+#: src/station.rs:790
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr ""
 
-#: src/reports.rs:241
+#: src/reports.rs:242
 #: src/web/api.rs:265
 msgid "It crashed"
 msgstr ""
 
-#: src/reports.rs:241
+#: src/reports.rs:242
 #: src/web/api.rs:265
 msgid "It didn't start"
 msgstr ""
 
 #: src/customers.rs:184
 #: src/customers.rs:514
-#: src/customers.rs:654
-#: src/customers.rs:685
+#: src/customers.rs:668
+#: src/customers.rs:699
 #: src/dialogs.rs:342
-#: src/dialogs.rs:640
-#: src/dialogs.rs:645
+#: src/dialogs.rs:643
+#: src/dialogs.rs:648
 #: src/happened.rs:533
 #: src/itself.rs:363
 #: src/lib.rs:554
 #: src/lib.rs:567
 #: src/shared.rs:752
 #: src/shared.rs:864
-#: src/station.rs:660
-#: src/station.rs:752
+#: src/station.rs:667
+#: src/station.rs:759
 #: src/web/api.rs:169
 #: src/web/api.rs:178
 #: src/web/api.rs:477
@@ -918,15 +921,15 @@ msgstr ""
 msgid "It doesn't recognise {file}"
 msgstr ""
 
-#: src/station.rs:389
+#: src/station.rs:391
 msgid "It gets the settings, games and files that {name} has."
 msgstr ""
 
-#: src/dialogs.rs:619
+#: src/dialogs.rs:622
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr ""
 
-#: src/station.rs:466
+#: src/station.rs:468
 #: src/web/api.rs:35
 msgid "It is removed once nobody plays there."
 msgstr ""
@@ -943,7 +946,7 @@ msgstr ""
 msgid "It was used, or its time is over."
 msgstr ""
 
-#: src/station.rs:354
+#: src/station.rs:356
 msgid "Its Pogue is too old for this. Update it first."
 msgstr ""
 
@@ -971,12 +974,12 @@ msgstr ""
 msgid "Keep them up to date and give them to every station"
 msgstr ""
 
-#: src/dialogs.rs:496
+#: src/dialogs.rs:498
 #: src/happened.rs:445
 msgid "Kept on this computer only."
 msgstr ""
 
-#: src/dialogs.rs:566
+#: src/dialogs.rs:569
 #: src/station.rs:82
 msgid "Language"
 msgstr ""
@@ -988,12 +991,12 @@ msgstr ""
 
 #: src/customers.rs:433
 #: src/customers.rs:522
-#: src/customers.rs:887
-#: src/customers.rs:1114
+#: src/customers.rs:901
+#: src/customers.rs:1133
 msgid "Last visit"
 msgstr ""
 
-#: src/station.rs:513
+#: src/station.rs:515
 msgid "Leave one empty for Pogue's own text."
 msgstr ""
 
@@ -1014,7 +1017,8 @@ msgstr ""
 msgid "Lock"
 msgstr ""
 
-#: src/lib.rs:665
+#: src/lib.rs:660
+#: src/lib.rs:670
 msgid "Lock this app"
 msgstr ""
 
@@ -1026,10 +1030,11 @@ msgstr ""
 msgid "Locked: the computer was restarted"
 msgstr ""
 
-#: src/customers.rs:626
+#: src/customers.rs:640
 #: src/happened.rs:434
-#: src/lib.rs:671
-#: src/lib.rs:704
+#: src/lib.rs:660
+#: src/lib.rs:676
+#: src/lib.rs:721
 #: src/web/api.rs:23
 msgid "Log"
 msgstr ""
@@ -1042,7 +1047,7 @@ msgstr ""
 msgid "Look again"
 msgstr ""
 
-#: src/dialogs.rs:590
+#: src/dialogs.rs:593
 msgid "Look for updates"
 msgstr ""
 
@@ -1085,7 +1090,7 @@ msgid "Minutes"
 msgstr ""
 
 #: src/customers.rs:433
-#: src/dialogs.rs:515
+#: src/dialogs.rs:518
 #: src/log.rs:200
 msgid "Minutes given"
 msgstr ""
@@ -1094,7 +1099,7 @@ msgstr ""
 msgid "Minutes played"
 msgstr ""
 
-#: src/dialogs.rs:605
+#: src/dialogs.rs:608
 #: src/station.rs:99
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr ""
@@ -1111,26 +1116,26 @@ msgstr ""
 #: src/customers.rs:433
 #: src/customers.rs:504
 #: src/customers.rs:522
-#: src/customers.rs:782
-#: src/dialogs.rs:473
+#: src/customers.rs:796
+#: src/dialogs.rs:475
 #: src/order.rs:36
-#: src/station.rs:502
+#: src/station.rs:504
 #: src/web/api.rs:28
 #: src/web/api.rs:33
 msgid "Name"
 msgstr ""
 
-#: src/dialogs.rs:460
+#: src/dialogs.rs:461
 #: src/web/api.rs:33
 msgid "Name (optional)"
 msgstr ""
 
-#: src/dialogs.rs:374
+#: src/dialogs.rs:375
 msgid "New"
 msgstr ""
 
-#: src/dialogs.rs:621
-#: src/station.rs:599
+#: src/dialogs.rs:624
+#: src/station.rs:606
 #: src/web/api.rs:36
 msgid "New code"
 msgstr ""
@@ -1153,11 +1158,11 @@ msgstr[1] ""
 msgid "New session…"
 msgstr ""
 
-#: src/station.rs:549
+#: src/station.rs:551
 msgid "New stations get these settings."
 msgstr ""
 
-#: src/lib.rs:677
+#: src/lib.rs:682
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr ""
 
@@ -1171,29 +1176,29 @@ msgid "Nintendo and Sega"
 msgstr ""
 
 #: src/customers.rs:141
-#: src/customers.rs:544
+#: src/customers.rs:558
 #: src/web/api.rs:46
 msgid "No customer has that name"
 msgstr ""
 
-#: src/customers.rs:544
+#: src/customers.rs:558
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr ""
 
-#: src/station.rs:316
+#: src/station.rs:318
 #: src/web/api.rs:42
 msgid "No games here yet"
 msgstr ""
 
-#: src/customers.rs:812
+#: src/customers.rs:826
 msgid "No picture"
 msgstr ""
 
-#: src/dialogs.rs:501
+#: src/dialogs.rs:503
 msgid "No sessions yet"
 msgstr ""
 
-#: src/lib.rs:732
+#: src/lib.rs:749
 #: src/web/api.rs:27
 msgid "No stations yet"
 msgstr ""
@@ -1202,8 +1207,8 @@ msgstr ""
 msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
 msgstr ""
 
-#: src/dialogs.rs:425
-#: src/station.rs:262
+#: src/dialogs.rs:426
+#: src/station.rs:264
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr ""
 
@@ -1211,7 +1216,7 @@ msgstr ""
 msgid "None yet"
 msgstr ""
 
-#: src/dialogs.rs:384
+#: src/dialogs.rs:385
 msgid "Not downloaded yet"
 msgstr ""
 
@@ -1224,7 +1229,7 @@ msgid "Not reachable"
 msgstr ""
 
 #: src/lib.rs:446
-#: src/station.rs:487
+#: src/station.rs:489
 #: src/web/api.rs:456
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr ""
@@ -1233,7 +1238,7 @@ msgstr ""
 msgid "Not ready to be played: {names}"
 msgstr ""
 
-#: src/customers.rs:788
+#: src/customers.rs:802
 msgid "Note"
 msgstr ""
 
@@ -1245,11 +1250,11 @@ msgstr ""
 msgid "Nothing has happened yet"
 msgstr ""
 
-#: src/station.rs:750
+#: src/station.rs:757
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr ""
 
-#: src/customers.rs:723
+#: src/customers.rs:737
 msgid "Nothing is kept of them yet."
 msgstr ""
 
@@ -1258,15 +1263,15 @@ msgstr ""
 msgid "Nothing like that is in the log"
 msgstr ""
 
-#: src/customers.rs:829
-#: src/customers.rs:915
+#: src/customers.rs:843
+#: src/customers.rs:934
 #: src/own.rs:143
 #: src/own.rs:157
 #: src/shared.rs:847
 msgid "Nothing yet"
 msgstr ""
 
-#: src/customers.rs:821
+#: src/customers.rs:835
 msgid "Off"
 msgstr ""
 
@@ -1274,15 +1279,15 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
-#: src/customers.rs:821
+#: src/customers.rs:835
 msgid "On"
 msgstr ""
 
-#: src/station.rs:726
+#: src/station.rs:733
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr ""
 
-#: src/station.rs:706
+#: src/station.rs:713
 msgid "Only for this many stations:"
 msgstr ""
 
@@ -1290,11 +1295,11 @@ msgstr ""
 msgid "Only for those I tick"
 msgstr ""
 
-#: src/customers.rs:789
+#: src/customers.rs:803
 msgid "Only seen here"
 msgstr ""
 
-#: src/customers.rs:928
+#: src/customers.rs:947
 msgid "Only the top games"
 msgstr ""
 
@@ -1306,12 +1311,12 @@ msgstr ""
 msgid "Only when I ask"
 msgstr ""
 
-#: src/dialogs.rs:702
+#: src/dialogs.rs:705
 #: src/web/api.rs:24
 msgid "Open"
 msgstr ""
 
-#: src/dialogs.rs:644
+#: src/dialogs.rs:647
 msgid "Open without a code"
 msgstr ""
 
@@ -1319,11 +1324,11 @@ msgstr ""
 msgid "Opens the log"
 msgstr ""
 
-#: src/dialogs.rs:472
+#: src/dialogs.rs:474
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr ""
 
-#: src/customers.rs:626
+#: src/customers.rs:640
 msgid "Overview"
 msgstr ""
 
@@ -1348,11 +1353,11 @@ msgstr ""
 msgid "Phones that were added"
 msgstr ""
 
-#: src/dialogs.rs:654
+#: src/dialogs.rs:657
 msgid "Phones…"
 msgstr ""
 
-#: src/customers.rs:806
+#: src/customers.rs:820
 msgid "Pictures"
 msgstr ""
 
@@ -1368,7 +1373,7 @@ msgstr ""
 msgid "Played here…"
 msgstr ""
 
-#: src/customers.rs:909
+#: src/customers.rs:928
 msgid "Played in the last twelve weeks"
 msgstr ""
 
@@ -1392,7 +1397,7 @@ msgstr ""
 msgid "Playing together"
 msgstr ""
 
-#: src/customers.rs:894
+#: src/customers.rs:908
 msgid "Plays most with"
 msgstr ""
 
@@ -1416,7 +1421,7 @@ msgstr ""
 msgid "Pogue was closed at {station}"
 msgstr ""
 
-#: src/station.rs:675
+#: src/station.rs:682
 msgid "Pogue's own settings instead"
 msgstr ""
 
@@ -1424,7 +1429,7 @@ msgstr ""
 msgid "Port"
 msgstr ""
 
-#: src/station.rs:226
+#: src/station.rs:228
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] ""
@@ -1438,26 +1443,26 @@ msgstr ""
 msgid "Reduce motion"
 msgstr ""
 
-#: src/station.rs:468
+#: src/station.rs:470
 #: src/web/api.rs:35
 msgid "Remove it"
 msgstr ""
 
-#: src/station.rs:465
+#: src/station.rs:467
 msgid "Remove {title} from this station?"
 msgstr ""
 
-#: src/station.rs:457
+#: src/station.rs:459
 #: src/web/api.rs:35
 msgid "Remove…"
 msgstr ""
 
-#: src/dialogs.rs:484
+#: src/dialogs.rs:486
 #: src/web/api.rs:33
 msgid "Rename"
 msgstr ""
 
-#: src/dialogs.rs:470
+#: src/dialogs.rs:472
 msgid "Rename the player"
 msgstr ""
 
@@ -1466,12 +1471,12 @@ msgstr ""
 msgid "Rename the player…"
 msgstr ""
 
-#: src/customers.rs:714
+#: src/customers.rs:728
 msgid "Room for the saves of each game, in MB"
 msgstr ""
 
-#: src/customers.rs:889
-#: src/customers.rs:1118
+#: src/customers.rs:903
+#: src/customers.rs:1137
 msgid "Room of the saves"
 msgstr ""
 
@@ -1479,36 +1484,36 @@ msgstr ""
 msgid "Room of the saves in MB"
 msgstr ""
 
-#: src/customers.rs:794
-#: src/station.rs:529
+#: src/customers.rs:808
+#: src/station.rs:531
 msgid "Save"
 msgstr ""
 
-#: src/customers.rs:689
+#: src/customers.rs:703
 msgid "Save a copy to a file…"
 msgstr ""
 
-#: src/station.rs:649
+#: src/station.rs:656
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr ""
 
-#: src/customers.rs:579
-#: src/dialogs.rs:532
+#: src/customers.rs:593
+#: src/dialogs.rs:535
 #: src/happened.rs:519
 msgid "Save as CSV…"
 msgstr ""
 
-#: src/station.rs:711
+#: src/station.rs:718
 msgid "Save the setup file…"
 msgstr ""
 
 #: src/lib.rs:545
-#: src/station.rs:725
+#: src/station.rs:732
 msgid "Saved as {file}"
 msgstr ""
 
 #: src/customers.rs:522
-#: src/customers.rs:626
+#: src/customers.rs:640
 msgid "Saves"
 msgstr ""
 
@@ -1540,7 +1545,7 @@ msgid "Send"
 msgstr ""
 
 #: src/sidebar.rs:247
-#: src/station.rs:478
+#: src/station.rs:480
 #: src/web/api.rs:41
 msgid "Send games…"
 msgstr ""
@@ -1550,28 +1555,28 @@ msgstr ""
 msgid "Send the message"
 msgstr ""
 
-#: src/station.rs:270
+#: src/station.rs:272
 #: src/web/api.rs:41
 msgid "Send them at"
 msgstr ""
 
-#: src/station.rs:267
+#: src/station.rs:269
 #: src/web/api.rs:41
 msgid "Send them now"
 msgstr ""
 
-#: src/reports.rs:277
+#: src/reports.rs:278
 #: src/web/api.rs:45
 msgid "Send to Pogue's developer"
 msgstr ""
 
-#: src/station.rs:285
+#: src/station.rs:287
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/reports.rs:277
+#: src/reports.rs:278
 msgid "Sending…"
 msgstr ""
 
@@ -1583,27 +1588,27 @@ msgstr ""
 msgid "Sessions and time"
 msgstr ""
 
-#: src/station.rs:539
+#: src/station.rs:541
 msgid "Set all stations like this"
 msgstr ""
 
-#: src/dialogs.rs:608
+#: src/dialogs.rs:611
 msgid "Set it at all stations"
 msgstr ""
 
-#: src/station.rs:613
+#: src/station.rs:620
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:384
+#: src/station.rs:386
 #: src/web/api.rs:36
 msgid "Set it up like…"
 msgstr ""
 
-#: src/dialogs.rs:628
-#: src/station.rs:610
+#: src/dialogs.rs:631
+#: src/station.rs:617
 #: src/web/api.rs:36
 msgid "Set the code"
 msgstr ""
@@ -1619,18 +1624,19 @@ msgid_plural "Set the time left to {n} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:648
+#: src/station.rs:655
 msgid "Set up many at once"
 msgstr ""
 
 #: src/dialogs.rs:296
-#: src/lib.rs:739
+#: src/lib.rs:756
 msgid "Set up many at once…"
 msgstr ""
 
-#: src/dialogs.rs:562
-#: src/lib.rs:668
-#: src/station.rs:376
+#: src/dialogs.rs:565
+#: src/lib.rs:660
+#: src/lib.rs:673
+#: src/station.rs:378
 #: src/web/api.rs:34
 msgid "Settings"
 msgstr ""
@@ -1639,15 +1645,15 @@ msgstr ""
 msgid "Settings of {station} were changed: {names}"
 msgstr ""
 
-#: src/station.rs:671
+#: src/station.rs:678
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr ""
 
-#: src/station.rs:674
+#: src/station.rs:681
 msgid "Settings: as at {name}"
 msgstr ""
 
-#: src/station.rs:740
+#: src/station.rs:747
 #: src/web/api.rs:40
 msgid "Setup files"
 msgstr ""
@@ -1702,7 +1708,7 @@ msgstr ""
 msgid "Somebody new"
 msgstr ""
 
-#: src/lib.rs:683
+#: src/lib.rs:688
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr ""
 
@@ -1714,7 +1720,8 @@ msgstr ""
 msgid "Something went wrong at the station."
 msgstr ""
 
-#: src/lib.rs:801
+#: src/lib.rs:822
+#: src/lib.rs:825
 #: src/web/api.rs:27
 msgid "Sort by"
 msgstr ""
@@ -1743,7 +1750,7 @@ msgstr[1] ""
 msgid "Start without a time limit"
 msgstr ""
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:518
 #: src/log.rs:200
 msgid "Started"
 msgstr ""
@@ -1753,16 +1760,16 @@ msgstr ""
 msgid "State"
 msgstr ""
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:518
 #: src/happened.rs:411
 #: src/log.rs:200
-#: src/reports.rs:233
+#: src/reports.rs:234
 msgid "Station"
 msgstr ""
 
-#: src/dialogs.rs:405
+#: src/dialogs.rs:406
 #: src/shared.rs:805
-#: src/station.rs:238
+#: src/station.rs:240
 #: src/web/api.rs:23
 msgid "Stations"
 msgstr ""
@@ -1771,11 +1778,11 @@ msgstr ""
 msgid "Stations pass large files on to each other"
 msgstr ""
 
-#: src/station.rs:546
+#: src/station.rs:548
 msgid "Stations that are added with a setup file get these settings."
 msgstr ""
 
-#: src/dialogs.rs:394
+#: src/dialogs.rs:395
 #: src/itself.rs:353
 #: src/library.rs:409
 #: src/shared.rs:768
@@ -1783,12 +1790,12 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: src/station.rs:296
+#: src/station.rs:298
 #: src/web/api.rs:41
 msgid "Stop sending"
 msgstr ""
 
-#: src/dialogs.rs:434
+#: src/dialogs.rs:435
 #: src/web/api.rs:42
 msgid "Stop the updates"
 msgstr ""
@@ -1797,21 +1804,21 @@ msgstr ""
 msgid "Store apps"
 msgstr ""
 
-#: src/station.rs:200
+#: src/station.rs:202
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr ""
 
-#: src/customers.rs:699
+#: src/customers.rs:713
 msgid "Take in from a file…"
 msgstr ""
 
 #: src/dialogs.rs:191
-#: src/station.rs:750
+#: src/station.rs:757
 #: src/web/api.rs:37
 msgid "Take it off"
 msgstr ""
 
-#: src/station.rs:335
+#: src/station.rs:337
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr ""
 
@@ -1819,7 +1826,7 @@ msgstr ""
 msgid "Take it off this list. Stations that have it keep it."
 msgstr ""
 
-#: src/station.rs:335
+#: src/station.rs:337
 msgid "Take it off this list. The file stays."
 msgstr ""
 
@@ -1856,7 +1863,7 @@ msgstr ""
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr ""
 
-#: src/dialogs.rs:714
+#: src/dialogs.rs:717
 msgid "That isn't the code."
 msgstr ""
 
@@ -1881,11 +1888,11 @@ msgstr ""
 msgid "The certificate of this page"
 msgstr ""
 
-#: src/dialogs.rs:638
+#: src/dialogs.rs:641
 msgid "The code is set."
 msgstr ""
 
-#: src/station.rs:592
+#: src/station.rs:599
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr ""
 
@@ -1932,7 +1939,7 @@ msgstr ""
 msgid "The list of known games"
 msgstr ""
 
-#: src/lib.rs:707
+#: src/lib.rs:724
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr ""
 
@@ -1963,11 +1970,11 @@ msgstr[1] ""
 msgid "The next visitor starts afresh, without a time limit."
 msgstr ""
 
-#: src/lib.rs:807
+#: src/lib.rs:831
 msgid "The other way round"
 msgstr ""
 
-#: src/station.rs:376
+#: src/station.rs:378
 #: src/web/api.rs:36
 msgid "The owner's code"
 msgstr ""
@@ -2020,7 +2027,7 @@ msgstr ""
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr ""
 
-#: src/customers.rs:704
+#: src/customers.rs:718
 msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] ""
@@ -2050,7 +2057,7 @@ msgstr ""
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr ""
 
-#: src/tile.rs:187
+#: src/tile.rs:200
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr ""
 
@@ -2058,11 +2065,11 @@ msgstr ""
 msgid "The station has a newer version, or had this one before."
 msgstr ""
 
-#: src/dialogs.rs:371
+#: src/dialogs.rs:372
 msgid "The stations have everything that is new."
 msgstr ""
 
-#: src/dialogs.rs:568
+#: src/dialogs.rs:571
 #: src/station.rs:138
 msgid "The system's"
 msgstr ""
@@ -2085,8 +2092,8 @@ msgstr[1] ""
 msgid "The time stops, and is kept until you unlock it."
 msgstr ""
 
-#: src/dialogs.rs:632
-#: src/station.rs:623
+#: src/dialogs.rs:635
+#: src/station.rs:630
 #: src/web/api.rs:36
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2100,16 +2107,16 @@ msgstr ""
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr ""
 
-#: src/dialogs.rs:465
+#: src/dialogs.rs:467
 #: src/web/api.rs:33
 msgid "The visitor can't change it"
 msgstr ""
 
-#: src/dialogs.rs:478
+#: src/dialogs.rs:480
 msgid "The visitor can't change it again"
 msgstr ""
 
-#: src/customers.rs:786
+#: src/customers.rs:800
 msgid "Their name"
 msgstr ""
 
@@ -2122,15 +2129,15 @@ msgstr ""
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr ""
 
-#: src/customers.rs:841
+#: src/customers.rs:855
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr ""
 
-#: src/station.rs:438
+#: src/station.rs:440
 msgid "There are no games at this station yet."
 msgstr ""
 
-#: src/reports.rs:269
+#: src/reports.rs:270
 #: src/web/api.rs:44
 msgid "There are none left."
 msgstr ""
@@ -2155,7 +2162,7 @@ msgstr ""
 msgid "There isn't enough room on the station's disk."
 msgstr ""
 
-#: src/station.rs:692
+#: src/station.rs:699
 msgid "They also get the updates that were downloaded here."
 msgstr ""
 
@@ -2167,11 +2174,11 @@ msgstr ""
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr ""
 
-#: src/station.rs:279
+#: src/station.rs:281
 msgid "This app has to be open then."
 msgstr ""
 
-#: src/tile.rs:185
+#: src/tile.rs:198
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr ""
 
@@ -2183,7 +2190,7 @@ msgstr ""
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr ""
 
-#: src/reports.rs:260
+#: src/reports.rs:261
 #: src/web/api.rs:45
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr ""
@@ -2192,7 +2199,7 @@ msgstr ""
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr ""
 
-#: src/customers.rs:881
+#: src/customers.rs:895
 msgid "This month"
 msgstr ""
 
@@ -2204,24 +2211,24 @@ msgstr ""
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr ""
 
-#: src/station.rs:595
+#: src/station.rs:602
 msgid "This station has none, so its owner's menu stays closed."
 msgstr ""
 
-#: src/station.rs:594
+#: src/station.rs:601
 msgid "This station has one."
 msgstr ""
 
-#: src/customers.rs:735
+#: src/customers.rs:749
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr ""
 
-#: src/customers.rs:882
-#: src/customers.rs:1117
+#: src/customers.rs:896
+#: src/customers.rs:1136
 msgid "This week"
 msgstr ""
 
-#: src/lib.rs:683
+#: src/lib.rs:688
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr ""
 
@@ -2229,7 +2236,7 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
-#: src/customers.rs:884
+#: src/customers.rs:898
 #: src/sidebar.rs:68
 msgid "Time given"
 msgstr ""
@@ -2254,12 +2261,12 @@ msgid "Time left"
 msgstr ""
 
 #: src/customers.rs:522
-#: src/customers.rs:880
-#: src/customers.rs:1116
+#: src/customers.rs:894
+#: src/customers.rs:1135
 msgid "Time played"
 msgstr ""
 
-#: src/customers.rs:885
+#: src/customers.rs:899
 msgid "Time used"
 msgstr ""
 
@@ -2276,13 +2283,13 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: src/dialogs.rs:712
+#: src/dialogs.rs:715
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/customers.rs:912
+#: src/customers.rs:931
 msgid "Top games"
 msgstr ""
 
@@ -2295,7 +2302,7 @@ msgstr ""
 msgid "Turn it on"
 msgstr ""
 
-#: src/lib.rs:733
+#: src/lib.rs:750
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr ""
 
@@ -2303,7 +2310,7 @@ msgstr ""
 msgid "Turn the page off"
 msgstr ""
 
-#: src/dialogs.rs:694
+#: src/dialogs.rs:697
 msgid "Type the code to open it"
 msgstr ""
 
@@ -2326,7 +2333,7 @@ msgstr ""
 msgid "Unlocks the station for a new visitor."
 msgstr ""
 
-#: src/dialogs.rs:614
+#: src/dialogs.rs:617
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr ""
 
@@ -2348,7 +2355,7 @@ msgstr ""
 msgid "Update Pogue there first"
 msgstr ""
 
-#: src/dialogs.rs:430
+#: src/dialogs.rs:431
 #: src/web/api.rs:42
 msgid "Update all"
 msgstr ""
@@ -2374,7 +2381,8 @@ msgid "Update: waiting for its turn"
 msgstr ""
 
 #: src/dialogs.rs:321
-#: src/lib.rs:675
+#: src/lib.rs:660
+#: src/lib.rs:680
 #: src/sidebar.rs:76
 #: src/web/api.rs:23
 msgid "Updates"
@@ -2388,7 +2396,7 @@ msgstr ""
 msgid "Update…"
 msgstr ""
 
-#: src/station.rs:546
+#: src/station.rs:548
 msgid "Use for new stations"
 msgstr ""
 
@@ -2408,22 +2416,22 @@ msgstr ""
 msgid "Visitors see the games that are ticked."
 msgstr ""
 
-#: src/station.rs:423
+#: src/station.rs:425
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr ""
 
 #: src/customers.rs:433
 #: src/customers.rs:522
-#: src/customers.rs:883
-#: src/customers.rs:1115
+#: src/customers.rs:897
+#: src/customers.rs:1134
 msgid "Visits"
 msgstr ""
 
-#: src/station.rs:358
+#: src/station.rs:360
 msgid "Waiting for its turn"
 msgstr ""
 
-#: src/station.rs:652
+#: src/station.rs:659
 #: src/web/api.rs:40
 msgid "Waiting for your answer"
 msgstr ""
@@ -2436,7 +2444,7 @@ msgstr ""
 msgid "Web pages in Windows apps"
 msgstr ""
 
-#: src/customers.rs:951
+#: src/customers.rs:970
 msgid "Week of {date}: {time}"
 msgstr ""
 
@@ -2444,7 +2452,7 @@ msgstr ""
 msgid "What Pogue on this computer has already is taken from there."
 msgstr ""
 
-#: src/customers.rs:579
+#: src/customers.rs:593
 msgid "What every customer's visits come to."
 msgstr ""
 
@@ -2452,7 +2460,7 @@ msgstr ""
 msgid "What games made for the Xbox network may do"
 msgstr ""
 
-#: src/dialogs.rs:445
+#: src/dialogs.rs:446
 msgid "What games run on besides Pogue itself"
 msgstr ""
 
@@ -2461,11 +2469,11 @@ msgid "What games run on besides Pogue itself. It is downloaded once, to this co
 msgstr ""
 
 #: src/happened.rs:411
-#: src/reports.rs:233
+#: src/reports.rs:234
 msgid "What happened"
 msgstr ""
 
-#: src/dialogs.rs:434
+#: src/dialogs.rs:435
 msgid "What is being installed already is finished."
 msgstr ""
 
@@ -2477,11 +2485,11 @@ msgstr ""
 msgid "What it was sent can't be used."
 msgstr ""
 
-#: src/station.rs:668
+#: src/station.rs:675
 msgid "What new stations get"
 msgstr ""
 
-#: src/customers.rs:827
+#: src/customers.rs:841
 msgid "What they chose in Pogue"
 msgstr ""
 
@@ -2506,7 +2514,7 @@ msgstr ""
 msgid "What {name} saved is brought there first; then the time begins."
 msgstr ""
 
-#: src/reports.rs:233
+#: src/reports.rs:234
 msgid "When"
 msgstr ""
 
@@ -2518,12 +2526,12 @@ msgstr ""
 msgid "When nobody plays"
 msgstr ""
 
-#: src/dialogs.rs:604
+#: src/dialogs.rs:607
 #: src/station.rs:104
 msgid "When the time is over"
 msgstr ""
 
-#: src/station.rs:710
+#: src/station.rs:717
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr ""
 
@@ -2536,7 +2544,7 @@ msgstr ""
 msgid "Windows games"
 msgstr ""
 
-#: src/dialogs.rs:619
+#: src/dialogs.rs:622
 msgid "Without one, anyone at this computer can give time."
 msgstr ""
 
@@ -2560,7 +2568,7 @@ msgstr ""
 msgid "choose first which of the others to go on with"
 msgstr ""
 
-#: src/dialogs.rs:523
+#: src/dialogs.rs:526
 msgid "goes on"
 msgstr ""
 
@@ -2596,7 +2604,7 @@ msgstr ""
 msgid "last used {time}"
 msgstr ""
 
-#: src/dialogs.rs:522
+#: src/dialogs.rs:525
 msgid "not known"
 msgstr ""
 
@@ -2604,7 +2612,11 @@ msgstr ""
 msgid "something went wrong"
 msgstr ""
 
-#: src/customers.rs:1095
+#: src/net.rs:23
+msgid "the file isn't there"
+msgstr ""
+
+#: src/customers.rs:1114
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr ""
 
@@ -2614,21 +2626,21 @@ msgstr ""
 msgid "there isn't enough room on its disk"
 msgstr ""
 
-#: src/customers.rs:1098
+#: src/customers.rs:1117
 #: src/happened.rs:207
 msgid "there isn't enough room on this computer's disk"
 msgstr ""
 
-#: src/customers.rs:1071
+#: src/customers.rs:1090
 msgid "this isn't a copy of a customer's saves"
 msgstr ""
 
-#: src/station.rs:749
+#: src/station.rs:756
 #: src/web/api.rs:397
 msgid "until {time}"
 msgstr ""
 
-#: src/dialogs.rs:462
+#: src/dialogs.rs:463
 msgid "will be asked at the station"
 msgstr ""
 
@@ -2781,13 +2793,13 @@ msgid_plural "{n} crash reports"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/customers.rs:576
+#: src/customers.rs:590
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:698
+#: src/station.rs:705
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] ""
@@ -2805,13 +2817,13 @@ msgid_plural "{n} files are missing"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:360
+#: src/station.rs:362
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:184
+#: src/station.rs:186
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] ""
@@ -2823,7 +2835,7 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:391
+#: src/station.rs:393
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] ""
@@ -2841,13 +2853,13 @@ msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:245
+#: src/station.rs:247
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:241
+#: src/station.rs:243
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] ""
@@ -2859,7 +2871,7 @@ msgid_plural "{n} more games after it"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:637
+#: src/station.rs:644
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] ""
@@ -2871,18 +2883,18 @@ msgid_plural "{n} of them aren't connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/station.rs:239
+#: src/station.rs:241
 msgid "{n} of {all} connected"
 msgstr ""
 
-#: src/customers.rs:924
+#: src/customers.rs:943
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/sidebar.rs:102
-#: src/station.rs:746
+#: src/station.rs:753
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] ""
@@ -2894,7 +2906,7 @@ msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/customers.rs:883
+#: src/customers.rs:897
 msgid "{n}, {time} each on average"
 msgstr ""
 
@@ -2962,7 +2974,7 @@ msgstr ""
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr ""
 
-#: src/lib.rs:662
+#: src/lib.rs:700
 #: src/web/api.rs:393
 msgid "{playing} playing, {free} free"
 msgstr ""
@@ -2976,7 +2988,7 @@ msgstr ""
 msgid "{size} left"
 msgstr ""
 
-#: src/station.rs:352
+#: src/station.rs:354
 msgid "{state}: the games are sent when it is back"
 msgstr ""
 
@@ -3042,7 +3054,7 @@ msgstr ""
 msgid "{title} wasn't added: {error}"
 msgstr ""
 
-#: src/station.rs:745
+#: src/station.rs:752
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] ""

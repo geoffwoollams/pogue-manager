@@ -885,7 +885,7 @@ mod tests {
         wait(&u);
         let now = lock(&u.0.now).known.found.clone();
         assert_eq!(now.iter().find(|f| f.part == "knownapps").and_then(|f| u.size(f)), Some(6));
-        assert_eq!(u.error().unwrap(), "PSP: it isn't there");
+        assert_eq!(u.error().unwrap(), "PSP: the file isn't there");
         assert_eq!(lock(&u.0.now).failed, [gone.sha256]);
     }
     #[test]

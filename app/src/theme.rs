@@ -70,6 +70,18 @@ pub fn bar(ctx: &egui::Context) -> Color32 {
     mix(v.panel_fill, SHADE, if v.dark_mode { 0.4 } else { 0.32 })
 }
 
+/// How wide it is on one line.
+pub fn width(ui: &Ui, text: impl Into<egui::WidgetText>) -> f32 {
+    text.into().into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body).size().x
+}
+
+/// A little smaller when it is wider than its place, so that less of it is cut off.
+pub fn fit(ui: &Ui, text: egui::RichText, width: f32) -> egui::RichText {
+    let g = egui::WidgetText::from(text.clone()).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body);
+    let size = g.job.sections.first().map_or(14.0, |s| s.format.font_id.size);
+    if g.size().x <= width { text } else { text.size((size * width / g.size().x * 2.0).floor().max(size * 1.6) / 2.0) }
+}
+
 /// A checkbox whose box is a rounded square: the buttons' rounding would make it a circle.
 pub fn check(ui: &mut Ui, value: &mut bool, text: &str) -> egui::Response {
     ui.scope(|ui| {

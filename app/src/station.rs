@@ -158,6 +158,7 @@ pub(crate) fn kind(k: &str) -> &str {
 pub(crate) fn cell(ui: &mut Ui, w: f32, text: RichText) {
     ui.allocate_ui_with_layout(egui::vec2(w, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(w);
+        let text = theme::fit(ui, text, w);
         ui.add(egui::Label::new(text).truncate());
     });
 }
@@ -166,7 +167,8 @@ pub(crate) fn cell(ui: &mut Ui, w: f32, text: RichText) {
 fn before(ui: &mut Ui, label: &str) -> egui::Response {
     ui.allocate_ui_with_layout(egui::vec2(210.0, 28.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(210.0);
-        ui.add(egui::Label::new(label).truncate())
+        ui.set_max_width(210.0);
+        ui.add(egui::Label::new(label).wrap())
     }).inner
 }
 
@@ -572,7 +574,12 @@ impl App {
                 ui.horizontal(|ui| {
                     let l = before(ui, label);
                     let width = if *longest > 60 { 360.0 } else { 200.0 };
-                    ui.add(egui::TextEdit::singleline(t).desired_width(width).char_limit(*longest as usize).hint_text(own_text(&s.name))).labelled_by(l.id);
+                    // Pogue's own text can need two lines
+                    let rows = if theme::width(ui, own_text(&s.name)) > width - 10.0 { 2 } else { 1 };
+                    let e = if *longest > 60 { egui::TextEdit::multiline(t).desired_rows(rows).return_key(None) } else { egui::TextEdit::singleline(t) };
+                    if ui.add(e.desired_width(width).char_limit(*longest as usize).hint_text(own_text(&s.name))).labelled_by(l.id).changed() {
+                        t.retain(|c| c != '\n');
+                    }
                 });
             }
             (Takes::Number { from, to }, Value::Number(n)) => {

@@ -885,7 +885,7 @@ msgstr "Game gặp sự cố"
 #: src/reports.rs:241
 #: src/web/api.rs:265
 msgid "It didn't start"
-msgstr "Game không khởi động được"
+msgstr "Không khởi động được"
 
 #: src/customers.rs:184
 #: src/customers.rs:514
@@ -2589,6 +2589,10 @@ msgstr "không rõ"
 msgid "something went wrong"
 msgstr "đã xảy ra lỗi"
 
+#: src/net.rs:23
+msgid "the file isn't there"
+msgstr "không có tệp này"
+
 #: src/customers.rs:1095
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "bản lưu của {game} lớn hơn dung lượng dành cho hội viên này"
@@ -2615,7 +2619,7 @@ msgstr "đến {time}"
 
 #: src/dialogs.rs:462
 msgid "will be asked at the station"
-msgstr "sẽ được hỏi tại máy trạm"
+msgstr "sẽ hỏi tại máy trạm"
 
 #: src/itself.rs:328
 msgid "{app} {version} is available."

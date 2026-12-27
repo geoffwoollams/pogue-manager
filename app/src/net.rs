@@ -20,7 +20,7 @@ pub enum Failed {
 impl Failed {
     pub fn text(self) -> String {
         match self {
-            Failed::Nothing => "it isn't there".into(),
+            Failed::Nothing => t!("the file isn't there").into(),
             Failed::Other(e) => e,
         }
     }

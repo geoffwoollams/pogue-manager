@@ -521,7 +521,7 @@ impl App {
             });
             crate::station::cell(ui, 95.0, RichText::new(crate::station::kind(&i.kind)).color(theme::dim(ui)));
             crate::station::cell(ui, 70.0, RichText::new(if i.size > 0 { megabytes(i.size) } else { String::new() }).color(theme::dim(ui)));
-            ui.add(egui::Label::new(RichText::new(&said).size(13.0).color(if warn { theme::warn(ui) } else { theme::dim(ui) })).truncate()).on_hover_text(said);
+            ui.add(egui::Label::new(RichText::new(&said).size(13.0).color(if warn { theme::warn(ui) } else { theme::dim(ui) })).wrap());
         });
     }
 }

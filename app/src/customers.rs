@@ -519,16 +519,30 @@ impl App {
         let gap = 12.0;
         let width = ui.available_width() - 16.0;
         let part = (width - gap * 5.0) / 100.0;
-        let columns = [(By::Name, t!("Name"), 28.0), (By::Last, t!("Last visit"), 14.0), (By::Played, t!("Time played"), 14.0), (By::Visits, t!("Visits"), 9.0), (By::Game, t!("Favourite game"), 23.0), (By::Room, t!("Saves"), 12.0)];
+        let mut columns = [(By::Name, t!("Name"), 28.0), (By::Last, t!("Last visit"), 14.0), (By::Played, t!("Time played"), 14.0), (By::Visits, t!("Visits"), 9.0), (By::Game, t!("Favourite game"), 23.0), (By::Room, t!("Saves"), 12.0)].map(|(by, name, w)| (by, name, w * part));
+        // a long heading takes its room from the names'
+        let mut more = 0.0;
+        for (by, name, w) in &mut columns {
+            if !matches!(by, By::Name | By::Game) {
+                let need = theme::width(ui, RichText::new(format!("{name} ⏷")).bold()) + 1.0;
+                more += (need - *w).max(0.0);
+                *w = w.max(need);
+            }
+        }
+        let games = theme::width(ui, RichText::new(format!("{} ⏷", columns[4].1)).bold()) + 1.0;
+        let less = (more * 0.45).min(columns[4].2 - games);
+        columns[4].2 -= less;
+        columns[0].2 -= more - less;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for (by, name, w) in columns {
                 let on = open.by == by;
                 let text = if on { format!("{name} {}", if open.down { "⏷" } else { "⏶" }) } else { name.to_string() };
-                ui.allocate_ui_with_layout(egui::vec2(w * part, LINE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    ui.set_min_width(w * part);
+                ui.allocate_ui_with_layout(egui::vec2(w, LINE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.set_min_width(w);
                     ui.spacing_mut().button_padding.x = 0.0;
-                    if ui.add(egui::Button::new(RichText::new(text).bold()).frame(false).truncate()).clicked() {
+                    let text = theme::fit(ui, RichText::new(text).bold(), w);
+                    if ui.add(egui::Button::new(text).frame(false).truncate()).clicked() {
                         // names from A, everything else from the most
                         open.down = if on { !open.down } else { !matches!(by, By::Name | By::Game) };
                         open.by = by;
@@ -559,9 +573,9 @@ impl App {
                     for (i, (t, c)) in text.iter().zip(columns).enumerate() {
                         let color = if r.asks && i == 5 { theme::warn(ui) } else if i == 0 { ui.visuals().text_color() } else { theme::dim(ui) };
                         let t = if r.asks && i == 5 { format!("⚠ {t}") } else { t.clone() };
-                        let g = tile::line(ui, &t, FontId::proportional(14.0), color, c.2 * part);
+                        let g = tile::line(ui, &t, FontId::proportional(14.0), color, c.2);
                         ui.painter().galley(egui::pos2(x, rect.center().y - g.size().y / 2.0), g, color);
-                        x += c.2 * part + gap;
+                        x += c.2 + gap;
                     }
                     if resp.clicked() {
                         chosen = Some(r.id.clone());
@@ -899,7 +913,12 @@ fn figures(ui: &mut Ui, t: &Totals, who: Option<(&Customer, u64)>, all_games: &m
         for two in facts.chunks(2) {
             for (name, value) in two {
                 ui.label(RichText::new(*name).color(theme::dim(ui)));
-                ui.add(egui::Label::new(RichText::new(value).bold()).truncate());
+                let value = RichText::new(value).bold();
+                let long = theme::width(ui, value.clone()) > 200.0;
+                ui.vertical(|ui| {
+                    ui.set_max_width(200.0);
+                    ui.add(egui::Label::new(value).wrap_mode(if long { egui::TextWrapMode::Wrap } else { egui::TextWrapMode::Extend }));
+                });
             }
             ui.end_row();
         }

@@ -54,7 +54,7 @@ impl App {
                 egui::Grid::new("facts").num_columns(2).min_row_height(0.0).spacing([14.0, 4.0]).show(ui, |ui| {
                     let mut fact = |a: &str, b: String| {
                         ui.label(RichText::new(a).color(theme::dim(ui)));
-                        ui.add(egui::Label::new(b).truncate());
+                        ui.add(egui::Label::new(b).wrap());
                         ui.end_row();
                     };
                     if let Some(x) = &s.session {

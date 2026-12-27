@@ -219,11 +219,12 @@ impl App {
         para(ui, t!("From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."));
         ui.add_space(4.0);
         let room = (ui.ctx().screen_rect().height() - 330.0).max(160.0);
-        let w = [120.0, 130.0, 210.0, 130.0];
+        let w = [120.0, 130.0, 185.0, 155.0];
         let cells = |ui: &mut Ui, cells: [RichText; 4]| {
             for (c, w) in cells.into_iter().zip(w) {
                 ui.allocate_ui_with_layout(egui::vec2(w, 24.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.set_min_width(w);
+                    let c = theme::fit(ui, c, w);
                     ui.add(egui::Label::new(c).truncate().selectable(false));
                 });
             }

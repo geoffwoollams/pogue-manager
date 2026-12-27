@@ -90,8 +90,8 @@ fn click(h: &mut Harness, label: &str) {
 }
 
 fn write(h: &mut Harness, label: &str, text: &str) {
-    use egui::accesskit::Role::{PasswordInput, TextInput};
-    let role = |h: &Harness| [TextInput, PasswordInput].into_iter().find(|r| h.query_by_role_and_label(*r, label).is_some());
+    use egui::accesskit::Role::{MultilineTextInput, PasswordInput, TextInput};
+    let role = |h: &Harness| [TextInput, PasswordInput, MultilineTextInput].into_iter().find(|r| h.query_by_role_and_label(*r, label).is_some());
     until(h, label, |h| role(h).is_some());
     let role = role(h).unwrap();
     h.get_by_role_and_label(role, label).focus();

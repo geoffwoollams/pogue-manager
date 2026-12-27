@@ -244,7 +244,9 @@ async function settings(id) {
     if (x.takes.type === 'on') return check(x.label, x.value === true, save);
     if (x.takes.type === 'one') return field(x.label, el('select', { onchange: e => save(e.target.value) }, x.takes.of.map(o => el('option', { value: o[0], selected: o[0] === x.value }, o[1]))));
     if (x.takes.type === 'number') return field(x.label, el('input', { type: 'number', min: x.takes.from, max: x.takes.to, value: x.value, onchange: e => save(Math.trunc(+e.target.value)) }));
-    return field(x.label, el('input', { maxLength: x.takes.longest, value: x.value, placeholder: x.takes.hint, onchange: e => save(e.target.value) }));
+    // with room for Pogue's own text
+    const long = x.takes.longest > 60;
+    return field(x.label, el(long ? 'textarea' : 'input', { ...(long && { rows: Math.ceil(x.takes.hint.length / 25) || 1 }), maxLength: x.takes.longest, value: x.value, placeholder: x.takes.hint, onchange: e => save(long ? e.target.value.replace(/\s*\n\s*/g, ' ') : e.target.value) }));
   };
   const first = el('input', { type: 'password', autocomplete: 'off', maxLength: 100 }), second = el('input', { type: 'password', autocomplete: 'off', maxLength: 100 }), said = el('p', { class: 'warn' });
   const other = el('select', { onchange: e => { const o = e.target.value; if (o) sure(W.like, own(s.name) + (turned ? ' → ' : ' ← ') + own(e.target.selectedOptions[0].textContent), '', W.start, () => order('like', { id, other: o })); } }, el('option', { value: '' }, '–'), d.others.map(o => el('option', { value: o.id }, own(o.name))));
@@ -309,7 +311,7 @@ const pages = {
     const r = now.reports ? await ask('reports') : [];
     return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair), button(W.customers, () => go('customers'))),
       now.setups.length ? [el('h3', {}, W.setups), now.setups.map(s => el('div', { class: 'line' }, el('span', {}, s.text), button(W.end_it, () => sure(W.end_it, s.text, '', W.end_it, () => order('end_setup', { id: s.id })))))].flat() : null,
-      el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, x.title, ' ', el('span', { class: 'dim' }, own(x.station) + ', ' + x.when + ', ' + x.what)), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
+      el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, own(x.title), ' ', el('span', { class: 'dim' }, own(x.station) + ', ' + own(x.when) + ', ' + own(x.what))), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
       el('div', { class: 'row' }, el('a', { href: '/pogue-manager.crt' }, W.trust)),
       el('div', { class: 'row' }, button(W.sign_out, async () => { try { await ask('leave'); } catch (e) { complain(e); } location.assign('/'); }))].flat();
   },
