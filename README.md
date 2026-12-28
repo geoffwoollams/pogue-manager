@@ -34,6 +34,7 @@ It is in 21 languages, the same as Pogue: English, Māori, Simplified and Tradit
 1. Download `pogue-manager-x86_64` (for computers with an Intel or AMD processor) from the [releases](https://github.com/geoffwoollams/pogue-manager/releases), make it executable and run it. It is one file, needs no installation and runs on any Linux distribution with glibc 2.31 or later.
 2. At a station with Pogue 0.9.0 or later, turn on arcade mode in Pogue's settings and have it show a code.
 3. In Pogue Manager choose **Add a station**, pick the station from the list and type the code. A station on another network isn't in the list: type its address instead.
+4. Prepare your games in the Pogue on the desk's computer. If there is none yet, choose **Games**, **Add from Pogue on this computer…** and **Install Pogue**. It is an ordinary Pogue, not a station, and nothing in it is locked: add your games there, set them up and try them, then add them in Pogue Manager and send them to the stations. Leave its arcade mode off.
 
 The desk and the stations have to be on the same network, or able to reach each other. A station listens on TCP port 47640, and is found through mDNS (UDP port 5353): if a firewall runs on the station, open these two, and on the desk's computer the second.
 
@@ -58,7 +59,8 @@ A till or a website that takes payments can add credit and passes to your custom
 The [wiki](https://github.com/geoffwoollams/pogue-manager/wiki) has the details.
 
 - **[Updates and files](https://github.com/geoffwoollams/pogue-manager/wiki/Updates-and-files)**: the app looks for new versions once a day, of itself and for the stations; **Settings** has other choices. It updates itself only after you say yes. What the stations need you download once, and all of them get it from the desk. Nobody who plays is interrupted.
-- **[Games and settings](https://github.com/geoffwoollams/pogue-manager/wiki/Games-and-settings)**: take games from the Pogue on the desk's computer, or add `.pogue` bundles, and send them to the stations. Turn on **Each app gets its own prefix** in that Pogue before you add Windows games to it.
+- **[Games and settings](https://github.com/geoffwoollams/pogue-manager/wiki/Games-and-settings)**: take games from the Pogue on the desk's computer, or add `.pogue` bundles, and send them to the stations. In a Pogue that was there before Pogue Manager, choose **Give each its own prefix** before you add Windows games to it.
+- **Taking from a station**: under **Games**, **Take from a station…** copies a station's games and everything they run on to the desk, from where the other stations get it. No internet is needed: one station that has everything can fill a new desk, and the desk all the others. The station needs Pogue 0.9.2 or later.
 - **[Many stations at once](https://github.com/geoffwoollams/pogue-manager/wiki/Many-stations-at-once)**: save a setup file at the desk, and new computers add themselves with one command.
 - **[Customers](https://github.com/geoffwoollams/pogue-manager/wiki/Customers)**: choose **Keep as a customer…** while a visitor plays, and they find their saves at any station the next time.
 - **[Names and the log](https://github.com/geoffwoollams/pogue-manager/wiki/Names-and-the-log)**: the log says who played what and when, and stays on the desk's computer. Tell your visitors that it is kept.
