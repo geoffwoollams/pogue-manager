@@ -792,6 +792,23 @@ impl App {
         }
     }
 
+    /// With all that is known of them, on a thread of its own.
+    pub(crate) fn delete_customer(&mut self, id: &str, ctx: &egui::Context) {
+        let ((tx, rx), ctx) = (std::sync::mpsc::channel(), ctx.clone());
+        self.deleting.push(rx);
+        // first where they are found by what they log in with: that isn't known any more afterwards
+        let (payments, logins) = (self.payments.clone(), self.console.accounts().logins_of(id));
+        if let Err(e) = payments.forget(&logins) {
+            let _ = tx.send(Err(e));
+            return;
+        }
+        self.console.drop_customer_later(id, move |r| {
+            // and what was asked for meanwhile
+            let _ = tx.send(r.and_then(|()| payments.forget(&logins)));
+            ctx.request_repaint();
+        });
+    }
+
     /// False once they are deleted.
     fn their_details(&mut self, ui: &mut Ui, p: &mut Page, c: &Customer) -> bool {
         let all = self.console.customers().clone();
@@ -859,12 +876,7 @@ impl App {
             para(ui, t!("Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."));
             match crate::dialogs::answers(ui, t!("Delete")) {
                 Some(true) => {
-                    let ((tx, rx), ctx) = (std::sync::mpsc::channel(), ctx.clone());
-                    self.console.drop_customer_later(&p.id, move |r| {
-                        let _ = tx.send(r);
-                        ctx.request_repaint();
-                    });
-                    self.deleting.push(rx);
+                    self.delete_customer(&p.id, &ctx);
                     return false;
                 }
                 Some(false) => p.ask = Ask::Nothing,

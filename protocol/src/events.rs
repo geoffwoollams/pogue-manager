@@ -129,14 +129,15 @@ pub enum What {
     /// They were changed in two places, and the owner has to choose.
     SavesTwice { game: String },
     SavesNotKept { game: String, why: String },
-    /// Credit or a pass of an account or a code, given or taken away; `by`: a payment system's name, empty for the desk.
-    CreditAdded { who: String, secs: u64, #[serde(default)] by: String },
-    CreditTaken { who: String, secs: u64 },
-    PassAdded { who: String, secs: u64, #[serde(default)] by: String },
-    UnlimitedAdded { who: String, #[serde(default)] by: String },
+    /// Credit or a pass of an account or a code, given or taken away; `by`: a payment system's name, empty for the desk. `of`: the
+    /// id of the account or the code.
+    CreditAdded { who: String, secs: u64, #[serde(default)] by: String, #[serde(default, skip_serializing_if = "String::is_empty")] of: String },
+    CreditTaken { who: String, secs: u64, #[serde(default, skip_serializing_if = "String::is_empty")] of: String },
+    PassAdded { who: String, secs: u64, #[serde(default)] by: String, #[serde(default, skip_serializing_if = "String::is_empty")] of: String },
+    UnlimitedAdded { who: String, #[serde(default)] by: String, #[serde(default, skip_serializing_if = "String::is_empty")] of: String },
     /// Too many wrong tries to log in.
     TooManyTries,
-    AccountMade { who: String, #[serde(default)] by: String },
+    AccountMade { who: String, #[serde(default)] by: String, #[serde(default, skip_serializing_if = "String::is_empty")] of: String },
     /// So many things happened there that aren't known any more.
     Lost { count: u64 },
 
@@ -173,6 +174,19 @@ impl What {
             }
         }
         all
+    }
+
+    /// What happened to an account, without the customer whose it is, if that is this one.
+    pub(crate) fn without_account(&self, id: &str) -> What {
+        let mut new = self.clone();
+        match &mut new {
+            What::CreditAdded { who, of, .. } | What::CreditTaken { who, of, .. } | What::PassAdded { who, of, .. } | What::UnlimitedAdded { who, of, .. } | What::AccountMade { who, of, .. } if of == id && !id.is_empty() => {
+                *who = FORMER.into();
+                of.clear();
+            }
+            _ => {}
+        }
+        new
     }
 
     /// With [`FORMER`] in place of these names of players.

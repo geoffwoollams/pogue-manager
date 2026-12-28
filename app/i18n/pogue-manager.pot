@@ -48,9 +48,11 @@ msgid "A file arrived damaged. Try again."
 msgstr ""
 
 #: src/happened.rs:128
-#: src/happened.rs:145
-#: src/happened.rs:148
-#: src/happened.rs:447
+#: src/happened.rs:133
+#: src/happened.rs:150
+#: src/happened.rs:153
+#: src/happened.rs:452
+#: src/payments/dialog.rs:146
 msgid "A former customer"
 msgstr ""
 
@@ -58,7 +60,7 @@ msgstr ""
 msgid "A game waits for a file"
 msgstr ""
 
-#: src/happened.rs:212
+#: src/happened.rs:217
 msgid "A message was sent to {station}"
 msgstr ""
 
@@ -87,13 +89,13 @@ msgstr ""
 msgid "A phone"
 msgstr ""
 
-#: src/happened.rs:185
+#: src/happened.rs:190
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:183
+#: src/happened.rs:188
 msgid "A session without a time limit began at {station}"
 msgstr ""
 
@@ -101,11 +103,11 @@ msgstr ""
 msgid "A sound when a station's time is up"
 msgstr ""
 
-#: src/payments/dialog.rs:84
+#: src/payments/dialog.rs:85
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr ""
 
-#: src/happened.rs:180
+#: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr ""
 
@@ -136,11 +138,11 @@ msgstr ""
 msgid "Add a station"
 msgstr ""
 
-#: src/payments/dialog.rs:104
+#: src/payments/dialog.rs:105
 msgid "Add a system…"
 msgstr ""
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:164
 msgid "Add credit"
 msgstr ""
 
@@ -157,11 +159,11 @@ msgstr ""
 msgid "Add games…"
 msgstr ""
 
-#: src/payments/dialog.rs:205
+#: src/payments/dialog.rs:207
 msgid "Add it and show its key"
 msgstr ""
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:165
 msgid "Add passes"
 msgstr ""
 
@@ -205,7 +207,7 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: src/payments/dialog.rs:109
+#: src/payments/dialog.rs:110
 msgid "Address and certificate"
 msgstr ""
 
@@ -228,7 +230,7 @@ msgstr ""
 msgid "All customers"
 msgstr ""
 
-#: src/happened.rs:499
+#: src/happened.rs:504
 msgid "All games"
 msgstr ""
 
@@ -241,11 +243,11 @@ msgstr ""
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr ""
 
-#: src/happened.rs:498
+#: src/happened.rs:503
 msgid "All players"
 msgstr ""
 
-#: src/happened.rs:490
+#: src/happened.rs:495
 msgid "All stations"
 msgstr ""
 
@@ -253,11 +255,11 @@ msgstr ""
 msgid "All stations get these settings."
 msgstr ""
 
-#: src/payments/dialog.rs:155
+#: src/payments/dialog.rs:157
 msgid "All systems"
 msgstr ""
 
-#: src/customers.rs:951
+#: src/customers.rs:963
 msgid "All {n} games"
 msgstr ""
 
@@ -265,7 +267,7 @@ msgstr ""
 msgid "Allow customers to create their own accounts"
 msgstr ""
 
-#: src/payments/dialog.rs:115
+#: src/payments/dialog.rs:116
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr ""
 
@@ -326,7 +328,7 @@ msgid_plural "At least {n} characters, please."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/payments/dialog.rs:167
+#: src/payments/dialog.rs:169
 msgid "At most"
 msgstr ""
 
@@ -390,14 +392,14 @@ msgstr ""
 #: src/dialogs.rs:342
 #: src/dialogs.rs:526
 #: src/dialogs.rs:585
-#: src/happened.rs:571
+#: src/happened.rs:576
 #: src/reports.rs:295
 #: src/station.rs:496
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr ""
 
-#: src/payments/dialog.rs:120
+#: src/payments/dialog.rs:121
 msgid "Certificate (a .pem file)"
 msgstr ""
 
@@ -434,7 +436,7 @@ msgstr ""
 msgid "Choose a file…"
 msgstr ""
 
-#: src/customers.rs:820
+#: src/customers.rs:837
 msgid "Choose a picture…"
 msgstr ""
 
@@ -487,11 +489,11 @@ msgstr ""
 #: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
-#: src/customers.rs:888
+#: src/customers.rs:900
 #: src/dialogs.rs:477
 #: src/dialogs.rs:592
 #: src/dialogs.rs:704
-#: src/happened.rs:578
+#: src/happened.rs:583
 #: src/own.rs:244
 #: src/reports.rs:301
 #: src/shared.rs:831
@@ -556,18 +558,18 @@ msgstr ""
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr ""
 
-#: src/customers.rs:853
+#: src/customers.rs:870
 msgid "Controllers, sound and more"
 msgstr ""
 
 #: src/credit.rs:446
 #: src/credit.rs:530
-#: src/payments/dialog.rs:62
+#: src/payments/dialog.rs:63
 #: src/station.rs:761
 msgid "Copy"
 msgstr ""
 
-#: src/payments/dialog.rs:127
+#: src/payments/dialog.rs:128
 msgid "Copy the certificate"
 msgstr ""
 
@@ -585,11 +587,11 @@ msgid "Crash reports"
 msgstr ""
 
 #: src/customers.rs:435
-#: src/customers.rs:906
+#: src/customers.rs:918
 msgid "Crashes"
 msgstr ""
 
-#: src/payments/dialog.rs:165
+#: src/payments/dialog.rs:167
 msgid "Create accounts"
 msgstr ""
 
@@ -609,7 +611,7 @@ msgstr ""
 msgid "Credit and codes…"
 msgstr ""
 
-#: src/happened.rs:237
+#: src/happened.rs:242
 msgid "Credit was taken from {name}: {time}"
 msgstr ""
 
@@ -656,7 +658,7 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/payments/dialog.rs:172
+#: src/payments/dialog.rs:174
 msgid "Days of the longest pass"
 msgstr ""
 
@@ -666,7 +668,7 @@ msgstr ""
 
 #: src/credit.rs:463
 #: src/customers.rs:774
-#: src/customers.rs:860
+#: src/customers.rs:877
 #: src/reports.rs:282
 #: src/web/api.rs:46
 msgid "Delete"
@@ -697,11 +699,11 @@ msgstr ""
 msgid "Delete this code…"
 msgstr ""
 
-#: src/customers.rs:873
+#: src/customers.rs:885
 msgid "Delete this customer…"
 msgstr ""
 
-#: src/customers.rs:858
+#: src/customers.rs:875
 msgid "Delete {name}?"
 msgstr ""
 
@@ -766,7 +768,7 @@ msgid "Email address or username"
 msgstr ""
 
 #: src/dialogs.rs:581
-#: src/happened.rs:565
+#: src/happened.rs:570
 msgid "Empty it"
 msgstr ""
 
@@ -778,11 +780,11 @@ msgstr ""
 msgid "Empty the list…"
 msgstr ""
 
-#: src/happened.rs:574
+#: src/happened.rs:579
 msgid "Empty the log…"
 msgstr ""
 
-#: src/happened.rs:564
+#: src/happened.rs:569
 msgid "Empty the whole log?"
 msgstr ""
 
@@ -828,9 +830,9 @@ msgstr ""
 msgid "Everybody who uses it gets: {what}"
 msgstr ""
 
-#: src/happened.rs:470
-#: src/happened.rs:500
-#: src/happened.rs:501
+#: src/happened.rs:475
+#: src/happened.rs:505
+#: src/happened.rs:506
 #: src/shared.rs:724
 msgid "Everything"
 msgstr ""
@@ -871,7 +873,7 @@ msgid "Files for the stations"
 msgstr ""
 
 #: src/customers.rs:435
-#: src/customers.rs:904
+#: src/customers.rs:916
 msgid "First visit"
 msgstr ""
 
@@ -905,7 +907,7 @@ msgstr ""
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr ""
 
-#: src/payments/dialog.rs:127
+#: src/payments/dialog.rs:128
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr ""
 
@@ -945,7 +947,7 @@ msgstr ""
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr ""
 
-#: src/happened.rs:510
+#: src/happened.rs:515
 msgid "From"
 msgstr ""
 
@@ -966,7 +968,7 @@ msgstr ""
 msgid "From the list"
 msgstr ""
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
@@ -981,7 +983,7 @@ msgid "GameCube and Wii"
 msgstr ""
 
 #: src/customers.rs:435
-#: src/customers.rs:803
+#: src/customers.rs:820
 #: src/station.rs:87
 msgid "Gamertag"
 msgstr ""
@@ -1070,7 +1072,7 @@ msgstr ""
 msgid "Getting the games ready: {done} of {all}"
 msgstr ""
 
-#: src/payments/mod.rs:219
+#: src/payments/mod.rs:255
 msgid "Give it a name that isn't used yet."
 msgstr ""
 
@@ -1144,11 +1146,11 @@ msgstr ""
 msgid "Hours"
 msgstr ""
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:172
 msgid "Hours of credit in a day"
 msgstr ""
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:171
 msgid "Hours of credit in one payment"
 msgstr ""
 
@@ -1156,7 +1158,7 @@ msgstr ""
 msgid "How games run"
 msgstr ""
 
-#: src/payments/dialog.rs:71
+#: src/payments/dialog.rs:72
 msgid "I have copied it"
 msgstr ""
 
@@ -1186,7 +1188,7 @@ msgstr ""
 msgid "Is at {station} now"
 msgstr ""
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:163
 msgid "It can"
 msgstr ""
 
@@ -1200,12 +1202,12 @@ msgstr ""
 
 #: src/credit.rs:74
 #: src/credit.rs:425
-#: src/customers.rs:815
+#: src/customers.rs:832
 #: src/lib.rs:552
 #: src/lib.rs:734
-#: src/payments/dialog.rs:82
-#: src/payments/dialog.rs:134
-#: src/payments/dialog.rs:197
+#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:135
+#: src/payments/dialog.rs:199
 #: src/station.rs:812
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
@@ -1230,11 +1232,11 @@ msgstr ""
 #: src/dialogs.rs:378
 #: src/dialogs.rs:679
 #: src/dialogs.rs:684
-#: src/happened.rs:567
+#: src/happened.rs:572
 #: src/itself.rs:363
 #: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:130
+#: src/payments/dialog.rs:131
 #: src/shared.rs:759
 #: src/shared.rs:871
 #: src/station.rs:689
@@ -1285,7 +1287,7 @@ msgstr ""
 msgid "Its Pogue is too old for this. Update it first."
 msgstr ""
 
-#: src/payments/dialog.rs:120
+#: src/payments/dialog.rs:121
 msgid "Its key (a .pem file)"
 msgstr ""
 
@@ -1314,11 +1316,11 @@ msgid "Keep them up to date and give them to every station"
 msgstr ""
 
 #: src/dialogs.rs:534
-#: src/happened.rs:479
+#: src/happened.rs:484
 msgid "Kept on this computer only."
 msgstr ""
 
-#: src/payments/dialog.rs:59
+#: src/payments/dialog.rs:60
 msgid "Key"
 msgstr ""
 
@@ -1334,12 +1336,12 @@ msgstr ""
 
 #: src/customers.rs:435
 #: src/customers.rs:525
-#: src/customers.rs:905
-#: src/customers.rs:1137
+#: src/customers.rs:917
+#: src/customers.rs:1149
 msgid "Last visit"
 msgstr ""
 
-#: src/payments/dialog.rs:185
+#: src/payments/dialog.rs:187
 msgid "Leave it empty for any address."
 msgstr ""
 
@@ -1386,7 +1388,7 @@ msgid "Locked: the computer was restarted"
 msgstr ""
 
 #: src/customers.rs:643
-#: src/happened.rs:468
+#: src/happened.rs:473
 #: src/lib.rs:666
 #: src/lib.rs:682
 #: src/lib.rs:734
@@ -1518,10 +1520,10 @@ msgstr ""
 #: src/customers.rs:435
 #: src/customers.rs:507
 #: src/customers.rs:525
-#: src/customers.rs:800
+#: src/customers.rs:817
 #: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/payments/dialog.rs:157
+#: src/payments/dialog.rs:159
 #: src/station.rs:526
 #: src/web/api.rs:29
 #: src/web/api.rs:34
@@ -1533,7 +1535,7 @@ msgstr ""
 msgid "Name (optional)"
 msgstr ""
 
-#: src/payments/dialog.rs:59
+#: src/payments/dialog.rs:60
 msgid "Name to log in with"
 msgstr ""
 
@@ -1551,7 +1553,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:181
 msgid "New accounts in a day"
 msgstr ""
 
@@ -1625,7 +1627,7 @@ msgstr ""
 msgid "No network"
 msgstr ""
 
-#: src/customers.rs:830
+#: src/customers.rs:847
 msgid "No picture"
 msgstr ""
 
@@ -1686,11 +1688,11 @@ msgstr ""
 msgid "Not ready to be played: {names}"
 msgstr ""
 
-#: src/payments/dialog.rs:100
+#: src/payments/dialog.rs:101
 msgid "Not used yet"
 msgstr ""
 
-#: src/customers.rs:806
+#: src/customers.rs:823
 msgid "Note"
 msgstr ""
 
@@ -1698,7 +1700,7 @@ msgstr ""
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr ""
 
-#: src/happened.rs:532
+#: src/happened.rs:537
 msgid "Nothing has happened yet"
 msgstr ""
 
@@ -1710,21 +1712,21 @@ msgstr ""
 msgid "Nothing is kept of them yet."
 msgstr ""
 
-#: src/happened.rs:532
+#: src/happened.rs:537
 #: src/web/api.rs:45
 msgid "Nothing like that is in the log"
 msgstr ""
 
-#: src/customers.rs:847
-#: src/customers.rs:938
+#: src/customers.rs:864
+#: src/customers.rs:950
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/payments/dialog.rs:142
+#: src/payments/dialog.rs:143
 #: src/shared.rs:854
 msgid "Nothing yet"
 msgstr ""
 
-#: src/customers.rs:839
+#: src/customers.rs:856
 msgid "Off"
 msgstr ""
 
@@ -1732,7 +1734,7 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
-#: src/customers.rs:839
+#: src/customers.rs:856
 msgid "On"
 msgstr ""
 
@@ -1748,15 +1750,15 @@ msgstr ""
 msgid "Only for those I tick"
 msgstr ""
 
-#: src/payments/dialog.rs:183
+#: src/payments/dialog.rs:185
 msgid "Only from these addresses"
 msgstr ""
 
-#: src/customers.rs:807
+#: src/customers.rs:824
 msgid "Only seen here"
 msgstr ""
 
-#: src/customers.rs:951
+#: src/customers.rs:963
 msgid "Only the top games"
 msgstr ""
 
@@ -1782,7 +1784,7 @@ msgstr ""
 msgid "Open without a code"
 msgstr ""
 
-#: src/happened.rs:607
+#: src/happened.rs:612
 msgid "Opens the log"
 msgstr ""
 
@@ -1807,7 +1809,7 @@ msgstr ""
 msgid "Pass for {time}"
 msgstr ""
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:180
 msgid "Passes in a day"
 msgstr ""
 
@@ -1820,11 +1822,11 @@ msgstr ""
 msgid "Password for phones"
 msgstr ""
 
-#: src/payments/dialog.rs:81
+#: src/payments/dialog.rs:82
 msgid "Payment systems and websites can add credit"
 msgstr ""
 
-#: src/payments/dialog.rs:86
+#: src/payments/dialog.rs:87
 msgid "Payment systems can't reach this computer: {error}"
 msgstr ""
 
@@ -1832,7 +1834,7 @@ msgstr ""
 msgid "Payments and websites"
 msgstr ""
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:173
 msgid "Payments in a day"
 msgstr ""
 
@@ -1852,7 +1854,7 @@ msgstr ""
 msgid "Phones…"
 msgstr ""
 
-#: src/customers.rs:824
+#: src/customers.rs:841
 msgid "Pictures"
 msgstr ""
 
@@ -1872,11 +1874,11 @@ msgstr ""
 msgid "Played here…"
 msgstr ""
 
-#: src/customers.rs:932
+#: src/customers.rs:944
 msgid "Played in the last twelve weeks"
 msgstr ""
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/order.rs:39
 #: src/sidebar.rs:65
 #: src/web/api.rs:29
@@ -1896,7 +1898,7 @@ msgstr ""
 msgid "Playing together"
 msgstr ""
 
-#: src/customers.rs:912
+#: src/customers.rs:924
 msgid "Plays most with"
 msgstr ""
 
@@ -1912,11 +1914,11 @@ msgstr ""
 msgid "Pogue on this computer has none."
 msgstr ""
 
-#: src/happened.rs:178
+#: src/happened.rs:183
 msgid "Pogue started at {station}"
 msgstr ""
 
-#: src/happened.rs:179
+#: src/happened.rs:184
 msgid "Pogue was closed at {station}"
 msgstr ""
 
@@ -1924,7 +1926,7 @@ msgstr ""
 msgid "Pogue's own settings instead"
 msgstr ""
 
-#: src/payments/dialog.rs:117
+#: src/payments/dialog.rs:118
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr ""
@@ -1943,7 +1945,7 @@ msgstr ""
 msgid "Reduce motion"
 msgstr ""
 
-#: src/payments/dialog.rs:192
+#: src/payments/dialog.rs:194
 msgid "Remove"
 msgstr ""
 
@@ -1975,11 +1977,11 @@ msgstr ""
 msgid "Rename the player…"
 msgstr ""
 
-#: src/payments/dialog.rs:139
+#: src/payments/dialog.rs:140
 msgid "Requests"
 msgstr ""
 
-#: src/payments/dialog.rs:180
+#: src/payments/dialog.rs:182
 msgid "Requests in a minute"
 msgstr ""
 
@@ -1991,8 +1993,8 @@ msgstr ""
 msgid "Room for the saves of each game, in MB"
 msgstr ""
 
-#: src/customers.rs:907
-#: src/customers.rs:1141
+#: src/customers.rs:919
+#: src/customers.rs:1153
 msgid "Room of the saves"
 msgstr ""
 
@@ -2001,9 +2003,9 @@ msgid "Room of the saves in MB"
 msgstr ""
 
 #: src/credit.rs:266
-#: src/customers.rs:812
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:205
+#: src/customers.rs:829
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:207
 #: src/station.rs:553
 #: src/web/api.rs:52
 msgid "Save"
@@ -2019,7 +2021,7 @@ msgstr ""
 
 #: src/customers.rs:596
 #: src/dialogs.rs:571
-#: src/happened.rs:553
+#: src/happened.rs:558
 msgid "Save as CSV…"
 msgstr ""
 
@@ -2037,7 +2039,7 @@ msgstr ""
 msgid "Saves"
 msgstr ""
 
-#: src/happened.rs:553
+#: src/happened.rs:558
 msgid "Saves what is shown here."
 msgstr ""
 
@@ -2046,7 +2048,7 @@ msgid "Scan this with the phone's camera, and type the password there. The code 
 msgstr ""
 
 #: src/customers.rs:504
-#: src/happened.rs:508
+#: src/happened.rs:513
 #: src/library.rs:448
 #: src/web/api.rs:45
 msgid "Search"
@@ -2056,7 +2058,7 @@ msgstr ""
 msgid "See content other players made"
 msgstr ""
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:166
 msgid "See how much credit an account has"
 msgstr ""
 
@@ -2104,7 +2106,7 @@ msgstr[1] ""
 msgid "Sending…"
 msgstr ""
 
-#: src/happened.rs:470
+#: src/happened.rs:475
 msgid "Sessions"
 msgstr ""
 
@@ -2165,7 +2167,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/happened.rs:215
+#: src/happened.rs:220
 msgid "Settings of {station} were changed: {names}"
 msgstr ""
 
@@ -2198,7 +2200,7 @@ msgstr ""
 msgid "Show a code for a phone"
 msgstr ""
 
-#: src/happened.rs:520
+#: src/happened.rs:525
 msgid "Show all"
 msgstr ""
 
@@ -2206,7 +2208,7 @@ msgstr ""
 msgid "Show an icon beside the clock"
 msgstr ""
 
-#: src/happened.rs:548
+#: src/happened.rs:553
 msgid "Show the latest under the stations"
 msgstr ""
 
@@ -2239,11 +2241,11 @@ msgstr ""
 msgid "Somebody else has this email address or username."
 msgstr ""
 
-#: src/happened.rs:229
+#: src/happened.rs:234
 msgid "Somebody logged in at {station}"
 msgstr ""
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "Somebody logged off at {station}"
 msgstr ""
 
@@ -2256,7 +2258,7 @@ msgstr ""
 msgid "Somebody new"
 msgstr ""
 
-#: src/happened.rs:241
+#: src/happened.rs:246
 msgid "Somebody tried to log in at {station} too often with a wrong PIN or code"
 msgstr ""
 
@@ -2264,7 +2266,7 @@ msgstr ""
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr ""
 
-#: src/happened.rs:246
+#: src/happened.rs:251
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr ""
 
@@ -2317,7 +2319,7 @@ msgid "State"
 msgstr ""
 
 #: src/dialogs.rs:554
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/log.rs:200
 #: src/reports.rs:234
 msgid "Station"
@@ -2397,7 +2399,7 @@ msgstr ""
 msgid "Take it off this list. The file stays."
 msgstr ""
 
-#: src/payments/dialog.rs:226
+#: src/payments/dialog.rs:228
 msgid "Take it out…"
 msgstr ""
 
@@ -2418,7 +2420,7 @@ msgstr ""
 msgid "Take {name} off the list?"
 msgstr ""
 
-#: src/payments/dialog.rs:191
+#: src/payments/dialog.rs:193
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr ""
 
@@ -2448,7 +2450,7 @@ msgid "That amount can't be given or taken."
 msgstr ""
 
 #: src/credit.rs:603
-#: src/payments/mod.rs:222
+#: src/payments/mod.rs:258
 #: src/web/api.rs:83
 msgid "That can't be done."
 msgstr ""
@@ -2518,11 +2520,11 @@ msgstr ""
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr ""
 
-#: src/happened.rs:177
+#: src/happened.rs:182
 msgid "The games at {station} go on"
 msgstr ""
 
-#: src/happened.rs:176
+#: src/happened.rs:181
 msgid "The games at {station} were paused"
 msgstr ""
 
@@ -2589,15 +2591,15 @@ msgstr ""
 msgid "The owner's code"
 msgstr ""
 
-#: src/happened.rs:217
+#: src/happened.rs:222
 msgid "The owner's code of {station} was changed"
 msgstr ""
 
-#: src/happened.rs:182
+#: src/happened.rs:187
 msgid "The owner's menu was closed at {station}"
 msgstr ""
 
-#: src/happened.rs:181
+#: src/happened.rs:186
 msgid "The owner's menu was opened at {station}"
 msgstr ""
 
@@ -2625,15 +2627,15 @@ msgstr ""
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr ""
 
-#: src/happened.rs:227
+#: src/happened.rs:232
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr ""
 
-#: src/happened.rs:223
+#: src/happened.rs:228
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr ""
 
-#: src/happened.rs:222
+#: src/happened.rs:227
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr ""
 
@@ -2643,11 +2645,11 @@ msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:196
+#: src/happened.rs:201
 msgid "The session at {station} ended"
 msgstr ""
 
-#: src/happened.rs:193
+#: src/happened.rs:198
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
 msgstr ""
 
@@ -2684,15 +2686,15 @@ msgstr ""
 msgid "The system's"
 msgstr ""
 
-#: src/happened.rs:188
+#: src/happened.rs:193
 msgid "The time at {station} is up"
 msgstr ""
 
-#: src/happened.rs:184
+#: src/happened.rs:189
 msgid "The time at {station} isn't limited any more"
 msgstr ""
 
-#: src/happened.rs:187
+#: src/happened.rs:192
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] ""
@@ -2713,15 +2715,15 @@ msgstr ""
 msgid "The update failed"
 msgstr ""
 
-#: src/happened.rs:233
+#: src/happened.rs:238
 msgid "The visitor at {station} is back from the break"
 msgstr ""
 
-#: src/happened.rs:221
+#: src/happened.rs:226
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr ""
 
-#: src/happened.rs:232
+#: src/happened.rs:237
 msgid "The visitor at {station} takes a break"
 msgstr ""
 
@@ -2734,7 +2736,7 @@ msgstr ""
 msgid "The visitor can't change it again"
 msgstr ""
 
-#: src/customers.rs:804
+#: src/customers.rs:821
 msgid "Their name"
 msgstr ""
 
@@ -2747,7 +2749,7 @@ msgstr ""
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr ""
 
-#: src/customers.rs:859
+#: src/customers.rs:876
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr ""
 
@@ -2760,7 +2762,7 @@ msgstr ""
 msgid "There are none left."
 msgstr ""
 
-#: src/happened.rs:224
+#: src/happened.rs:229
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr ""
 
@@ -2833,11 +2835,11 @@ msgstr ""
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr ""
 
-#: src/payments/dialog.rs:122
+#: src/payments/dialog.rs:123
 msgid "This computer's own"
 msgstr ""
 
-#: src/payments/dialog.rs:57
+#: src/payments/dialog.rs:58
 msgid "This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."
 msgstr ""
 
@@ -2850,7 +2852,7 @@ msgstr ""
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr ""
 
-#: src/customers.rs:899
+#: src/customers.rs:911
 msgid "This month"
 msgstr ""
 
@@ -2882,8 +2884,8 @@ msgstr ""
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr ""
 
-#: src/customers.rs:900
-#: src/customers.rs:1140
+#: src/customers.rs:912
+#: src/customers.rs:1152
 msgid "This week"
 msgstr ""
 
@@ -2891,11 +2893,11 @@ msgstr ""
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr ""
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 msgid "Time"
 msgstr ""
 
-#: src/customers.rs:902
+#: src/customers.rs:914
 #: src/sidebar.rs:69
 msgid "Time given"
 msgstr ""
@@ -2920,16 +2922,16 @@ msgid "Time left"
 msgstr ""
 
 #: src/customers.rs:525
-#: src/customers.rs:898
-#: src/customers.rs:1139
+#: src/customers.rs:910
+#: src/customers.rs:1151
 msgid "Time played"
 msgstr ""
 
-#: src/customers.rs:903
+#: src/customers.rs:915
 msgid "Time used"
 msgstr ""
 
-#: src/happened.rs:510
+#: src/happened.rs:515
 msgid "To"
 msgstr ""
 
@@ -2938,7 +2940,7 @@ msgstr ""
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr ""
 
-#: src/happened.rs:517
+#: src/happened.rs:522
 msgid "Today"
 msgstr ""
 
@@ -2948,7 +2950,7 @@ msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/customers.rs:935
+#: src/customers.rs:947
 msgid "Top games"
 msgstr ""
 
@@ -3105,8 +3107,8 @@ msgstr ""
 
 #: src/customers.rs:435
 #: src/customers.rs:525
-#: src/customers.rs:901
-#: src/customers.rs:1138
+#: src/customers.rs:913
+#: src/customers.rs:1150
 msgid "Visits"
 msgstr ""
 
@@ -3127,7 +3129,7 @@ msgstr ""
 msgid "Web pages in Windows apps"
 msgstr ""
 
-#: src/customers.rs:974
+#: src/customers.rs:986
 msgid "Week of {date}: {time}"
 msgstr ""
 
@@ -3151,7 +3153,7 @@ msgstr ""
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr ""
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/reports.rs:234
 msgid "What happened"
 msgstr ""
@@ -3172,7 +3174,7 @@ msgstr ""
 msgid "What new stations get"
 msgstr ""
 
-#: src/customers.rs:845
+#: src/customers.rs:862
 msgid "What they chose in Pogue"
 msgstr ""
 
@@ -3268,7 +3270,7 @@ msgstr ""
 msgid "another desk is sending games there"
 msgstr ""
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "choose first which of the others to go on with"
 msgstr ""
 
@@ -3304,7 +3306,7 @@ msgstr ""
 msgid "its file isn't on this computer any more"
 msgstr ""
 
-#: src/payments/dialog.rs:100
+#: src/payments/dialog.rs:101
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr ""
@@ -3313,7 +3315,7 @@ msgstr ""
 msgid "not known"
 msgstr ""
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "something went wrong"
 msgstr ""
 
@@ -3321,7 +3323,7 @@ msgstr ""
 msgid "the file isn't there"
 msgstr ""
 
-#: src/customers.rs:1118
+#: src/customers.rs:1130
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr ""
 
@@ -3331,12 +3333,12 @@ msgstr ""
 msgid "there isn't enough room on its disk"
 msgstr ""
 
-#: src/customers.rs:1121
-#: src/happened.rs:226
+#: src/customers.rs:1133
+#: src/happened.rs:231
 msgid "there isn't enough room on this computer's disk"
 msgstr ""
 
-#: src/customers.rs:1094
+#: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr ""
 
@@ -3349,7 +3351,7 @@ msgstr ""
 msgid "will be asked at the station"
 msgstr ""
 
-#: src/payments/dialog.rs:207
+#: src/payments/dialog.rs:209
 msgid "{address} isn't an address."
 msgstr ""
 
@@ -3361,39 +3363,39 @@ msgstr ""
 msgid "{file} wasn't added: {error}"
 msgstr ""
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{from} took the name {to}"
 msgstr ""
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{from} was given the name {to} from the desk"
 msgstr ""
 
-#: src/happened.rs:203
+#: src/happened.rs:208
 msgid "{game} couldn't be closed at {station}: start that computer again"
 msgstr ""
 
-#: src/happened.rs:157
+#: src/happened.rs:162
 msgid "{game} crashed for {player}"
 msgstr ""
 
-#: src/happened.rs:158
+#: src/happened.rs:163
 msgid "{game} didn't start for {player}"
 msgstr ""
 
-#: src/happened.rs:201
+#: src/happened.rs:206
 msgid "{game} was closed at {station} from the desk"
 msgstr ""
 
-#: src/happened.rs:202
+#: src/happened.rs:207
 msgid "{game} was closed by force at {station} from the desk"
 msgstr ""
 
-#: src/happened.rs:197
+#: src/happened.rs:202
 msgid "{game} was installed at {station}"
 msgstr ""
 
-#: src/happened.rs:198
+#: src/happened.rs:203
 msgid "{game} was removed from {station}"
 msgstr ""
 
@@ -3428,7 +3430,7 @@ msgstr ""
 msgid "{name} didn't take these settings: {names}"
 msgstr ""
 
-#: src/happened.rs:236
+#: src/happened.rs:241
 msgid "{name} doesn't play without a limit any more"
 msgstr ""
 
@@ -3436,19 +3438,19 @@ msgstr ""
 msgid "{name} doesn't take the games: {error}"
 msgstr ""
 
-#: src/happened.rs:238
+#: src/happened.rs:243
 msgid "{name} got a pass for {time}"
 msgstr ""
 
-#: src/happened.rs:239
+#: src/happened.rs:244
 msgid "{name} got a pass from {system} for {time}"
 msgstr ""
 
-#: src/happened.rs:235
+#: src/happened.rs:240
 msgid "{name} got credit from {system}: {time}"
 msgstr ""
 
-#: src/happened.rs:234
+#: src/happened.rs:239
 msgid "{name} got credit: {time}"
 msgstr ""
 
@@ -3476,15 +3478,15 @@ msgstr ""
 msgid "{name} is set up."
 msgstr ""
 
-#: src/happened.rs:242
+#: src/happened.rs:247
 msgid "{name} made an account at {station}"
 msgstr ""
 
-#: src/happened.rs:220
+#: src/happened.rs:225
 msgid "{name} plays at {station} as a customer"
 msgstr ""
 
-#: src/happened.rs:240
+#: src/happened.rs:245
 msgid "{name} plays without a limit"
 msgstr ""
 
@@ -3601,13 +3603,13 @@ msgid_plural "{n} games of that station aren't on this computer, so they aren't 
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:194
+#: src/happened.rs:199
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:195
+#: src/happened.rs:200
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] ""
@@ -3653,7 +3655,7 @@ msgstr[1] ""
 msgid "{n} of {all} connected"
 msgstr ""
 
-#: src/customers.rs:947
+#: src/customers.rs:959
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] ""
@@ -3666,77 +3668,77 @@ msgid_plural "{n} stations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:245
+#: src/happened.rs:250
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/customers.rs:901
+#: src/customers.rs:913
 msgid "{n}, {time} each on average"
 msgstr ""
 
-#: src/happened.rs:160
+#: src/happened.rs:165
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr ""
 
-#: src/happened.rs:165
+#: src/happened.rs:170
 msgid "{player} closed the lobby for {game}"
 msgstr ""
 
-#: src/happened.rs:171
+#: src/happened.rs:176
 msgid "{player} couldn't send {game} to {others}"
 msgstr ""
 
-#: src/happened.rs:161
+#: src/happened.rs:166
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr ""
 
-#: src/happened.rs:162
+#: src/happened.rs:167
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr ""
 
-#: src/happened.rs:159
+#: src/happened.rs:164
 msgid "{player} invited {others} to play {game}"
 msgstr ""
 
-#: src/happened.rs:169
+#: src/happened.rs:174
 msgid "{player} is sending {game} to {others}"
 msgstr ""
 
-#: src/happened.rs:166
+#: src/happened.rs:171
 msgid "{player} joined {others} to play {game}"
 msgstr ""
 
-#: src/happened.rs:167
+#: src/happened.rs:172
 msgid "{player} left the {game} lobby of {others}"
 msgstr ""
 
-#: src/happened.rs:164
+#: src/happened.rs:169
 msgid "{player} opened a lobby for {game}"
 msgstr ""
 
-#: src/happened.rs:168
+#: src/happened.rs:173
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr ""
 
-#: src/happened.rs:170
+#: src/happened.rs:175
 msgid "{player} sent {game} to {others}"
 msgstr ""
 
-#: src/happened.rs:154
+#: src/happened.rs:159
 msgid "{player} started {game}"
 msgstr ""
 
-#: src/happened.rs:155
+#: src/happened.rs:160
 msgid "{player} started {game} with {others}"
 msgstr ""
 
-#: src/happened.rs:156
+#: src/happened.rs:161
 msgid "{player} stopped playing {game} after {time}"
 msgstr ""
 
-#: src/happened.rs:163
+#: src/happened.rs:168
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr ""
 
@@ -3762,61 +3764,61 @@ msgstr ""
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr ""
 
-#: src/happened.rs:211
+#: src/happened.rs:216
 msgid "{station} could be reached again"
 msgstr ""
 
-#: src/happened.rs:192
+#: src/happened.rs:197
 msgid "{station} couldn't be made ready: {why}"
 msgstr ""
 
-#: src/happened.rs:210
+#: src/happened.rs:215
 msgid "{station} couldn't be reached any more"
 msgstr ""
 
-#: src/happened.rs:186
+#: src/happened.rs:191
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/happened.rs:191
+#: src/happened.rs:196
 msgid "{station} is ready, and the time runs"
 msgstr ""
 
-#: src/happened.rs:244
+#: src/happened.rs:249
 msgid "{station} stopped in the middle of a session"
 msgstr ""
 
-#: src/happened.rs:208
+#: src/happened.rs:213
 msgid "{station} was added to the stations"
 msgstr ""
 
-#: src/happened.rs:218
+#: src/happened.rs:223
 msgid "{station} was given the name {to}"
 msgstr ""
 
-#: src/happened.rs:189
+#: src/happened.rs:194
 msgid "{station} was locked"
 msgstr ""
 
-#: src/happened.rs:230
+#: src/happened.rs:235
 msgid "{station} was logged off by itself, because nobody was there"
 msgstr ""
 
-#: src/happened.rs:209
+#: src/happened.rs:214
 msgid "{station} was taken off the list of stations"
 msgstr ""
 
-#: src/happened.rs:190
+#: src/happened.rs:195
 msgid "{station} was unlocked"
 msgstr ""
 
-#: src/happened.rs:219
+#: src/happened.rs:224
 msgid "{station} was updated"
 msgstr ""
 
-#: src/happened.rs:243
+#: src/happened.rs:248
 msgid "{system} made an account for {name}"
 msgstr ""
 

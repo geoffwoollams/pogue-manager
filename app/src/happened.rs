@@ -123,6 +123,11 @@ fn about(w: &What) -> (&str, &[String]) {
     }
 }
 
+/// Whose account it was.
+fn named(who: &str) -> &str {
+    if who == FORMER { t!("A former customer") } else { who }
+}
+
 /// "Alex (PC 4)"; the station alone when there is no name, or it is the station's.
 fn who(player: &str, station: &str) -> String {
     let player = if player == FORMER { t!("A former customer") } else { player };
@@ -231,16 +236,16 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         LoggedOff { idle: false } => t!("Somebody logged off at {station}", station = at),
         OnBreak => t!("The visitor at {station} takes a break", station = at),
         BackFromBreak => t!("The visitor at {station} is back from the break", station = at),
-        CreditAdded { who, secs, by } if by.is_empty() => t!("{name} got credit: {time}", name = who, time = crate::credit::span(*secs)),
-        CreditAdded { who, secs, by } => t!("{name} got credit from {system}: {time}", name = who, system = by, time = crate::credit::span(*secs)),
-        CreditTaken { who, secs: 0 } => t!("{name} doesn't play without a limit any more", name = who),
-        CreditTaken { who, secs } => t!("Credit was taken from {name}: {time}", name = who, time = crate::credit::span(*secs)),
-        PassAdded { who, secs, by } if by.is_empty() => t!("{name} got a pass for {time}", name = who, time = crate::credit::span(*secs)),
-        PassAdded { who, secs, by } => t!("{name} got a pass from {system} for {time}", name = who, system = by, time = crate::credit::span(*secs)),
-        UnlimitedAdded { who, .. } => t!("{name} plays without a limit", name = who),
+        CreditAdded { who, secs, by, .. } if by.is_empty() => t!("{name} got credit: {time}", name = named(who), time = crate::credit::span(*secs)),
+        CreditAdded { who, secs, by, .. } => t!("{name} got credit from {system}: {time}", name = named(who), system = by, time = crate::credit::span(*secs)),
+        CreditTaken { who, secs: 0, .. } => t!("{name} doesn't play without a limit any more", name = named(who)),
+        CreditTaken { who, secs, .. } => t!("Credit was taken from {name}: {time}", name = named(who), time = crate::credit::span(*secs)),
+        PassAdded { who, secs, by, .. } if by.is_empty() => t!("{name} got a pass for {time}", name = named(who), time = crate::credit::span(*secs)),
+        PassAdded { who, secs, by, .. } => t!("{name} got a pass from {system} for {time}", name = named(who), system = by, time = crate::credit::span(*secs)),
+        UnlimitedAdded { who, .. } => t!("{name} plays without a limit", name = named(who)),
         TooManyTries => t!("Somebody tried to log in at {station} too often with a wrong PIN or code", station = at),
-        AccountMade { who, by } if by.is_empty() => t!("{name} made an account at {station}", name = who, station),
-        AccountMade { who, by } => t!("{system} made an account for {name}", system = by, name = who),
+        AccountMade { who, by, .. } if by.is_empty() => t!("{name} made an account at {station}", name = named(who), station),
+        AccountMade { who, by, .. } => t!("{system} made an account for {name}", system = by, name = named(who)),
         CutOff => t!("{station} stopped in the middle of a session", station = at),
         Lost { count } => tn!(*count, "{n} thing that happened at {station} is missing here", "{n} things that happened at {station} are missing here", station),
         Other { name } => t!("Something happened at {station} that this app doesn't know yet: {name}", station, name),
@@ -688,6 +693,7 @@ mod tests {
         let t = Theirs([("a".to_string(), [1; 32])].into());
         assert_eq!(t.of(&all).iter().map(|e| e.when / 1000).collect::<Vec<_>>(), [1000, 1001, 1002, 1010]);
         assert_eq!(sentence(&entry(1, 1, "PC 1", FORMER, What::KeptAsCustomer), &[]), "The visitor at PC 1 is kept as a customer: A former customer");
+        assert_eq!(sentence(&entry(1, 1, "", "", What::CreditAdded { who: FORMER.into(), secs: 3600, by: "Shop".into(), of: String::new() }), &[]), "A former customer got credit from Shop: 1 h");
     }
 
     /// Also with a full log it goes on smoothly.

@@ -284,8 +284,8 @@ impl Journal {
     }
 
     /// Takes somebody's name out of all of it: in what they did in these sessions, and in what others did with them meanwhile. The
-    /// names that were theirs. `called`: those that are known. What is only heard later comes without them too.
-    pub(crate) fn forget(&self, visits: &[crate::customers::Visit], called: [String; 2]) -> Result<HashSet<String>, String> {
+    /// names that were theirs. `id`: whose accounts' lines lose it too, whenever they are from. `called`: those that are known. What is only heard later comes without them too.
+    pub(crate) fn forget(&self, id: &str, visits: &[crate::customers::Visit], called: [String; 2]) -> Result<HashSet<String>, String> {
         let d = self.ready_disk();
         let theirs: &HashSet<(Public, String)> = &visits.iter().map(|v| (v.key, v.session.clone())).collect();
         let mut names: HashSet<String> = called.into();
@@ -323,11 +323,10 @@ impl Journal {
         let when: Vec<(u64, u64)> = when.into_values().map(|w| (w.0.saturating_sub(60_000), w.1 + 60_000)).collect();
         let new = |e: &Entry| -> Option<Entry> {
             let own = theirs.contains(&(e.key, e.session.clone()));
-            if !own && !when.iter().any(|w| (w.0..=w.1).contains(&e.when)) {
-                return None;
-            }
+            let near = own || when.iter().any(|w| (w.0..=w.1).contains(&e.when));
+            let what = e.what.without_account(id);
             let player = if own && !e.player.is_empty() { FORMER.into() } else { e.player.clone() };
-            let new = Entry { player, what: e.what.without(&names), ..e.clone() };
+            let new = Entry { player, what: if near { what.without(&names) } else { what }, ..e.clone() };
             (new != *e).then_some(new)
         };
         for n in &d.files {
@@ -533,7 +532,7 @@ mod tests {
         let j = open(&dir);
         for i in 0..9 {
             let v: Vec<_> = (0..5000).map(|n| Visit { session: format!("{:032x}", i * 5000 + n), key: [7; 32], station: "PC".into(), when: now_ms() }).collect();
-            j.forget(&v, [format!("Name{i}"), String::new()]).unwrap();
+            j.forget("", &v, [format!("Name{i}"), String::new()]).unwrap();
         }
         drop(j);
         assert_eq!(open(&dir).ready().former.len(), 9);
@@ -547,7 +546,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let j = open(&dir);
         let v = Visit { session: "s".into(), key: [7; 32], station: "PC".into(), when: now_ms() - 3 * DAY_MS };
-        j.forget(&[v], ["Miranda".into(), String::new()]).unwrap();
+        j.forget("", &[v], ["Miranda".into(), String::new()]).unwrap();
         let t = Told { n: 1, ago_ms: 0, session: "o".into(), player: "Bo".into(), what: What::Launched { game: "x".into(), kind: "windows".into(), with: vec!["Miranda".into()] } };
         j.take(&[8; 32], "PC 2", Page { era: "e".into(), list: vec![t], lost: 0 }, now_ms()).unwrap();
         assert!(!j.read(|l| format!("{l:?}").contains("Miranda")));

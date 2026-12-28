@@ -205,6 +205,9 @@ struct Moving {
 pub struct Purse {
     pub id: String,
     pub login: String,
+    /// The names they logged in with before.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    before: Vec<String>,
     pin: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<Code>,
@@ -571,6 +574,12 @@ impl Tries {
         let start = format!("{}-", &crate::sha256_hex(name.as_bytes())[..32]);
         self.all.retain(|k, _| !k.starts_with(&start));
     }
+    /// And where it was right.
+    fn forget_whole(&mut self, name: &str) {
+        self.forget(name);
+        let start = format!("{}-", &crate::sha256_hex(name.as_bytes())[..32]);
+        self.known.retain(|k, _| !k.starts_with(&start));
+    }
 }
 impl Tried {
     fn wait(&self, l: &Limit, now: u64) -> u64 {
@@ -693,6 +702,13 @@ impl Accounts {
     pub fn login_of(&self, id: &str) -> String {
         lock(&self.held).all.get(id).map(|p| p.login.clone()).unwrap_or_default()
     }
+    /// What somebody logs in with and did before, but for what is another's now.
+    pub fn logins_of(&self, id: &str) -> Vec<String> {
+        let h = lock(&self.held);
+        let Some(p) = h.all.get(id) else { return vec![] };
+        let others = |l: &str| h.all.values().any(|o| o.id != id && login_key(&o.login) == login_key(l));
+        p.before.iter().chain([&p.login]).filter(|l| !l.is_empty() && !others(l)).cloned().collect()
+    }
     /// The codes, the newest first.
     pub fn codes(&self) -> Vec<Purse> {
         let mut l: Vec<Purse> = lock(&self.held).all.values().filter(|p| p.code.as_ref().is_some_and(|c| !c.text.is_empty())).cloned().collect();
@@ -761,7 +777,11 @@ impl Accounts {
         }
         self.change(&mut h, id, |p| {
             if let Some(l) = login {
-                p.login = l.into();
+                let old = std::mem::replace(&mut p.login, l.into());
+                if !old.is_empty() && login_key(&old) != login_key(l) {
+                    p.before.retain(|b| login_key(b) != login_key(&old));
+                    p.before.push(old);
+                }
             }
             if let Some(x) = hashed {
                 p.pin = x;
@@ -886,8 +906,9 @@ impl Accounts {
 
     /// Deletes an account or a code. Its sessions have to be ended by the caller.
     pub fn remove(&self, id: &str) -> Result<(), String> {
+        let logins = self.logins_of(id);
         let mut h = lock(&self.held);
-        if !h.all.contains_key(id) {
+        if !h.all.contains_key(id) && !h.damaged.contains(id) {
             return Ok(());
         }
         let mut gone = h.gone.clone();
@@ -902,6 +923,13 @@ impl Accounts {
         }
         h.all.remove(id);
         h.dirty.remove(id);
+        h.damaged.remove(id);
+        drop(h);
+        if !logins.is_empty() {
+            let mut t = lock(&self.tries);
+            logins.iter().for_each(|l| t.forget_whole(&login_key(l)));
+            store::write_json(&self.dir.join("tries"), &*t).unwrap_or_else(crate::log);
+        }
         self.changed();
         Ok(())
     }
@@ -2132,6 +2160,32 @@ mod tests {
     }
 
     #[test]
+    fn nothing_is_left_of_a_name() {
+        let mut d = Desk::new();
+        d.a.set_login(KIM, Some("kim"), Some("4711")).unwrap();
+        d.a.set_login(BO, Some("bo@example.com"), Some("4711")).unwrap();
+        assert_eq!(d.a.who_is("s1", "kim", "4711"), Entry::Purse(KIM.into()));
+        d.a.set_login(KIM, Some("Kim@example.com"), None).unwrap();
+        d.a.set_login(KIM, Some("KIM@example.com"), None).unwrap();
+        d.a.who_is("s1", "kim@example.com", "0000");
+        d.a.who_is("s1", "bo@example.com", "4711");
+        assert_eq!(d.a.logins_of(KIM), ["kim", "KIM@example.com"]);
+        let of = |d: &Desk, name: &str| {
+            let t = std::fs::read_to_string(d.dir.join("tries")).unwrap();
+            t.contains(&crate::sha256_hex(name.as_bytes())[..32])
+        };
+        assert!(of(&d, "kim") && of(&d, "kim@example.com") && of(&d, "bo@example.com"));
+        // a name that somebody else has now is theirs
+        d.a.set_login(BO, Some("KIM"), None).unwrap();
+        assert_eq!(d.a.logins_of(KIM), ["KIM@example.com"]);
+        d.a.set_login(BO, Some("bo@example.com"), None).unwrap();
+        d.a.remove(KIM).unwrap();
+        d.crash();
+        assert!(!of(&d, "kim") && !of(&d, "kim@example.com") && of(&d, "bo@example.com"));
+        assert!(d.a.logins_of(KIM).is_empty());
+    }
+
+    #[test]
     fn one_file_that_is_damaged() {
         let mut d = Desk::new();
         for id in [KIM, BO] {
@@ -2143,7 +2197,10 @@ mod tests {
         d.crash();
         assert_eq!((d.credit(BO), d.a.damaged()), (3600, vec![file.clone()]));
         assert!(d.a.get(KIM).is_none() && d.a.account(KIM).is_err() && d.a.set_login(KIM, Some("kim"), Some("4711")).is_err() && d.a.add(KIM, &hours(1), "", None).is_err());
-        assert_eq!(std::fs::read(file).unwrap(), b"{ half of i");
+        assert_eq!(std::fs::read(&file).unwrap(), b"{ half of i");
+        // but it goes with its customer
+        d.a.remove(KIM).unwrap();
+        assert!(!file.exists() && d.a.damaged().is_empty());
         // nor does the list of those that are gone keep all others from theirs
         std::fs::write(d.dir.join("gone"), b"[ half").unwrap();
         d.crash();

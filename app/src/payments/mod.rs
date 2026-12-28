@@ -10,6 +10,8 @@ pub(crate) use dialog::Open;
 
 use crate::web::{http, write, Line, Lines, Web};
 use keys::Certificate;
+use pogue_arcade_protocol::accounts::login_key;
+use pogue_arcade_protocol::events::FORMER;
 use pogue_arcade_protocol::owner::Till;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, VecDeque};
@@ -24,6 +26,38 @@ const MOST_SYSTEMS: usize = 50;
 const HOUR: u64 = 3600;
 /// The log of all requests is halved when it gets larger.
 const LARGEST_LOG: u64 = 2 * 1024 * 1024;
+/// Of so many deleted customers it is remembered that systems may go on asking for them.
+const MOST_FORMER: usize = 2000;
+
+/// What deleted customers logged in with, only as checksums.
+#[derive(Serialize, Deserialize, Default)]
+struct Former {
+    salt: String,
+    sums: VecDeque<String>,
+}
+impl Former {
+    fn sum(&self, login: &str) -> String {
+        use sha2::Digest;
+        sha2::Sha256::digest(format!("{} {}", self.salt, login_key(login))).iter().map(|b| format!("{b:02x}")).collect()
+    }
+}
+
+/// What was asked for, without the customer it was for, if that is somebody deleted. The rest stays.
+fn without(what: &str, is_former: impl Fn(&str) -> bool) -> Option<String> {
+    let (kind, rest) = what.split_once(": ").filter(|(k, _)| ["balance", "create", "add"].contains(k))?;
+    // (nobody knows what a system sends for a name)
+    let ends = rest.match_indices(", ").map(|(i, _)| i).filter(|_| kind == "add").chain([rest.len()]);
+    let end = ends.into_iter().find(|i| is_former(&rest[..*i]))?;
+    let (key, mut more) = (login_key(&rest[..end]).to_ascii_lowercase(), rest[end..].to_string());
+    // the payment's reference may have it too
+    let from = more.rfind(", ").map_or(more.len(), |i| i + 2);
+    let mut at = from;
+    while let Some(i) = more[at..].to_ascii_lowercase().find(&key) {
+        more.replace_range(at + i..at + i + key.len(), FORMER);
+        at += i + FORMER.len();
+    }
+    Some(format!("{kind}: {FORMER}{more}"))
+}
 
 /// A system that may ask for something.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -116,7 +150,8 @@ pub struct Payments {
     starting: Mutex<()>,
     error: Mutex<Option<String>>,
     lines: Arc<Lines>,
-    logging: Mutex<()>,
+    /// Held while the log is written.
+    logging: Mutex<Former>,
     paying: Mutex<()>,
     /// By which clock requests are looked at, in seconds since 1970.
     clock: fn() -> i64,
@@ -155,9 +190,10 @@ impl Payments {
             }),
             Err(_) => Kept::default(),
         };
+        let former = std::fs::read(dir.join("former.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         Arc::new(Payments {
             dir, kept: Mutex::new(kept), till, web, lately: Mutex::default(), refused: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), lines: Arc::default(),
-            logging: Mutex::default(), paying: Mutex::default(), clock: crate::log::now,
+            logging: Mutex::new(former), paying: Mutex::default(), clock: crate::log::now,
         })
     }
 
@@ -245,7 +281,10 @@ impl Payments {
     fn note(&self, from: IpAddr, system: &str, what: &str, said: &str) {
         use std::io::Write;
         use std::os::unix::fs::OpenOptionsExt;
-        let _one = lock(&self.logging);
+        let former = lock(&self.logging);
+        // one who is back is nobody's former customer
+        let gone = |l: &str| former.sums.contains(&former.sum(l)) && self.till.accounts().is_none_or(|a| a.by_login(l).is_none());
+        let what = if former.sums.is_empty() { None } else { without(what, gone) }.unwrap_or_else(|| what.into());
         let file = self.dir.join("requests.log");
         if file.metadata().is_ok_and(|m| m.len() > LARGEST_LOG) {
             let old = std::fs::read(&file).unwrap_or_default();
@@ -256,6 +295,44 @@ impl Payments {
         if let Err(e) = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(&file).and_then(|mut f| f.write_all(line.as_bytes())) {
             eprintln!("pogue-manager: {}: {e}", file.display());
         }
+    }
+    /// A customer who logged in with these is deleted: they go out of the log, and don't come into it again.
+    pub(crate) fn forget(&self, logins: &[String]) -> Result<(), String> {
+        if logins.is_empty() {
+            return Ok(());
+        }
+        let mut former = lock(&self.logging);
+        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        if former.salt.is_empty() {
+            former.salt = pogue_arcade_protocol::hex(&pogue_arcade_protocol::random::<16>());
+        }
+        for l in logins {
+            let sum = former.sum(l);
+            former.sums.retain(|s| *s != sum);
+            former.sums.push_back(sum);
+        }
+        let more = former.sums.len().saturating_sub(MOST_FORMER);
+        former.sums.drain(..more);
+        write(&self.dir.join("former.json"), &serde_json::to_vec(&*former).map_err(|e| e.to_string())?)?;
+        let file = self.dir.join("requests.log");
+        let old = match std::fs::read(&file) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            r => r.map_err(|e| format!("{}: {e}", file.display()))?,
+        };
+        let theirs: Vec<String> = logins.iter().map(|l| login_key(l)).collect();
+        let (mut new, mut changed) = (Vec::with_capacity(old.len()), false);
+        for l in old.split_inclusive(|b| *b == b'\n') {
+            let line = serde_json::from_slice::<(i64, String, String, String, String)>(l).ok();
+            match line.and_then(|(when, from, system, what, said)| Some((when, from, system, without(&what, |x| theirs.contains(&login_key(x)))?, said))) {
+                Some(l) => {
+                    changed = true;
+                    serde_json::to_writer(&mut new, &l).map_err(|e| e.to_string())?;
+                    new.push(b'\n');
+                }
+                None => new.extend(l),
+            }
+        }
+        if changed { write(&file, &new) } else { Ok(()) }
     }
     /// The last lines, the newest first.
     fn noted(&self, most: usize) -> Vec<(i64, String, String, String, String)> {

@@ -509,10 +509,10 @@ impl Console {
     /// Takes something off again.
     pub fn take_off(&self, id: &str, gift: &Gift) -> Result<(), No> {
         self.inner.accounts.take(id, gift)?;
-        let who = self.inner.called(id);
+        let (who, of) = (self.inner.called(id), id.to_string());
         self.inner.desk_note(match gift {
-            Gift::Credit { secs } | Gift::Pass { secs } => What::CreditTaken { who, secs: *secs },
-            Gift::Unlimited => What::CreditTaken { who, secs: 0 },
+            Gift::Credit { secs } | Gift::Pass { secs } => What::CreditTaken { who, secs: *secs, of },
+            Gift::Unlimited => What::CreditTaken { who, secs: 0, of },
         });
         self.inner.ring();
         Ok(())
@@ -1473,7 +1473,7 @@ impl Inner {
         // first the log: only as long as they are there is it known which sessions were theirs
         let before = self.customers.visits(id);
         if self.customers.get(id).is_some() {
-            let names = self.log.forget(&before, called.clone())?;
+            let names = self.log.forget(id, &before, called.clone())?;
             self.stats.forget_names(&names, &self.customers);
         }
         self.log_off(id);
@@ -1482,7 +1482,7 @@ impl Inner {
         self.stats.forget(id);
         // one that began meanwhile
         if visits != before {
-            let names = self.log.forget(&visits, called)?;
+            let names = self.log.forget(id, &visits, called)?;
             self.stats.forget_names(&names, &self.customers);
         }
         self.lines().iter().for_each(|l| l.bell.notify_all());

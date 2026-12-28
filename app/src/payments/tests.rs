@@ -345,3 +345,48 @@ fn addresses_and_networks() {
     assert_eq!(dialog::addresses("1.2.3.4, 10.0.0.0/8\n::1"), Ok(list(&["1.2.3.4", "10.0.0.0/8", "::1"])));
     assert_eq!(dialog::addresses("1.2.3.4, shop.example"), Err("shop.example".into()));
 }
+
+#[test]
+fn a_deleted_customer_goes_out_of_the_log() {
+    let r = Rig::new("former");
+    let s = r.system(System { read: true, create: true, ..called("Shop") });
+    let bo = r.d.customers().add("Bo").unwrap();
+    r.d.accounts().set_login(&bo, Some("bokim@example.com"), Some("4711")).unwrap();
+    r.d.accounts().set_login(&r.kim, Some("Kimmy"), None).unwrap();
+    r.begin();
+    let ask = |path: &str, account: &str, reference: &str| r.ask(&s, path, json!({ "account": account, "credit_minutes": 60, "reference": reference })).0;
+    assert_eq!(ask("/v1/balance", "KIMMY", ""), 200);
+    r.d.accounts().set_login(&r.kim, Some("kim@example.com"), None).unwrap();
+    assert_eq!(ask("/v1/balance", "Kim@Example.com", ""), 200);
+    assert_eq!(ask("/v1/add", "kim@example.com", "order-7-KIM@example.com"), 200);
+    assert_eq!(ask("/v1/add", "bokim@example.com", "order-8"), 200);
+    let file = r.dir.join("payments/requests.log");
+    // one that can't be read stays as it is
+    std::fs::OpenOptions::new().append(true).open(&file).unwrap().write_all(b"half of a l\n").unwrap();
+    let logins = r.d.accounts().logins_of(&r.kim);
+    r.p.forget(&logins).unwrap();
+    r.d.drop_customer(&r.kim).unwrap();
+    r.p.forget(&logins).unwrap();
+    // the system still asks for them
+    assert_eq!(ask("/v1/balance", "kim@example.com", ""), 404);
+    let has = |p: &Payments| {
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(text.contains("half of a l"));
+        let small = text.to_lowercase().replace("bokim@example.com", "");
+        assert!(!small.contains("kim"), "{text}");
+        assert!(!std::fs::read_to_string(r.dir.join("payments/former.json")).unwrap().contains("kim"));
+        p.noted(100).into_iter().rev().map(|l| (l.3, l.4)).collect::<Vec<_>>()
+    };
+    let l = |what: &str, said: &str| (what.to_string(), said.to_string());
+    let mut all = vec![l("balance: \u{1}", "ok"), l("balance: \u{1}", "ok"), l("add: \u{1}, 1 h, order-7-\u{1}", "ok"), l("add: bokim@example.com, 1 h, order-8", "ok"), l("balance: \u{1}", "unknown_account")];
+    assert_eq!(has(&r.p), all);
+    // also after another start
+    let p = open(&r.dir, &r.d, clock);
+    p.note("127.0.0.1".parse().unwrap(), "Shop", "add: kimmy, 1 h, 9", "unknown_account");
+    all.push(l("add: \u{1}, 1 h, 9", "unknown_account"));
+    assert_eq!(has(&p), all);
+    // somebody who has that name from now on is written down like everybody
+    r.d.accounts().set_login(&bo, Some("kimmy"), None).unwrap();
+    p.note("127.0.0.1".parse().unwrap(), "Shop", "balance: kimmy", "ok");
+    assert_eq!(p.noted(1)[0].3, "balance: kimmy");
+}

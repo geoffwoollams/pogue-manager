@@ -4,6 +4,7 @@ use crate::dialogs::{answers, para};
 use crate::fonts::Weight;
 use crate::{log, theme, App};
 use eframe::egui::{self, RichText, Ui};
+use pogue_arcade_protocol::events::FORMER;
 
 #[derive(Default)]
 pub struct Open {
@@ -142,6 +143,7 @@ impl App {
                 small(ui, t!("Nothing yet"));
             }
             for (when, from, system, what, said) in all {
+                let what = what.replace(FORMER, t!("A former customer"));
                 let text = format!("{}  {from}  {system}  {what}: {said}", log::time(when));
                 ui.add(egui::Label::new(RichText::new(text).size(12.0).color(if said == "ok" { theme::dim(ui) } else { theme::warn(ui) })).truncate());
             }

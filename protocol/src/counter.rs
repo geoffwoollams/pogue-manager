@@ -190,7 +190,7 @@ impl Inner {
     fn redeem(&self, place: &str, code: &str, to: &str) -> Said {
         let said = self.accounts.redeem(place, code, to);
         if let Said::Added { secs } = said {
-            self.desk_note(What::CreditAdded { who: self.called(to), secs, by: String::new() });
+            self.desk_note(What::CreditAdded { who: self.called(to), secs, by: String::new(), of: to.into() });
             self.ring();
         }
         said
@@ -278,7 +278,7 @@ impl Inner {
             }
             Err(_) => return Said::Failed,
         };
-        self.log.note_in(key, station, "", "", What::AccountMade { who: c.name.clone(), by: String::new() });
+        self.log.note_in(key, station, "", "", What::AccountMade { who: c.name.clone(), by: String::new(), of: c.id.clone() });
         if let Some(code) = code {
             match self.redeem(&crate::hex(key), &code, &c.id) {
                 Said::Added { .. } => {}
@@ -325,7 +325,7 @@ impl Inner {
     /// The same for a payment system or a website.
     pub fn make_account(&self, name: &str, login: &str, pin: &str, by: &str) -> std::result::Result<String, No> {
         let c = self.new_customer(name, login, pin)?;
-        self.desk_note(What::AccountMade { who: c.name, by: by.into() });
+        self.desk_note(What::AccountMade { who: c.name, by: by.into(), of: c.id.clone() });
         (self.wake)();
         Ok(c.id)
     }
@@ -350,11 +350,11 @@ impl Inner {
         }
         let new = self.accounts.add(id, gift, by, reference)?;
         if new {
-            let (who, by) = (self.called(id), by.to_string());
+            let (who, by, of) = (self.called(id), by.to_string(), id.to_string());
             self.desk_note(match gift {
-                Gift::Credit { secs } => What::CreditAdded { who, secs: *secs, by },
-                Gift::Pass { secs } => What::PassAdded { who, secs: *secs, by },
-                Gift::Unlimited => What::UnlimitedAdded { who, by },
+                Gift::Credit { secs } => What::CreditAdded { who, secs: *secs, by, of },
+                Gift::Pass { secs } => What::PassAdded { who, secs: *secs, by, of },
+                Gift::Unlimited => What::UnlimitedAdded { who, by, of },
             });
             self.ring();
         }

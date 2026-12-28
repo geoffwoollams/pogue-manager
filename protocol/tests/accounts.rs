@@ -347,3 +347,31 @@ fn more_time_from_elsewhere_is_for_whoever_logs_in() {
     a.plays();
     assert!(a.left() > 3500 && !a.p.stopped.load(SeqCst));
 }
+
+/// What was given to them while they weren't playing loses their name too, and nobody else's of the same name does.
+#[test]
+fn deleted_with_what_they_were_given() {
+    let dir = Dir::new();
+    let d = desk(&dir.0);
+    let (one, other) = (customer(&d, "one@example.com", "4711"), customer(&d, "other@example.com", "4711"));
+    d.customers().change(&one, |c| c.name = "Miranda".into()).unwrap();
+    d.customers().change(&other, |c| c.name = "Miranda".into()).unwrap();
+    d.put_on(&one, &HOUR, "Shop", Some("1")).unwrap();
+    d.put_on(&one, &Gift::Pass { secs: 86_400 }, "", None).unwrap();
+    d.take_off(&one, &Gift::Credit { secs: 60 }).unwrap();
+    d.put_on(&other, &HOUR, "", None).unwrap();
+    // under the name they had before too
+    d.customers().change(&one, |c| c.name = "Mia".into()).unwrap();
+    d.put_on(&one, &Gift::Unlimited, "", None).unwrap();
+    let made = d.till().make_account("Mona", "mona@example.com", "4711", "Shop").unwrap();
+    d.drop_customer(&one).unwrap();
+    d.drop_customer(&made).unwrap();
+    let all = d.log().read(|l| l.iter().map(|e| serde_json::to_string(&e.what).unwrap()).collect::<Vec<_>>());
+    let file: String = std::fs::read_dir(dir.0.join("desk/log")).unwrap().flatten().map(|f| String::from_utf8_lossy(&std::fs::read(f.path()).unwrap()).into_owned()).collect();
+    for all in [all.join("\n"), file] {
+        assert_eq!(all.matches("Miranda").count(), 1, "{all}");
+        assert_eq!(all.matches("\\u0001").count(), 5, "{all}");
+        assert!(all.contains(&other) && !all.contains("Mia") && !all.contains("Mona") && all.contains("\"by\":\"Shop\"") && all.contains("86400"), "{all}");
+    }
+    assert!(d.accounts().get(&one).is_none() && d.accounts().get(&other).is_some());
+}
