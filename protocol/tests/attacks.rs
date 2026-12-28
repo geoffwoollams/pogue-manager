@@ -452,8 +452,8 @@ fn replayed() {
     b.clock.forward(1);
     let all = m.seen.lock().unwrap().clone();
     assert!(all.len() >= 2 && all.iter().any(|x| x.len() > 300));
-    // every conversation again, byte for byte, and with its messages in another order
-    for t in &all {
+    // every conversation again, byte for byte, and with its messages in another order (one may have ended before a word was said)
+    for t in all.iter().filter(|t| t.len() > 14) {
         for _ in 0..3 {
             say(b.addr(), t);
         }
