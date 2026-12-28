@@ -926,6 +926,10 @@ impl Keep {
             // it may have been asked for meanwhile
             if let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)).filter(|e| e.at == At::New) {
                 e.at = at;
+                // the program may have taken it for the list before this one, or just before the power went
+                if !matches!(at, At::Coming | At::Here(_)) {
+                    self.tidy_one(&e.file.sha256, at);
+                }
             }
         }
         self.show(h);
@@ -977,7 +981,11 @@ impl Keep {
             h.whole.remove(&file.sha256);
         }
         if h.turn != turn {
-            // it is looked at again with the new list
+            // it is looked at again with the new list, or that has no use for it
+            let needed = h.list.as_ref().is_some_and(|l| l.places.get(&file.sha256).is_some_and(|n| matches!(l.all[*n].at, At::New | At::Coming | At::Here(_))));
+            if !needed {
+                self.tidy_one(&file.sha256, At::NoUse);
+            }
             return false;
         }
         if matches!(at, At::Here(_)) {
@@ -1020,7 +1028,7 @@ impl Keep {
 
     fn tidy_one(&self, sha: &str, at: At) {
         let gone: &[&str] = match at {
-            At::In | At::Failed(_) => &["", ".part", ".sums", ".have"],
+            At::In | At::NoUse | At::Failed(_) => &["", ".part", ".sums", ".have", ".new"],
             At::Here(_) => &[".part", ".sums", ".have"],
             _ => &[],
         };
@@ -1155,6 +1163,65 @@ mod tests {
     }
 
     use super::*;
+
+    /// Has a file once it was taken, and the list changes just then.
+    struct Slow {
+        keep: Mutex<Option<std::sync::Weak<Keep>>>,
+        /// The next list; without one the desk is forgotten.
+        next: Mutex<Option<FileList>>,
+        has: std::sync::atomic::AtomicBool,
+    }
+    impl Files for Slow {
+        fn look(&self, _: &SharedFile) -> Look {
+            if self.has.load(std::sync::atomic::Ordering::SeqCst) { Look::Here } else { Look::Lacking }
+        }
+        fn take(&self, _: &SharedFile, whole: &Path) -> Put {
+            assert!(whole.exists());
+            let k = lock(&self.keep).as_ref().unwrap().upgrade().unwrap();
+            match lock(&self.next).take() {
+                Some(l) => k.plan(&[1; 32], l, 2, 2).unwrap(),
+                None => k.forget(&[1; 32]),
+            }
+            // as when the list changed just before the file got its name
+            std::fs::write(whole, b"whole").unwrap();
+            self.has.store(true, std::sync::atomic::Ordering::SeqCst);
+            Put::Done
+        }
+    }
+
+    #[test]
+    fn nothing_is_left_when_the_list_changes() {
+        let data = vec![7u8; CHUNK as usize + 1];
+        let sha = crate::hex(&digest(&data));
+        let list = |id: &str, some: bool| {
+            let f = SharedFile { sha256: sha.clone(), size: data.len() as u64, name: "made up/a.bin".into(), version: String::new(), kind: FileKind::Published };
+            FileList { id: id.into(), files: if some { vec![f] } else { vec![] }, from: 0, of: some as u32, at: Default::default() }
+        };
+        // the next list has it too, has it no more, or there is none
+        for (case, next) in [Some(list("two", true)), Some(list("two", false)), None].into_iter().enumerate() {
+            let d = std::env::temp_dir().join(format!("pogue-arcade-keep-{}-{case}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&d);
+            let slow = Arc::new(Slow { keep: Mutex::default(), next: Mutex::new(next), has: Default::default() });
+            let k = Arc::new(Keep::open(Keeping { dir: d.clone(), with: slow.clone() }).unwrap());
+            *lock(&slow.keep) = Some(Arc::downgrade(&k));
+            k.plan(&[1; 32], list("one", true), 1, 1).unwrap();
+            k.work(|| false);
+            let sums: Vec<[u8; 32]> = data.chunks(CHUNK as usize).map(digest).collect();
+            lock(&k.held).open.get_mut(&sha).unwrap().sums = sums.clone();
+            let mut kept = sums.concat();
+            kept.extend(digest(&kept));
+            std::fs::write(k.at(&sha, ".sums"), kept).unwrap();
+            for (n, c) in data.chunks(CHUNK as usize).enumerate() {
+                k.write(&mut lock(&k.held), &sha, n as u32, c).unwrap();
+            }
+            for _ in 0..3 {
+                k.work(|| false);
+            }
+            let left: Vec<_> = std::fs::read_dir(&d).unwrap().flatten().map(|f| f.file_name()).collect();
+            assert!(slow.has.load(std::sync::atomic::Ordering::SeqCst) && left.is_empty(), "{case}: {left:?}");
+            let _ = std::fs::remove_dir_all(&d);
+        }
+    }
 
     #[test]
     fn what_a_log_says() {
