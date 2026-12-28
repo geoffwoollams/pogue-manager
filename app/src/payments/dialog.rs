@@ -56,16 +56,17 @@ impl App {
             ui.label(RichText::new(name).bold());
             para(ui, t!("This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."));
             let mut done = false;
-            egui::Grid::new("key").num_columns(3).spacing([12.0, 8.0]).show(ui, |ui| {
-                for (label, text) in [(t!("Name to log in with"), id), (t!("Key"), key)] {
+            for (label, text) in [(t!("Name to log in with"), id), (t!("Key"), key)] {
+                ui.horizontal(|ui| {
                     ui.label(label);
-                    ui.add(egui::Label::new(RichText::new(text).monospace().size(12.0)).truncate());
                     if ui.button(t!("Copy")).clicked() {
                         ui.ctx().copy_text(text.clone());
                     }
-                    ui.end_row();
-                }
-            });
+                });
+                // all of it can be read, as where it has to be typed in by hand
+                para(ui, RichText::new(text).monospace().size(12.0));
+                ui.add_space(4.0);
+            }
             ui.add_space(6.0);
             ui.horizontal(|ui| done = ui.button(t!("I have copied it")).clicked());
             if done {
