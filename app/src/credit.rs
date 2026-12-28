@@ -14,7 +14,7 @@ const DAY: u64 = 24 * HOUR;
 const AMOUNTS: [u64; 8] = [15, 30, 60, 90, 120, 240, 480, 2400];
 
 fn passes() -> [(u64, &'static str); 4] {
-    [(HOUR, t!("1 hour")), (DAY, t!("1 day")), (7 * DAY, t!("1 week")), (30 * DAY, t!("1 month"))]
+    [(HOUR, t!("1 hour")), (DAY, t!("1 day")), (7 * DAY, t!("1 week")), (30 * DAY, t!("30 days"))]
 }
 
 /// The session at a station that runs on an account or a code.
@@ -139,7 +139,7 @@ impl Amount {
                         self.pass = h * HOUR;
                     }
                 });
-                para(ui, RichText::new(t!("A pass runs by the calendar from the first time they log in, as often as they like. It is used before credit.")).color(theme::dim(ui)).size(13.0));
+                para(ui, RichText::new(t!("A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit.")).color(theme::dim(ui)).size(13.0));
             }
             Sort::Unlimited => para(ui, RichText::new(t!("No time runs out until you take this away again.")).color(theme::dim(ui)).size(13.0)),
         }
@@ -233,7 +233,7 @@ impl App {
         }
         if !p.changes.is_empty() {
             ui.add_space(8.0);
-            ui.label(RichText::new(t!("What happened to it")).bold());
+            ui.label(RichText::new(t!("History")).bold());
             for c in p.changes.iter().rev().take(100) {
                 ui.horizontal(|ui| {
                     crate::station::cell(ui, 140.0, RichText::new(log::time(c.when as i64)).color(theme::dim(ui)));
@@ -271,7 +271,7 @@ impl App {
             e.said = self.on_credit(ui, r);
         }
         let mut many = p.many;
-        if theme::check(ui, &mut many, t!("Can be logged in at several stations at once")).on_hover_text(t!("Their time is then used as many times as fast.")).changed() {
+        if theme::check(ui, &mut many, t!("Can be logged in at several stations at once")).on_hover_text(t!("At two stations their time is used twice as fast, and so on.")).changed() {
             let r = a.set_many(id, many);
             e.said = self.on_credit(ui, r);
         }
@@ -298,13 +298,13 @@ impl App {
                 self.notice(&ui.ctx().clone(), true, why_no(&e));
             }
         }
-        para(ui, RichText::new(if there { t!("They logged in: the time goes on their credit, and they have it at once.") } else { t!("They logged in with credit that another computer has.") }).color(theme::dim(ui)).size(13.0));
+        para(ui, RichText::new(if there { t!("They logged in: the time goes on their credit, and they have it at once.") } else { t!("They logged in with credit that another computer keeps: time can't be added from here.") }).color(theme::dim(ui)).size(13.0));
     }
 
     pub(crate) fn unreachable_dialog(&mut self, ui: &mut Ui, id: &str, stations: &[String]) -> After {
         ui.label(RichText::new(t!("Log them off all the same?")).title().size(21.0));
         para(ui, t!("These stations can't be reached: {names}", names = stations.join(", ")));
-        para(ui, t!("Somebody may go on playing there until the credit they were given is used. It is taken off as soon as the station can be reached again."));
+        para(ui, t!("Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."));
         match answers(ui, t!("Log off")) {
             Some(true) => {
                 let a = self.console.accounts();
@@ -412,13 +412,13 @@ impl App {
             theme::check(ui, &mut s.join, t!("Allow customers to create their own accounts"));
             ui.add_space(6.0);
             let mins = |all: &[u32]| all.iter().map(|m| (*m, span(u64::from(*m) * 60))).collect::<Vec<_>>();
-            number(ui, t!("Log off when nobody touches anything, after minutes"), &mut s.idle_mins, t!("Never"), &mins(&[10, 15, 30]), 1440);
+            number(ui, t!("Minutes until log-off when nobody touches anything"), &mut s.idle_mins, t!("Never"), &mins(&[10, 15, 30]), 1440);
             para(ui, RichText::new(t!("Controllers count too. A minute before, the screen says so.")).color(theme::dim(ui)).size(13.0));
             ui.add_space(6.0);
-            number(ui, t!("Log off when a break lasts, after minutes"), &mut s.pause_mins, t!("Never"), &mins(&[30, 60, 120]), 1440);
+            number(ui, t!("Minutes until log-off during a break"), &mut s.pause_mins, t!("Never"), &mins(&[30, 60, 120]), 1440);
             para(ui, RichText::new(t!("Whoever takes a break locks the station, and the games go on. It uses a tenth of the time.")).color(theme::dim(ui)).size(13.0));
             ui.add_space(6.0);
-            number(ui, t!("Credit expires, after months"), &mut s.months, t!("Never"), &[1, 12, 24, 36].map(|m: u32| (m, m.to_string())), 1200);
+            number(ui, t!("Months until credit expires"), &mut s.months, t!("Never"), &[1, 12, 24, 36].map(|m: u32| (m, m.to_string())), 1200);
             para(ui, RichText::new(t!("Counts for credit that is given from now on.")).color(theme::dim(ui)).size(13.0));
         });
         if s != was {
@@ -480,7 +480,7 @@ impl App {
             return;
         }
         let m = &mut open.making;
-        ui.label(RichText::new(t!("New code")).bold());
+        ui.label(RichText::new(t!("New guest code")).bold());
         ui.horizontal_wrapped(|ui| {
             for (many, text) in [(false, t!("For one place at a time")), (true, t!("For many people"))] {
                 if ui.add(egui::Button::new(text).selected(m.many == many).corner_radius(8.0)).clicked() {

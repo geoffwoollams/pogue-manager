@@ -12,11 +12,11 @@ msgid "1 hour"
 msgstr ""
 
 #: src/credit.rs:17
-msgid "1 month"
+msgid "1 week"
 msgstr ""
 
 #: src/credit.rs:17
-msgid "1 week"
+msgid "30 days"
 msgstr ""
 
 #: src/credit.rs:262
@@ -74,13 +74,13 @@ msgstr ""
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr ""
 
-#: src/credit.rs:142
-msgid "A pass runs by the calendar from the first time they log in, as often as they like. It is used before credit."
-msgstr ""
-
 #: src/credit.rs:178
 #: src/credit.rs:582
 msgid "A pass runs until {time}"
+msgstr ""
+
+#: src/credit.rs:142
+msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
 msgstr ""
 
 #: src/web/dialog.rs:230
@@ -281,10 +281,6 @@ msgstr ""
 msgid "Another desk is updating this station."
 msgstr ""
 
-#: src/payments/mod.rs:219
-msgid "Another name, please."
-msgstr ""
-
 #: src/web/dialog.rs:119
 msgid "Another one signs all phones out."
 msgstr ""
@@ -337,6 +333,10 @@ msgstr ""
 #: src/dialogs.rs:274
 #: src/web/api.rs:40
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
+msgstr ""
+
+#: src/credit.rs:274
+msgid "At two stations their time is used twice as fast, and so on."
 msgstr ""
 
 #: src/station.rs:158
@@ -544,6 +544,10 @@ msgstr ""
 msgid "Console files…"
 msgstr ""
 
+#: src/station.rs:159
+msgid "Console's own (fastest)"
+msgstr ""
+
 #: src/station.rs:100
 msgid "Consoles' games use the graphics card that saves power"
 msgstr ""
@@ -603,10 +607,6 @@ msgstr ""
 
 #: src/credit.rs:251
 msgid "Credit and codes…"
-msgstr ""
-
-#: src/credit.rs:421
-msgid "Credit expires, after months"
 msgstr ""
 
 #: src/happened.rs:237
@@ -1070,6 +1070,10 @@ msgstr ""
 msgid "Getting the games ready: {done} of {all}"
 msgstr ""
 
+#: src/payments/mod.rs:219
+msgid "Give it a name that isn't used yet."
+msgstr ""
+
 #: src/customers.rs:765
 msgid "Go back to this one"
 msgstr ""
@@ -1131,6 +1135,11 @@ msgstr ""
 msgid "Here"
 msgstr ""
 
+#: src/credit.rs:236
+#: src/web/api.rs:53
+msgid "History"
+msgstr ""
+
 #: src/credit.rs:136
 msgid "Hours"
 msgstr ""
@@ -1175,10 +1184,6 @@ msgstr ""
 
 #: src/payments/dialog.rs:160
 msgid "It can"
-msgstr ""
-
-#: src/payments/dialog.rs:85
-msgid "It can't be reached: {error}"
 msgstr ""
 
 #: src/updates.rs:475
@@ -1388,14 +1393,6 @@ msgstr ""
 msgid "Log off"
 msgstr ""
 
-#: src/credit.rs:418
-msgid "Log off when a break lasts, after minutes"
-msgstr ""
-
-#: src/credit.rs:415
-msgid "Log off when nobody touches anything, after minutes"
-msgstr ""
-
 #: src/credit.rs:305
 msgid "Log them off all the same?"
 msgstr ""
@@ -1485,8 +1482,20 @@ msgstr ""
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr ""
 
+#: src/credit.rs:418
+msgid "Minutes until log-off during a break"
+msgstr ""
+
+#: src/credit.rs:415
+msgid "Minutes until log-off when nobody touches anything"
+msgstr ""
+
 #: src/customers.rs:435
 msgid "Minutes used"
+msgstr ""
+
+#: src/credit.rs:421
+msgid "Months until credit expires"
 msgstr ""
 
 #: src/web/api.rs:24
@@ -1534,12 +1543,15 @@ msgstr ""
 msgid "New accounts in a day"
 msgstr ""
 
-#: src/credit.rs:483
 #: src/dialogs.rs:660
 #: src/station.rs:624
 #: src/web/api.rs:37
-#: src/web/api.rs:52
 msgid "New code"
+msgstr ""
+
+#: src/credit.rs:483
+#: src/web/api.rs:52
+msgid "New guest code"
 msgstr ""
 
 #: src/web/dialog.rs:122
@@ -1796,6 +1808,10 @@ msgstr ""
 msgid "Payment systems and websites can add credit"
 msgstr ""
 
+#: src/payments/dialog.rs:85
+msgid "Payment systems can't reach this computer: {error}"
+msgstr ""
+
 #: src/credit.rs:380
 msgid "Payments and websites"
 msgstr ""
@@ -1911,6 +1927,10 @@ msgstr ""
 msgid "Reduce motion"
 msgstr ""
 
+#: src/payments/dialog.rs:191
+msgid "Remove"
+msgstr ""
+
 #: src/station.rs:488
 #: src/web/api.rs:36
 msgid "Remove it"
@@ -1937,6 +1957,10 @@ msgstr ""
 #: src/sidebar.rs:218
 #: src/web/api.rs:34
 msgid "Rename the player…"
+msgstr ""
+
+#: src/payments/dialog.rs:138
+msgid "Requests"
 msgstr ""
 
 #: src/payments/dialog.rs:179
@@ -2208,7 +2232,7 @@ msgid "Somebody logged off at {station}"
 msgstr ""
 
 #: src/credit.rs:307
-msgid "Somebody may go on playing there until the credit they were given is used. It is taken off as soon as the station can be reached again."
+msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr ""
 
 #: src/customers.rs:247
@@ -2357,10 +2381,6 @@ msgstr ""
 msgid "Take it off this list. The file stays."
 msgstr ""
 
-#: src/payments/dialog.rs:191
-msgid "Take it out"
-msgstr ""
-
 #: src/payments/dialog.rs:225
 msgid "Take it out…"
 msgstr ""
@@ -2472,10 +2492,6 @@ msgstr ""
 
 #: src/happened.rs:41
 msgid "The computers"
-msgstr ""
-
-#: src/station.rs:159
-msgid "The console's own (fastest)"
 msgstr ""
 
 #: src/web/api.rs:28
@@ -2719,10 +2735,6 @@ msgstr ""
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr ""
 
-#: src/credit.rs:274
-msgid "Their time is then used as many times as fast."
-msgstr ""
-
 #: src/station.rs:458
 msgid "There are no games at this station yet."
 msgstr ""
@@ -2766,7 +2778,7 @@ msgid "They also get the updates that were downloaded here."
 msgstr ""
 
 #: src/credit.rs:301
-msgid "They logged in with credit that another computer has."
+msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr ""
 
 #: src/credit.rs:301
@@ -2774,7 +2786,7 @@ msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr ""
 
 #: src/web/api.rs:376
-msgid "They play on their own credit: add time there one at a time."
+msgid "They play on their own credit: add time to one station at a time."
 msgstr ""
 
 #: src/library.rs:467
@@ -3128,11 +3140,6 @@ msgstr ""
 msgid "What happened"
 msgstr ""
 
-#: src/credit.rs:236
-#: src/web/api.rs:53
-msgid "What happened to it"
-msgstr ""
-
 #: src/dialogs.rs:471
 msgid "What is being installed already is finished."
 msgstr ""
@@ -3168,10 +3175,6 @@ msgstr ""
 #: src/customers.rs:244
 #: src/web/api.rs:48
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
-msgstr ""
-
-#: src/payments/dialog.rs:138
-msgid "What was asked for"
 msgstr ""
 
 #: src/dialogs.rs:211
@@ -3625,8 +3628,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/sidebar.rs:182
-msgid "{n} of them runs on credit: add time there one at a time."
-msgid_plural "{n} of them run on credit: add time there one at a time."
+msgid "{n} of them runs on credit: add time there to one station at a time."
+msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] ""
 msgstr[1] ""
 

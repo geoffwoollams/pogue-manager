@@ -4,7 +4,35 @@ msgstr ""
 "Language: tr\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/dialogs.rs:617
+#: src/credit.rs:17
+msgid "1 day"
+msgstr "1 gün"
+
+#: src/credit.rs:17
+msgid "1 hour"
+msgstr "1 saat"
+
+#: src/credit.rs:17
+msgid "1 week"
+msgstr "1 hafta"
+
+#: src/credit.rs:17
+msgid "30 days"
+msgstr "30 gün"
+
+#: src/credit.rs:258
+msgid "4 digits or more"
+msgstr "En az 4 rakam"
+
+#: src/credit.rs:69
+msgid "A PIN has {from} to {to} digits."
+msgstr "PIN {from}–{to} rakamdan oluşur."
+
+#: src/credit.rs:70
+msgid "A code has 4 to 40 letters and digits."
+msgstr "Kod 4–40 harf ve rakamdan oluşur."
+
+#: src/dialogs.rs:656
 msgid "A code to open this app"
 msgstr "Bu uygulamayı açmak için bir kod"
 
@@ -12,74 +40,88 @@ msgstr "Bu uygulamayı açmak için bir kod"
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
 msgstr "Masalar için her oyunun bir kopyası yapılır. Kayıtlarınız, adlarınız ve oynama süreniz bunun dışında kalır."
 
-#: src/customers.rs:699
+#: src/customers.rs:717
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr "Burada veya başka bir Pogue Manager'da kaydedilmiş bir kopya. Buradaki, önceki sürüm olarak kalır."
 
-#: src/updates.rs:470
+#: src/updates.rs:473
 msgid "A file arrived damaged. Try again."
 msgstr "Bir dosya bozuk geldi. Yeniden deneyin."
 
-#: src/happened.rs:118
-#: src/happened.rs:135
-#: src/happened.rs:138
-#: src/happened.rs:413
+#: src/happened.rs:128
+#: src/happened.rs:145
+#: src/happened.rs:148
+#: src/happened.rs:447
 msgid "A former customer"
 msgstr "Eski bir müşteri"
 
-#: src/shared.rs:609
+#: src/shared.rs:615
 msgid "A game waits for a file"
 msgstr "Bir oyun bir dosyayı bekliyor"
 
-#: src/happened.rs:193
+#: src/happened.rs:212
 msgid "A message was sent to {station}"
 msgstr "Mesaj gönderildi: {station}"
 
-#: src/web/api.rs:24
+#: src/web/api.rs:25
 msgid "A name for this phone"
 msgstr "Bu telefon için bir ad"
 
-#: src/station.rs:695
+#: src/station.rs:720
 msgid "A new setup file"
 msgstr "Yeni kurulum dosyası"
 
-#: src/dialogs.rs:653
+#: src/dialogs.rs:692
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "Bu uygulamanın yaptığını yapan, telefonlar için bir sayfa. Siz açana kadar kapalıdır."
+
+#: src/credit.rs:174
+#: src/credit.rs:575
+msgid "A pass runs until {time}"
+msgstr "Abonmanın bitişi: {time}"
+
+#: src/credit.rs:142
+msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
+msgstr "Abonman ilk girişle başlar, sonra oynansa da oynanmasa da takvime göre işler. Bitene kadar istenildiği kadar giriş yapılabilir. Ödenmiş süreden önce kullanılır."
 
 #: src/web/dialog.rs:230
 msgid "A phone"
 msgstr "Bir telefon"
 
-#: src/happened.rs:175
+#: src/happened.rs:185
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] "{station}: {n} dakikalık bir oturum başladı"
 msgstr[1] "{station}: {n} dakikalık bir oturum başladı"
 
-#: src/happened.rs:173
+#: src/happened.rs:183
 msgid "A session without a time limit began at {station}"
 msgstr "{station}: süre sınırı olmayan bir oturum başladı"
 
-#: src/dialogs.rs:583
+#: src/dialogs.rs:622
 msgid "A sound when a station's time is up"
 msgstr "Bir masanın süresi dolduğunda ses çal"
 
-#: src/happened.rs:170
+#: src/payments/dialog.rs:83
+msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
+msgstr "Örneğin ödeme alıp süreyi buradaki müşteri hesabına ekleyen bir yazar kasa veya web sitesi. Her sistem kendi anahtarını alır ve yalnızca izin verdiklerinizi yapabilir. Hiçbiri ödenmiş süreyi geri alamaz veya bir PIN'i göremez."
+
+#: src/happened.rs:180
 msgid "A wrong code was typed at {station}"
 msgstr "{station}: yanlış bir kod yazıldı"
 
-#: src/station.rs:107
+#: src/station.rs:115
 msgid "About keeping saves"
 msgstr "Kayıtların saklanması hakkında"
 
-#: src/dialogs.rs:301
-#: src/station.rs:657
-#: src/web/api.rs:24
+#: src/dialogs.rs:337
+#: src/station.rs:682
+#: src/web/api.rs:25
+#: src/web/api.rs:51
 msgid "Add"
 msgstr "Ekle"
 
-#: src/customers.rs:508
+#: src/customers.rs:511
 msgid "Add a customer"
 msgstr "Müşteri ekle"
 
@@ -87,27 +129,44 @@ msgstr "Müşteri ekle"
 msgid "Add a phone"
 msgstr "Telefon ekle"
 
-#: src/dialogs.rs:237
-#: src/lib.rs:687
-#: src/lib.rs:735
-#: src/web/api.rs:39
+#: src/dialogs.rs:273
+#: src/lib.rs:666
+#: src/lib.rs:701
+#: src/lib.rs:761
+#: src/web/api.rs:40
 msgid "Add a station"
 msgstr "Masa ekle"
+
+#: src/payments/dialog.rs:103
+msgid "Add a system…"
+msgstr "Sistem ekle…"
+
+#: src/payments/dialog.rs:161
+msgid "Add credit"
+msgstr "Ödenmiş süre eklemek"
 
 #: src/station.rs:94
 msgid "Add friends"
 msgstr "Arkadaş eklemek"
 
-#: src/station.rs:220
+#: src/station.rs:240
 msgid "Add from Pogue on this computer…"
 msgstr "Bu bilgisayardaki Pogue'dan ekle…"
 
-#: src/station.rs:212
-#: src/station.rs:689
+#: src/station.rs:232
+#: src/station.rs:714
 msgid "Add games…"
 msgstr "Oyun ekle…"
 
-#: src/web/api.rs:29
+#: src/payments/dialog.rs:204
+msgid "Add it and show its key"
+msgstr "Ekle ve anahtarını göster"
+
+#: src/payments/dialog.rs:162
+msgid "Add passes"
+msgstr "Abonman eklemek"
+
+#: src/web/api.rs:30
 msgid "Add time"
 msgstr "Süre ekle"
 
@@ -121,63 +180,105 @@ msgid_plural "Add {n} games"
 msgstr[0] "{n} oyun ekle"
 msgstr[1] "{n} oyun ekle"
 
-#: src/sidebar.rs:162
+#: src/sidebar.rs:167
+#: src/sidebar.rs:169
 msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "{n} dakika ekle"
 msgstr[1] "{n} dakika ekle"
 
+#: src/credit.rs:202
+msgid "Add {what}"
+msgstr "Ekle: {what}"
+
 #: src/library.rs:501
 msgid "Added"
 msgstr "Eklendi"
 
-#: src/dialogs.rs:283
-#: src/sidebar.rs:87
-#: src/web/api.rs:34
+#: src/credit.rs:561
+msgid "Added: {what}"
+msgstr "Eklendi: {what}"
+
+#: src/dialogs.rs:319
+#: src/sidebar.rs:89
+#: src/web/api.rs:35
 #: src/web/dialog.rs:191
 msgid "Address"
 msgstr "Adres"
 
-#: src/station.rs:106
+#: src/payments/dialog.rs:108
+msgid "Address and certificate"
+msgstr "Adres ve sertifika"
+
+#: src/station.rs:114
 msgid "After a restart"
 msgstr "Yeniden başlatmadan sonra"
 
-#: src/dialogs.rs:621
-#: src/station.rs:599
-#: src/web/api.rs:36
+#: src/dialogs.rs:660
+#: src/station.rs:624
+#: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr "Tekrar"
 
-#: src/customers.rs:612
+#: src/credit.rs:436
+msgid "All codes"
+msgstr "Tüm kodlar"
+
+#: src/customers.rs:629
 msgid "All customers"
 msgstr "Tüm müşteriler"
 
-#: src/happened.rs:465
+#: src/happened.rs:499
 msgid "All games"
 msgstr "Tüm oyunlar"
 
-#: src/station.rs:539
+#: src/dialogs.rs:209
+#: src/web/api.rs:55
+msgid "All of them"
+msgstr "Hepsi"
+
+#: src/station.rs:559
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Ad ve oyuncu etiketi dışında bu ayarların tümü. Kapalı olan masa bunları geri geldiğinde alır."
 
-#: src/happened.rs:464
+#: src/happened.rs:498
 msgid "All players"
 msgstr "Tüm oyuncular"
 
-#: src/happened.rs:456
+#: src/happened.rs:490
 msgid "All stations"
 msgstr "Tüm masalar"
 
-#: src/station.rs:544
+#: src/station.rs:564
 msgid "All stations get these settings."
 msgstr "Tüm masalar bu ayarları alacak."
 
-#: src/customers.rs:928
+#: src/payments/dialog.rs:154
+msgid "All systems"
+msgstr "Tüm sistemler"
+
+#: src/customers.rs:951
 msgid "All {n} games"
 msgstr "{n} oyunun tümü"
 
-#: src/updates.rs:474
+#: src/credit.rs:405
+msgid "Allow customers to create their own accounts"
+msgstr "Müşterilerin kendi hesaplarını oluşturmasına izin ver"
+
+#: src/payments/dialog.rs:114
+msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
+msgstr "Her zaman şifrelidir. Bu bilgisayara kendi sertifikasıyla ağınızdan ulaşılabilir. İnternetteki bir web sitesi için bu bilgisayara internetteki adına düzenlenmiş bir sertifika verin ve yönlendiricinizde bağlantı noktasını buraya yönlendirin. Hep aynı adresten bağlanan sistemlere yalnızca o adresten izin verilmelidir."
+
+#: src/credit.rs:387
+msgid "An account can't be read, and nothing is changed in it: {file}"
+msgstr "Bir hesap okunamıyor ve içinde hiçbir şey değiştirilmiyor: {file}"
+
+#: src/credit.rs:67
+msgid "An email address or username has 3 to 100 characters and no spaces."
+msgstr "E-posta adresi veya kullanıcı adı 3–100 karakter olmalı ve boşluk içermemelidir."
+
+#: src/updates.rs:477
 msgid "Another desk is updating this station."
 msgstr "Başka bir kasa bu masayı güncelliyor."
 
@@ -185,7 +286,7 @@ msgstr "Başka bir kasa bu masayı güncelliyor."
 msgid "Another one signs all phones out."
 msgstr "Parolayı değiştirmek tüm telefonların oturumunu kapatır."
 
-#: src/sidebar.rs:135
+#: src/sidebar.rs:137
 msgid "Any number of minutes: click to type it"
 msgstr "İstediğiniz kadar dakika: yazmak için tıklayın"
 
@@ -193,15 +294,15 @@ msgstr "İstediğiniz kadar dakika: yazmak için tıklayın"
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: src/station.rs:126
+#: src/station.rs:141
 msgid "Ask at the desk to play."
 msgstr "Oynamak için görevliye başvurun."
 
-#: src/station.rs:97
+#: src/station.rs:105
 msgid "Ask each visitor for a name"
 msgstr "Her ziyaretçiye adını sor"
 
-#: src/station.rs:709
+#: src/station.rs:734
 msgid "Ask me before each station is added"
 msgstr "Her masa eklenmeden önce bana sor"
 
@@ -209,14 +310,14 @@ msgstr "Her masa eklenmeden önce bana sor"
 msgid "Asking Pogue for its games…"
 msgstr "Pogue'a oyunları soruluyor…"
 
-#: src/lib.rs:665
+#: src/lib.rs:676
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "Yeniden açmak için kod istenir. Masalar çalışmaya devam eder."
 
-#: src/dialogs.rs:630
-#: src/station.rs:621
-#: src/web/api.rs:37
-#: src/web/api.rs:450
+#: src/dialogs.rs:669
+#: src/station.rs:646
+#: src/web/api.rs:38
+#: src/web/api.rs:483
 msgid "At least four characters, please."
 msgstr "Lütfen en az dört karakter girin."
 
@@ -226,30 +327,42 @@ msgid_plural "At least {n} characters, please."
 msgstr[0] "Lütfen en az {n} karakter yazın."
 msgstr[1] "Lütfen en az {n} karakter yazın."
 
-#: src/dialogs.rs:238
-#: src/web/api.rs:39
+#: src/payments/dialog.rs:166
+msgid "At most"
+msgstr "En fazla"
+
+#: src/dialogs.rs:274
+#: src/web/api.rs:40
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "Masadaki Pogue'un ayarlarında “Arcade modu” bölümünü açın ve bir kod göstermesini sağlayın. Burada masayı seçip kodu yazın."
+
+#: src/credit.rs:270
+msgid "At two stations their time is used twice as fast, and so on."
+msgstr "Süre iki masada iki kat, üç masada üç kat hızlı kullanılır; bu böyle devam eder."
+
+#: src/station.rs:158
+msgid "Automatic"
+msgstr "Otomatik"
 
 #: src/library.rs:485
 msgid "Back to the games"
 msgstr "Oyunlara dön"
 
-#: src/sidebar.rs:69
+#: src/sidebar.rs:71
 msgid "Began"
 msgstr "Başladı"
 
-#: src/dialogs.rs:147
-#: src/web/api.rs:30
+#: src/dialogs.rs:158
+#: src/web/api.rs:31
 msgid "Begin a new session?"
 msgstr "Yeni bir oturum başlatılsın mı?"
 
-#: src/dialogs.rs:159
-#: src/web/api.rs:49
+#: src/dialogs.rs:170
+#: src/web/api.rs:50
 msgid "Begin it"
 msgstr "Başlat"
 
-#: src/sidebar.rs:114
+#: src/sidebar.rs:116
 msgid "Begins without what is missing."
 msgstr "Eksik olanlar olmadan başlar."
 
@@ -257,7 +370,7 @@ msgstr "Eksik olanlar olmadan başlar."
 msgid "Being set up: {n} of {all} done"
 msgstr "Hazırlanıyor: {all} adımdan {n} tanesi bitti"
 
-#: src/sidebar.rs:242
+#: src/sidebar.rs:270
 msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
 msgstr "Oyunların çalıştığı ortamı günceller, böylece hiçbir ziyaretçi beklemek zorunda kalmaz. Masalar bunu güncellemeden sonra kendiliğinden yapar."
 
@@ -265,19 +378,31 @@ msgstr "Oyunların çalıştığı ortamı günceller, böylece hiçbir ziyaret�
 msgid "Buy content"
 msgstr "İçerik satın almak"
 
+#: src/credit.rs:270
+msgid "Can be logged in at several stations at once"
+msgstr "Aynı anda birden çok masada giriş yapılabilsin"
+
+#: src/credit.rs:275
+msgid "Can't log in for now"
+msgstr "Şimdilik giriş yapamasın"
+
 #: src/customers.rs:285
-#: src/dialogs.rs:119
-#: src/dialogs.rs:306
-#: src/dialogs.rs:488
-#: src/dialogs.rs:546
-#: src/happened.rs:537
-#: src/reports.rs:294
-#: src/station.rs:472
-#: src/web/api.rs:24
+#: src/dialogs.rs:130
+#: src/dialogs.rs:342
+#: src/dialogs.rs:526
+#: src/dialogs.rs:585
+#: src/happened.rs:571
+#: src/reports.rs:295
+#: src/station.rs:492
+#: src/web/api.rs:25
 msgid "Cancel"
 msgstr "İptal"
 
-#: src/dialogs.rs:628
+#: src/payments/dialog.rs:119
+msgid "Certificate (a .pem file)"
+msgstr "Sertifika (.pem dosyası)"
+
+#: src/dialogs.rs:667
 msgid "Change the code"
 msgstr "Kodu değiştir"
 
@@ -293,16 +418,16 @@ msgstr "Eklediğinizden beri değişti"
 msgid "Chat with other players"
 msgstr "Diğer oyuncularla sohbet etmek"
 
-#: src/updates.rs:455
+#: src/updates.rs:458
 msgid "Checking the update"
 msgstr "Güncelleme denetleniyor"
 
-#: src/shared.rs:71
+#: src/shared.rs:74
 msgid "Chinese, Japanese and Korean text"
 msgstr "Çince, Japonca ve Korece metin"
 
-#: src/sidebar.rs:173
-#: src/web/api.rs:46
+#: src/sidebar.rs:185
+#: src/web/api.rs:47
 msgid "Choose a customer, or leave the name empty."
 msgstr "Bir müşteri seçin veya adı boş bırakın."
 
@@ -310,7 +435,7 @@ msgstr "Bir müşteri seçin veya adı boş bırakın."
 msgid "Choose a file…"
 msgstr "Dosya seç…"
 
-#: src/customers.rs:802
+#: src/customers.rs:820
 msgid "Choose a picture…"
 msgstr "Resim seç…"
 
@@ -318,41 +443,41 @@ msgstr "Resim seç…"
 msgid "Choose a station"
 msgstr "Bir masa seçin"
 
-#: src/lib.rs:757
-#: src/web/api.rs:27
+#: src/lib.rs:783
+#: src/web/api.rs:28
 msgid "Choose all"
 msgstr "Tümünü seç"
 
-#: src/lib.rs:760
+#: src/lib.rs:786
 msgid "Choose none"
 msgstr "Hiçbirini seçme"
 
-#: src/reports.rs:269
+#: src/reports.rs:270
 msgid "Choose one to read it."
 msgstr "Okumak için birini seçin."
 
-#: src/web/api.rs:27
+#: src/web/api.rs:28
 msgid "Choose several"
 msgstr "Birkaç tane seç"
 
-#: src/lib.rs:767
-#: src/web/api.rs:29
+#: src/lib.rs:793
+#: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "Süresi dolanları seç"
 
-#: src/tile.rs:86
+#: src/tile.rs:100
 msgid "Choose {name}"
 msgstr "Seç: {name}"
 
-#: src/updates.rs:79
+#: src/updates.rs:82
 msgid "Classic adventures"
 msgstr "Klasik macera oyunları"
 
-#: src/customers.rs:651
+#: src/customers.rs:668
 msgid "Clear it"
 msgstr "Temizle"
 
-#: src/customers.rs:661
+#: src/customers.rs:678
 msgid "Clear their stats…"
 msgstr "İstatistikleri temizle…"
 
@@ -360,37 +485,53 @@ msgstr "İstatistikleri temizle…"
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Süre vermek için bir masaya tıklayın. Birkaçını birden seçmek için kutuları işaretleyin."
 
-#: src/customers.rs:589
-#: src/customers.rs:673
-#: src/customers.rs:870
-#: src/dialogs.rs:440
-#: src/dialogs.rs:553
-#: src/dialogs.rs:665
-#: src/happened.rs:544
+#: src/credit.rs:396
+#: src/customers.rs:606
+#: src/customers.rs:691
+#: src/customers.rs:888
+#: src/dialogs.rs:477
+#: src/dialogs.rs:592
+#: src/dialogs.rs:704
+#: src/happened.rs:578
 #: src/own.rs:244
-#: src/reports.rs:300
-#: src/shared.rs:824
-#: src/station.rs:303
-#: src/station.rs:373
-#: src/station.rs:414
-#: src/station.rs:761
-#: src/web/api.rs:24
+#: src/reports.rs:301
+#: src/shared.rs:831
+#: src/station.rs:323
+#: src/station.rs:393
+#: src/station.rs:434
+#: src/station.rs:786
+#: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
 msgstr "Kapat"
 
-#: src/sidebar.rs:199
+#: src/credit.rs:190
+#: src/sidebar.rs:234
+#: src/web/api.rs:51
+msgid "Closes the games there. What wasn't used stays."
+msgstr "Oradaki oyunları kapatır. Kullanılmayan süre kalır."
+
+#: src/sidebar.rs:213
 msgid "Closes the games, destroys what the visitor saved, and leaves the station locked and free."
 msgstr "Oyunları kapatır, ziyaretçinin kaydettiklerini yok eder ve masayı kilitli ve boş bırakır."
 
-#: src/dialogs.rs:286
-#: src/web/api.rs:34
+#: src/sidebar.rs:227
+msgid "Closing the game…"
+msgstr "Oyun kapatılıyor…"
+
+#: src/credit.rs:487
+#: src/dialogs.rs:322
+#: src/web/api.rs:35
 msgid "Code"
 msgstr "Kod"
 
-#: src/dialogs.rs:621
+#: src/dialogs.rs:660
 msgid "Code for this app"
 msgstr "Bu uygulamanın kodu"
+
+#: src/credit.rs:534
+msgid "Codes"
+msgstr "Kodlar"
 
 #: src/tile.rs:35
 msgid "Connecting…"
@@ -400,47 +541,95 @@ msgstr "Bağlanıyor…"
 msgid "Console files"
 msgstr "Konsol dosyaları"
 
-#: src/shared.rs:830
+#: src/shared.rs:837
 msgid "Console files…"
 msgstr "Konsol dosyaları…"
 
-#: src/customers.rs:835
+#: src/station.rs:159
+msgid "Console's own (fastest)"
+msgstr "Özgün çözünürlük (en hızlı)"
+
+#: src/station.rs:100
+msgid "Consoles' games use the graphics card that saves power"
+msgstr "Konsol oyunları güç tasarruflu ekran kartını kullansın"
+
+#: src/credit.rs:409
+msgid "Controllers count too. A minute before, the screen says so."
+msgstr "Kumandalar da sayılır. Bir dakika önce ekranda uyarı görünür."
+
+#: src/customers.rs:853
 msgid "Controllers, sound and more"
 msgstr "Kumandalar, ses ve diğerleri"
 
-#: src/station.rs:732
+#: src/credit.rs:439
+#: src/credit.rs:523
+#: src/payments/dialog.rs:63
+#: src/station.rs:757
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/customers.rs:745
+#: src/payments/dialog.rs:126
+msgid "Copy the certificate"
+msgstr "Sertifikayı kopyala"
+
+#: src/credit.rs:415
+msgid "Counts for credit that is given from now on."
+msgstr "Bundan sonra verilen ödenmiş süre için geçerlidir."
+
+#: src/customers.rs:763
 msgid "Counts now"
 msgstr "Şu an geçerli"
 
 #: src/reports.rs:218
-#: src/web/api.rs:44
+#: src/web/api.rs:45
 msgid "Crash reports"
 msgstr "Çökme raporları"
 
-#: src/customers.rs:433
-#: src/customers.rs:888
+#: src/customers.rs:435
+#: src/customers.rs:906
 msgid "Crashes"
 msgstr "Çökmeler"
+
+#: src/payments/dialog.rs:164
+msgid "Create accounts"
+msgstr "Hesap oluşturmak"
+
+#: src/credit.rs:107
+#: src/customers.rs:643
+#: src/lib.rs:666
+#: src/lib.rs:698
+#: src/web/api.rs:51
+msgid "Credit"
+msgstr "Ödenmiş süre"
+
+#: src/credit.rs:374
+msgid "Credit and codes"
+msgstr "Ödenmiş süre ve kodlar"
+
+#: src/credit.rs:247
+msgid "Credit and codes…"
+msgstr "Ödenmiş süre ve kodlar…"
+
+#: src/happened.rs:237
+msgid "Credit was taken from {name}: {time}"
+msgstr "{name}: ödenmiş süre geri alındı ({time})"
 
 #: src/customers.rs:116
 #: src/customers.rs:126
 #: src/sidebar.rs:62
-#: src/web/api.rs:46
+#: src/web/api.rs:47
 msgid "Customer"
 msgstr "Müşteri"
 
-#: src/customers.rs:433
+#: src/customers.rs:435
 msgid "Customer since"
 msgstr "Müşterilik başlangıcı"
 
-#: src/customers.rs:497
-#: src/lib.rs:683
-#: src/lib.rs:683
-#: src/web/api.rs:46
+#: src/customers.rs:500
+#: src/lib.rs:666
+#: src/lib.rs:694
+#: src/lib.rs:694
+#: src/web/api.rs:47
 msgid "Customers"
 msgstr "Müşteriler"
 
@@ -448,66 +637,96 @@ msgstr "Müşteriler"
 msgid "Customers and their saves"
 msgstr "Müşteriler ve kayıtları"
 
-#: src/updates.rs:66
+#: src/credit.rs:402
+msgid "Customers can log in at the stations by themselves"
+msgstr "Müşteriler masalarda kendileri giriş yapabilsin"
+
+#: src/credit.rs:246
+msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
+msgstr "Müşteriler masalarda henüz giriş yapamıyor: buna “Ödenmiş süre ve kodlar” altında izin verin."
+
+#: src/lib.rs:698
+msgid "Customers log in by themselves and play on their credit, or with a guest code"
+msgstr "Müşteriler kendileri giriş yapıp ödenmiş süreleriyle ya da bir misafir koduyla oynar"
+
+#: src/updates.rs:68
 msgid "DOS games"
 msgstr "DOS oyunları"
 
-#: src/station.rs:142
+#: src/station.rs:157
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/customers.rs:756
-#: src/customers.rs:842
-#: src/reports.rs:281
-#: src/web/api.rs:45
+#: src/payments/dialog.rs:171
+msgid "Days of the longest pass"
+msgstr "En uzun abonmanın gün sayısı"
+
+#: src/station.rs:99
+msgid "Default win32 games to use GE-Proton runner"
+msgstr "win32 oyunlarını varsayılan olarak GE-Proton çalıştırıcısıyla başlat"
+
+#: src/credit.rs:456
+#: src/customers.rs:774
+#: src/customers.rs:860
+#: src/reports.rs:282
+#: src/web/api.rs:46
 msgid "Delete"
 msgstr "Sil"
 
-#: src/reports.rs:286
+#: src/reports.rs:287
 msgid "Delete all reports?"
 msgstr "Tüm raporlar silinsin mi?"
 
-#: src/reports.rs:297
+#: src/reports.rs:298
 msgid "Delete all…"
 msgstr "Tümünü sil…"
 
-#: src/customers.rs:755
+#: src/customers.rs:773
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "{name} adlı müşterinin {game} oyunundaki tüm kayıtları, öncekiler dahil silinsin mi? Bu geri alınamaz."
 
-#: src/reports.rs:287
+#: src/credit.rs:455
+msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
+msgstr "{code} kodu silinsin mi? Artık kimse onu kullanamaz ve üzerinde kalan süre yok olur."
+
+#: src/reports.rs:288
 msgid "Delete them"
 msgstr "Sil"
 
-#: src/customers.rs:855
+#: src/credit.rs:467
+#: src/web/api.rs:54
+msgid "Delete this code…"
+msgstr "Bu kodu sil…"
+
+#: src/customers.rs:873
 msgid "Delete this customer…"
 msgstr "Bu müşteriyi sil…"
 
-#: src/customers.rs:840
+#: src/customers.rs:858
 msgid "Delete {name}?"
 msgstr "{name} silinsin mi?"
 
-#: src/customers.rs:771
+#: src/customers.rs:789
 msgid "Delete…"
 msgstr "Sil…"
 
-#: src/dialogs.rs:159
-#: src/web/api.rs:30
+#: src/dialogs.rs:170
+#: src/web/api.rs:31
 msgid "Destroy and begin"
 msgstr "Yok et ve başlat"
 
-#: src/dialogs.rs:179
-#: src/web/api.rs:31
+#: src/dialogs.rs:190
+#: src/web/api.rs:32
 msgid "Destroy and end"
 msgstr "Yok et ve bitir"
 
-#: src/customers.rs:626
+#: src/customers.rs:643
 msgid "Details"
 msgstr "Ayrıntılar"
 
 #: src/customers.rs:224
 #: src/customers.rs:272
-#: src/web/api.rs:48
+#: src/web/api.rs:49
 msgid "Do it all the same"
 msgstr "Yine de yap"
 
@@ -515,8 +734,8 @@ msgstr "Yine de yap"
 msgid "Do it all the same?"
 msgstr "Yine de yapılsın mı?"
 
-#: src/station.rs:658
-#: src/web/api.rs:40
+#: src/station.rs:683
+#: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Ekleme"
 
@@ -524,68 +743,73 @@ msgstr "Ekleme"
 msgid "Done from the desk"
 msgstr "Kasadan yapılanlar"
 
-#: src/dialogs.rs:398
-#: src/web/api.rs:42
+#: src/dialogs.rs:435
+#: src/web/api.rs:43
 msgid "Download"
 msgstr "İndir"
 
-#: src/station.rs:101
+#: src/station.rs:109
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Kasa yanıt vermediğinde eksik dosyayı kendisi indirsin"
 
-#: src/shared.rs:774
-#: src/shared.rs:865
+#: src/shared.rs:781
+#: src/shared.rs:872
 msgid "Download {size}"
 msgstr "{size} indir"
 
-#: src/dialogs.rs:322
+#: src/dialogs.rs:358
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Her dosya bu bilgisayara bir kez indirilir, masalar onu buradan alır."
 
-#: src/dialogs.rs:542
-#: src/happened.rs:531
+#: src/credit.rs:254
+#: src/web/api.rs:52
+msgid "Email address or username"
+msgstr "E-posta adresi veya kullanıcı adı"
+
+#: src/dialogs.rs:581
+#: src/happened.rs:565
 msgid "Empty it"
 msgstr "Boşalt"
 
-#: src/dialogs.rs:541
+#: src/dialogs.rs:580
 msgid "Empty the list?"
 msgstr "Liste boşaltılsın mı?"
 
-#: src/dialogs.rs:549
+#: src/dialogs.rs:588
 msgid "Empty the list…"
 msgstr "Listeyi boşalt…"
 
-#: src/happened.rs:540
+#: src/happened.rs:574
 msgid "Empty the log…"
 msgstr "Günlüğü boşalt…"
 
-#: src/happened.rs:530
+#: src/happened.rs:564
 msgid "Empty the whole log?"
 msgstr "Günlüğün tamamı boşaltılsın mı?"
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:554
 #: src/log.rs:200
 msgid "End"
 msgstr "Bitiş"
 
-#: src/dialogs.rs:179
-#: src/station.rs:750
-#: src/web/api.rs:40
-#: src/web/api.rs:49
+#: src/dialogs.rs:190
+#: src/station.rs:775
+#: src/web/api.rs:41
+#: src/web/api.rs:50
 msgid "End it"
 msgstr "Bitir"
 
-#: src/sidebar.rs:199
-#: src/web/api.rs:30
+#: src/sidebar.rs:213
+#: src/web/api.rs:31
 msgid "End session…"
 msgstr "Oturumu bitir…"
 
-#: src/dialogs.rs:171
-#: src/web/api.rs:30
+#: src/dialogs.rs:182
+#: src/web/api.rs:31
 msgid "End the session?"
 msgstr "Oturum bitirilsin mi?"
 
-#: src/station.rs:749
+#: src/station.rs:774
 msgid "Ended"
 msgstr "Sona erdi"
 
@@ -597,71 +821,120 @@ msgstr "Her gün"
 msgid "Every week"
 msgstr "Her hafta"
 
-#: src/happened.rs:436
-#: src/happened.rs:466
-#: src/happened.rs:467
-#: src/shared.rs:717
+#: src/credit.rs:484
+msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
+msgstr "Kullanan herkes miktarın tamamını kendisi için alır; aynı anda istenildiği kadar kişi kullanabilir."
+
+#: src/credit.rs:448
+msgid "Everybody who uses it gets: {what}"
+msgstr "Kullanan herkesin alacağı: {what}"
+
+#: src/happened.rs:470
+#: src/happened.rs:500
+#: src/happened.rs:501
+#: src/shared.rs:724
 msgid "Everything"
 msgstr "Her şey"
 
-#: src/lib.rs:671
+#: src/lib.rs:682
 msgid "Everything that happened at the stations"
 msgstr "Masalarda olan her şey"
 
-#: src/customers.rs:433
-#: src/customers.rs:522
+#: src/credit.rs:57
+msgid "Expired"
+msgstr "Süresi geçti"
+
+#: src/customers.rs:435
+#: src/customers.rs:525
 msgid "Favourite game"
 msgstr "En sevdiği oyun"
+
+#: src/station.rs:97
+msgid "Fetch tile updates from the web"
+msgstr "Kutucuk güncellemelerini web'den al"
 
 #: src/customers.rs:319
 msgid "Fetching what they saved…"
 msgstr "Kayıtları alınıyor…"
 
-#: src/shared.rs:789
+#: src/shared.rs:796
 msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
 msgstr "Böylece dosyalar ve oyunlar birçok masaya daha çabuk ulaşır. Birinin oynadığı masa buna katılmaz."
 
-#: src/shared.rs:610
+#: src/shared.rs:616
 msgid "Files for games are coming: {percent} %"
 msgstr "Oyunlar için dosyalar geliyor: %{percent}"
 
-#: src/dialogs.rs:443
-#: src/shared.rs:704
-#: src/web/api.rs:43
+#: src/dialogs.rs:480
+#: src/shared.rs:711
+#: src/web/api.rs:44
 msgid "Files for the stations"
 msgstr "Masalar için dosyalar"
 
-#: src/customers.rs:433
-#: src/customers.rs:886
+#: src/customers.rs:435
+#: src/customers.rs:904
 msgid "First visit"
 msgstr "İlk ziyaret"
 
-#: src/station.rs:140
+#: src/station.rs:155
 msgid "Follow the desktop"
 msgstr "Masaüstüne uy"
+
+#: src/sidebar.rs:228
+msgid "For a game that hangs. The session and its time go on."
+msgstr "Takılan bir oyun için. Oturum ve süresi devam eder."
 
 #: src/own.rs:210
 msgid "For all stations"
 msgstr "Tüm masalar için"
 
-#: src/sidebar.rs:181
+#: src/credit.rs:478
+#: src/web/api.rs:53
+msgid "For many people"
+msgstr "Birçok kişi için"
+
+#: src/credit.rs:478
+#: src/web/api.rs:53
+msgid "For one place at a time"
+msgstr "Aynı anda tek bir masa için"
+
+#: src/sidebar.rs:195
 msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
 msgstr "Sonraki ziyaretçi için: oyunları kapatır ve son ziyaretçinin kaydettiği her şeyi yok eder."
 
-#: src/sidebar.rs:181
+#: src/sidebar.rs:195
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Sonraki ziyaretçi için: oyunları kapatır. Bir müşterinin kaydettikleri bu bilgisayarda saklanır."
 
-#: src/dialogs.rs:601
+#: src/payments/dialog.rs:126
+msgid "For the systems to know this computer by. It isn't secret."
+msgstr "Sistemlerin bu bilgisayarı tanıması için. Gizli değildir."
+
+#: src/dialogs.rs:640
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Bu uygulama ve masalar için. Bu uygulama yalnızca siz evet dedikten sonra güncellenir."
 
-#: src/customers.rs:650
+#: src/dialogs.rs:212
+#: src/web/api.rs:55
+msgid "Force close"
+msgstr "Zorla kapat"
+
+#: src/dialogs.rs:200
+#: src/web/api.rs:55
+msgid "Force close the game?"
+msgstr "Oyun zorla kapatılsın mı?"
+
+#: src/sidebar.rs:227
+#: src/web/api.rs:55
+msgid "Force close the game…"
+msgstr "Oyunu zorla kapat…"
+
+#: src/customers.rs:667
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "{name} için sayılanlar unutulsun mu? Kayıtları ve günlük kalır."
 
-#: src/dialogs.rs:268
-#: src/web/api.rs:39
+#: src/dialogs.rs:304
+#: src/web/api.rs:40
 msgid "Found on the network"
 msgstr "Ağda bulunanlar"
 
@@ -669,19 +942,19 @@ msgstr "Ağda bulunanlar"
 msgid "Free"
 msgstr "Boş"
 
-#: src/dialogs.rs:662
+#: src/dialogs.rs:701
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL sürüm 3 veya sonrası altında özgür yazılım, hiçbir garantisi yoktur."
 
-#: src/happened.rs:476
+#: src/happened.rs:510
 msgid "From"
 msgstr "Başlangıç"
 
-#: src/customers.rs:741
+#: src/customers.rs:759
 msgid "From a file"
 msgstr "Dosyadan"
 
-#: src/dialogs.rs:652
+#: src/dialogs.rs:691
 msgid "From a phone"
 msgstr "Telefondan"
 
@@ -690,41 +963,42 @@ msgid "From games that crashed or didn't start at a station. None goes to Pogue'
 msgstr "Bir masada çöken veya başlamayan oyunlardan. Siz göndermedikçe hiçbiri Pogue'un geliştiricisine gitmez."
 
 #: src/customers.rs:247
-#: src/web/api.rs:48
+#: src/web/api.rs:49
 msgid "From the list"
 msgstr "Listeden"
 
-#: src/happened.rs:411
+#: src/happened.rs:445
 #: src/order.rs:40
-#: src/reports.rs:233
-#: src/sidebar.rs:71
-#: src/station.rs:154
-#: src/web/api.rs:28
-#: src/web/api.rs:34
+#: src/reports.rs:234
+#: src/sidebar.rs:73
+#: src/station.rs:172
+#: src/web/api.rs:29
+#: src/web/api.rs:35
 msgid "Game"
 msgstr "Oyun"
 
-#: src/updates.rs:74
+#: src/updates.rs:77
 msgid "GameCube and Wii"
 msgstr "GameCube ve Wii"
 
-#: src/customers.rs:433
-#: src/customers.rs:785
+#: src/customers.rs:435
+#: src/customers.rs:803
 #: src/station.rs:87
 msgid "Gamertag"
 msgstr "Oyuncu etiketi"
 
-#: src/lib.rs:680
-#: src/sidebar.rs:80
-#: src/sidebar.rs:84
-#: src/station.rs:199
-#: src/station.rs:376
-#: src/web/api.rs:23
+#: src/lib.rs:666
+#: src/lib.rs:691
+#: src/sidebar.rs:82
+#: src/sidebar.rs:86
+#: src/station.rs:219
+#: src/station.rs:396
+#: src/web/api.rs:24
 msgid "Games"
 msgstr "Oyunlar"
 
-#: src/sidebar.rs:226
-#: src/web/api.rs:34
+#: src/sidebar.rs:254
+#: src/web/api.rs:35
 msgid "Games and settings…"
 msgstr "Oyunlar ve ayarlar…"
 
@@ -736,7 +1010,7 @@ msgstr "Oyunlar yükleniyor"
 msgid "Games are coming: {percent} %"
 msgstr "Oyunlar geliyor: %{percent}"
 
-#: src/station.rs:182
+#: src/station.rs:202
 msgid "Games are made ready once it is free"
 msgstr "Oyunlar masa boşalınca hazırlanacak"
 
@@ -748,7 +1022,7 @@ msgstr "Oyunlar saat {time} için ayarlandı"
 msgid "Games from Pogue on this computer"
 msgstr "Bu bilgisayardaki Pogue'un oyunları"
 
-#: src/lib.rs:680
+#: src/lib.rs:691
 msgid "Games on this computer, to send to the stations"
 msgstr "Masalara gönderilebilecek, bu bilgisayardaki oyunlar"
 
@@ -756,7 +1030,7 @@ msgstr "Masalara gönderilebilecek, bu bilgisayardaki oyunlar"
 msgid "Games played"
 msgstr "Oynanan oyunlar"
 
-#: src/station.rs:296
+#: src/station.rs:316
 msgid "Games that are installed already stay."
 msgstr "Zaten yüklenmiş oyunlar kalır."
 
@@ -772,12 +1046,12 @@ msgstr "Oyunlar çalışmaları için gerekeni bekliyor"
 msgid "Games wait until it is free"
 msgstr "Oyunlar masanın boşalmasını bekliyor"
 
-#: src/station.rs:680
+#: src/station.rs:705
 msgid "Games:"
 msgstr "Oyunlar:"
 
-#: src/sidebar.rs:242
-#: src/web/api.rs:32
+#: src/sidebar.rs:270
+#: src/web/api.rs:33
 msgid "Get games ready"
 msgstr "Oyunları hazırla"
 
@@ -793,36 +1067,55 @@ msgstr "Hazırlanıyor: %{percent}"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Hazırlanıyor: %{percent}, kalan {time}"
 
-#: src/station.rs:183
+#: src/station.rs:203
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Oyunlar hazırlanıyor: {done} / {all}"
 
-#: src/customers.rs:747
+#: src/payments/mod.rs:219
+msgid "Give it a name that isn't used yet."
+msgstr "Henüz kullanılmayan bir ad verin."
+
+#: src/customers.rs:765
 msgid "Go back to this one"
 msgstr "Buna dön"
 
-#: src/customers.rs:747
+#: src/customers.rs:765
 msgid "Go on with this one"
 msgstr "Bununla devam et"
 
-#: src/sidebar.rs:159
-#: src/web/api.rs:29
+#: src/sidebar.rs:164
+#: src/sidebar.rs:169
+#: src/web/api.rs:30
 msgid "Go on without a time limit"
 msgstr "Süre sınırı olmadan devam et"
 
-#: src/sidebar.rs:196
+#: src/sidebar.rs:210
 msgid "Goes on with the time that is left."
 msgstr "Kalan süreyle devam eder."
 
-#: src/station.rs:697
+#: src/station.rs:722
 msgid "Good for"
 msgstr "Geçerlilik süresi:"
+
+#: src/credit.rs:491
+#: src/web/api.rs:53
+msgid "Good for days (0: for ever)"
+msgstr "Kaç gün geçerli (0: süresiz)"
 
 #: src/web/dialog.rs:213
 msgid "Good for {time}"
 msgstr "{time} daha geçerli"
 
-#: src/shared.rs:854
+#: src/credit.rs:444
+msgid "Good until {date}"
+msgstr "Son geçerlilik: {date}"
+
+#: src/credit.rs:376
+#: src/web/api.rs:52
+msgid "Guest codes"
+msgstr "Misafir kodları"
+
+#: src/shared.rs:861
 msgid "Has everything"
 msgstr "Hepsi var"
 
@@ -830,42 +1123,71 @@ msgstr "Hepsi var"
 msgid "Has to be added again"
 msgstr "Yeniden eklenmeli"
 
-#: src/shared.rs:854
+#: src/shared.rs:861
 msgid "Has what is here so far"
 msgstr "Şimdilik burada olanların hepsi var"
 
-#: src/station.rs:102
+#: src/station.rs:110
 msgid "Heading"
 msgstr "Başlık"
 
-#: src/shared.rs:737
-#: src/shared.rs:867
+#: src/shared.rs:744
+#: src/shared.rs:874
 msgid "Here"
 msgstr "Burada"
+
+#: src/credit.rs:232
+#: src/web/api.rs:53
+msgid "History"
+msgstr "Geçmiş"
+
+#: src/credit.rs:136
+msgid "Hours"
+msgstr "Saat"
+
+#: src/payments/dialog.rs:169
+msgid "Hours of credit in a day"
+msgstr "Günlük ödenmiş süre (saat)"
+
+#: src/payments/dialog.rs:168
+msgid "Hours of credit in one payment"
+msgstr "Bir ödemedeki ödenmiş süre (saat)"
+
+#: src/station.rs:131
+msgid "How games run"
+msgstr "Oyunların çalışma biçimi"
+
+#: src/payments/dialog.rs:70
+msgid "I have copied it"
+msgstr "Kopyaladım"
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
 msgstr "Şimdi burada oynarsa bu bilgisayardakiyle başlar. Hiçbir şey kaybolmaz: oradan sonra gelen, bunun yanında saklanır ve hangisinin geçerli olduğunu siz seçersiniz."
 
-#: src/dialogs.rs:421
-#: src/web/api.rs:43
+#: src/dialogs.rs:458
+#: src/web/api.rs:44
 msgid "Install as soon as a station is free"
 msgstr "Masa boşalır boşalmaz yükle"
 
-#: src/updates.rs:459
+#: src/updates.rs:462
 msgid "Installing the update…"
 msgstr "Güncelleme yükleniyor…"
 
-#: src/sidebar.rs:256
+#: src/sidebar.rs:284
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Yeni olanları, oynayan kimseyi bölmeden yükler."
 
-#: src/customers.rs:621
-#: src/web/api.rs:106
+#: src/customers.rs:638
+#: src/web/api.rs:124
 msgid "Is at {station} now"
 msgstr "Şu an burada: {station}"
 
-#: src/updates.rs:472
+#: src/payments/dialog.rs:160
+msgid "It can"
+msgstr "İzinleri"
+
+#: src/updates.rs:475
 msgid "It couldn't be installed. The old version is still there."
 msgstr "Yüklenemedi. Eski sürüm hâlâ orada."
 
@@ -873,45 +1195,53 @@ msgstr "Yüklenemedi. Eski sürüm hâlâ orada."
 msgid "It couldn't be made ready"
 msgstr "Hazırlanamadı"
 
-#: src/customers.rs:797
-#: src/lib.rs:546
-#: src/lib.rs:704
-#: src/station.rs:783
+#: src/credit.rs:74
+#: src/credit.rs:418
+#: src/customers.rs:815
+#: src/lib.rs:552
+#: src/lib.rs:730
+#: src/payments/dialog.rs:81
+#: src/payments/dialog.rs:133
+#: src/payments/dialog.rs:196
+#: src/station.rs:808
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Kaydedilemedi: {error}"
 
-#: src/reports.rs:241
-#: src/web/api.rs:265
+#: src/reports.rs:242
+#: src/web/api.rs:285
 msgid "It crashed"
 msgstr "Çöktü"
 
-#: src/reports.rs:241
-#: src/web/api.rs:265
+#: src/reports.rs:242
+#: src/web/api.rs:285
 msgid "It didn't start"
 msgstr "Başlamadı"
 
+#: src/credit.rs:461
+#: src/credit.rs:625
 #: src/customers.rs:184
-#: src/customers.rs:514
-#: src/customers.rs:654
-#: src/customers.rs:685
-#: src/dialogs.rs:342
-#: src/dialogs.rs:640
-#: src/dialogs.rs:645
-#: src/happened.rs:533
+#: src/customers.rs:517
+#: src/customers.rs:671
+#: src/customers.rs:703
+#: src/dialogs.rs:378
+#: src/dialogs.rs:679
+#: src/dialogs.rs:684
+#: src/happened.rs:567
 #: src/itself.rs:363
-#: src/lib.rs:554
-#: src/lib.rs:567
-#: src/shared.rs:752
-#: src/shared.rs:864
-#: src/station.rs:660
-#: src/station.rs:752
-#: src/web/api.rs:169
-#: src/web/api.rs:178
-#: src/web/api.rs:477
-#: src/web/api.rs:493
+#: src/lib.rs:560
+#: src/lib.rs:573
+#: src/payments/dialog.rs:129
+#: src/shared.rs:759
+#: src/shared.rs:871
+#: src/station.rs:685
+#: src/station.rs:777
+#: src/web/api.rs:189
+#: src/web/api.rs:198
+#: src/web/api.rs:510
+#: src/web/api.rs:526
 #: src/web/dialog.rs:142
-#: src/web/mod.rs:502
+#: src/web/mod.rs:519
 msgid "It didn't work: {error}"
 msgstr "Olmadı: {error}"
 
@@ -919,24 +1249,28 @@ msgstr "Olmadı: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "{file} dosyasını tanımıyor"
 
-#: src/station.rs:389
+#: src/station.rs:409
 msgid "It gets the settings, games and files that {name} has."
 msgstr "{name} adlı masadaki ayarları, oyunları ve dosyaları alır."
 
-#: src/dialogs.rs:619
+#: src/dialogs.rs:658
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Uygulama her başladığında ve siz kilitledikten sonra istenir."
 
-#: src/station.rs:466
-#: src/web/api.rs:35
+#: src/station.rs:486
+#: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Orada kimse oynamadığında kaldırılır."
 
-#: src/tile.rs:63
+#: src/credit.rs:66
+msgid "It isn't there any more."
+msgstr "Artık yok."
+
+#: src/tile.rs:64
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "Bu uygulamadan bir şeye ihtiyacı var ama ona ulaşamadı."
 
-#: src/station.rs:128
+#: src/station.rs:143
 msgid "It was locked from the desk."
 msgstr "Görevli tarafından kilitlendi."
 
@@ -944,16 +1278,20 @@ msgstr "Görevli tarafından kilitlendi."
 msgid "It was used, or its time is over."
 msgstr "Kullanıldı ya da süresi doldu."
 
-#: src/station.rs:354
+#: src/station.rs:374
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Oradaki Pogue bunun için çok eski. Önce onu güncelleyin."
+
+#: src/payments/dialog.rs:119
+msgid "Its key (a .pem file)"
+msgstr "Anahtarı (.pem dosyası)"
 
 #: src/station.rs:89
 msgid "Join parties"
 msgstr "Partilere katılmak"
 
 #: src/customers.rs:272
-#: src/web/api.rs:48
+#: src/web/api.rs:49
 msgid "Keep"
 msgstr "Sakla"
 
@@ -961,48 +1299,60 @@ msgstr "Sakla"
 msgid "Keep as a customer"
 msgstr "Müşteri olarak kaydet"
 
-#: src/dialogs.rs:108
-#: src/sidebar.rs:184
-#: src/web/api.rs:47
+#: src/dialogs.rs:119
+#: src/sidebar.rs:198
+#: src/web/api.rs:48
 msgid "Keep as a customer…"
 msgstr "Müşteri olarak kaydet…"
 
-#: src/shared.rs:783
-#: src/web/api.rs:43
+#: src/shared.rs:790
+#: src/web/api.rs:44
 msgid "Keep them up to date and give them to every station"
 msgstr "Güncel tut ve her masaya ver"
 
-#: src/dialogs.rs:496
-#: src/happened.rs:445
+#: src/dialogs.rs:534
+#: src/happened.rs:479
 msgid "Kept on this computer only."
 msgstr "Yalnızca bu bilgisayarda tutulur."
 
-#: src/dialogs.rs:566
+#: src/payments/dialog.rs:60
+msgid "Key"
+msgstr "Anahtar"
+
+#: src/dialogs.rs:605
 #: src/station.rs:82
 msgid "Language"
 msgstr "Dil"
 
-#: src/dialogs.rs:330
-#: src/web/api.rs:475
+#: src/dialogs.rs:366
+#: src/web/api.rs:508
 msgid "Last looked: {time}"
 msgstr "Son denetim: {time}"
 
-#: src/customers.rs:433
-#: src/customers.rs:522
-#: src/customers.rs:887
-#: src/customers.rs:1114
+#: src/customers.rs:435
+#: src/customers.rs:525
+#: src/customers.rs:905
+#: src/customers.rs:1137
 msgid "Last visit"
 msgstr "Son ziyaret"
 
-#: src/station.rs:513
+#: src/payments/dialog.rs:184
+msgid "Leave it empty for any address."
+msgstr "Her adrese izin vermek için boş bırakın."
+
+#: src/station.rs:533
 msgid "Leave one empty for Pogue's own text."
 msgstr "Pogue'un kendi metni için boş bırakın."
 
-#: src/shared.rs:801
+#: src/shared.rs:808
 msgid "Left out, because what they sent other stations wasn't right: {names}"
 msgstr "Diğer masalara gönderdikleri doğru olmadığı için dışarıda bırakıldı: {names}"
 
-#: src/station.rs:141
+#: src/credit.rs:60
+msgid "Left: {time}"
+msgstr "Kalan: {time}"
+
+#: src/station.rs:156
 msgid "Light"
 msgstr "Açık"
 
@@ -1010,12 +1360,13 @@ msgstr "Açık"
 msgid "Live tiles"
 msgstr "Canlı kutucuklar"
 
-#: src/sidebar.rs:191
-#: src/web/api.rs:32
+#: src/sidebar.rs:205
+#: src/web/api.rs:33
 msgid "Lock"
 msgstr "Kilitle"
 
-#: src/lib.rs:665
+#: src/lib.rs:666
+#: src/lib.rs:676
 msgid "Lock this app"
 msgstr "Bu uygulamayı kilitle"
 
@@ -1027,47 +1378,82 @@ msgstr "Kilitli"
 msgid "Locked: the computer was restarted"
 msgstr "Kilitli: bilgisayar yeniden başlatıldı"
 
-#: src/customers.rs:626
-#: src/happened.rs:434
-#: src/lib.rs:671
-#: src/lib.rs:704
-#: src/web/api.rs:23
+#: src/customers.rs:643
+#: src/happened.rs:468
+#: src/lib.rs:666
+#: src/lib.rs:682
+#: src/lib.rs:730
+#: src/web/api.rs:24
 msgid "Log"
 msgstr "Günlük"
 
-#: src/sidebar.rs:237
+#: src/credit.rs:190
+#: src/credit.rs:304
+#: src/sidebar.rs:234
+#: src/web/api.rs:51
+msgid "Log off"
+msgstr "Çıkış yaptır"
+
+#: src/credit.rs:301
+msgid "Log them off all the same?"
+msgstr "Yine de çıkış yaptırılsın mı?"
+
+#: src/credit.rs:187
+#: src/credit.rs:578
+msgid "Logged in at {station}"
+msgstr "{station}: giriş yapılmış"
+
+#: src/credit.rs:376
+msgid "Logging in"
+msgstr "Giriş"
+
+#: src/sidebar.rs:265
 msgid "Log…"
 msgstr "Günlük…"
+
+#: src/credit.rs:411
+msgid "Minutes until log-off during a break"
+msgstr "Kaç dakika moladan sonra çıkış yapılsın"
 
 #: src/library.rs:481
 msgid "Look again"
 msgstr "Yeniden bak"
 
-#: src/dialogs.rs:590
+#: src/dialogs.rs:629
 msgid "Look for updates"
 msgstr "Güncellemeleri denetle"
 
-#: src/dialogs.rs:332
-#: src/shared.rs:827
-#: src/web/api.rs:42
+#: src/dialogs.rs:368
+#: src/shared.rs:834
+#: src/web/api.rs:43
 msgid "Look now"
 msgstr "Şimdi denetle"
 
-#: src/dialogs.rs:265
+#: src/dialogs.rs:301
 msgid "Looking for stations on the network…"
 msgstr "Ağdaki masalar aranıyor…"
 
-#: src/dialogs.rs:328
+#: src/dialogs.rs:364
 msgid "Looking for updates…"
 msgstr "Güncellemeler denetleniyor…"
 
-#: src/shared.rs:726
+#: src/shared.rs:733
 msgid "Looking what there is…"
 msgstr "Neler olduğuna bakılıyor…"
 
-#: src/shared.rs:764
+#: src/shared.rs:771
 msgid "Looking what this computer has already…"
 msgstr "Bu bilgisayarda zaten neler olduğuna bakılıyor…"
+
+#: src/credit.rs:488
+#: src/web/api.rs:52
+msgid "Made up for you"
+msgstr "Otomatik oluşturulur"
+
+#: src/credit.rs:505
+#: src/web/api.rs:52
+msgid "Make the code"
+msgstr "Kodu oluştur"
 
 #: src/library.rs:478
 msgid "Make {n} changed game again"
@@ -1075,136 +1461,184 @@ msgid_plural "Make {n} changed games again"
 msgstr[0] "Değişen {n} oyunu yeniden hazırla"
 msgstr[1] "Değişen {n} oyunu yeniden hazırla"
 
-#: src/sidebar.rs:216
-#: src/web/api.rs:32
+#: src/sidebar.rs:244
+#: src/web/api.rs:33
 msgid "Message"
 msgstr "Mesaj"
 
-#: src/sidebar.rs:127
-#: src/web/api.rs:29
+#: src/credit.rs:123
+#: src/sidebar.rs:129
+#: src/web/api.rs:30
 msgid "Minutes"
 msgstr "Dakika"
 
-#: src/customers.rs:433
-#: src/dialogs.rs:515
+#: src/customers.rs:435
+#: src/dialogs.rs:554
 #: src/log.rs:200
 msgid "Minutes given"
 msgstr "Verilen dakika"
 
-#: src/customers.rs:433
+#: src/customers.rs:435
 msgid "Minutes played"
 msgstr "Oynanan dakika"
 
-#: src/dialogs.rs:605
-#: src/station.rs:99
+#: src/dialogs.rs:644
+#: src/station.rs:107
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Süresi dolan oturumun kapanmasına kadar geçecek dakika (0: hiçbir zaman)"
 
-#: src/customers.rs:433
+#: src/credit.rs:408
+msgid "Minutes until log-off when nobody touches anything"
+msgstr "Kaç dakika hiçbir şeye dokunulmayınca çıkış yapılsın"
+
+#: src/customers.rs:435
 msgid "Minutes used"
 msgstr "Kullanılan dakika"
 
-#: src/web/api.rs:23
+#: src/credit.rs:414
+msgid "Months until credit expires"
+msgstr "Ödenmiş süre kaç ay sonra geçersiz olsun"
+
+#: src/web/api.rs:24
 msgid "More"
 msgstr "Daha fazla"
 
+#: src/credit.rs:496
+msgid "Most uses (0: any number)"
+msgstr "En çok kaç kez kullanılabilir (0: sınırsız)"
+
 #: src/customers.rs:257
-#: src/customers.rs:433
-#: src/customers.rs:504
-#: src/customers.rs:522
-#: src/customers.rs:782
-#: src/dialogs.rs:473
+#: src/customers.rs:435
+#: src/customers.rs:507
+#: src/customers.rs:525
+#: src/customers.rs:800
+#: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/station.rs:502
-#: src/web/api.rs:28
-#: src/web/api.rs:33
+#: src/payments/dialog.rs:156
+#: src/station.rs:522
+#: src/web/api.rs:29
+#: src/web/api.rs:34
 msgid "Name"
 msgstr "Ad"
 
-#: src/dialogs.rs:460
-#: src/web/api.rs:33
+#: src/dialogs.rs:497
+#: src/web/api.rs:34
 msgid "Name (optional)"
 msgstr "Ad (isteğe bağlı)"
 
-#: src/dialogs.rs:374
+#: src/payments/dialog.rs:60
+msgid "Name to log in with"
+msgstr "Giriş adı"
+
+#: src/credit.rs:408
+#: src/credit.rs:411
+#: src/credit.rs:414
+msgid "Never"
+msgstr "Hiçbir zaman"
+
+#: src/dialogs.rs:411
 msgid "New"
 msgstr "Yeni"
 
-#: src/dialogs.rs:621
-#: src/station.rs:599
-#: src/web/api.rs:36
+#: src/payments/dialog.rs:178
+msgid "New accounts in a day"
+msgstr "Günlük yeni hesap sayısı"
+
+#: src/credit.rs:476
+#: src/dialogs.rs:660
+#: src/station.rs:624
+#: src/web/api.rs:37
+#: src/web/api.rs:52
 msgid "New code"
 msgstr "Yeni kod"
+
+#: src/credit.rs:483
+#: src/web/api.rs:52
+msgid "New guest code"
+msgstr "Yeni misafir kodu"
 
 #: src/web/dialog.rs:122
 msgid "New password"
 msgstr "Yeni parola"
 
-#: src/sidebar.rs:177
+#: src/sidebar.rs:191
 msgid "New session without a time limit…"
 msgstr "Süre sınırı olmayan yeni oturum…"
 
-#: src/sidebar.rs:177
+#: src/sidebar.rs:191
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "Yeni oturum: {n} dakika…"
 msgstr[1] "Yeni oturum: {n} dakika…"
 
-#: src/web/api.rs:30
+#: src/web/api.rs:31
 msgid "New session…"
 msgstr "Yeni oturum…"
 
-#: src/station.rs:549
+#: src/station.rs:569
 msgid "New stations get these settings."
 msgstr "Yeni masalar bu ayarları alacak."
 
-#: src/lib.rs:677
+#: src/lib.rs:688
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "Tüm masalar için Pogue'un ve oyunların gerektirdiklerinin yeni sürümleri"
 
 #: src/customers.rs:128
-#: src/web/api.rs:46
+#: src/web/api.rs:47
 msgid "New visitor"
 msgstr "Yeni ziyaretçi"
 
-#: src/updates.rs:78
+#: src/updates.rs:81
 msgid "Nintendo and Sega"
 msgstr "Nintendo ve Sega"
 
+#: src/credit.rs:531
+#: src/web/api.rs:52
+msgid "No codes yet"
+msgstr "Henüz kod yok"
+
 #: src/customers.rs:141
-#: src/customers.rs:544
-#: src/web/api.rs:46
+#: src/customers.rs:561
+#: src/web/api.rs:47
 msgid "No customer has that name"
 msgstr "Bu adda müşteri yok"
 
-#: src/customers.rs:544
+#: src/customers.rs:561
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Henüz müşteri yok. Buradan ekleyin veya bir ziyaretçi oynarken “Müşteri olarak kaydet…” seçeneğini kullanın."
 
-#: src/station.rs:316
-#: src/web/api.rs:42
+#: src/station.rs:336
+#: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Burada henüz oyun yok"
 
-#: src/customers.rs:812
+#: src/customers.rs:830
 msgid "No picture"
 msgstr "Resim yok"
 
-#: src/dialogs.rs:501
+#: src/dialogs.rs:539
 msgid "No sessions yet"
 msgstr "Henüz oturum yok"
 
-#: src/lib.rs:732
-#: src/web/api.rs:27
+#: src/lib.rs:758
+#: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "Henüz masa yok"
 
-#: src/sidebar.rs:138
+#: src/credit.rs:144
+msgid "No time runs out until you take this away again."
+msgstr "Siz bunu geri alana kadar hiç süre harcanmaz."
+
+#: src/sidebar.rs:140
 msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
 msgstr "Süre dolmaz: masayı kilitleyene, oturumu bitirene veya bir süre belirleyene kadar sürer."
 
-#: src/dialogs.rs:425
-#: src/station.rs:262
+#: src/web/api.rs:54
+msgid "Nobody can use it any more, and what is left on it is gone."
+msgstr "Artık kimse onu kullanamaz ve üzerinde kalan süre yok olur."
+
+#: src/dialogs.rs:462
+#: src/station.rs:282
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Oynayan kimse bölünmez: ziyaretçisi olan bir masa dosyaları yavaşça alır ve oturum bitince yükler."
 
@@ -1212,7 +1646,12 @@ msgstr "Oynayan kimse bölünmez: ziyaretçisi olan bir masa dosyaları yavaşç
 msgid "None yet"
 msgstr "Henüz yok"
 
-#: src/dialogs.rs:384
+#: src/credit.rs:179
+#: src/credit.rs:577
+msgid "Not begun yet: {pass}"
+msgstr "Henüz başlamadı: {pass}"
+
+#: src/dialogs.rs:421
 msgid "Not downloaded yet"
 msgstr "Henüz indirilmedi"
 
@@ -1224,66 +1663,71 @@ msgstr "Şimdi değil"
 msgid "Not reachable"
 msgstr "Ulaşılamıyor"
 
-#: src/lib.rs:446
-#: src/station.rs:487
-#: src/web/api.rs:456
+#: src/lib.rs:451
+#: src/station.rs:507
+#: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Ulaşılamadığı için orada hiçbir şey yapılmadı: {names}"
 
-#: src/sidebar.rs:92
+#: src/sidebar.rs:94
 msgid "Not ready to be played: {names}"
 msgstr "Henüz oynanmaya hazır değil: {names}"
 
-#: src/customers.rs:788
+#: src/payments/dialog.rs:99
+msgid "Not used yet"
+msgstr "Henüz kullanılmadı"
+
+#: src/customers.rs:806
 msgid "Note"
 msgstr "Not"
 
-#: src/web/api.rs:490
+#: src/web/api.rs:523
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "Bu adreste yanıt veren yok. Masa açık mı, arcade modu etkin mi?"
 
-#: src/happened.rs:498
+#: src/happened.rs:532
 msgid "Nothing has happened yet"
 msgstr "Henüz bir şey olmadı"
 
-#: src/station.rs:750
+#: src/station.rs:775
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Artık onunla bir şey eklenemez. Eklenmiş masalar kalır."
 
-#: src/customers.rs:723
+#: src/customers.rs:741
 msgid "Nothing is kept of them yet."
 msgstr "Henüz hiçbir şey saklanmadı."
 
-#: src/happened.rs:498
-#: src/web/api.rs:44
+#: src/happened.rs:532
+#: src/web/api.rs:45
 msgid "Nothing like that is in the log"
 msgstr "Günlükte böyle bir şey yok"
 
-#: src/customers.rs:829
-#: src/customers.rs:915
+#: src/customers.rs:847
+#: src/customers.rs:938
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/shared.rs:847
+#: src/payments/dialog.rs:141
+#: src/shared.rs:854
 msgid "Nothing yet"
 msgstr "Henüz bir şey yok"
 
-#: src/customers.rs:821
+#: src/customers.rs:839
 msgid "Off"
 msgstr "Kapalı"
 
-#: src/web/api.rs:44
+#: src/web/api.rs:45
 msgid "Older"
 msgstr "Daha eskiler"
 
-#: src/customers.rs:821
+#: src/customers.rs:839
 msgid "On"
 msgstr "Açık"
 
-#: src/station.rs:726
+#: src/station.rs:751
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Her yeni bilgisayara Pogue'u ve bu dosyayı koyun ve ziyaretçilerin kullandığı hesapta aşağıdaki komutu bir kez çalıştırın. Adı siz seçersiniz; ad verilmezse bilgisayarın kendi adı kullanılır."
 
-#: src/station.rs:706
+#: src/station.rs:731
 msgid "Only for this many stations:"
 msgstr "Yalnızca bu kadar masa için:"
 
@@ -1291,15 +1735,19 @@ msgstr "Yalnızca bu kadar masa için:"
 msgid "Only for those I tick"
 msgstr "Yalnızca işaretlediklerim için"
 
-#: src/customers.rs:789
+#: src/payments/dialog.rs:182
+msgid "Only from these addresses"
+msgstr "Yalnızca bu adreslerden"
+
+#: src/customers.rs:807
 msgid "Only seen here"
 msgstr "Yalnızca burada görünür"
 
-#: src/customers.rs:928
+#: src/customers.rs:951
 msgid "Only the top games"
 msgstr "Yalnızca en çok oynananlar"
 
-#: src/shared.rs:718
+#: src/shared.rs:725
 msgid "Only what my games need"
 msgstr "Yalnızca oyunlarımın gerektirdikleri"
 
@@ -1307,28 +1755,50 @@ msgstr "Yalnızca oyunlarımın gerektirdikleri"
 msgid "Only when I ask"
 msgstr "Yalnızca ben isteyince"
 
-#: src/dialogs.rs:702
-#: src/web/api.rs:24
+#: src/credit.rs:499
+#: src/web/api.rs:53
+msgid "Only with an account, and once for each"
+msgstr "Yalnızca hesapla ve hesap başına bir kez"
+
+#: src/dialogs.rs:741
+#: src/web/api.rs:25
 msgid "Open"
 msgstr "Aç"
 
-#: src/dialogs.rs:644
+#: src/dialogs.rs:683
 msgid "Open without a code"
 msgstr "Kodsuz aç"
 
-#: src/happened.rs:573
+#: src/happened.rs:607
 msgid "Opens the log"
 msgstr "Günlüğü açar"
 
-#: src/dialogs.rs:472
+#: src/updates.rs:69
+msgid "Other runners for Windows games"
+msgstr "Windows oyunları için diğer çalıştırıcılar"
+
+#: src/dialogs.rs:510
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "Birlikte oynarken başkaları bu adı görür ve ad günlükte yer alır. Açık oyunlar yeniden başlatıldığında bu adı alır."
 
-#: src/customers.rs:626
+#: src/customers.rs:643
 msgid "Overview"
 msgstr "Genel bakış"
 
-#: src/web/api.rs:24
+#: src/credit.rs:107
+#: src/web/api.rs:51
+msgid "Pass"
+msgstr "Abonman"
+
+#: src/credit.rs:41
+msgid "Pass for {time}"
+msgstr "Abonman ({time})"
+
+#: src/payments/dialog.rs:177
+msgid "Passes in a day"
+msgstr "Günlük abonman sayısı"
+
+#: src/web/api.rs:25
 #: src/web/dialog.rs:122
 msgid "Password"
 msgstr "Parola"
@@ -1336,6 +1806,22 @@ msgstr "Parola"
 #: src/web/dialog.rs:117
 msgid "Password for phones"
 msgstr "Telefonlar için parola"
+
+#: src/payments/dialog.rs:80
+msgid "Payment systems and websites can add credit"
+msgstr "Ödeme sistemleri ve web siteleri ödenmiş süre ekleyebilsin"
+
+#: src/payments/dialog.rs:85
+msgid "Payment systems can't reach this computer: {error}"
+msgstr "Ödeme sistemleri bu bilgisayara ulaşamıyor: {error}"
+
+#: src/credit.rs:376
+msgid "Payments and websites"
+msgstr "Ödemeler ve web siteleri"
+
+#: src/payments/dialog.rs:170
+msgid "Payments in a day"
+msgstr "Günlük ödeme sayısı"
 
 #: src/web/dialog.rs:76
 msgid "Phones"
@@ -1349,15 +1835,15 @@ msgstr "Ağınızdaki telefonlar ve diğer bilgisayarlar, bu uygulamanın yaptı
 msgid "Phones that were added"
 msgstr "Eklenen telefonlar"
 
-#: src/dialogs.rs:654
+#: src/dialogs.rs:693
 msgid "Phones…"
 msgstr "Telefonlar…"
 
-#: src/customers.rs:806
+#: src/customers.rs:824
 msgid "Pictures"
 msgstr "Resimler"
 
-#: src/shared.rs:72
+#: src/shared.rs:75
 msgid "Pictures of known games"
 msgstr "Bilinen oyunların resimleri"
 
@@ -1365,23 +1851,27 @@ msgstr "Bilinen oyunların resimleri"
 msgid "Play multiplayer games"
 msgstr "Çok oyunculu oyunlar oynamak"
 
-#: src/sidebar.rs:234
+#: src/station.rs:101
+msgid "PlayStation 3: circle confirms, and cross goes back"
+msgstr "PlayStation 3: daire onaylar, çarpı geri döner"
+
+#: src/sidebar.rs:262
 msgid "Played here…"
 msgstr "Burada oynananlar…"
 
-#: src/customers.rs:909
+#: src/customers.rs:932
 msgid "Played in the last twelve weeks"
 msgstr "Son on iki haftada oynanan"
 
-#: src/happened.rs:411
+#: src/happened.rs:445
 #: src/order.rs:39
 #: src/sidebar.rs:65
-#: src/web/api.rs:28
-#: src/web/api.rs:33
+#: src/web/api.rs:29
+#: src/web/api.rs:34
 msgid "Player"
 msgstr "Oyuncu"
 
-#: src/station.rs:116
+#: src/station.rs:129
 msgid "Players"
 msgstr "Oyuncular"
 
@@ -1393,7 +1883,7 @@ msgstr "Oynanıyor"
 msgid "Playing together"
 msgstr "Birlikte oynama"
 
-#: src/customers.rs:894
+#: src/customers.rs:912
 msgid "Plays most with"
 msgstr "En çok birlikte oynadığı"
 
@@ -1409,29 +1899,30 @@ msgstr "Pogue'un burada oyunu yok."
 msgid "Pogue on this computer has none."
 msgstr "Bu bilgisayardaki Pogue'da hiç yok."
 
-#: src/happened.rs:168
+#: src/happened.rs:178
 msgid "Pogue started at {station}"
 msgstr "{station}: Pogue başladı"
 
-#: src/happened.rs:169
+#: src/happened.rs:179
 msgid "Pogue was closed at {station}"
 msgstr "{station}: Pogue kapatıldı"
 
-#: src/station.rs:675
+#: src/station.rs:700
 msgid "Pogue's own settings instead"
 msgstr "Bunun yerine Pogue'un kendi ayarları"
 
+#: src/payments/dialog.rs:116
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "Bağlantı noktası"
 
-#: src/station.rs:226
+#: src/station.rs:246
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "{n} dosya okunuyor…"
 msgstr[1] "{n} dosya okunuyor…"
 
-#: src/updates.rs:454
+#: src/updates.rs:457
 msgid "Receiving the update: {percent} %"
 msgstr "Güncelleme alınıyor: %{percent}"
 
@@ -1439,81 +1930,101 @@ msgstr "Güncelleme alınıyor: %{percent}"
 msgid "Reduce motion"
 msgstr "Hareketi azalt"
 
-#: src/station.rs:468
-#: src/web/api.rs:35
+#: src/payments/dialog.rs:191
+msgid "Remove"
+msgstr "Kaldır"
+
+#: src/station.rs:488
+#: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Kaldır"
 
-#: src/station.rs:465
+#: src/station.rs:485
 msgid "Remove {title} from this station?"
 msgstr "{title} bu masadan kaldırılsın mı?"
 
-#: src/station.rs:457
-#: src/web/api.rs:35
+#: src/station.rs:477
+#: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Kaldır…"
 
-#: src/dialogs.rs:484
-#: src/web/api.rs:33
+#: src/dialogs.rs:522
+#: src/web/api.rs:34
 msgid "Rename"
 msgstr "Yeniden adlandır"
 
-#: src/dialogs.rs:470
+#: src/dialogs.rs:508
 msgid "Rename the player"
 msgstr "Oyuncuyu yeniden adlandır"
 
-#: src/sidebar.rs:204
-#: src/web/api.rs:33
+#: src/sidebar.rs:218
+#: src/web/api.rs:34
 msgid "Rename the player…"
 msgstr "Oyuncuyu yeniden adlandır…"
 
-#: src/customers.rs:714
+#: src/payments/dialog.rs:138
+msgid "Requests"
+msgstr "İstekler"
+
+#: src/payments/dialog.rs:179
+msgid "Requests in a minute"
+msgstr "Dakikadaki istek sayısı"
+
+#: src/station.rs:130
+msgid "Resolution of the consoles' games"
+msgstr "Konsol oyunlarının çözünürlüğü"
+
+#: src/customers.rs:732
 msgid "Room for the saves of each game, in MB"
 msgstr "Her oyunun kayıtları için yer (MB)"
 
-#: src/customers.rs:889
-#: src/customers.rs:1118
+#: src/customers.rs:907
+#: src/customers.rs:1141
 msgid "Room of the saves"
 msgstr "Kayıtların boyutu"
 
-#: src/customers.rs:433
+#: src/customers.rs:435
 msgid "Room of the saves in MB"
 msgstr "Kayıtların boyutu (MB)"
 
-#: src/customers.rs:794
-#: src/station.rs:529
+#: src/credit.rs:262
+#: src/customers.rs:812
+#: src/payments/dialog.rs:132
+#: src/payments/dialog.rs:204
+#: src/station.rs:549
+#: src/web/api.rs:52
 msgid "Save"
 msgstr "Kaydet"
 
-#: src/customers.rs:689
+#: src/customers.rs:707
 msgid "Save a copy to a file…"
 msgstr "Bir kopyayı dosyaya kaydet…"
 
-#: src/station.rs:649
+#: src/station.rs:674
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Bir kurulum dosyası kaydedin ve onu her yeni bilgisayara, örneğin bir betikle, verin. Bilgisayarlar kod gerekmeden kendilerini buraya ekler ve ihtiyaç duydukları her şeyi bu bilgisayardan alır."
 
-#: src/customers.rs:579
-#: src/dialogs.rs:532
-#: src/happened.rs:519
+#: src/customers.rs:596
+#: src/dialogs.rs:571
+#: src/happened.rs:553
 msgid "Save as CSV…"
 msgstr "CSV olarak kaydet…"
 
-#: src/station.rs:711
+#: src/station.rs:736
 msgid "Save the setup file…"
 msgstr "Kurulum dosyasını kaydet…"
 
-#: src/lib.rs:545
-#: src/station.rs:725
+#: src/lib.rs:551
+#: src/station.rs:750
 msgid "Saved as {file}"
 msgstr "{file} olarak kaydedildi"
 
-#: src/customers.rs:522
-#: src/customers.rs:626
+#: src/customers.rs:525
+#: src/customers.rs:643
 msgid "Saves"
 msgstr "Kayıtlar"
 
-#: src/happened.rs:519
+#: src/happened.rs:553
 msgid "Saves what is shown here."
 msgstr "Burada gösterilenleri kaydeder."
 
@@ -1521,10 +2032,10 @@ msgstr "Burada gösterilenleri kaydeder."
 msgid "Scan this with the phone's camera, and type the password there. The code is good for one phone."
 msgstr "Bu kodu telefonun kamerasıyla tarayın ve parolayı telefonda yazın. Kod tek bir telefon için geçerlidir."
 
-#: src/customers.rs:501
-#: src/happened.rs:474
+#: src/customers.rs:504
+#: src/happened.rs:508
 #: src/library.rs:448
-#: src/web/api.rs:44
+#: src/web/api.rs:45
 msgid "Search"
 msgstr "Ara"
 
@@ -1532,51 +2043,55 @@ msgstr "Ara"
 msgid "See content other players made"
 msgstr "Diğer oyuncuların yaptığı içerikleri görmek"
 
+#: src/payments/dialog.rs:163
+msgid "See how much credit an account has"
+msgstr "Bir hesapta ne kadar ödenmiş süre olduğunu görmek"
+
 #: src/station.rs:95
 msgid "See other players' profiles"
 msgstr "Diğer oyuncuların profillerini görmek"
 
-#: src/web/api.rs:41
+#: src/web/api.rs:42
 msgid "Send"
 msgstr "Gönder"
 
-#: src/sidebar.rs:247
-#: src/station.rs:478
-#: src/web/api.rs:41
+#: src/sidebar.rs:275
+#: src/station.rs:498
+#: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Oyun gönder…"
 
-#: src/sidebar.rs:218
-#: src/web/api.rs:32
+#: src/sidebar.rs:246
+#: src/web/api.rs:33
 msgid "Send the message"
 msgstr "Mesajı gönder"
 
-#: src/station.rs:270
-#: src/web/api.rs:41
+#: src/station.rs:290
+#: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Şu saatte gönder"
 
-#: src/station.rs:267
-#: src/web/api.rs:41
+#: src/station.rs:287
+#: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Şimdi gönder"
 
-#: src/reports.rs:277
-#: src/web/api.rs:45
+#: src/reports.rs:278
+#: src/web/api.rs:46
 msgid "Send to Pogue's developer"
 msgstr "Pogue'un geliştiricisine gönder"
 
-#: src/station.rs:285
+#: src/station.rs:305
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "{n} masaya gönder"
 msgstr[1] "{n} masaya gönder"
 
-#: src/reports.rs:277
+#: src/reports.rs:278
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
-#: src/happened.rs:436
+#: src/happened.rs:470
 msgid "Sessions"
 msgstr "Oturumlar"
 
@@ -1584,74 +2099,79 @@ msgstr "Oturumlar"
 msgid "Sessions and time"
 msgstr "Oturumlar ve süre"
 
-#: src/station.rs:539
+#: src/station.rs:559
 msgid "Set all stations like this"
 msgstr "Tüm masaları böyle ayarla"
 
-#: src/dialogs.rs:608
+#: src/dialogs.rs:647
 msgid "Set it at all stations"
 msgstr "Tüm masalarda ayarla"
 
-#: src/station.rs:613
+#: src/station.rs:638
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Bağlı olan {n} masada ayarla"
 msgstr[1] "Bağlı olan {n} masanın tümünde ayarla"
 
-#: src/station.rs:384
-#: src/web/api.rs:36
+#: src/station.rs:404
+#: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Şunun gibi hazırla…"
 
-#: src/dialogs.rs:628
-#: src/station.rs:610
-#: src/web/api.rs:36
+#: src/dialogs.rs:667
+#: src/station.rs:635
+#: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Kodu belirle"
 
-#: src/web/api.rs:29
+#: src/web/api.rs:30
 msgid "Set the time left"
 msgstr "Kalan süreyi belirle"
 
-#: src/sidebar.rs:161
-#: src/sidebar.rs:209
+#: src/sidebar.rs:166
+#: src/sidebar.rs:237
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Kalan süreyi {n} dakika yap"
 msgstr[1] "Kalan süreyi {n} dakika yap"
 
-#: src/station.rs:648
+#: src/station.rs:673
 msgid "Set up many at once"
 msgstr "Birçoğunu birden kur"
 
-#: src/dialogs.rs:296
-#: src/lib.rs:739
+#: src/dialogs.rs:332
+#: src/lib.rs:765
 msgid "Set up many at once…"
 msgstr "Birçoğunu birden kur…"
 
-#: src/dialogs.rs:562
-#: src/lib.rs:668
-#: src/station.rs:376
-#: src/web/api.rs:34
+#: src/dialogs.rs:601
+#: src/lib.rs:666
+#: src/lib.rs:679
+#: src/station.rs:396
+#: src/web/api.rs:35
 msgid "Settings"
 msgstr "Ayarlar"
 
-#: src/happened.rs:196
+#: src/happened.rs:215
 msgid "Settings of {station} were changed: {names}"
 msgstr "{station}: ayarlar değiştirildi ({names})"
 
-#: src/station.rs:671
+#: src/station.rs:696
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Ayarlar: Pogue'un kendi ayarları. Başkalarını seçmek için bir masayı ayarlayın, ayarlarını burada açın ve “Yeni masalar için kullan” düğmesine tıklayın."
 
-#: src/station.rs:674
+#: src/station.rs:699
 msgid "Settings: as at {name}"
 msgstr "Ayarlar: {name} ile aynı"
 
-#: src/station.rs:740
-#: src/web/api.rs:40
+#: src/station.rs:765
+#: src/web/api.rs:41
 msgid "Setup files"
 msgstr "Kurulum dosyaları"
+
+#: src/station.rs:103
+msgid "Several players in Xbox 360 and PlayStation 3 games too"
+msgstr "Xbox 360 ve PlayStation 3 oyunlarında da birden çok oyuncu"
 
 #: src/station.rs:96
 msgid "Share and broadcast"
@@ -1665,16 +2185,20 @@ msgstr "Prefix'ini paylaşıyor: yükleyicisinin başka yere koydukları geride 
 msgid "Show a code for a phone"
 msgstr "Telefon için kod göster"
 
-#: src/happened.rs:486
+#: src/happened.rs:520
 msgid "Show all"
 msgstr "Tümünü göster"
 
-#: src/happened.rs:514
+#: src/station.rs:98
+msgid "Show an icon beside the clock"
+msgstr "Saatin yanında bir simge göster"
+
+#: src/happened.rs:548
 msgid "Show the latest under the stations"
 msgstr "Son olanları masaların altında göster"
 
-#: src/sidebar.rs:217
-#: src/web/api.rs:32
+#: src/sidebar.rs:245
+#: src/web/api.rs:33
 msgid "Shown on the station's screen"
 msgstr "Masanın ekranında gösterilir"
 
@@ -1686,7 +2210,7 @@ msgstr "Hepsinin oturumunu kapat"
 msgid "Sign out"
 msgstr "Oturumu kapat"
 
-#: src/web/api.rs:50
+#: src/web/api.rs:57
 msgid "Sign this phone out"
 msgstr "Bu telefonun oturumunu kapat"
 
@@ -1698,34 +2222,59 @@ msgstr "Bazı konsolların oyunları, BIOS gibi, konsolun kendi dosyalarına iht
 msgid "Somebody else"
 msgstr "Başka biri"
 
+#: src/credit.rs:68
+msgid "Somebody else has this email address or username."
+msgstr "Bu e-posta adresi veya kullanıcı adı başka birine ait."
+
+#: src/happened.rs:229
+msgid "Somebody logged in at {station}"
+msgstr "{station}: biri giriş yaptı"
+
+#: src/happened.rs:231
+msgid "Somebody logged off at {station}"
+msgstr "{station}: biri çıkış yaptı"
+
+#: src/credit.rs:303
+msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
+msgstr "Verilen ödenmiş süre bitene kadar orada oynanmaya devam edilebilir. Kullanılan süre, masaya yeniden ulaşılır ulaşılmaz ödenmiş süreden düşülür."
+
 #: src/customers.rs:247
-#: src/web/api.rs:48
+#: src/web/api.rs:49
 msgid "Somebody new"
 msgstr "Yeni biri"
 
-#: src/lib.rs:683
+#: src/happened.rs:241
+msgid "Somebody tried to log in at {station} too often with a wrong PIN or code"
+msgstr "{station}: biri yanlış PIN veya kodla çok fazla kez giriş yapmayı denedi"
+
+#: src/lib.rs:694
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "Bazı kayıtlar iki yerde değişti: hangilerinin geçerli olduğunu seçin"
 
-#: src/happened.rs:212
+#: src/happened.rs:246
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "{station}: bu uygulamanın henüz bilmediği bir şey oldu ({name})"
 
-#: src/tile.rs:67
+#: src/tile.rs:68
 msgid "Something went wrong at the station."
 msgstr "Masada bir sorun oluştu."
 
-#: src/lib.rs:801
-#: src/web/api.rs:27
+#: src/lib.rs:831
+#: src/lib.rs:834
+#: src/web/api.rs:28
 msgid "Sort by"
 msgstr "Sıralama"
 
-#: src/web/api.rs:29
+#: src/station.rs:102
+msgid "Spread several players over all screens"
+msgstr "Birden çok oyuncuyu tüm ekranlara dağıt"
+
+#: src/web/api.rs:30
 msgid "Start"
 msgstr "Başlat"
 
-#: src/sidebar.rs:114
-#: src/web/api.rs:32
+#: src/sidebar.rs:116
+#: src/web/api.rs:33
 msgid "Start anyway"
 msgstr "Yine de başlat"
 
@@ -1733,86 +2282,97 @@ msgstr "Yine de başlat"
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue tam ekrandayken oyunları tam ekran başlat"
 
-#: src/sidebar.rs:162
+#: src/sidebar.rs:167
 msgid "Start with {n} minute"
 msgid_plural "Start with {n} minutes"
 msgstr[0] "{n} dakikayla başlat"
 msgstr[1] "{n} dakikayla başlat"
 
-#: src/sidebar.rs:159
-#: src/web/api.rs:29
+#: src/sidebar.rs:164
+#: src/web/api.rs:30
 msgid "Start without a time limit"
 msgstr "Süre sınırı olmadan başlat"
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:554
 #: src/log.rs:200
 msgid "Started"
 msgstr "Başlangıç"
 
 #: src/order.rs:38
-#: src/web/api.rs:28
+#: src/web/api.rs:29
 msgid "State"
 msgstr "Durum"
 
-#: src/dialogs.rs:515
-#: src/happened.rs:411
+#: src/dialogs.rs:554
+#: src/happened.rs:445
 #: src/log.rs:200
-#: src/reports.rs:233
+#: src/reports.rs:234
 msgid "Station"
 msgstr "Masa"
 
-#: src/dialogs.rs:405
-#: src/shared.rs:805
-#: src/station.rs:238
-#: src/web/api.rs:23
+#: src/dialogs.rs:442
+#: src/shared.rs:812
+#: src/station.rs:258
+#: src/web/api.rs:24
 msgid "Stations"
 msgstr "Masalar"
 
-#: src/shared.rs:789
+#: src/shared.rs:796
 msgid "Stations pass large files on to each other"
 msgstr "Masalar büyük dosyaları birbirine aktarır"
 
-#: src/station.rs:546
+#: src/station.rs:566
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Kurulum dosyasıyla eklenen masalar bu ayarları alır."
 
-#: src/dialogs.rs:394
+#: src/dialogs.rs:431
 #: src/itself.rs:353
 #: src/library.rs:409
-#: src/shared.rs:768
-#: src/web/api.rs:42
+#: src/shared.rs:775
+#: src/web/api.rs:43
 msgid "Stop"
 msgstr "Durdur"
 
-#: src/station.rs:296
-#: src/web/api.rs:41
+#: src/station.rs:316
+#: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Göndermeyi durdur"
 
-#: src/dialogs.rs:434
-#: src/web/api.rs:42
+#: src/dialogs.rs:471
+#: src/web/api.rs:43
 msgid "Stop the updates"
 msgstr "Güncellemeleri durdur"
 
-#: src/shared.rs:68
+#: src/shared.rs:71
 msgid "Store apps"
 msgstr "Store uygulamaları"
 
-#: src/station.rs:200
+#: src/credit.rs:211
+#: src/web/api.rs:51
+msgid "Take away…"
+msgstr "Geri al…"
+
+#: src/station.rs:220
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Bu bilgisayardaki Pogue'dan oyun alın ya da .pogue dosyaları ekleyin: herhangi bir bilgisayardaki Pogue'da bir oyunun menüsünü açın ve “.pogue arşivi olarak dışa aktar…” seçeneğini seçin. Bu dosyalar oldukları yerde kalır."
 
-#: src/customers.rs:699
+#: src/customers.rs:717
 msgid "Take in from a file…"
 msgstr "Dosyadan al…"
 
-#: src/dialogs.rs:191
-#: src/station.rs:750
-#: src/web/api.rs:37
+#: src/credit.rs:180
+#: src/credit.rs:217
+#: src/web/api.rs:51
+msgid "Take it away"
+msgstr "Geri al"
+
+#: src/dialogs.rs:225
+#: src/station.rs:775
+#: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Çıkar"
 
-#: src/station.rs:335
+#: src/station.rs:355
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Bu listeden çıkar ve bu kopyayı sil. Pogue'daki oyun kalır."
 
@@ -1820,32 +2380,63 @@ msgstr "Bu listeden çıkar ve bu kopyayı sil. Pogue'daki oyun kalır."
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Bu listeden çıkar. Ona sahip olan masalarda kalır."
 
-#: src/station.rs:335
+#: src/station.rs:355
 msgid "Take it off this list. The file stays."
 msgstr "Bu listeden çıkar. Dosya kalır."
+
+#: src/payments/dialog.rs:225
+msgid "Take it out…"
+msgstr "Sistemi kaldır…"
 
 #: src/own.rs:192
 msgid "Take them from Pogue on this computer"
 msgstr "Bu bilgisayardaki Pogue'dan al"
 
-#: src/sidebar.rs:267
-#: src/web/api.rs:37
+#: src/credit.rs:216
+msgid "Take this away: {what}?"
+msgstr "Bu geri alınsın mı: {what}?"
+
+#: src/sidebar.rs:295
+#: src/web/api.rs:38
 msgid "Take this station off the list…"
 msgstr "Bu masayı listeden çıkar…"
 
-#: src/dialogs.rs:189
+#: src/dialogs.rs:223
 msgid "Take {name} off the list?"
 msgstr "{name} listeden çıkarılsın mı?"
 
-#: src/station.rs:100
+#: src/payments/dialog.rs:190
+msgid "Take {name} out? Its key is of no use from then on. What it added stays."
+msgstr "{name} kaldırılsın mı? Anahtarı bundan sonra hiçbir işe yaramaz. Ekledikleri kalır."
+
+#: src/credit.rs:562
+msgid "Taken away: {what}"
+msgstr "Geri alındı: {what}"
+
+#: src/tile.rs:55
+msgid "Taking a break"
+msgstr "Mola"
+
+#: src/credit.rs:187
+#: src/credit.rs:578
+msgid "Taking a break at {station}"
+msgstr "{station}: molada"
+
+#: src/station.rs:108
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Ziyaretçilere, kayıtlarının görevli tarafından saklanabileceğini söyle"
 
-#: src/station.rs:118
+#: src/station.rs:133
 msgid "Texts on the locked screen"
 msgstr "Kilit ekranındaki metinler"
 
-#: src/web/api.rs:76
+#: src/credit.rs:72
+msgid "That amount can't be given or taken."
+msgstr "Bu miktar verilemez veya geri alınamaz."
+
+#: src/credit.rs:596
+#: src/payments/mod.rs:222
+#: src/web/api.rs:83
 msgid "That can't be done."
 msgstr "Bu yapılamaz."
 
@@ -1853,16 +2444,20 @@ msgstr "Bu yapılamaz."
 msgid "That customer isn't in the list any more."
 msgstr "O müşteri artık listede değil."
 
-#: src/web/api.rs:492
+#: src/web/api.rs:109
+msgid "That game doesn't run there any more."
+msgstr "O oyun artık orada çalışmıyor."
+
+#: src/web/api.rs:525
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Bu masanın gösterdiği kod bu değil. Doğru masa olduğunu kontrol edin: üç yanlış koddan sonra yeni bir kod gerekir."
 
-#: src/dialogs.rs:714
+#: src/dialogs.rs:753
 msgid "That isn't the code."
 msgstr "Kod bu değil."
 
-#: src/web/mod.rs:483
-#: src/web/mod.rs:499
+#: src/web/mod.rs:500
+#: src/web/mod.rs:516
 msgid "That isn't the password."
 msgstr "Parola bu değil."
 
@@ -1870,23 +2465,31 @@ msgstr "Parola bu değil."
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "O masaya ulaşılamıyor veya Pogue sürümü müşteriler için çok eski."
 
+#: src/credit.rs:426
+msgid "The Pogue at these stations is too old for this: {names}"
+msgstr "Bu masalardaki Pogue bunun için çok eski: {names}"
+
 #: src/library.rs:66
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Bu bilgisayardaki Pogue bunun için çok eski. Önce onu güncelleyin."
+
+#: src/sidebar.rs:228
+msgid "The Pogue there is too old for this. Update it."
+msgstr "Oradaki Pogue bunun için çok eski. Güncelleyin."
 
 #: src/web/dialog.rs:205
 msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
 msgstr "Sertifika yalnızca bu bilgisayarın adı ve yerel ağlardaki adresler için geçerlidir, internetteki hiçbir sayfa için geçerli değildir."
 
-#: src/web/api.rs:50
+#: src/web/api.rs:57
 msgid "The certificate of this page"
 msgstr "Bu sayfanın sertifikası"
 
-#: src/dialogs.rs:638
+#: src/dialogs.rs:677
 msgid "The code is set."
 msgstr "Kod belirlendi."
 
-#: src/station.rs:592
+#: src/station.rs:617
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Bu kod, bir masada işletmeci menüsünü açar. Kodu yalnızca size ait olduğunu gördüğünüz bilgisayarlara gönderin: kurulum dosyasına sahip herkes başka bir bilgisayar eklemiş olabilir."
 
@@ -1894,7 +2497,7 @@ msgstr "Bu kod, bir masada işletmeci menüsünü açar. Kodu yalnızca size ait
 msgid "The computers"
 msgstr "Bilgisayarlar"
 
-#: src/web/api.rs:27
+#: src/web/api.rs:28
 msgid "The desk can't be reached. Is this phone on its network?"
 msgstr "Kasaya ulaşılamıyor. Bu telefon kasanın ağında mı?"
 
@@ -1902,47 +2505,47 @@ msgstr "Kasaya ulaşılamıyor. Bu telefon kasanın ağında mı?"
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Bu oyunların dosyaları taşınmış veya değiştirilmiş. Yeniden ekleyin: {names}"
 
-#: src/happened.rs:167
+#: src/happened.rs:177
 msgid "The games at {station} go on"
 msgstr "{station}: oyunlar sürüyor"
 
-#: src/happened.rs:166
+#: src/happened.rs:176
 msgid "The games at {station} were paused"
 msgstr "{station}: oyunlar duraklatıldı"
 
-#: src/shared.rs:718
+#: src/shared.rs:725
 msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
 msgstr "Buradaki listede ve masalarda bulunan oyunlar. Bir oyuna başka bir şey gerekirse o masa bunu ister ve o zaman indirilir."
 
-#: src/dialogs.rs:90
+#: src/dialogs.rs:101
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "Oradaki oyunlar kapatılır ve son ziyaretçinin kaydettiği her şey yok edilir. Bu geri alınamaz."
 msgstr[1] "Oradaki oyunlar kapatılır ve son ziyaretçilerin kaydettiği her şey yok edilir. Bu geri alınamaz."
 
-#: src/web/api.rs:31
+#: src/web/api.rs:32
 msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr "Oradaki oyunlar kapatılır ve son ziyaretçilerin kaydettiği her şey yok edilir. Bu geri alınamaz."
 
-#: src/dialogs.rs:97
-#: src/web/api.rs:49
+#: src/dialogs.rs:108
+#: src/web/api.rs:50
 msgid "The games there are closed. What a customer saved is kept on this computer."
 msgstr "Oradaki oyunlar kapatılır. Bir müşterinin kaydettikleri bu bilgisayarda saklanır."
 
-#: src/updates.rs:65
+#: src/updates.rs:67
 msgid "The list of known games"
 msgstr "Bilinen oyunların listesi"
 
-#: src/lib.rs:707
+#: src/lib.rs:733
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Oturum listesi okunamıyor veya kaydedilemiyor: {error}"
 
-#: src/dialogs.rs:194
-#: src/web/api.rs:174
+#: src/dialogs.rs:228
+#: src/web/api.rs:194
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "Masa listesi kaydedilemedi: {error}"
 
-#: src/updates.rs:471
+#: src/updates.rs:474
 msgid "The new version didn't start, so the old one is back."
 msgstr "Yeni sürüm başlamadı, bu yüzden eskisi geri geldi."
 
@@ -1954,34 +2557,34 @@ msgstr "Yeni sürüm indirilir ve denetlenir. Sonra bu uygulama kapanır ve yeni
 msgid "The new version starts as soon as everything else is finished."
 msgstr "Diğer her şey biter bitmez yeni sürüm başlar."
 
-#: src/dialogs.rs:150
+#: src/dialogs.rs:161
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "Sonraki ziyaretçi {n} dakikayla sıfırdan başlar."
 msgstr[1] "Sonraki ziyaretçi {n} dakikayla sıfırdan başlar."
 
-#: src/dialogs.rs:150
+#: src/dialogs.rs:161
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "Sonraki ziyaretçi süre sınırı olmadan sıfırdan başlar."
 
-#: src/lib.rs:807
+#: src/lib.rs:840
 msgid "The other way round"
 msgstr "Ters sırada"
 
-#: src/station.rs:376
-#: src/web/api.rs:36
+#: src/station.rs:396
+#: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "İşletmeci kodu"
 
-#: src/happened.rs:198
+#: src/happened.rs:217
 msgid "The owner's code of {station} was changed"
 msgstr "{station}: işletmeci kodu değiştirildi"
 
-#: src/happened.rs:172
+#: src/happened.rs:182
 msgid "The owner's menu was closed at {station}"
 msgstr "{station}: işletmeci menüsü kapatıldı"
 
-#: src/happened.rs:171
+#: src/happened.rs:181
 msgid "The owner's menu was opened at {station}"
 msgstr "{station}: işletmeci menüsü açıldı"
 
@@ -2005,140 +2608,152 @@ msgstr "{title} raporu gönderilemedi: {error}"
 msgid "The report on {title} was sent, and deleted here."
 msgstr "{title} raporu gönderildi ve buradan silindi."
 
-#: src/sidebar.rs:173
+#: src/sidebar.rs:185
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Aynı ziyaretçi devam eder: oyun ve kaydedilen her şey korunur."
 
-#: src/happened.rs:208
+#: src/happened.rs:227
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr "{station}: kayıtlar saklanamadı ({name}, {game}): {why}"
 
-#: src/happened.rs:204
+#: src/happened.rs:223
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr "{station} adlı masadan kayıtlar geldi: {name}, {game} ({size})"
 
-#: src/happened.rs:203
+#: src/happened.rs:222
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr "{station} adlı masaya kayıtlar gönderildi: {name} ({size})"
 
-#: src/customers.rs:704
+#: src/customers.rs:722
 msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] "{n} oyunun kayıtları alındı: {name}."
 msgstr[1] "{n} oyunun kayıtları alındı: {name}."
 
-#: src/happened.rs:186
+#: src/happened.rs:196
 msgid "The session at {station} ended"
 msgstr "{station}: oturum bitti"
 
-#: src/happened.rs:183
+#: src/happened.rs:193
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
 msgstr "{station}: süresi dolalı epey olduğu için oturum kendiliğinden kapandı"
 
-#: src/lib.rs:396
+#: src/lib.rs:401
 msgid "The settings couldn't be saved: {error}"
 msgstr "Ayarlar kaydedilemedi: {error}"
 
-#: src/updates.rs:469
+#: src/updates.rs:472
 msgid "The station couldn't write to its disk."
 msgstr "Masa, diskine yazamadı."
 
-#: src/updates.rs:475
+#: src/updates.rs:478
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr "Masa bunu kabul etmedi. Oradaki Pogue'u elle güncelleyin."
 
-#: src/web/api.rs:491
+#: src/web/api.rs:524
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "Masa artık bu kodu kabul etmiyor. Yeni bir kod göstermesini sağlayın."
 
-#: src/tile.rs:187
+#: src/tile.rs:201
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr "Masa saymaya kendi başına devam eder ve süresi dolunca kilitlenir."
 
-#: src/updates.rs:473
+#: src/updates.rs:476
 msgid "The station has a newer version, or had this one before."
 msgstr "Masada daha yeni bir sürüm var ya da bu sürüm daha önce kullanılmış."
 
-#: src/dialogs.rs:371
+#: src/dialogs.rs:408
 msgid "The stations have everything that is new."
 msgstr "Masalarda yeni olan her şey var."
 
-#: src/dialogs.rs:568
-#: src/station.rs:138
+#: src/dialogs.rs:607
+#: src/station.rs:153
 msgid "The system's"
 msgstr "Sistemin dili"
 
-#: src/happened.rs:178
+#: src/happened.rs:188
 msgid "The time at {station} is up"
 msgstr "{station}: süre doldu"
 
-#: src/happened.rs:174
+#: src/happened.rs:184
 msgid "The time at {station} isn't limited any more"
 msgstr "{station}: artık süre sınırı yok"
 
-#: src/happened.rs:177
+#: src/happened.rs:187
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] "{station}: kalan süre {n} dakika olarak ayarlandı"
 msgstr[1] "{station}: kalan süre {n} dakika olarak ayarlandı"
 
-#: src/sidebar.rs:191
+#: src/sidebar.rs:205
 msgid "The time stops, and is kept until you unlock it."
 msgstr "Süre durur ve siz kilidi açana kadar saklanır."
 
-#: src/dialogs.rs:632
-#: src/station.rs:623
-#: src/web/api.rs:36
+#: src/dialogs.rs:671
+#: src/station.rs:648
+#: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
 msgstr "İkisi aynı değil."
 
-#: src/updates.rs:460
+#: src/updates.rs:463
 msgid "The update failed"
 msgstr "Güncelleme başarısız oldu"
 
-#: src/happened.rs:202
+#: src/happened.rs:233
+msgid "The visitor at {station} is back from the break"
+msgstr "{station}: ziyaretçi moladan döndü"
+
+#: src/happened.rs:221
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr "{station}: ziyaretçi müşteri olarak kaydedildi ({name})"
 
-#: src/dialogs.rs:465
-#: src/web/api.rs:33
+#: src/happened.rs:232
+msgid "The visitor at {station} takes a break"
+msgstr "{station}: ziyaretçi mola veriyor"
+
+#: src/dialogs.rs:503
+#: src/web/api.rs:34
 msgid "The visitor can't change it"
 msgstr "Ziyaretçi bunu değiştiremez"
 
-#: src/dialogs.rs:478
+#: src/dialogs.rs:516
 msgid "The visitor can't change it again"
 msgstr "Ziyaretçi bunu bir daha değiştiremez"
 
-#: src/customers.rs:786
+#: src/customers.rs:804
 msgid "Their name"
 msgstr "Müşterinin adı"
 
-#: src/sidebar.rs:230
-#: src/web/api.rs:48
+#: src/sidebar.rs:258
+#: src/web/api.rs:49
 msgid "Their page…"
 msgstr "Müşteri sayfası…"
 
-#: src/customers.rs:498
+#: src/customers.rs:501
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "Kayıtları ve ayarları yalnızca bu bilgisayarda saklanır ve hangi masaya otururlarsa oraya gelir."
 
-#: src/customers.rs:841
+#: src/customers.rs:859
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Kayıtları, ayarları ve istatistikleri burada ve masalarda silinir, adı günlükten çıkarılır. Bu geri alınamaz. Oynuyorsa ziyaretçi olarak devam eder."
 
-#: src/station.rs:438
+#: src/station.rs:458
 msgid "There are no games at this station yet."
 msgstr "Bu masada henüz oyun yok."
 
-#: src/reports.rs:269
-#: src/web/api.rs:44
+#: src/reports.rs:270
+#: src/web/api.rs:45
 msgid "There are none left."
 msgstr "Hiç rapor kalmadı."
 
-#: src/happened.rs:205
+#: src/happened.rs:224
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr "İki farklı kayıt var ({name}, {game}): hangisinin geçerli olduğunu seçin"
+
+#: src/credit.rs:71
+msgid "There is a code like this already."
+msgstr "Böyle bir kod zaten var."
 
 #: src/customers.rs:262
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
@@ -2148,17 +2763,34 @@ msgstr "Bu adda bir müşteri zaten var. Aynı kişiyse listeden seçin."
 msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
 msgstr "Bu bilgisayarda, bu hesapta Pogue yok. Önce buraya yükleyin ya da başka bir bilgisayardan .pogue dosyaları ekleyin."
 
-#: src/tile.rs:64
+#: src/tile.rs:65
 msgid "There isn't enough room on its disk."
 msgstr "Diskinde yeterli yer yok."
 
-#: src/updates.rs:468
+#: src/updates.rs:471
 msgid "There isn't enough room on the station's disk."
 msgstr "Masanın diskinde yeterli yer yok."
 
-#: src/station.rs:692
+#: src/credit.rs:302
+#: src/credit.rs:609
+msgid "These stations can't be reached: {names}"
+msgstr "Şu masalara ulaşılamıyor: {names}"
+
+#: src/station.rs:717
 msgid "They also get the updates that were downloaded here."
 msgstr "Buraya indirilmiş güncellemeleri de alırlar."
+
+#: src/credit.rs:297
+msgid "They logged in with credit that another computer keeps: time can't be added from here."
+msgstr "Başka bir bilgisayarda tutulan ödenmiş süreyle giriş yapılmış: buradan süre eklenemez."
+
+#: src/credit.rs:297
+msgid "They logged in: the time goes on their credit, and they have it at once."
+msgstr "Giriş yapılmış: süre, ziyaretçinin ödenmiş süresine eklenir ve hemen kullanılabilir."
+
+#: src/web/api.rs:376
+msgid "They play on their own credit: add time to one station at a time."
+msgstr "Kendi ödenmiş süreleriyle oynuyorlar: süreyi her seferinde yalnızca bir masaya ekleyin."
 
 #: src/library.rs:467
 msgid "They take up to {size} on this computer. {room} are free."
@@ -2168,70 +2800,90 @@ msgstr "Bu bilgisayarda en fazla {size} yer kaplarlar. {room} boş."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Bu uygulama burada kendi dosyasını değiştiremiyor. Yeni sürümü sayfasından indirin ve bundan sonra onu başlatın."
 
-#: src/station.rs:279
+#: src/station.rs:299
 msgid "This app has to be open then."
 msgstr "O saatte bu uygulama açık olmalıdır."
 
-#: src/tile.rs:185
+#: src/tile.rs:199
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Bu bilgisayar yanıt veriyor ama artık bu uygulamayı tanımıyor: arcade modu orada yeniden kurulmuş veya adresini başka bir bilgisayar almış olabilir. Yeni bir kodla yeniden ekleyin."
 
-#: src/station.rs:125
+#: src/station.rs:140
 msgid "This computer is locked"
 msgstr "Bu bilgisayar kilitli"
 
-#: src/station.rs:129
+#: src/station.rs:144
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Bu bilgisayar yeniden başlatıldı. Devam etmek için görevliye başvurun."
 
-#: src/reports.rs:260
-#: src/web/api.rs:45
+#: src/credit.rs:160
+msgid "This computer's clock is behind. Put it right: passes and credit go by it."
+msgstr "Bu bilgisayarın saati geri kalmış. Tarihi ve saati düzeltin: abonmanlar ve ödenmiş süre buna göre işler."
+
+#: src/payments/dialog.rs:121
+msgid "This computer's own"
+msgstr "Bu bilgisayarın kendisininki"
+
+#: src/payments/dialog.rs:57
+msgid "This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."
+msgstr "Bu, sistemin anahtarıdır. Yalnızca şimdi gösterilir, bir daha asla gösterilmez: sisteme kopyalayın, başka hiçbir yere kopyalamayın. Bu anahtara sahip olan herkes, bu sisteme izin verdiklerinizi yapabilir."
+
+#: src/reports.rs:261
+#: src/web/api.rs:46
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Oyunun bu çalışmasının tüm günlüğüyle birlikte gönderilecek olan budur:"
 
-#: src/web/mod.rs:509
+#: src/web/mod.rs:526
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "Bu bağlantı artık geçerli değil. Kasadaki uygulama yenisini göstersin."
 
-#: src/customers.rs:881
+#: src/customers.rs:899
 msgid "This month"
 msgstr "Bu ay"
 
-#: src/web/api.rs:26
+#: src/credit.rs:73
+msgid "This payment was counted before, for something else."
+msgstr "Bu ödeme daha önce başka bir şey için sayıldı."
+
+#: src/web/api.rs:27
 msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
 msgstr "Bu telefon eklenmemiş. Kasadaki uygulamada Ayarlar'ı, sonra “Telefonlar…” seçeneğini açın ve oradaki kodu tarayın."
 
-#: src/web/api.rs:25
+#: src/web/api.rs:26
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Bu telefon bir süredir kullanılmadı. Devam etmek için telefonlar için olan parolayı yazın."
 
-#: src/station.rs:595
+#: src/station.rs:620
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Bu masada kod yok, bu yüzden işletmeci menüsü kapalı kalır."
 
-#: src/station.rs:594
+#: src/station.rs:619
 msgid "This station has one."
 msgstr "Bu masada bir kod var."
 
-#: src/customers.rs:735
+#: src/sidebar.rs:228
+msgid "This takes a few seconds."
+msgstr "Bu birkaç saniye sürer."
+
+#: src/customers.rs:753
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr "Bu, birbirinden habersiz iki yerde kaydedildi. Devam edilecek olanı seçin; diğerleri öncekiler olarak burada kalır."
 
-#: src/customers.rs:882
-#: src/customers.rs:1117
+#: src/customers.rs:900
+#: src/customers.rs:1140
 msgid "This week"
 msgstr "Bu hafta"
 
-#: src/lib.rs:683
+#: src/lib.rs:694
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Kayıtları ve ayarları saklananlar ve oynadıkları"
 
-#: src/happened.rs:411
+#: src/happened.rs:445
 msgid "Time"
 msgstr "Zaman"
 
-#: src/customers.rs:884
-#: src/sidebar.rs:68
+#: src/customers.rs:902
+#: src/sidebar.rs:69
 msgid "Time given"
 msgstr "Verilen süre"
 
@@ -2243,52 +2895,52 @@ msgstr "Süre dolmak üzere"
 msgid "Time is up"
 msgstr "Süre doldu"
 
-#: src/tile.rs:55
+#: src/tile.rs:56
 msgid "Time is up. Closes in {time}"
 msgstr "Süre doldu. {time} sonra kapanıyor"
 
 #: src/order.rs:37
 #: src/sidebar.rs:67
-#: src/web/api.rs:28
-#: src/web/api.rs:34
+#: src/web/api.rs:29
+#: src/web/api.rs:35
 msgid "Time left"
 msgstr "Kalan süre"
 
-#: src/customers.rs:522
-#: src/customers.rs:880
-#: src/customers.rs:1116
+#: src/customers.rs:525
+#: src/customers.rs:898
+#: src/customers.rs:1139
 msgid "Time played"
 msgstr "Oynanan süre"
 
-#: src/customers.rs:885
+#: src/customers.rs:903
 msgid "Time used"
 msgstr "Kullanılan süre"
 
-#: src/happened.rs:476
+#: src/happened.rs:510
 msgid "To"
 msgstr "Bitiş"
 
-#: src/dialogs.rs:190
-#: src/web/api.rs:38
+#: src/dialogs.rs:224
+#: src/web/api.rs:39
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Buradan yeniden süre vermek için onu yeni bir kodla eklemeniz gerekir. Orada süren oturum, süresi dolana kadar devam eder."
 
-#: src/happened.rs:483
+#: src/happened.rs:517
 msgid "Today"
 msgstr "Bugün"
 
-#: src/dialogs.rs:712
+#: src/dialogs.rs:751
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Çok fazla yanlış kod: {n} saniye bekleyin."
 msgstr[1] "Çok fazla yanlış kod: {n} saniye bekleyin."
 
-#: src/customers.rs:912
+#: src/customers.rs:935
 msgid "Top games"
 msgstr "En çok oynanan oyunlar"
 
-#: src/sidebar.rs:111
-#: src/web/api.rs:32
+#: src/sidebar.rs:113
+#: src/web/api.rs:33
 msgid "Try again"
 msgstr "Yeniden dene"
 
@@ -2296,7 +2948,7 @@ msgstr "Yeniden dene"
 msgid "Turn it on"
 msgstr "Aç"
 
-#: src/lib.rs:733
+#: src/lib.rs:759
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Ziyaretçilerin kullandığı her bilgisayarda Pogue'da arcade modunu açın, sonra onu buraya ekleyin."
 
@@ -2304,65 +2956,72 @@ msgstr "Ziyaretçilerin kullandığı her bilgisayarda Pogue'da arcade modunu a�
 msgid "Turn the page off"
 msgstr "Sayfayı kapat"
 
-#: src/dialogs.rs:694
+#: src/dialogs.rs:733
 msgid "Type the code to open it"
 msgstr "Açmak için kodu yazın"
 
-#: src/web/api.rs:25
+#: src/web/api.rs:26
 msgid "Type the password for phones, and this phone is added."
 msgstr "Telefonlar için olan parolayı yazın, bu telefon eklensin."
 
-#: src/lib.rs:244
-#: src/sidebar.rs:137
-#: src/web/api.rs:29
+#: src/credit.rs:258
+msgid "Unchanged"
+msgstr "Değişmedi"
+
+#: src/credit.rs:42
+#: src/credit.rs:48
+#: src/credit.rs:107
+#: src/lib.rs:247
+#: src/sidebar.rs:139
+#: src/web/api.rs:30
 msgid "Unlimited"
 msgstr "Sınırsız"
 
-#: src/sidebar.rs:196
-#: src/web/api.rs:32
+#: src/sidebar.rs:210
+#: src/web/api.rs:33
 msgid "Unlock"
 msgstr "Kilidi aç"
 
-#: src/sidebar.rs:173
+#: src/sidebar.rs:185
 msgid "Unlocks the station for a new visitor."
 msgstr "Masanın kilidini yeni bir ziyaretçi için açar."
 
-#: src/dialogs.rs:614
+#: src/dialogs.rs:653
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "O zamana kadar süre eklenirse kaldığı yerden devam eder. Sonrasında oyunlar kapatılır ve ziyaretçinin kaydettiği her şey yok edilir. Tek bir masanın ayarlarında başka bir sayı seçilebilir."
 
-#: src/updates.rs:451
+#: src/updates.rs:454
 msgid "Up to date"
 msgstr "Güncel"
 
-#: src/sidebar.rs:256
-#: src/web/api.rs:42
+#: src/sidebar.rs:284
+#: src/web/api.rs:43
 msgid "Update"
 msgstr "Güncelle"
 
-#: src/updates.rs:450
+#: src/updates.rs:453
 msgid "Update Pogue there by hand first"
 msgstr "Önce oradaki Pogue'u elle güncelleyin"
 
 #: src/own.rs:137
-#: src/shared.rs:841
+#: src/shared.rs:848
 msgid "Update Pogue there first"
 msgstr "Önce oradaki Pogue'u güncelleyin"
 
-#: src/dialogs.rs:430
-#: src/web/api.rs:42
+#: src/dialogs.rs:467
+#: src/web/api.rs:43
 msgid "Update all"
 msgstr "Tümünü güncelle"
 
-#: src/updates.rs:452
+#: src/updates.rs:455
 msgid "Update available"
 msgstr "Güncelleme var"
 
-#: src/updates.rs:458
+#: src/updates.rs:461
 msgid "Update is about to be installed"
 msgstr "Güncelleme yüklenmek üzere"
 
-#: src/updates.rs:456
+#: src/updates.rs:459
 msgid "Update ready to install"
 msgstr "Güncelleme yüklenmeye hazır"
 
@@ -2370,18 +3029,19 @@ msgstr "Güncelleme yüklenmeye hazır"
 msgid "Update {app}?"
 msgstr "{app} güncellensin mi?"
 
-#: src/updates.rs:453
+#: src/updates.rs:456
 msgid "Update: waiting for its turn"
 msgstr "Güncelleme: sırasını bekliyor"
 
-#: src/dialogs.rs:321
-#: src/lib.rs:675
-#: src/sidebar.rs:76
-#: src/web/api.rs:23
+#: src/dialogs.rs:357
+#: src/lib.rs:666
+#: src/lib.rs:686
+#: src/sidebar.rs:78
+#: src/web/api.rs:24
 msgid "Updates"
 msgstr "Güncellemeler"
 
-#: src/updates.rs:457
+#: src/updates.rs:460
 msgid "Updates when the visitor has finished"
 msgstr "Ziyaretçi bitirince güncellenir"
 
@@ -2389,9 +3049,26 @@ msgstr "Ziyaretçi bitirince güncellenir"
 msgid "Update…"
 msgstr "Güncelle…"
 
-#: src/station.rs:546
+#: src/station.rs:566
 msgid "Use for new stations"
 msgstr "Yeni masalar için kullan"
+
+#: src/credit.rs:563
+msgid "Used at {station}: {time}"
+msgstr "{station}: {time} kullanıldı"
+
+#: src/credit.rs:58
+#: src/credit.rs:449
+msgid "Used so far: {n}"
+msgstr "Kullanım sayısı: {n}"
+
+#: src/credit.rs:59
+msgid "Used up"
+msgstr "Tükendi"
+
+#: src/credit.rs:449
+msgid "Used {n} times of {most}"
+msgstr "Kullanım: {n}/{most}"
 
 #: src/itself.rs:345
 msgid "Version {version} is out. This is {current}."
@@ -2401,72 +3078,72 @@ msgstr "{version} sürümü çıktı. Bu sürüm {current}."
 msgid "Video chat"
 msgstr "Görüntülü sohbet etmek"
 
-#: src/station.rs:98
+#: src/station.rs:106
 msgid "Visitors can see, invite and join each other"
 msgstr "Ziyaretçiler birbirini görebilir, davet edebilir ve birbirine katılabilir"
 
-#: src/web/api.rs:35
+#: src/web/api.rs:36
 msgid "Visitors see the games that are ticked."
 msgstr "Ziyaretçiler işaretli oyunları görür."
 
-#: src/station.rs:423
+#: src/station.rs:443
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Ziyaretçiler işaretli oyunları görür. Bir kasadan gönderilen oyunlar buradan, diğerleri masanın kendisinde kaldırılabilir."
 
-#: src/customers.rs:433
-#: src/customers.rs:522
-#: src/customers.rs:883
-#: src/customers.rs:1115
+#: src/customers.rs:435
+#: src/customers.rs:525
+#: src/customers.rs:901
+#: src/customers.rs:1138
 msgid "Visits"
 msgstr "Ziyaretler"
 
-#: src/station.rs:358
+#: src/station.rs:378
 msgid "Waiting for its turn"
 msgstr "Sırasını bekliyor"
 
-#: src/station.rs:652
-#: src/web/api.rs:40
+#: src/station.rs:677
+#: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Yanıtınızı bekleyenler"
 
-#: src/station.rs:130
+#: src/station.rs:145
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Kayıtlarınızı saklamak ister misiniz? Görevliye sorun."
 
-#: src/updates.rs:67
+#: src/updates.rs:70
 msgid "Web pages in Windows apps"
 msgstr "Windows uygulamalarındaki web sayfaları"
 
-#: src/customers.rs:951
+#: src/customers.rs:974
 msgid "Week of {date}: {time}"
 msgstr "{date} haftası: {time}"
 
-#: src/shared.rs:779
+#: src/shared.rs:786
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "Bu bilgisayardaki Pogue'da zaten olanlar oradan alınır."
 
-#: src/customers.rs:579
+#: src/customers.rs:596
 msgid "What every customer's visits come to."
 msgstr "Her müşterinin ziyaretlerinin toplamı."
 
-#: src/station.rs:117
+#: src/station.rs:132
 msgid "What games made for the Xbox network may do"
 msgstr "Xbox ağı için yapılmış oyunların yapabilecekleri"
 
-#: src/dialogs.rs:445
+#: src/dialogs.rs:482
 msgid "What games run on besides Pogue itself"
 msgstr "Oyunların Pogue dışında gerektirdikleri"
 
-#: src/shared.rs:705
+#: src/shared.rs:712
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr "Oyunların Pogue dışında gerektirdikleri. Bu bilgisayara bir kez indirilir ve her masa eksiklerini buradan alır."
 
-#: src/happened.rs:411
-#: src/reports.rs:233
+#: src/happened.rs:445
+#: src/reports.rs:234
 msgid "What happened"
 msgstr "Ne oldu"
 
-#: src/dialogs.rs:434
+#: src/dialogs.rs:471
 msgid "What is being installed already is finished."
 msgstr "Yüklenmekte olanlar tamamlanır."
 
@@ -2474,15 +3151,15 @@ msgstr "Yüklenmekte olanlar tamamlanır."
 msgid "What is new"
 msgstr "Yenilikler"
 
-#: src/tile.rs:66
+#: src/tile.rs:67
 msgid "What it was sent can't be used."
 msgstr "Gönderilen şey kullanılamıyor."
 
-#: src/station.rs:668
+#: src/station.rs:693
 msgid "What new stations get"
 msgstr "Yeni masaların alacakları"
 
-#: src/customers.rs:827
+#: src/customers.rs:845
 msgid "What they chose in Pogue"
 msgstr "Pogue'da seçtikleri"
 
@@ -2490,54 +3167,75 @@ msgstr "Pogue'da seçtikleri"
 msgid "What they saved is kept"
 msgstr "Kaydettikleri saklandı"
 
-#: src/tile.rs:65
+#: src/tile.rs:66
 msgid "What they saved last is still at another station. It goes on by itself once that has arrived."
 msgstr "Son kaydedilenler hâlâ başka bir masada. Ulaşır ulaşmaz kendiliğinden devam eder."
 
-#: src/sidebar.rs:184
+#: src/sidebar.rs:198
 msgid "What this visitor saved is kept on this computer, for their next visit."
 msgstr "Bu ziyaretçinin kaydettikleri, sonraki ziyareti için bu bilgisayarda saklanır."
 
 #: src/customers.rs:244
-#: src/web/api.rs:47
+#: src/web/api.rs:48
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "Bu ziyaretçinin kaydettikleri ve Pogue'da seçtikleri bu bilgisayarda saklanır. Ona bir dahaki sefere süre verdiğinizde, hangi masada olursa olsun yine orada olur."
 
-#: src/sidebar.rs:172
+#: src/dialogs.rs:211
+#: src/web/api.rs:56
+msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
+msgstr "İçinde kaydedilmemiş olanlar kaybolur. Oturum, süresi ve kaydedilenler kalır; masa oyunlarına geri döner."
+
+#: src/sidebar.rs:180
 msgid "What {name} saved is brought there first; then the time begins."
 msgstr "Önce {name} adlı müşterinin kayıtları oraya gönderilir; sonra süre başlar."
 
-#: src/reports.rs:233
+#: src/reports.rs:234
 msgid "When"
 msgstr "Ne zaman"
 
-#: src/station.rs:105
+#: src/station.rs:113
 msgid "When it was locked from the desk"
 msgstr "Görevli tarafından kilitlendiğinde"
 
-#: src/station.rs:103
+#: src/station.rs:111
 msgid "When nobody plays"
 msgstr "Kimse oynamadığında"
 
-#: src/dialogs.rs:604
-#: src/station.rs:104
+#: src/dialogs.rs:643
+#: src/station.rs:112
 msgid "When the time is over"
 msgstr "Süre dolduğunda"
 
-#: src/station.rs:710
+#: src/credit.rs:484
+msgid "Whoever has it plays on it, at one station at a time, until it is used up."
+msgstr "Koda sahip olan, tükenene kadar onunla oynar; aynı anda yalnızca bir masada."
+
+#: src/station.rs:735
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Bu dosyaya sahip olan herkes buraya bir bilgisayar ekleyebilir ve o bilgisayar için oyunları ve ayarları alır. Dosyayı ziyaretçilerin okuyamayacağı bir yerde saklayın."
 
-#: src/shared.rs:69
+#: src/credit.rs:412
+msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
+msgstr "Mola veren kişi masayı kilitler ve oyunlar çalışmaya devam eder. Sürenin onda biri kullanılır."
+
+#: src/shared.rs:72
 msgid "Windows 3.x games"
 msgstr "Windows 3.x oyunları"
 
-#: src/shared.rs:67
-#: src/updates.rs:64
+#: src/shared.rs:69
+#: src/updates.rs:66
 msgid "Windows games"
 msgstr "Windows oyunları"
 
-#: src/dialogs.rs:619
+#: src/credit.rs:403
+msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
+msgstr "E-posta adresi veya kullanıcı adı ile “Müşteriler” altında kendi sayfalarında belirlediğiniz PIN'le ya da bir misafir koduyla. Ödenmiş süreleriyle oynar ve istedikleri zaman çıkış yaparlar: kalan süre bu bilgisayarda durur; giriş yapılabilmesi için bu bilgisayarın açık olması gerekir."
+
+#: src/credit.rs:501
+msgid "Without an account, the same person can use it again and again."
+msgstr "Hesap olmadan aynı kişi onu tekrar tekrar kullanabilir."
+
+#: src/dialogs.rs:658
 msgid "Without one, anyone at this computer can give time."
 msgstr "Kod olmazsa bu bilgisayarın başındaki herkes süre verebilir."
 
@@ -2549,7 +3247,7 @@ msgstr "Uyarı olmadan"
 msgid "Yes, update"
 msgstr "Evet, güncelle"
 
-#: src/station.rs:127
+#: src/station.rs:142
 msgid "Your time is over. You can get more at the desk."
 msgstr "Süreniz doldu. Görevliden ek süre alabilirsiniz."
 
@@ -2557,11 +3255,11 @@ msgstr "Süreniz doldu. Görevliden ek süre alabilirsiniz."
 msgid "another desk is sending games there"
 msgstr "başka bir kasa oraya oyun gönderiyor"
 
-#: src/happened.rs:207
+#: src/happened.rs:226
 msgid "choose first which of the others to go on with"
 msgstr "önce diğerlerinden hangisiyle devam edileceğini seçin"
 
-#: src/dialogs.rs:523
+#: src/dialogs.rs:562
 msgid "goes on"
 msgstr "sürüyor"
 
@@ -2593,15 +3291,16 @@ msgstr "daha yeni bir Pogue ile oluşturulmuş"
 msgid "its file isn't on this computer any more"
 msgstr "dosyası artık bu bilgisayarda değil"
 
+#: src/payments/dialog.rs:99
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "son kullanım: {time}"
 
-#: src/dialogs.rs:522
+#: src/dialogs.rs:561
 msgid "not known"
 msgstr "bilinmiyor"
 
-#: src/happened.rs:207
+#: src/happened.rs:226
 msgid "something went wrong"
 msgstr "bir şeyler ters gitti"
 
@@ -2609,7 +3308,7 @@ msgstr "bir şeyler ters gitti"
 msgid "the file isn't there"
 msgstr "dosya yok"
 
-#: src/customers.rs:1095
+#: src/customers.rs:1118
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "{game} kayıtları bu müşteriye ayrılan yerden büyük"
 
@@ -2619,23 +3318,27 @@ msgstr "{game} kayıtları bu müşteriye ayrılan yerden büyük"
 msgid "there isn't enough room on its disk"
 msgstr "oradaki diskte yeterli yer yok"
 
-#: src/customers.rs:1098
-#: src/happened.rs:207
+#: src/customers.rs:1121
+#: src/happened.rs:226
 msgid "there isn't enough room on this computer's disk"
 msgstr "bu bilgisayarın diskinde yeterli yer yok"
 
-#: src/customers.rs:1071
+#: src/customers.rs:1094
 msgid "this isn't a copy of a customer's saves"
 msgstr "bu, bir müşterinin kayıtlarının kopyası değil"
 
-#: src/station.rs:749
-#: src/web/api.rs:397
+#: src/station.rs:774
+#: src/web/api.rs:430
 msgid "until {time}"
 msgstr "{time} tarihine kadar"
 
-#: src/dialogs.rs:462
+#: src/dialogs.rs:499
 msgid "will be asked at the station"
 msgstr "masada sorulacak"
+
+#: src/payments/dialog.rs:206
+msgid "{address} isn't an address."
+msgstr "{address} bir adres değil."
 
 #: src/itself.rs:328
 msgid "{app} {version} is available."
@@ -2645,39 +3348,57 @@ msgstr "{app} {version} kullanılabilir."
 msgid "{file} wasn't added: {error}"
 msgstr "{file} eklenemedi: {error}"
 
-#: src/happened.rs:164
+#: src/happened.rs:174
 msgid "{from} took the name {to}"
 msgstr "{from} artık {to} adını kullanıyor"
 
-#: src/happened.rs:164
+#: src/happened.rs:174
 msgid "{from} was given the name {to} from the desk"
 msgstr "{from} oyuncusuna kasadan {to} adı verildi"
 
-#: src/happened.rs:147
+#: src/happened.rs:203
+msgid "{game} couldn't be closed at {station}: start that computer again"
+msgstr "{station}: {game} kapatılamadı, o bilgisayarı yeniden başlatın"
+
+#: src/happened.rs:157
 msgid "{game} crashed for {player}"
 msgstr "{game} çöktü (oyuncu: {player})"
 
-#: src/happened.rs:148
+#: src/happened.rs:158
 msgid "{game} didn't start for {player}"
 msgstr "{game} başlamadı (oyuncu: {player})"
 
-#: src/happened.rs:187
+#: src/happened.rs:201
+msgid "{game} was closed at {station} from the desk"
+msgstr "{station}: {game} kasadan kapatıldı"
+
+#: src/happened.rs:202
+msgid "{game} was closed by force at {station} from the desk"
+msgstr "{station}: {game} kasadan zorla kapatıldı"
+
+#: src/happened.rs:197
 msgid "{game} was installed at {station}"
 msgstr "{station}: {game} yüklendi"
 
-#: src/happened.rs:188
+#: src/happened.rs:198
 msgid "{game} was removed from {station}"
 msgstr "{station}: {game} kaldırıldı"
 
-#: src/shared.rs:737
-#: src/shared.rs:867
+#: src/shared.rs:744
+#: src/shared.rs:874
 msgid "{here} of {files} are here"
 msgstr "{files} dosyadan {here} tanesi burada"
 
+#: src/credit.rs:31
+msgid "{h} h"
+msgstr "{h} sa"
+
+#: src/credit.rs:33
 #: src/customers.rs:69
 msgid "{h} h {m} min"
 msgstr "{h} sa {m} dk"
 
+#: src/credit.rs:35
 #: src/customers.rs:69
 msgid "{m} min"
 msgstr "{m} dk"
@@ -2694,15 +3415,35 @@ msgstr "{name} kodu kaydedemedi."
 msgid "{name} didn't take these settings: {names}"
 msgstr "{name} şu ayarları kabul etmedi: {names}"
 
+#: src/happened.rs:236
+msgid "{name} doesn't play without a limit any more"
+msgstr "{name}: sınırsız oynama sona erdi"
+
 #: src/games.rs:564
 msgid "{name} doesn't take the games: {error}"
 msgstr "{name} oyunları kabul etmiyor: {error}"
+
+#: src/happened.rs:238
+msgid "{name} got a pass for {time}"
+msgstr "{name}: abonman eklendi ({time})"
+
+#: src/happened.rs:239
+msgid "{name} got a pass from {system} for {time}"
+msgstr "{name}: abonman eklendi ({time}, sistem: {system})"
+
+#: src/happened.rs:235
+msgid "{name} got credit from {system}: {time}"
+msgstr "{name}: ödenmiş süre eklendi ({time}, sistem: {system})"
+
+#: src/happened.rs:234
+msgid "{name} got credit: {time}"
+msgstr "{name}: ödenmiş süre eklendi ({time})"
 
 #: src/games.rs:551
 msgid "{name} has its games."
 msgstr "{name} oyunlarını aldı."
 
-#: src/lib.rs:523
+#: src/lib.rs:528
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name}: süre kalmadı. Kilidi açmak için süre ekleyin."
 
@@ -2722,15 +3463,23 @@ msgstr "{name}, {station} adlı masada oynuyor. Önce o oturumu bitirin."
 msgid "{name} is set up."
 msgstr "{name} hazır."
 
-#: src/happened.rs:201
+#: src/happened.rs:242
+msgid "{name} made an account at {station}"
+msgstr "{name}: hesap oluşturuldu ({station})"
+
+#: src/happened.rs:220
 msgid "{name} plays at {station} as a customer"
 msgstr "{name}, {station} adlı masada müşteri olarak oynuyor"
 
-#: src/lib.rs:517
+#: src/happened.rs:240
+msgid "{name} plays without a limit"
+msgstr "{name}: artık sınırsız oynuyor"
+
+#: src/lib.rs:522
 msgid "{name} shows the message."
 msgstr "{name} mesajı gösteriyor."
 
-#: src/dialogs.rs:244
+#: src/dialogs.rs:280
 #: src/games.rs:624
 msgid "{name} was added."
 msgstr "{name} eklendi."
@@ -2739,38 +3488,42 @@ msgstr "{name} eklendi."
 msgid "{name}, asked for a name now"
 msgstr "{name}, şu anda adı soruluyor"
 
-#: src/lib.rs:524
+#: src/lib.rs:529
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü bir masanın en fazla bir haftası olabilir."
 
-#: src/lib.rs:526
+#: src/lib.rs:531
 msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü orada bir güncelleme yükleniyor. Birkaç dakika sonra yeniden deneyin."
 
-#: src/lib.rs:522
-#: src/web/api.rs:365
+#: src/lib.rs:527
+#: src/web/api.rs:398
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü bu arada orada başka bir oturum başladı veya bitti."
 
-#: src/lib.rs:527
+#: src/lib.rs:532
 msgid "{name}: nothing was done, because it is still getting ready."
 msgstr "{name}: hâlâ hazırlandığı için hiçbir şey yapılmadı."
 
 #: src/games.rs:608
-#: src/lib.rs:521
+#: src/lib.rs:526
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü masaya çok geç ulaştı. Yeniden deneyin."
 
+#: src/lib.rs:533
+msgid "{name}: nothing was done, because it runs on the visitor's own credit. Add credit instead."
+msgstr "{name}: hiçbir şey yapılmadı, çünkü ziyaretçi kendi ödenmiş süresiyle oynuyor. Bunun yerine ödenmiş süre ekleyin."
+
 #: src/games.rs:609
-#: src/lib.rs:528
+#: src/lib.rs:534
 msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü oradaki Pogue bunun için çok eski. Güncelleyin."
 
-#: src/lib.rs:525
+#: src/lib.rs:530
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: hiçbir şey yapılmadı, çünkü masa bunu kaydedemedi. Diski dolu olabilir."
 
-#: src/web/api.rs:318
+#: src/web/api.rs:338
 msgid "{name}: nothing was done, because time was given there a moment ago."
 msgstr "{name}: az önce orada süre verildiği için hiçbir şey yapılmadı."
 
@@ -2786,37 +3539,38 @@ msgid_plural "{n} crash reports"
 msgstr[0] "{n} çökme raporu"
 msgstr[1] "{n} çökme raporu"
 
-#: src/customers.rs:576
+#: src/customers.rs:593
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} müşteri, kayıtları {size} yer kaplıyor. Diskte {free} kaldı."
 msgstr[1] "{n} müşteri, kayıtları {size} yer kaplıyor. Diskte {free} kaldı."
 
-#: src/station.rs:698
+#: src/credit.rs:29
+#: src/station.rs:723
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} gün"
 msgstr[1] "{n} gün"
 
-#: src/shared.rs:749
+#: src/shared.rs:756
 msgid "{n} file couldn't be downloaded"
 msgid_plural "{n} files couldn't be downloaded"
 msgstr[0] "{n} dosya indirilemedi"
 msgstr[1] "{n} dosya indirilemedi"
 
-#: src/shared.rs:852
+#: src/shared.rs:859
 msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "{n} dosya eksik"
 msgstr[1] "{n} dosya eksik"
 
-#: src/station.rs:360
+#: src/station.rs:380
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} oyun"
 msgstr[1] "{n} oyun"
 
-#: src/station.rs:184
+#: src/station.rs:204
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} oyun hazırlanamadı"
@@ -2828,31 +3582,31 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} oyun yüklü değil"
 msgstr[1] "{n} oyun yüklü değil"
 
-#: src/station.rs:391
+#: src/station.rs:411
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "O masanın {n} oyunu bu bilgisayarda yok, bu yüzden gönderilmiyor."
 msgstr[1] "O masanın {n} oyunu bu bilgisayarda yok, bu yüzden gönderilmiyor."
 
-#: src/happened.rs:184
+#: src/happened.rs:194
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] "{station}: {n} oyun hazırlandı"
 msgstr[1] "{station}: {n} oyun hazırlandı"
 
-#: src/happened.rs:185
+#: src/happened.rs:195
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{station}: {n} oyun hazırlandı, hazırlanamayanlar: {names}"
 msgstr[1] "{station}: {n} oyun hazırlandı, hazırlanamayanlar: {names}"
 
-#: src/station.rs:245
+#: src/station.rs:265
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} masada sorun oldu"
 msgstr[1] "{n} masada sorun oldu"
 
-#: src/station.rs:241
+#: src/station.rs:261
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} masa daha oyun alacak"
@@ -2864,124 +3618,130 @@ msgid_plural "{n} more games after it"
 msgstr[0] "ardından {n} oyun daha"
 msgstr[1] "ardından {n} oyun daha"
 
-#: src/station.rs:637
+#: src/station.rs:662
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} yeni masa bekliyor"
 msgstr[1] "{n} yeni masa bekliyor"
 
-#: src/sidebar.rs:104
+#: src/sidebar.rs:106
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "Bunların {n} tanesi bağlı değil"
 msgstr[1] "Bunların {n} tanesi bağlı değil"
 
-#: src/station.rs:239
+#: src/sidebar.rs:182
+msgid "{n} of them runs on credit: add time there to one station at a time."
+msgid_plural "{n} of them run on credit: add time there to one station at a time."
+msgstr[0] "{n} tanesi ödenmiş süreyle çalışıyor: bunlarda süreyi her seferinde yalnızca bir masaya ekleyin."
+msgstr[1] "{n} tanesi ödenmiş süreyle çalışıyor: bunlarda süreyi her seferinde yalnızca bir masaya ekleyin."
+
+#: src/station.rs:259
 msgid "{n} of {all} connected"
 msgstr "{all} masadan {n} tanesi bağlı"
 
-#: src/customers.rs:924
+#: src/customers.rs:947
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] "{n} başlatma"
 msgstr[1] "{n} başlatma"
 
-#: src/sidebar.rs:102
-#: src/station.rs:746
+#: src/sidebar.rs:104
+#: src/station.rs:771
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} masa"
 msgstr[1] "{n} masa"
 
-#: src/happened.rs:211
+#: src/happened.rs:245
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] "{station}: olanlardan {n} tanesi burada eksik"
 msgstr[1] "{station}: olanlardan {n} tanesi burada eksik"
 
-#: src/customers.rs:883
+#: src/customers.rs:901
 msgid "{n}, {time} each on average"
 msgstr "{n}, ortalama {time}"
 
-#: src/happened.rs:150
+#: src/happened.rs:160
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr "{player} daveti kabul etti: {game} (davet eden: {others})"
 
-#: src/happened.rs:155
+#: src/happened.rs:165
 msgid "{player} closed the lobby for {game}"
 msgstr "{player} lobisini kapattı: {game}"
 
-#: src/happened.rs:161
+#: src/happened.rs:171
 msgid "{player} couldn't send {game} to {others}"
 msgstr "{player} oyunu gönderemedi: {game} (alıcı: {others})"
 
-#: src/happened.rs:151
+#: src/happened.rs:161
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr "{player} daveti reddetti: {game} (davet eden: {others})"
 
-#: src/happened.rs:152
+#: src/happened.rs:162
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr "{player} daveti yanıtlamadı: {game} (davet eden: {others})"
 
-#: src/happened.rs:149
+#: src/happened.rs:159
 msgid "{player} invited {others} to play {game}"
 msgstr "{player} davet etti: {others} (oyun: {game})"
 
-#: src/happened.rs:159
+#: src/happened.rs:169
 msgid "{player} is sending {game} to {others}"
 msgstr "{player} oyun gönderiyor: {game} (alıcı: {others})"
 
-#: src/happened.rs:156
+#: src/happened.rs:166
 msgid "{player} joined {others} to play {game}"
 msgstr "{player} oyuna katıldı: {game} (lobiyi açan: {others})"
 
-#: src/happened.rs:157
+#: src/happened.rs:167
 msgid "{player} left the {game} lobby of {others}"
 msgstr "{player} lobiden ayrıldı: {game} (lobiyi açan: {others})"
 
-#: src/happened.rs:154
+#: src/happened.rs:164
 msgid "{player} opened a lobby for {game}"
 msgstr "{player} lobi açtı: {game}"
 
-#: src/happened.rs:158
+#: src/happened.rs:168
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr "{player} lobiden çıkardı: {others} (oyun: {game})"
 
-#: src/happened.rs:160
+#: src/happened.rs:170
 msgid "{player} sent {game} to {others}"
 msgstr "{player} oyunu gönderdi: {game} (alıcı: {others})"
 
-#: src/happened.rs:144
+#: src/happened.rs:154
 msgid "{player} started {game}"
 msgstr "{player} oyun başlattı: {game}"
 
-#: src/happened.rs:145
+#: src/happened.rs:155
 msgid "{player} started {game} with {others}"
 msgstr "{player} oyun başlattı: {game} (birlikte: {others})"
 
-#: src/happened.rs:146
+#: src/happened.rs:156
 msgid "{player} stopped playing {game} after {time}"
 msgstr "{player} oyunu bitirdi: {game} (süre: {time})"
 
-#: src/happened.rs:153
+#: src/happened.rs:163
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr "{player} daveti geri aldı: {game} (davet edilen: {others})"
 
-#: src/lib.rs:662
-#: src/web/api.rs:393
+#: src/lib.rs:709
+#: src/web/api.rs:426
 msgid "{playing} playing, {free} free"
 msgstr "{playing} oynuyor, {free} boş"
 
-#: src/shared.rs:796
+#: src/shared.rs:803
 msgid "{size} came from other stations"
 msgstr "{size} diğer masalardan geldi"
 
-#: src/shared.rs:767
-#: src/shared.rs:865
+#: src/shared.rs:774
+#: src/shared.rs:872
 msgid "{size} left"
 msgstr "{size} kaldı"
 
-#: src/station.rs:352
+#: src/station.rs:372
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: masa geri gelince oyunlar gönderilir"
 
@@ -2989,55 +3749,67 @@ msgstr "{state}: masa geri gelince oyunlar gönderilir"
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr "{station} adlı masaya ulaşılamıyor: {name} hâlâ orada oynuyor olabilir veya son kaydettikleri hâlâ oradadır."
 
-#: src/happened.rs:192
+#: src/happened.rs:211
 msgid "{station} could be reached again"
 msgstr "{station}: masaya yeniden ulaşıldı"
 
-#: src/happened.rs:182
+#: src/happened.rs:192
 msgid "{station} couldn't be made ready: {why}"
 msgstr "{station} hazırlanamadı: {why}"
 
-#: src/happened.rs:191
+#: src/happened.rs:210
 msgid "{station} couldn't be reached any more"
 msgstr "{station}: masaya artık ulaşılamıyor"
 
-#: src/happened.rs:176
+#: src/happened.rs:186
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station}: {n} dakika eklendi"
 msgstr[1] "{station}: {n} dakika eklendi"
 
-#: src/happened.rs:181
+#: src/happened.rs:191
 msgid "{station} is ready, and the time runs"
 msgstr "{station} hazır, süre işliyor"
 
-#: src/happened.rs:210
+#: src/happened.rs:244
 msgid "{station} stopped in the middle of a session"
 msgstr "{station} bir oturumun ortasında durdu"
 
-#: src/happened.rs:189
+#: src/happened.rs:208
 msgid "{station} was added to the stations"
 msgstr "{station} masalara eklendi"
 
-#: src/happened.rs:199
+#: src/happened.rs:218
 msgid "{station} was given the name {to}"
 msgstr "{station} adlı masaya {to} adı verildi"
 
-#: src/happened.rs:179
+#: src/happened.rs:189
 msgid "{station} was locked"
 msgstr "{station} kilitlendi"
 
-#: src/happened.rs:190
+#: src/happened.rs:230
+msgid "{station} was logged off by itself, because nobody was there"
+msgstr "{station}: orada kimse olmadığı için kendiliğinden çıkış yapıldı"
+
+#: src/happened.rs:209
 msgid "{station} was taken off the list of stations"
 msgstr "{station} masa listesinden çıkarıldı"
 
-#: src/happened.rs:180
+#: src/happened.rs:190
 msgid "{station} was unlocked"
 msgstr "{station}: kilit açıldı"
 
-#: src/happened.rs:200
+#: src/happened.rs:219
 msgid "{station} was updated"
 msgstr "{station} güncellendi"
+
+#: src/happened.rs:243
+msgid "{system} made an account for {name}"
+msgstr "{name}: hesabı {system} sistemi oluşturdu"
+
+#: src/credit.rs:170
+msgid "{time} of it expires on {date}"
+msgstr "{date} tarihinde geçersiz olacak: {time}"
 
 #: src/library.rs:412
 msgid "{title} is being taken from Pogue"
@@ -3047,7 +3819,7 @@ msgstr "{title} Pogue'dan alınıyor"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} eklenmedi: {error}"
 
-#: src/station.rs:745
+#: src/station.rs:770
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} / {n} masa"

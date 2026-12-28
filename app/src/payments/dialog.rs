@@ -82,7 +82,7 @@ impl App {
         }
         small(ui, t!("A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."));
         if let Some(error) = lock(&p.error).clone() {
-            para(ui, RichText::new(t!("It can't be reached: {error}", error)).color(theme::red(ui)));
+            para(ui, RichText::new(t!("Payment systems can't reach this computer: {error}", error)).color(theme::red(ui)));
         }
         if let Some(s) = &open.said {
             para(ui, RichText::new(s).color(theme::red(ui)));
@@ -135,7 +135,7 @@ impl App {
             });
             open.place = (place != now).then_some(place);
         });
-        egui::CollapsingHeader::new(t!("What was asked for")).show(ui, |ui| {
+        egui::CollapsingHeader::new(t!("Requests")).show(ui, |ui| {
             let all = p.noted(100);
             if all.is_empty() {
                 small(ui, t!("Nothing yet"));
@@ -188,7 +188,7 @@ impl App {
         ui.add_space(8.0);
         if open.removing {
             para(ui, t!("Take {name} out? Its key is of no use from then on. What it added stays.", name = at.s.name));
-            match answers(ui, t!("Take it out")) {
+            match answers(ui, t!("Remove")) {
                 Some(true) => {
                     open.removing = false;
                     match p.remove(&at.s.id) {

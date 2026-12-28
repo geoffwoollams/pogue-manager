@@ -216,7 +216,7 @@ impl Payments {
         self.change(|k| {
             // two of the same name couldn't be told apart in the log, and would share their payments' references
             if s.name.is_empty() || k.systems.iter().any(|o| o.name.eq_ignore_ascii_case(&s.name)) {
-                return Err(t!("Another name, please.").to_string());
+                return Err(t!("Give it a name that isn't used yet.").to_string());
             }
             if k.systems.len() >= MOST_SYSTEMS {
                 return Err(t!("That can't be done.").to_string());

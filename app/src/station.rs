@@ -156,7 +156,7 @@ pub(crate) fn choice(name: &str, value: &str) -> String {
         ("theme", "light") => t!("Light").into(),
         ("theme", "dark") => t!("Dark").into(),
         (n, "auto") if n.starts_with(RESOLUTION) => t!("Automatic").into(),
-        (n, "1") if n.starts_with(RESOLUTION) => t!("The console's own (fastest)").into(),
+        (n, "1") if n.starts_with(RESOLUTION) => t!("Console's own (fastest)").into(),
         (n, v) if n.starts_with(RESOLUTION) => format!("{v}x"),
         (_, v) => v.into(),
     }

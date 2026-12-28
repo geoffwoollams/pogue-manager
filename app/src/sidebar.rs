@@ -179,7 +179,7 @@ impl App {
         let theirs = self.customer.id().filter(|_| !with_session).and_then(|id| self.name_of(id));
         let theirs = theirs.map(|name| t!("What {name} saved is brought there first; then the time begins.", name));
         if !timed.is_empty() && !paid.is_empty() {
-            explain(ui, &tn!(paid.len(), "{n} of them runs on credit: add time there one at a time.", "{n} of them run on credit: add time there one at a time."));
+            explain(ui, &tn!(paid.len(), "{n} of them runs on credit: add time there to one station at a time.", "{n} of them run on credit: add time there to one station at a time."));
         }
         if !timed.is_empty() {
             explain(ui, if let Some(text) = &theirs { text } else if self.undecided() { t!("Choose a customer, or leave the name empty.") } else if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });

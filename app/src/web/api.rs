@@ -49,8 +49,8 @@ pub fn words() -> Value {
         ("keep_it", t!("Keep")), ("somebody_new", t!("Somebody new")), ("from_list", t!("From the list")), ("their_page", t!("Their page…")), ("all_the_same", t!("Do it all the same")),
         ("kept_text", t!("The games there are closed. What a customer saved is kept on this computer.")), ("end_theirs", t!("End it")), ("new_theirs", t!("Begin it")),
         ("credit", t!("Credit")), ("log_off", t!("Log off")), ("log_off_text", t!("Closes the games there. What wasn't used stays.")), ("pass", t!("Pass")), ("add_credit", t!("Add")), ("take_credit", t!("Take away…")), ("take_sure", t!("Take it away")),
-        ("login", t!("Email address or username")), ("save", t!("Save")), ("codes", t!("Guest codes")), ("no_codes", t!("No codes yet")), ("new_guest_code", t!("New code")), ("made_up", t!("Made up for you")), ("make_code", t!("Make the code")),
-        ("one_place", t!("For one place at a time")), ("many_people", t!("For many people")), ("days", t!("Good for days (0: for ever)")), ("needs_account", t!("Only with an account, and once for each")), ("happened", t!("What happened to it")),
+        ("login", t!("Email address or username")), ("save", t!("Save")), ("codes", t!("Guest codes")), ("no_codes", t!("No codes yet")), ("new_guest_code", t!("New guest code")), ("made_up", t!("Made up for you")), ("make_code", t!("Make the code")),
+        ("one_place", t!("For one place at a time")), ("many_people", t!("For many people")), ("days", t!("Good for days (0: for ever)")), ("needs_account", t!("Only with an account, and once for each")), ("happened", t!("History")),
         ("delete_code", t!("Delete this code…")), ("delete_code_text", t!("Nobody can use it any more, and what is left on it is gone.")),
         ("close_game", t!("Force close the game…")), ("close_game_sure", t!("Force close the game?")), ("close_game_yes", t!("Force close")), ("all_games", t!("All of them")),
         ("close_game_text", t!("What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games.")),
@@ -373,7 +373,7 @@ impl App {
                 let (paid, timed): (Vec<View>, Vec<View>) = has(true).into_iter().partition(|v| crate::credit::using(v).is_some());
                 if !paid.is_empty() {
                     // one of them, or it wouldn't be plain whose credit it is
-                    let (true, Some(u)) = (paid.len() == 1 && timed.is_empty(), crate::credit::using(&paid[0])) else { return Err(t!("They play on their own credit: add time there one at a time.").into()) };
+                    let (true, Some(u)) = (paid.len() == 1 && timed.is_empty(), crate::credit::using(&paid[0])) else { return Err(t!("They play on their own credit: add time to one station at a time.").into()) };
                     let g = if secs == UNLIMITED { Gift::Unlimited } else { Gift::Credit { secs } };
                     let purse = self.console.accounts().at(&paid[0].key, &u.session).unwrap_or_default();
                     self.console.put_on(&purse, &g, "", None).map_err(|e| crate::credit::why_no(&e))?;
