@@ -143,7 +143,7 @@ fn says(program: &Path, version: &str) -> Result<(), String> {
 
 impl Inner {
     fn look(&self) {
-        let r = release(&self.net, "pogue-manager", &format!("pogue-manager-{}", std::env::consts::ARCH));
+        let r = release(&self.net, "pogue-manager", &[&format!("pogue-manager-{}", std::env::consts::ARCH)]);
         let mut n = lock(&self.now);
         n.step = Step::Idle;
         match r {
@@ -166,7 +166,7 @@ impl Inner {
     /// What is known of the version somebody said yes to may be old: what is out now. None when that is another version, which
     /// has to be asked about.
     fn still(&self, f: Found) -> Option<Found> {
-        match release(&self.net, "pogue-manager", &format!("pogue-manager-{}", std::env::consts::ARCH)) {
+        match release(&self.net, "pogue-manager", &[&format!("pogue-manager-{}", std::env::consts::ARCH)]) {
             Ok((version, sha256, from)) => {
                 let now = Found { version, sha256, from };
                 lock(&self.now).known.found = Some(now.clone());

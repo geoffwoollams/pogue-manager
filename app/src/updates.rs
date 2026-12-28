@@ -22,8 +22,8 @@ const LOOK_TIME: Duration = Duration::from_secs(300);
 
 /// Where a part, or a console's parts, come from.
 pub(crate) enum From {
-    /// A project's latest release: the file in it, beside its ".sha256".
-    Release { repo: &'static str, file: &'static str },
+    /// A project's latest release: the first of these files that it has, beside its ".sha256".
+    Release { repo: &'static str, files: &'static [&'static str] },
     /// A list of downloads: name, version, SHA-256, the oldest version that can use it, and addresses.
     List { repo: &'static str, file: &'static str },
     /// The file itself.
@@ -31,8 +31,9 @@ pub(crate) enum From {
 }
 
 pub(crate) const SOURCES: &[(&str, From)] = &[
-    ("pogue", From::Release { repo: "pogue", file: "pogue-x86_64" }),
-    ("wine-pogue", From::Release { repo: "wine-pogue", file: "wine-pogue-runner-x86_64.tar.xz" }),
+    ("pogue", From::Release { repo: "pogue", files: &["pogue-x86_64"] }),
+    // (some old releases have both, and only the first is what stations install)
+    ("wine-pogue", From::Release { repo: "wine-pogue", files: &["wine-pogue-runner-x86_64.tar.xz", "wine-pogue-x86_64.tar.xz"] }),
     ("knownapps", From::File { repo: "pogue-data", file: "knownapps.json" }),
     ("dosbox-x", From::List { repo: "pogue-data", file: "downloads.txt" }),
     ("electron", From::List { repo: "pogue-data", file: "downloads.txt" }),
@@ -158,8 +159,8 @@ pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// A project's latest release: its version, and the SHA-256 and address of this file in it.
-pub(crate) fn release(net: &Net, repo: &str, file: &str) -> Result<(String, String, String), Failed> {
+/// A project's latest release: its version, and the SHA-256 and address of the first of these files that is in it.
+pub(crate) fn release(net: &Net, repo: &str, files: &[&str]) -> Result<(String, String, String), Failed> {
     #[derive(Deserialize)]
     struct Asset {
         name: String,
@@ -173,7 +174,7 @@ pub(crate) fn release(net: &Net, repo: &str, file: &str) -> Result<(String, Stri
     let other = |e: &dyn std::fmt::Display| Failed::Other(e.to_string());
     let r: Release = serde_json::from_slice(&net.read(&format!("https://api.github.com/repos/geoffwoollams/{repo}/releases/latest"))?).map_err(|e| other(&e))?;
     let asset = |n: &str| r.assets.iter().find(|a| a.name == n).map(|a| a.browser_download_url.clone());
-    let (Some(url), Some(sum)) = (asset(file), asset(&format!("{file}.sha256"))) else { return Err(Failed::Nothing) };
+    let Some((url, sum)) = files.iter().find_map(|f| asset(f).zip(asset(&format!("{f}.sha256")))) else { return Err(Failed::Nothing) };
     if !url.starts_with("https://") || !sum.starts_with("https://") {
         return Err(other(&"not an https address"));
     }
@@ -198,8 +199,8 @@ impl Inner {
         let other = |e: &dyn std::fmt::Display| Failed::Other(e.to_string());
         let raw = |repo: &str, file: &str| format!("https://raw.githubusercontent.com/geoffwoollams/{repo}/main/{file}");
         match from {
-            From::Release { repo, file } => {
-                let (version, sha256, url) = release(&self.net, repo, file)?;
+            From::Release { repo, files } => {
+                let (version, sha256, url) = release(&self.net, repo, files)?;
                 Ok(vec![Found { part: group.into(), version, sha256, min: String::new(), from: vec![url] }])
             }
             From::File { repo, file } => {
@@ -699,6 +700,29 @@ mod tests {
         while u.busy() != Busy::No {
             assert!(Instant::now() < end);
             std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    #[test]
+    fn a_release_whose_file_has_another_name() {
+        let (new, old) = ("wine-pogue-x86_64.tar.xz", "wine-pogue-runner-x86_64.tar.xz");
+        let From::Release { repo, files } = &SOURCES.iter().find(|s| s.0 == "wine-pogue").unwrap().1 else { panic!() };
+        // (the last: one without its checksum)
+        for (n, there, taken) in [(1, &[new][..], Some(new)), (2, &[old], Some(old)), (3, &[new, old], Some(old)), (4, &[], None)] {
+            let d = Dir::new(&format!("named-{n}"));
+            let mut assets = vec![serde_json::json!({ "name": new, "browser_download_url": "https://a/x" })];
+            for f in there {
+                d.put(&format!("a/{f}.sha256"), format!("{}  {f}\n", sum(f.as_bytes())).as_bytes());
+                for f in [f.to_string(), format!("{f}.sha256")] {
+                    assets.push(serde_json::json!({ "name": f, "browser_download_url": format!("https://a/{f}") }));
+                }
+            }
+            if !there.is_empty() {
+                assets.remove(0);
+            }
+            d.put("api.github.com/repos/geoffwoollams/wine-pogue/releases/latest", serde_json::json!({ "tag_name": "12.0-pogue21", "assets": assets }).to_string().as_bytes());
+            let r = release(&Net::new(Some(d.0.display().to_string())), repo, files);
+            assert_eq!(r.ok(), taken.map(|f| ("12.0-pogue21".into(), sum(f.as_bytes()), format!("https://a/{f}"))));
         }
     }
 
