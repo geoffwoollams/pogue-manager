@@ -1190,6 +1190,18 @@ fn from_a_phone() {
     assert!(p.ask("set", json!({ "id": id, "what": "setting", "name": "lock.page", "value": "http://x" }))["error"].is_string());
     until(&mut h, "log", |_| p.ask("log", json!({ "find": "session of 15" }))["lines"].as_array().unwrap().len() == 1);
 
+    // credit and codes
+    let made = p.ask("credit", json!({ "what": "code", "many": true, "code": "free1hr", "sort": "credit", "minutes": 60, "days": 7 }));
+    assert_eq!(made["code"], "FREE1HR");
+    assert!(p.ask("credit", json!({ "what": "code", "many": true, "code": "FREE 1HR", "sort": "credit", "minutes": 60 }))["error"].is_string());
+    let code = p.ask("codes", json!({}))["codes"][0].clone();
+    assert_eq!((&code["code"], &code["line"]), (&json!("FREE1HR"), &json!("1 h · Used so far: 0")));
+    for bad in [json!({ "what": "code", "sort": "credit", "minutes": 0 }), json!({ "what": "add", "id": "nobody", "sort": "credit", "minutes": 5 }), json!({ "what": "drop", "id": "../rules" }), json!({ "what": 5 }), json!([])] {
+        assert!(p.ask("credit", bad)["error"].is_string());
+    }
+    assert_eq!(p.ask("credit", json!({ "what": "drop", "id": code["id"] })), json!({}));
+    assert_eq!(p.ask("codes", json!({}))["codes"], json!([]));
+
     // the station's screen has a link that says nothing but which station it is
     let shown = || l.1.lock().unwrap().iter().rev().find(|s| s.0 == "lock.page").map(|s| s.1.clone());
     until(&mut h, "a link there", |_| shown().is_some());
@@ -1424,4 +1436,99 @@ fn a_visitor_who_comes_back() {
 fn pogue_today() -> String {
     let o = std::process::Command::new("date").arg("+%Y-%m-%d").output().unwrap();
     String::from_utf8(o.stdout).unwrap().trim().into()
+}
+
+/// A station whose visitors log in.
+#[derive(Default)]
+struct Till(Mutex<Option<std::sync::Weak<Arcade>>>);
+impl Station for Till {
+    fn begin(&self, _: &str, _: bool) {}
+    fn end(&self, _: &str) {}
+    fn lock(&self, _: State) {}
+    fn unlock(&self) {}
+    fn warn(&self, _: u64) {}
+    fn message(&self, _: &str) {}
+    fn game(&self) -> Option<String> {
+        None
+    }
+    fn prepares(&self) -> bool {
+        true
+    }
+    fn prepare(&self, session: &str, _: How) {
+        self.0.lock().unwrap().as_ref().and_then(|a| a.upgrade()).unwrap().session_ready(session);
+    }
+    fn customers(&self) -> bool {
+        true
+    }
+    fn accounts(&self) -> bool {
+        true
+    }
+}
+
+#[test]
+fn credit_and_codes() {
+    use pogue_arcade_protocol::accounts::Accounts;
+    let d = dir("credit");
+    let mut h = open(&d);
+    let o = Options { port: 0, announce: false, ..Options::new(d.0.join("PC 1"), "PC 1", "1") };
+    let till = Arc::new(Till::default());
+    let one = Arc::new(Arcade::start(o, till.clone()).unwrap());
+    *till.0.lock().unwrap() = Some(Arc::downgrade(&one));
+    pair(&mut h, &one);
+    // the desk allows it
+    click(&mut h, "Credit");
+    click(&mut h, "Customers can log in at the stations by themselves");
+    until(&mut h, "the station knows", |_| one.logins().is_some_and(|(r, there)| r.log_in && there));
+    // a code for one place
+    click(&mut h, "Guest codes");
+    click(&mut h, "30 min");
+    write(&mut h, "Code", "tea4two");
+    click(&mut h, "Make the code");
+    until(&mut h, "made", |h| h.query_all_by_label("TEA4TWO").next().is_some());
+    click(&mut h, "Close");
+    // it is used at the station
+    let id = one.ask_desk(Wish::Code { code: Secret("tea4two".into()) }).unwrap();
+    until(&mut h, "logged in", |_| one.said(&id) == Some(Said::Done));
+    until(&mut h, "playing", |h| h.query_by_label("PC 1: Playing").is_some());
+    // more time goes to the code, not to the session
+    click(&mut h, "PC 1: Playing");
+    click(&mut h, "15");
+    click(&mut h, "Add 15 minutes");
+    until(&mut h, "it has more", |_| one.account().is_some_and(|(_, u)| u.limit_ms == 45 * 60_000));
+    click(&mut h, "Log off");
+    until(&mut h, "off", |h| h.query_by_label("PC 1: Free").is_some());
+    // a customer with a PIN
+    click(&mut h, "Customers");
+    write(&mut h, "Name", "Kim");
+    click(&mut h, "Add a customer");
+    click(&mut h, "Credit");
+    write(&mut h, "Email address or username", "kim@example.com");
+    write(&mut h, "PIN", "12");
+    click(&mut h, "Save");
+    until(&mut h, "too short", |h| h.query_by_label("A PIN has 4 to 12 digits.").is_some());
+    write(&mut h, "PIN", "34");
+    click(&mut h, "Save");
+    click(&mut h, "Pass");
+    click(&mut h, "1 week");
+    click(&mut h, "Add Pass for 7 days");
+    until(&mut h, "added", |h| h.query_by_label("Added: Pass for 7 days").is_some());
+    let log_in = |pin: &str| one.ask_desk(Wish::LogIn { login: Secret("Kim@example.com".into()), pin: Secret(pin.into()), code: None }).unwrap();
+    let id = log_in("4321");
+    until(&mut h, "refused", |_| one.said(&id) == Some(Said::Wrong));
+    let id = log_in("1234");
+    until(&mut h, "logged in", |_| one.said(&id) == Some(Said::Done));
+    until(&mut h, "seen there", |h| h.query_by_label("Logged in at PC 1").is_some());
+    // nothing that is secret is in the files
+    let mut all = vec![d.0.clone()];
+    while let Some(f) = all.pop() {
+        if f.is_dir() {
+            all.extend(std::fs::read_dir(&f).unwrap().flatten().map(|e| e.path()));
+        } else {
+            let text = std::fs::read(&f).unwrap_or_default();
+            assert!(!text.windows(6).any(|w| w == b"\"1234\""), "{}", f.display());
+        }
+    }
+    drop(h);
+    let a = Accounts::open(d.0.join("app/accounts")).unwrap();
+    assert!(a.codes()[0].credit_ms(a.now()) > 44 * 60_000);
 }

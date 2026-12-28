@@ -122,7 +122,7 @@ function sheet() {
   let endless = false;
   const quick = [15, 30, 60].map(m => button(String(m), () => { minutes = m; n.value = m; endless = false; mark(); })), none = button(W.unlimited, () => { endless = !endless; mark(); });
   const first = el('button', { type: 'button', class: 'go wide', onclick: once(() => busy ? give(sets() ? 'time' : 'add') : theirs('start', p1)) });
-  const sets = () => !endless && there.filter(s => s.session).every(s => s.unlimited), set = button(W.set_time, () => give('time'));
+  const paid = there.length > 0 && there.every(s => s.credit), sets = () => !endless && !paid && there.filter(s => s.session).every(s => s.unlimited), set = button(W.set_time, () => give('time'));
   const mark = () => {
     quick.forEach(b => b.classList.toggle('on', !endless && +b.textContent === minutes));
     none.classList.toggle('on', endless);
@@ -148,8 +148,8 @@ function sheet() {
       busy ? el('div', { class: 'row' }, button(W.new, () => sure(W.new_sure, names(), destroys, all.every(s => s.customer) ? W.new_theirs : W.new_yes, () => theirs('new', p2), one && one.takes ? both(p2) : who ? el('div', {}, asks) : null), 'bad wide')) : null,
       el('div', { class: 'row' },
         there.some(s => s.can_lock) && button(W.lock, () => give('lock')), there.some(s => s.can_unlock) && button(W.unlock, () => give('unlock')),
-        busy && set, busy && button(W.end, () => sure(W.end_sure, names(), destroys, all.every(s => s.customer) ? W.end_theirs : W.end_yes, () => give('end'))),
-        busy && who && button(W.rename_player, () => rename(one, to)), busy && one && one.takes && !one.customer && button(W.keep_customer, () => keep(one, to)),
+        busy && !paid && set, paid && button(W.log_off, () => sure(W.log_off, names(), W.log_off_text, W.log_off, () => give('off'))), busy && button(W.end, () => sure(W.end_sure, names(), destroys, all.every(s => s.customer) ? W.end_theirs : W.end_yes, () => give('end'))),
+        one && one.running && one.running.length > 0 && !one.running.every(r => r.closing) && button(W.close_game, () => close_game(one, to)), busy && who && button(W.rename_player, () => rename(one, to)), busy && one && one.takes && !one.customer && button(W.keep_customer, () => keep(one, to)),
         one && one.customer && button(W.their_page, () => customer(one.customer.id))),
       el('h3', {}, W.message), text, el('div', { class: 'row' }, button(W.send_message, () => { if (!text.value.trim()) return; shut(); return order('message', { to, text: text.value }); })),
     ].flat(),
@@ -201,7 +201,29 @@ async function keep(s, to) {
 async function customer(id) {
   let d;
   try { d = await ask('customer', { id }); } catch (e) { return complain(e); }
-  open(el('h2', {}, own(d.name)), d.at ? say(d.at, 'dim') : null, d.figures.map(f => el('div', { class: 'line' }, el('span', { class: 'dim' }, f[0]), el('b', {}, own(f[1])))), closer());
+  const c = d.credit, again = async b => { try { await ask('credit', { id, ...b }); await customer(id); } catch (e) { complain(e); } };
+  const login = el('input', { value: c.login, maxLength: 100, autocapitalize: 'off', autocomplete: 'off' }), pin = el('input', { type: 'password', inputMode: 'numeric', maxLength: 12, autocomplete: 'new-password' });
+  const g = amount(c);
+  open(el('h2', {}, own(d.name)), d.at ? say(d.at, 'dim') : null, d.figures.map(f => el('div', { class: 'line' }, el('span', { class: 'dim' }, f[0]), el('b', {}, own(f[1])))),
+    el('h3', {}, W.credit), el('p', {}, el('b', {}, c.balance)), c.lines.map(l => say(own(l), 'dim')),
+    c.open ? el('div', { class: 'row' }, button(W.log_off, () => sure(W.log_off, own(d.name), W.log_off_text, W.log_off, () => again({ what: 'off' })))) : null,
+    g.box, el('div', { class: 'row' }, button(W.add_credit, () => again({ what: 'add', ...g.is() }), 'go'), button(W.take_credit, () => { const is = g.is(); sure(W.take_credit, own(d.name), g.says(), W.take_sure, () => again({ what: 'take', ...is })); })),
+    field(W.login, login), field('PIN', pin), el('div', { class: 'row' }, button(W.save, () => again({ what: 'login', login: login.value, pin: pin.value }))),
+    c.changes.length ? [el('h3', {}, W.happened), el('div', { class: 'log' }, c.changes.map(x => el('div', {}, el('time', {}, x.when), own(x.text))))] : null, closer());
+}
+// credit, a pass, or no limit
+function amount(d) {
+  let sort = 'credit', much = 60;
+  const n = el('input', { type: 'number', class: 'short', min: 1, value: much, inputMode: 'numeric', 'aria-label': W.minutes, oninput: e => { much = Math.max(1, Math.floor(+e.target.value) || 1); mark(); } });
+  const pick = (s, m, text) => { const b = button(text, () => { sort = s; if (m) { much = m; n.value = m; } mark(); }); b.is = () => sort === s && (!m || much === m); return b; };
+  const all = [...d.amounts.map(a => pick('credit', a[0], a[1])), pick('unlimited', 0, W.unlimited)], passes = d.passes.map(a => pick('pass', a[0], a[1]));
+  const mark = () => [...all, ...passes].forEach(b => b.classList.toggle('on', b.is()));
+  mark();
+  return { box: el('div', {}, el('div', { class: 'row' }, all), el('div', { class: 'row' }, el('span', { class: 'dim' }, W.pass), passes), field(W.minutes, n)), is: () => ({ sort, minutes: much }), says: () => ([...all, ...passes].find(b => b.is()) || { textContent: much + ' min' }).textContent };
+}
+function close_game(s, to) {
+  const which = s.running.length > 1 ? el('select', {}, s.running.map(r => el('option', { value: r.id }, own(r.title))), el('option', { value: '' }, W.all_games)) : null;
+  sure(W.close_game_sure, own(s.name) + (which ? '' : ': ' + own(s.running[0].title)), W.close_game_text, W.close_game_yes, () => order('close_game', { to, game: which ? which.value : s.running[0].id }), which);
 }
 function rename(s, to) {
   const name = el('input', { maxLength: 15, value: s.player, autocomplete: 'off' }), fixed = el('input', { type: 'checkbox', checked: s.fixed });
@@ -307,9 +329,18 @@ const pages = {
     return [el('h2', {}, W.customers), field(W.search, el('input', { type: 'search', value: person, maxLength: 100, onchange: e => { person = e.target.value; draw(true); } })),
       d.customers.length ? d.customers.map(c => el('div', { class: 'line' }, button(own(c.name), () => customer(c.id)), el('span', { class: 'dim' }, c.last))) : say(W.no_customer, 'dim'), d.more ? say('…', 'dim') : null];
   },
+  codes: async () => {
+    const d = await ask('codes'), g = amount(d), code = el('input', { maxLength: 40, autocapitalize: 'characters', autocomplete: 'off', placeholder: W.made_up }), days = el('input', { type: 'number', class: 'short', min: 0, max: 3650, value: 0, inputMode: 'numeric' });
+    const many = el('select', { onchange: e => { needs.hidden = e.target.value !== '1'; } }, el('option', { value: '' }, W.one_place), el('option', { value: '1' }, W.many_people)), tick = el('input', { type: 'checkbox', checked: true }), needs = el('label', { class: 'check', hidden: true }, tick, W.needs_account);
+    return [el('h2', {}, W.codes), d.codes.length ? d.codes.map(c => el('div', { class: 'line' }, el('b', { dir: 'ltr' }, c.code), el('span', { class: 'dim' }, c.line), button('×', () => sure(W.delete_code, own(c.code), W.delete_code_text, W.delete, async () => { await order('credit', { what: 'drop', id: c.id }); draw(true); })))) : say(W.no_codes, 'dim'),
+      el('h3', {}, W.new_guest_code), many, needs, g.box, field(W.code, code), field(W.days, days),
+      el('div', { class: 'row' }, button(W.make_code, async () => {
+        try { const r = await ask('credit', { what: 'code', many: many.value === '1', needs: tick.checked, code: code.value, days: Math.trunc(+days.value) || 0, ...g.is() }); await draw(true); open(el('h2', { dir: 'ltr' }, r.code), closer()); } catch (e) { complain(e); }
+      }, 'go'))];
+  },
   more: async () => {
     const r = now.reports ? await ask('reports') : [];
-    return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair), button(W.customers, () => go('customers'))),
+    return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair), button(W.customers, () => go('customers')), button(W.codes, () => go('codes'))),
       now.setups.length ? [el('h3', {}, W.setups), now.setups.map(s => el('div', { class: 'line' }, el('span', {}, s.text), button(W.end_it, () => sure(W.end_it, s.text, '', W.end_it, () => order('end_setup', { id: s.id })))))].flat() : null,
       el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, own(x.title), ' ', el('span', { class: 'dim' }, own(x.station) + ', ' + own(x.when) + ', ' + own(x.what))), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
       el('div', { class: 'row' }, el('a', { href: '/pogue-manager.crt' }, W.trust)),

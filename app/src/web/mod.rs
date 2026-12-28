@@ -615,10 +615,12 @@ impl Web {
                     _ => {
                         let mut app = crate::lock(&app);
                         // signed out, or the page turned off, while it waited for its turn
-                        if !self.on() || !matches!(self.known(r), Known::Yes(_)) {
+                        let Known::Yes(who) = self.known(r) else { return Response::error(401) };
+                        if !self.on() {
                             return Response::error(401);
                         }
-                        app.from_phone(&ctx, what, &body)
+                        let who = lock(&self.kept).phones.iter().find(|p| p.sum == who).map(|p| p.name.clone()).unwrap_or_default();
+                        app.from_phone(&ctx, &who, what, &body)
                     }
                 };
                 ctx.request_repaint();

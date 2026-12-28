@@ -65,7 +65,9 @@ impl App {
                             fact(t!("Player"), if p.asks { t!("{name}, asked for a name now", name = p.name) } else { p.name.clone() });
                         }
                         fact(t!("Time left"), crate::left(v));
-                        fact(t!("Time given"), clock(x.given_secs));
+                        if crate::credit::using(v).is_none() {
+                            fact(t!("Time given"), clock(x.given_secs));
+                        }
                         fact(t!("Began"), log::time(log::now() - x.age_secs as i64 - v.silent.map(|d| d.as_secs() as i64).unwrap_or(0)));
                         if let Some(g) = &s.game {
                             fact(t!("Game"), g.clone());
@@ -142,11 +144,14 @@ impl App {
         let n = self.settings.minutes.clamp(1, MOST);
         let secs = if self.no_limit { UNLIMITED } else { n * 60 };
         // time can't be added where there is no limit: there it sets one
-        let sets = with_session && !self.no_limit && there.iter().filter(|v| !session(v).is_empty()).all(crate::unlimited);
+        let sets = with_session && !self.no_limit && there.iter().filter(|v| crate::credit::using(v).is_none()).filter(|v| !session(v).is_empty()).all(crate::unlimited);
         let wide = egui::vec2(ui.available_width(), 42.0);
         ui.add_space(6.0);
-
-        if let ([v], false) = (&there[..], with_session || views.len() > 1) {
+        // time isn't given past an account
+        let (paid, timed): (Vec<_>, Vec<_>) = there.iter().cloned().partition(|v| crate::credit::using(v).is_some());
+        let any_session = with_session;
+        let with_session = timed.iter().any(|v| !session(v).is_empty());
+        if let ([v], false) = (&there[..], any_session || views.len() > 1) {
             self.who_field(ui, v);
         }
         let on = !there.is_empty();
@@ -154,23 +159,32 @@ impl App {
         if let Some(d) = pause {
             ctx.request_repaint_after(d);
         }
-        let may_give = on && !self.undecided() && pause.is_none() && !there.iter().any(|v| v.waiting);
+        let may_give = !timed.is_empty() && !self.undecided() && pause.is_none() && !there.iter().any(|v| v.waiting);
         let label = if self.no_limit {
             if with_session { t!("Go on without a time limit").into() } else { t!("Start without a time limit").into() }
         } else if sets {
             tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")
         } else if with_session { tn!(n, "Add {n} minute", "Add {n} minutes") } else { tn!(n, "Start with {n} minute", "Start with {n} minutes") };
-        if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
+        if let ([v], true) = (&paid[..], timed.is_empty()) {
+            let label = if self.no_limit { t!("Go on without a time limit").into() } else { tn!(n, "Add {n} minute", "Add {n} minutes") };
+            self.credit_side(ui, v, (!self.no_limit).then_some(secs), &label);
+        } else if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
             if with_session {
-                self.give(&ctx, &there, &if sets { Command::SetTime { secs } } else { Command::AddTime { secs } });
+                self.give(&ctx, &timed, &if sets { Command::SetTime { secs } } else { Command::AddTime { secs } });
                 self.no_limit = false;
             } else {
-                self.begin(&ctx, &there, secs, false);
+                self.begin(&ctx, &timed, secs, false);
             }
         }
         let theirs = self.customer.id().filter(|_| !with_session).and_then(|id| self.name_of(id));
         let theirs = theirs.map(|name| t!("What {name} saved is brought there first; then the time begins.", name));
-        explain(ui, if let Some(text) = &theirs { text } else if self.undecided() { t!("Choose a customer, or leave the name empty.") } else if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });
+        if !timed.is_empty() && !paid.is_empty() {
+            explain(ui, &tn!(paid.len(), "{n} of them runs on credit: add time there one at a time.", "{n} of them run on credit: add time there one at a time."));
+        }
+        if !timed.is_empty() {
+            explain(ui, if let Some(text) = &theirs { text } else if self.undecided() { t!("Choose a customer, or leave the name empty.") } else if with_session { t!("The same visitor goes on: the game and everything saved are kept.") } else { t!("Unlocks the station for a new visitor.") });
+        }
+        let with_session = any_session;
 
         if with_session {
             ui.add_space(8.0);
@@ -206,8 +220,22 @@ impl App {
                     self.dialog = Some(Dialog::Rename { view: Box::new(v.clone()), name: p.name.chars().take(15).collect(), fixed: p.fixed });
                 }
             }
-            if with_session && !sets && !self.no_limit && ui.button(tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")).clicked() {
-                let v: Vec<_> = there.iter().filter(|v| !session(v).is_empty()).cloned().collect();
+            if let ([v], Some(s)) = (&there[..], there.first().and_then(|v| v.status.as_ref())) {
+                let some = s.running.as_ref().map_or(s.game.is_some(), |r| !r.is_empty());
+                let closing = s.running.iter().flatten().all(|r| r.closing) && s.running.is_some();
+                if some {
+                    let b = ui.add_enabled(s.running.is_some() && !closing, egui::Button::new(if closing { t!("Closing the game…") } else { t!("Force close the game…") }));
+                    if b.on_hover_text(t!("For a game that hangs. The session and its time go on.")).on_disabled_hover_text(if closing { t!("This takes a few seconds.") } else { t!("The Pogue there is too old for this. Update it.") }).clicked() {
+                        let game = s.running.iter().flatten().next().filter(|_| s.running.as_ref().is_some_and(|r| r.len() == 1)).map(|r| r.id.clone()).unwrap_or_default();
+                        self.dialog = Some(Dialog::CloseGame { view: Box::new(v.clone()), game });
+                    }
+                }
+            }
+            if !paid.is_empty() && ui.button(t!("Log off")).on_hover_text(t!("Closes the games there. What wasn't used stays.")).clicked() {
+                self.give(&ctx, &paid, &Command::LogOff);
+            }
+            if timed.iter().any(|v| !session(v).is_empty()) && !sets && !self.no_limit && ui.button(tn!(n, "Set the time left to {n} minute", "Set the time left to {n} minutes")).clicked() {
+                let v: Vec<_> = timed.iter().filter(|v| !session(v).is_empty()).cloned().collect();
                 self.give(&ctx, &v, &Command::SetTime { secs });
             }
         });

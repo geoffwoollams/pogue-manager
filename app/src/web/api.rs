@@ -3,6 +3,7 @@ use crate::dialogs::megabytes;
 use crate::updates::{self, Busy, How};
 use crate::{hex, kind, log, session, station, tile, App, Kind};
 use eframe::egui;
+use pogue_arcade_protocol::accounts::Gift;
 use pogue_arcade_protocol::customers::NotGiven;
 use pogue_arcade_protocol::journal::Journal;
 use pogue_arcade_protocol::keys::Public;
@@ -47,6 +48,12 @@ pub fn words() -> Value {
         ("keep_customer", t!("Keep as a customer…")), ("keep_text", t!("What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station.")),
         ("keep_it", t!("Keep")), ("somebody_new", t!("Somebody new")), ("from_list", t!("From the list")), ("their_page", t!("Their page…")), ("all_the_same", t!("Do it all the same")),
         ("kept_text", t!("The games there are closed. What a customer saved is kept on this computer.")), ("end_theirs", t!("End it")), ("new_theirs", t!("Begin it")),
+        ("credit", t!("Credit")), ("log_off", t!("Log off")), ("log_off_text", t!("Closes the games there. What wasn't used stays.")), ("pass", t!("Pass")), ("add_credit", t!("Add")), ("take_credit", t!("Take away…")), ("take_sure", t!("Take it away")),
+        ("login", t!("Email address or username")), ("save", t!("Save")), ("codes", t!("Guest codes")), ("no_codes", t!("No codes yet")), ("new_guest_code", t!("New code")), ("made_up", t!("Made up for you")), ("make_code", t!("Make the code")),
+        ("one_place", t!("For one place at a time")), ("many_people", t!("For many people")), ("days", t!("Good for days (0: for ever)")), ("needs_account", t!("Only with an account, and once for each")), ("happened", t!("What happened to it")),
+        ("delete_code", t!("Delete this code…")), ("delete_code_text", t!("Nobody can use it any more, and what is left on it is gone.")),
+        ("close_game", t!("Force close the game…")), ("close_game_sure", t!("Force close the game?")), ("close_game_yes", t!("Force close")), ("all_games", t!("All of them")),
+        ("close_game_text", t!("What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games.")),
         ("sign_out", t!("Sign this phone out")), ("trust", t!("The certificate of this page")),
     ];
     all.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<_, _>>().into()
@@ -88,11 +95,22 @@ impl App {
         (self.console.log().clone(), self.stations.iter().find(|v| hex(&v.key) == text(b, "id")).map(|v| v.key))
     }
 
-    /// One thing that a phone asks for or does. It is signed in.
-    pub(super) fn from_phone(&mut self, ctx: &egui::Context, what: &str, b: &Value) -> Answer {
+    /// One thing that a phone, `who`, asks for or does. It is signed in.
+    pub(super) fn from_phone(&mut self, ctx: &egui::Context, who: &str, what: &str, b: &Value) -> Answer {
         match what {
             "look" => Ok(self.phone_look()),
             "give" => self.phone_give(ctx, b),
+            "close_game" => {
+                let (views, others) = self.phone_same(b)?;
+                let ([v], true) = (&views[..], others.is_empty()) else { return Err(odd()) };
+                let game = text(b, "game");
+                let there = v.status.as_ref().and_then(|s| s.running.as_ref()).ok_or_else(odd)?;
+                if there.is_empty() || !game.is_empty() && !there.iter().any(|r| r.id == game) {
+                    return Err(t!("That game doesn't run there any more.").into());
+                }
+                self.console.give(&v.key, Some(session(v)), Command::CloseGame { game: game.into(), by: who.into() });
+                self.done()
+            }
             "customers" => {
                 let find: String = text(b, "find").chars().take(100).collect();
                 let some = crate::customers::matching(self.console.customers(), &find, 51);
@@ -103,8 +121,10 @@ impl App {
                 let c = all.get(text(b, "id")).ok_or_else(odd)?;
                 let stats = self.console.customer_stats().remove(&c.id).unwrap_or_default();
                 let room = all.saves(&c.id).iter().map(|g| g.room).sum();
-                Ok(json!({ "name": c.name, "figures": crate::customers::figures_for_phone(&stats, &c, room), "at": all.is_at(&c.id).map(|a| t!("Is at {station} now", station = a.1)) }))
+                Ok(json!({ "name": c.name, "figures": crate::customers::figures_for_phone(&stats, &c, room), "at": all.is_at(&c.id).map(|a| t!("Is at {station} now", station = a.1)), "credit": self.credit_for_phone(&c.id) }))
             }
+            "credit" => self.phone_credit(b),
+            "codes" => Ok(self.codes_for_phone()),
             // somebody is about to be asked for their name: it isn't closed meanwhile
             "hold" => {
                 let views = self.phone_same(b)?.0;
@@ -348,7 +368,19 @@ impl App {
                     _ => (views, Command::AddTime { secs }),
                 }
             }
-            "add" => (has(true), Command::AddTime { secs: secs.ok_or_else(odd)? }),
+            "add" => {
+                let secs = secs.ok_or_else(odd)?;
+                let (paid, timed): (Vec<View>, Vec<View>) = has(true).into_iter().partition(|v| crate::credit::using(v).is_some());
+                if !paid.is_empty() {
+                    // one of them, or it wouldn't be plain whose credit it is
+                    let (true, Some(u)) = (paid.len() == 1 && timed.is_empty(), crate::credit::using(&paid[0])) else { return Err(t!("They play on their own credit: add time there one at a time.").into()) };
+                    let g = if secs == UNLIMITED { Gift::Unlimited } else { Gift::Credit { secs } };
+                    self.console.put_on(&u.purse, &g, "", None).map_err(|e| crate::credit::why_no(&e))?;
+                    return self.done();
+                }
+                (timed, Command::AddTime { secs })
+            }
+            "off" => (has(true).into_iter().filter(|v| crate::credit::using(v).is_some()).collect(), Command::LogOff),
             "time" => (has(true), Command::SetTime { secs: secs.ok_or_else(odd)? }),
             "end" => (has(true), Command::EndSession),
             "again" => (only(&[Kind::NotReady]), Command::TryAgain),
@@ -378,7 +410,7 @@ impl App {
                 "id": hex(&v.key), "name": v.name, "color": color(k), "says": tile::line_of(v, k), "stuck": k == Kind::NotReady, "readies": s.is_some_and(|s| s.games_ready.is_some()), "connected": v.link == Link::Connected && s.is_some(),
                 "session": session(v), "left": v.left_secs, "unlimited": crate::unlimited(v), "counts": matches!(k, Kind::Playing | Kind::Soon) || k == Kind::Gone && s.is_some_and(|s| s.state == pogue_arcade_protocol::message::State::Playing),
                 "takes": crate::customers::takes(v), "customer": crate::customers::at(v).map(|c| json!({ "id": c, "name": self.name_of(c).unwrap_or_default() })),
-                "clock": had, "names": crate::has_names(v), "fixed": s.and_then(|s| s.player.as_ref()).is_some_and(|p| p.fixed),
+                "credit": crate::credit::using(v).is_some(), "clock": had, "running": s.and_then(|s| s.running.as_ref()), "names": crate::has_names(v), "fixed": s.and_then(|s| s.player.as_ref()).is_some_and(|p| p.fixed),
                 "player": s.and_then(|s| s.player.as_ref()).filter(|_| had).map_or("", |p| p.name.as_str()),
                 "game": s.and_then(|s| s.game.as_deref()).filter(|_| had).unwrap_or(""),
                 "line": if quiet && !about.is_empty() { about } else { how.text() }, "why": s.and_then(|s| s.preparing.as_ref()).and_then(|p| p.failed).map(|w| tile::not_ready(w).to_string()).or_else(|| how.why()), "marked": self.marked.contains(&v.key), "waiting": v.waiting,

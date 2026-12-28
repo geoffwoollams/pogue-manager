@@ -52,6 +52,7 @@ pub fn line_of(v: &View, k: Kind) -> String {
     match (far, crate::closes_in(v).filter(|_| k == Kind::TimeUp)) {
         (Some(Preparing { percent: Some(percent), secs_left: Some(s), .. }), _) if *s >= 10 => t!("Getting ready: {percent} %, {time} left", percent, time = clock(*s as u64)),
         (Some(Preparing { percent: Some(percent), .. }), _) => t!("Getting ready: {percent} %", percent),
+        _ if k == Kind::Locked && crate::credit::using(v).is_some_and(|u| u.paused) => t!("Taking a break").into(),
         (_, Some(s)) => t!("Time is up. Closes in {time}", time = clock(s)),
         _ => says(k).into(),
     }

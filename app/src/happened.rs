@@ -5,7 +5,7 @@ use crate::log::field;
 use crate::{clock, theme, App};
 use chrono::{Local, NaiveDate, TimeZone};
 use eframe::egui::{self, Color32, RichText, Ui};
-use pogue_arcade_protocol::events::{What, FORMER};
+use pogue_arcade_protocol::events::{Closed, What, FORMER};
 use pogue_arcade_protocol::journal::{Entry, Journal};
 use pogue_arcade_protocol::keys::Public;
 use pogue_arcade_protocol::owner::View;
@@ -82,6 +82,7 @@ fn look(w: &What) -> (Group, &'static str, Color32) {
         StationRemoved => (Group::Desk, "➖", theme::GREY),
         GameInstalled { .. } => (Group::Desk, "⬇", theme::GREEN),
         GameRemoved { .. } => (Group::Desk, "🗑", theme::GREY),
+        GameClosed { how, .. } => (Group::Desk, "⏹", if *how == Closed::Not { theme::RED } else { theme::AMBER }),
         MessageSent => (Group::Desk, "💬", theme::BLUE),
         SettingsChanged { .. } | CodeChanged | NameChanged { .. } => (Group::Desk, "⚙", theme::BLUE),
         Updated => (Group::Desk, "⬇", theme::BLUE),
@@ -90,6 +91,14 @@ fn look(w: &What) -> (Group, &'static str, Color32) {
         SavesKept { .. } => (Group::Customers, "⬇", theme::GREEN),
         SavesTwice { .. } => (Group::Customers, "⚠", theme::AMBER),
         SavesNotKept { .. } => (Group::Customers, "⚠", theme::RED),
+        LoggedIn => (Group::Time, "🔓", theme::GREEN),
+        LoggedOff { .. } => (Group::Time, "⏹", theme::GREY),
+        OnBreak => (Group::Time, "⏸", theme::PURPLE),
+        BackFromBreak => (Group::Time, "▶", theme::PURPLE),
+        CreditAdded { .. } | PassAdded { .. } | UnlimitedAdded { .. } => (Group::Customers, "➕", theme::GREEN),
+        CreditTaken { .. } => (Group::Customers, "➖", theme::GREY),
+        TooManyTries => (Group::Customers, "🔑", theme::RED),
+        AccountMade { .. } => (Group::Customers, "👤", theme::BLUE),
         CutOff => (Group::Stations, "🖥", theme::RED),
     };
     (g, i, c)
@@ -101,7 +110,7 @@ fn about(w: &What) -> (&str, &[String]) {
     let one = std::slice::from_ref::<String>;
     match w {
         Launched { game, with, .. } => (game, with),
-        Ended { game, .. } | Crashed { game, .. } | NotStarted { game, .. } | LobbyOpened { game } | LobbyClosed { game } | GameInstalled { game } | GameRemoved { game }
+        Ended { game, .. } | Crashed { game, .. } | NotStarted { game, .. } | LobbyOpened { game } | LobbyClosed { game } | GameInstalled { game } | GameRemoved { game } | GameClosed { game, .. }
         | SavesKept { game, .. } | SavesTwice { game } | SavesNotKept { game, .. } => (game, &[]),
         Invited { to, game } | Withdrawn { to, game } => (game, to),
         Accepted { from, game } | Declined { from, game } | Expired { from, game } => (game, one(from)),
@@ -109,6 +118,7 @@ fn about(w: &What) -> (&str, &[String]) {
         Removed { who, game } => (game, one(who)),
         SendingGame { to, game } | GameSent { to, game } | GameNotSent { to, game } => (game, one(to)),
         Renamed { from, .. } => ("", one(from)),
+        CreditAdded { who, .. } | CreditTaken { who, .. } | PassAdded { who, .. } | UnlimitedAdded { who, .. } | AccountMade { who, .. } => ("", one(who)),
         _ => ("", &[]),
     }
 }
@@ -186,6 +196,15 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
         SessionEnded => t!("The session at {station} ended", station = at),
         GameInstalled { .. } => t!("{game} was installed at {station}", game, station),
         GameRemoved { .. } => t!("{game} was removed from {station}", game, station),
+        GameClosed { how, by, .. } => {
+            let text = match how {
+                Closed::Itself => t!("{game} was closed at {station} from the desk", game, station = at),
+                Closed::Force => t!("{game} was closed by force at {station} from the desk", game, station = at),
+                Closed::Not => t!("{game} couldn't be closed at {station}: start that computer again", game, station = at),
+            };
+            // (which phone it was)
+            if by.is_empty() { text } else { format!("{text} ({by})") }
+        }
         StationAdded => t!("{station} was added to the stations", station),
         StationRemoved => t!("{station} was taken off the list of stations", station),
         WentAway => t!("{station} couldn't be reached any more", station),
@@ -207,6 +226,21 @@ fn sentence(e: &Entry, all: &[Arc<Entry>]) -> String {
             let why = if why.contains("no room") { t!("there isn't enough room on this computer's disk") } else if why.contains("to choose from") { t!("choose first which of the others to go on with") } else { t!("something went wrong") };
             t!("The saves of {name} for {game} at {station} couldn't be kept: {why}", name = theirs, game, station, why)
         }
+        LoggedIn => t!("Somebody logged in at {station}", station = at),
+        LoggedOff { idle: true } => t!("{station} was logged off by itself, because nobody was there", station = at),
+        LoggedOff { idle: false } => t!("Somebody logged off at {station}", station = at),
+        OnBreak => t!("The visitor at {station} takes a break", station = at),
+        BackFromBreak => t!("The visitor at {station} is back from the break", station = at),
+        CreditAdded { who, secs, by } if by.is_empty() => t!("{name} got credit: {time}", name = who, time = crate::credit::span(*secs)),
+        CreditAdded { who, secs, by } => t!("{name} got credit from {system}: {time}", name = who, system = by, time = crate::credit::span(*secs)),
+        CreditTaken { who, secs: 0 } => t!("{name} doesn't play without a limit any more", name = who),
+        CreditTaken { who, secs } => t!("Credit was taken from {name}: {time}", name = who, time = crate::credit::span(*secs)),
+        PassAdded { who, secs, by } if by.is_empty() => t!("{name} got a pass for {time}", name = who, time = crate::credit::span(*secs)),
+        PassAdded { who, secs, by } => t!("{name} got a pass from {system} for {time}", name = who, system = by, time = crate::credit::span(*secs)),
+        UnlimitedAdded { who, .. } => t!("{name} plays without a limit", name = who),
+        TooManyTries => t!("Somebody tried to log in at {station} too often with a wrong PIN or code", station = at),
+        AccountMade { who, by } if by.is_empty() => t!("{name} made an account at {station}", name = who, station),
+        AccountMade { who, by } => t!("{system} made an account for {name}", system = by, name = who),
         CutOff => t!("{station} stopped in the middle of a session", station = at),
         Lost { count } => tn!(*count, "{n} thing that happened at {station} is missing here", "{n} things that happened at {station} are missing here", station),
         Other { name } => t!("Something happened at {station} that this app doesn't know yet: {name}", station, name),

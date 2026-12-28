@@ -18,6 +18,8 @@ pub enum Dialog {
     /// `views` as they were when it was asked: the answer is meant for those sessions.
     New { views: Vec<View>, secs: u64 },
     End { views: Vec<View> },
+    /// A game that hangs is closed: which one, by its id; empty for all.
+    CloseGame { view: Box<View>, game: String },
     Remove { key: Public, name: String },
     Happened(Box<crate::happened::Open>),
     /// Another name for the player of the session there is.
@@ -26,6 +28,10 @@ pub enum Dialog {
     /// The visitor of a session is made a customer.
     Keep(Box<crate::customers::Keeping>),
     Anyway(Box<crate::customers::Anyway>),
+    /// What customers and codes play on, and the rules for it.
+    Credit(Box<crate::credit::Open>),
+    /// Somebody is to be logged off at stations that can't be reached.
+    Unreachable { id: String, stations: Vec<String> },
     /// What was played at a station.
     Played { key: Public, all: bool },
     Updates,
@@ -62,6 +68,11 @@ pub struct Opening {
 pub(crate) enum After {
     Stay,
     Close,
+}
+
+/// The games that run at a station, as far as it says.
+fn running(v: &View) -> &[pogue_arcade_protocol::message::Running] {
+    v.status.as_ref().and_then(|s| s.running.as_deref()).unwrap_or_default()
 }
 
 pub(crate) fn para(ui: &mut Ui, text: impl Into<egui::WidgetText>) {
@@ -135,7 +146,7 @@ impl App {
             Dialog::Library(_) => 760.0,
             Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
-            Dialog::Phones(_) => 560.0,
+            Dialog::Phones(_) | Dialog::Credit(_) => 560.0,
             Dialog::Played { .. } => 640.0,
             _ => 440.0,
         };
@@ -185,6 +196,29 @@ impl App {
                         None => After::Stay,
                     }
                 }
+                Dialog::CloseGame { view, game } => {
+                    ui.label(RichText::new(t!("Force close the game?")).title().size(21.0));
+                    para(ui, RichText::new(&view.name).bold());
+                    let all = running(view);
+                    if let [one] = all {
+                        para(ui, &one.title);
+                    } else {
+                        for r in all {
+                            ui.radio_value(game, r.id.clone(), &r.title);
+                        }
+                        ui.radio_value(game, String::new(), t!("All of them"));
+                    }
+                    para(ui, t!("What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."));
+                    match answers(ui, t!("Force close")) {
+                        Some(true) => {
+                            // (the session it was asked for)
+                            self.console.give(&view.key, Some(crate::session(view)), Command::CloseGame { game: game.clone(), by: String::new() });
+                            After::Close
+                        }
+                        Some(false) => After::Close,
+                        None => After::Stay,
+                    }
+                }
                 Dialog::Remove { key, name } => {
                     ui.label(RichText::new(t!("Take {name} off the list?", name)).title().size(21.0));
                     para(ui, t!("To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."));
@@ -202,6 +236,8 @@ impl App {
                 Dialog::Customers(open) => self.customers_dialog(ui, open),
                 Dialog::Keep(k) => self.keep_dialog(ui, k),
                 Dialog::Anyway(a) => self.anyway_dialog(ui, a),
+                Dialog::Credit(open) => self.credit_dialog(ui, open),
+                Dialog::Unreachable { id, stations } => self.unreachable_dialog(ui, id, stations),
                 Dialog::Played { key, all } => self.played_dialog(ui, key, all),
                 Dialog::Updates => self.updates_dialog(ui),
                 Dialog::Itself { can } => if self.itself_dialog(ui, *can) { After::Close } else { After::Stay },

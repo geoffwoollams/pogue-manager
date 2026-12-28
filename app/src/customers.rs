@@ -361,6 +361,7 @@ struct Row {
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Overview,
+    Credit,
     Saves,
     Log,
     Details,
@@ -387,6 +388,7 @@ struct Page {
     seen: Option<u32>,
     log: happened::Open,
     log_rev: u64,
+    credit: crate::credit::Editing,
 }
 
 /// What the list was made of: the customers, the counting, what was searched for, and the order.
@@ -417,7 +419,7 @@ impl Open {
 }
 impl Page {
     fn of(id: &str) -> Page {
-        Page { id: id.into(), tab: Tab::Overview, all_games: false, ask: Ask::Nothing, edit: Customer::default(), most: 0, picture: None, seen: None, log: Default::default(), log_rev: 0 }
+        Page { id: id.into(), tab: Tab::Overview, all_games: false, ask: Ask::Nothing, edit: Customer::default(), most: 0, picture: None, seen: None, log: Default::default(), log_rev: 0, credit: Default::default() }
     }
 }
 
@@ -463,7 +465,8 @@ impl App {
         all.read(|c, _, g| {
             open.count += 1;
             open.room += room(g);
-            let text = format!("{}\n{}\n{}", c.name, c.gamertag, c.note).to_lowercase();
+            let login = self.console.accounts().login_of(&c.id);
+            let text = format!("{}\n{}\n{}\n{login}", c.name, c.gamertag, c.note).to_lowercase();
             if !words.iter().all(|w| text.contains(w.as_str())) {
                 return;
             }
@@ -637,7 +640,7 @@ impl App {
         let games = all.saves(&p.id);
         let twice = games.iter().any(|g| !g.asks.is_empty());
         ui.horizontal(|ui| {
-            for (tab, name) in [(Tab::Overview, t!("Overview")), (Tab::Saves, t!("Saves")), (Tab::Log, t!("Log")), (Tab::Details, t!("Details"))] {
+            for (tab, name) in [(Tab::Overview, t!("Overview")), (Tab::Credit, t!("Credit")), (Tab::Saves, t!("Saves")), (Tab::Log, t!("Log")), (Tab::Details, t!("Details"))] {
                 let name = if tab == Tab::Saves && twice { format!("⚠ {name}") } else { name.into() };
                 if ui.add(egui::Button::new(name).selected(p.tab == tab).corner_radius(8.0)).clicked() {
                     (p.tab, p.ask) = (tab, Ask::Nothing);
@@ -676,6 +679,7 @@ impl App {
                         p.ask = Ask::Stats;
                     }
                 }
+                Tab::Credit => self.their_credit(ui, &p.id, &mut p.credit),
                 Tab::Saves => self.their_saves(ui, p, &c, &games),
                 Tab::Details => stay &= self.their_details(ui, p, &c),
                 Tab::Log => {}

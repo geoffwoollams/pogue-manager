@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #[macro_use]
 pub mod i18n;
+mod credit;
 mod customers;
 mod dialogs;
 mod fonts;
@@ -525,6 +526,7 @@ impl App {
                 Some(Refusal::NotSaved) => t!("{name}: nothing was done, because the station couldn't save it. Its disk may be full.", name),
                 Some(Refusal::Updating) => t!("{name}: nothing was done, because an update is being installed there. Try again in a few minutes.", name),
                 Some(Refusal::Preparing) => t!("{name}: nothing was done, because it is still getting ready.", name),
+                Some(Refusal::Account) => t!("{name}: nothing was done, because it runs on the visitor's own credit. Add credit instead.", name),
                 Some(Refusal::Unknown) => t!("{name}: nothing was done, because its Pogue is too old for this. Update it.", name),
             };
             self.notice(ctx, true, text);
@@ -657,7 +659,7 @@ impl App {
                 let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
                 let (playing, free) = (count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
                 // long words in a small window: the buttons a little closer together
-                let words = [t!("Lock this app"), t!("Settings"), t!("Log"), t!("Updates"), t!("Games"), t!("Customers"), t!("Add a station")];
+                let words = [t!("Lock this app"), t!("Settings"), t!("Log"), t!("Updates"), t!("Games"), t!("Customers"), t!("Credit"), t!("Add a station")];
                 let words = &words[usize::from(!self.code.is_set())..];
                 let n = words.len() as f32;
                 let wide: f32 = words.iter().map(|w| theme::width(ui, RichText::new(*w).text_style(egui::TextStyle::Button))).sum();
@@ -688,6 +690,9 @@ impl App {
                     let r = if self.has_to_choose() { theme::colored(ui, true, theme::AMBER, RichText::new(t!("Customers")), egui::Vec2::ZERO).on_hover_text(t!("Somebody's saves were changed in two places: choose which count")) } else { ui.button(t!("Customers")).on_hover_text(t!("Those whose saves and settings are kept, and what they played")) };
                     if r.clicked() {
                         self.dialog = Some(dialogs::Dialog::Customers(Box::default()));
+                    }
+                    if ui.button(t!("Credit")).on_hover_text(t!("Customers log in by themselves and play on their credit, or with a guest code")).clicked() {
+                        self.dialog = Some(dialogs::Dialog::Credit(Box::default()));
                     }
                     if ui.button(t!("Add a station")).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());

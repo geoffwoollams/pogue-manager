@@ -88,7 +88,7 @@ impl Rig {
         let id = self.look()["stations"][0]["id"].as_str().unwrap().to_string();
         (a, room, id)
     }
-    fn look(&self) -> Value { let mut a = self.w.app(); a.go_on(&self.ctx); a.from_phone(&self.ctx, "look", &json!({})).unwrap() }
+    fn look(&self) -> Value { let mut a = self.w.app(); a.go_on(&self.ctx); a.from_phone(&self.ctx, "", "look", &json!({})).unwrap() }
     fn until(&self, what: &str, f: impl Fn(&Value) -> bool) { wait(what, || f(&self.look())) }
 }
 impl Drop for Rig { fn drop(&mut self) { self.web.stop(); let _ = std::fs::remove_dir_all(&self.dir); } }
