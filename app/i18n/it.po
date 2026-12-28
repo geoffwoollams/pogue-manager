@@ -13,14 +13,14 @@ msgid "1 hour"
 msgstr "1 ora"
 
 #: src/credit.rs:17
-msgid "30 days"
-msgstr "30 giorni"
-
-#: src/credit.rs:17
 msgid "1 week"
 msgstr "1 settimana"
 
-#: src/credit.rs:258
+#: src/credit.rs:17
+msgid "30 days"
+msgstr "30 giorni"
+
+#: src/credit.rs:262
 msgid "4 digits or more"
 msgstr "4 cifre o più"
 
@@ -67,7 +67,7 @@ msgstr "È stato inviato un messaggio a {station}"
 msgid "A name for this phone"
 msgstr "Un nome per questo telefono"
 
-#: src/station.rs:720
+#: src/station.rs:724
 msgid "A new setup file"
 msgstr "Un nuovo file di configurazione"
 
@@ -75,14 +75,14 @@ msgstr "Un nuovo file di configurazione"
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "Una pagina per telefoni che fa quello che fa questa app. È disattivata finché non la attivi."
 
+#: src/credit.rs:178
+#: src/credit.rs:582
+msgid "A pass runs until {time}"
+msgstr "Un pass è valido fino al {time}"
+
 #: src/credit.rs:142
 msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
 msgstr "Un pass inizia con il primo accesso e poi scorre secondo il calendario, che il cliente giochi o no. Finché non scade, il cliente può accedere tutte le volte che vuole. Il pass viene usato prima del credito."
-
-#: src/credit.rs:174
-#: src/credit.rs:575
-msgid "A pass runs until {time}"
-msgstr "Un pass è valido fino al {time}"
 
 #: src/web/dialog.rs:230
 msgid "A phone"
@@ -102,7 +102,7 @@ msgstr "È iniziata una sessione senza limite di tempo su {station}"
 msgid "A sound when a station's time is up"
 msgstr "Un suono quando scade il tempo di una postazione"
 
-#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:84
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Ad esempio una cassa o un sito web che riceve un pagamento e mette il tempo sull'account del cliente qui. Ogni sistema riceve una propria chiave e può fare solo ciò che gli consenti. Nessuno può togliere credito o vedere un PIN."
 
@@ -110,12 +110,12 @@ msgstr "Ad esempio una cassa o un sito web che riceve un pagamento e mette il te
 msgid "A wrong code was typed at {station}"
 msgstr "È stato inserito un codice sbagliato su {station}"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "About keeping saves"
 msgstr "Sulla conservazione dei salvataggi"
 
 #: src/dialogs.rs:337
-#: src/station.rs:682
+#: src/station.rs:686
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -132,16 +132,16 @@ msgstr "Aggiungi un telefono"
 #: src/dialogs.rs:273
 #: src/lib.rs:666
 #: src/lib.rs:701
-#: src/lib.rs:761
+#: src/lib.rs:765
 #: src/web/api.rs:40
 msgid "Add a station"
 msgstr "Aggiungi una postazione"
 
-#: src/payments/dialog.rs:103
+#: src/payments/dialog.rs:104
 msgid "Add a system…"
 msgstr "Aggiungi un sistema…"
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:162
 msgid "Add credit"
 msgstr "Aggiungere credito"
 
@@ -149,20 +149,20 @@ msgstr "Aggiungere credito"
 msgid "Add friends"
 msgstr "Aggiungere amici"
 
-#: src/station.rs:240
+#: src/station.rs:244
 msgid "Add from Pogue on this computer…"
 msgstr "Aggiungi da Pogue su questo computer…"
 
-#: src/station.rs:232
-#: src/station.rs:714
+#: src/station.rs:236
+#: src/station.rs:718
 msgid "Add games…"
 msgstr "Aggiungi giochi…"
 
-#: src/payments/dialog.rs:204
+#: src/payments/dialog.rs:205
 msgid "Add it and show its key"
 msgstr "Aggiungilo e mostra la sua chiave"
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:163
 msgid "Add passes"
 msgstr "Aggiungere pass"
 
@@ -187,7 +187,7 @@ msgid_plural "Add {n} minutes"
 msgstr[0] "Aggiungi {n} minuto"
 msgstr[1] "Aggiungi {n} minuti"
 
-#: src/credit.rs:202
+#: src/credit.rs:206
 msgid "Add {what}"
 msgstr "Aggiungi: {what}"
 
@@ -195,7 +195,7 @@ msgstr "Aggiungi: {what}"
 msgid "Added"
 msgstr "Aggiunto"
 
-#: src/credit.rs:561
+#: src/credit.rs:568
 msgid "Added: {what}"
 msgstr "Aggiunto: {what}"
 
@@ -206,22 +206,22 @@ msgstr "Aggiunto: {what}"
 msgid "Address"
 msgstr "Indirizzo"
 
-#: src/payments/dialog.rs:108
+#: src/payments/dialog.rs:109
 msgid "Address and certificate"
 msgstr "Indirizzo e certificato"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "After a restart"
 msgstr "Dopo un riavvio"
 
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr "Ripeti"
 
-#: src/credit.rs:436
+#: src/credit.rs:443
 msgid "All codes"
 msgstr "Tutti i codici"
 
@@ -238,7 +238,7 @@ msgstr "Tutti i giochi"
 msgid "All of them"
 msgstr "Tutti"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Tutte queste impostazioni tranne il nome e il gamertag. Una postazione spenta le riceve quando torna disponibile."
 
@@ -250,11 +250,11 @@ msgstr "Tutti i giocatori"
 msgid "All stations"
 msgstr "Tutte le postazioni"
 
-#: src/station.rs:564
+#: src/station.rs:568
 msgid "All stations get these settings."
 msgstr "Tutte le postazioni ricevono queste impostazioni."
 
-#: src/payments/dialog.rs:154
+#: src/payments/dialog.rs:155
 msgid "All systems"
 msgstr "Tutti i sistemi"
 
@@ -262,15 +262,15 @@ msgstr "Tutti i sistemi"
 msgid "All {n} games"
 msgstr "Tutti i {n} giochi"
 
-#: src/credit.rs:405
+#: src/credit.rs:412
 msgid "Allow customers to create their own accounts"
 msgstr "Consenti ai clienti di creare il proprio account"
 
-#: src/payments/dialog.rs:114
+#: src/payments/dialog.rs:115
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "Sempre cifrato. Con il proprio certificato, questo computer è raggiungibile dalla tua rete. Per un sito web su Internet, dagli un certificato per il nome che ha lì e fai inoltrare la porta dal tuo router. I sistemi che arrivano sempre dallo stesso indirizzo andrebbero consentiti solo da quello."
 
-#: src/credit.rs:387
+#: src/credit.rs:394
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "Impossibile leggere un account, e non vi viene cambiato nulla: {file}"
 
@@ -281,10 +281,6 @@ msgstr "Un indirizzo e-mail o nome utente ha da 3 a 100 caratteri e nessuno spaz
 #: src/updates.rs:477
 msgid "Another desk is updating this station."
 msgstr "Un altro banco sta aggiornando questa postazione."
-
-#: src/payments/mod.rs:219
-msgid "Give it a name that isn't used yet."
-msgstr "Scegli un nome non ancora usato."
 
 #: src/web/dialog.rs:119
 msgid "Another one signs all phones out."
@@ -298,15 +294,15 @@ msgstr "Un numero qualsiasi di minuti: fai clic per scriverlo"
 msgid "Appearance"
 msgstr "Aspetto"
 
-#: src/station.rs:141
+#: src/station.rs:142
 msgid "Ask at the desk to play."
 msgstr "Per giocare, chiedi al banco."
 
-#: src/station.rs:105
+#: src/station.rs:106
 msgid "Ask each visitor for a name"
 msgstr "Chiedi un nome a ogni visitatore"
 
-#: src/station.rs:734
+#: src/station.rs:738
 msgid "Ask me before each station is added"
 msgstr "Chiedimi prima di aggiungere ogni postazione"
 
@@ -319,7 +315,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Chiede il codice per riaprirla. Le postazioni vanno avanti."
 
 #: src/dialogs.rs:669
-#: src/station.rs:646
+#: src/station.rs:650
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -331,7 +327,7 @@ msgid_plural "At least {n} characters, please."
 msgstr[0] "Almeno {n} carattere, per favore."
 msgstr[1] "Almeno {n} caratteri, per favore."
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "At most"
 msgstr "Al massimo"
 
@@ -340,7 +336,11 @@ msgstr "Al massimo"
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "Sulla postazione, apri la modalità arcade nelle impostazioni di Pogue e fai mostrare un codice. Scegli qui la postazione e scrivi il codice."
 
-#: src/station.rs:158
+#: src/credit.rs:274
+msgid "At two stations their time is used twice as fast, and so on."
+msgstr "Su due postazioni il tempo si consuma due volte più in fretta, e così via."
+
+#: src/station.rs:162
 msgid "Automatic"
 msgstr "Automatica"
 
@@ -378,11 +378,11 @@ msgstr "Aggiorna ciò con cui funzionano i giochi, così nessun visitatore deve 
 msgid "Buy content"
 msgstr "Acquistare contenuti"
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "Can be logged in at several stations at once"
 msgstr "Può accedere a più postazioni contemporaneamente"
 
-#: src/credit.rs:275
+#: src/credit.rs:279
 msgid "Can't log in for now"
 msgstr "Per ora non può accedere"
 
@@ -393,12 +393,12 @@ msgstr "Per ora non può accedere"
 #: src/dialogs.rs:585
 #: src/happened.rs:571
 #: src/reports.rs:295
-#: src/station.rs:492
+#: src/station.rs:496
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Annulla"
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Certificate (a .pem file)"
 msgstr "Certificato (un file .pem)"
 
@@ -443,12 +443,12 @@ msgstr "Scegli un'immagine…"
 msgid "Choose a station"
 msgstr "Scegli una postazione"
 
-#: src/lib.rs:783
+#: src/lib.rs:787
 #: src/web/api.rs:28
 msgid "Choose all"
 msgstr "Seleziona tutte"
 
-#: src/lib.rs:786
+#: src/lib.rs:790
 msgid "Choose none"
 msgstr "Deseleziona tutte"
 
@@ -460,7 +460,7 @@ msgstr "Scegline una per leggerla."
 msgid "Choose several"
 msgstr "Scegline più di una"
 
-#: src/lib.rs:793
+#: src/lib.rs:797
 #: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "Scegli quelle con il tempo scaduto"
@@ -485,7 +485,7 @@ msgstr "Cancella le sue statistiche…"
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Fai clic su una postazione per darle tempo. Spunta le caselle per sceglierne più di una."
 
-#: src/credit.rs:396
+#: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:888
@@ -496,16 +496,16 @@ msgstr "Fai clic su una postazione per darle tempo. Spunta le caselle per scegli
 #: src/own.rs:244
 #: src/reports.rs:301
 #: src/shared.rs:831
-#: src/station.rs:323
-#: src/station.rs:393
-#: src/station.rs:434
-#: src/station.rs:786
+#: src/station.rs:327
+#: src/station.rs:397
+#: src/station.rs:438
+#: src/station.rs:790
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
 msgstr "Chiudi"
 
-#: src/credit.rs:190
+#: src/credit.rs:194
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Closes the games there. What wasn't used stays."
@@ -519,7 +519,7 @@ msgstr "Chiude i giochi, distrugge ciò che il visitatore ha salvato e lascia la
 msgid "Closing the game…"
 msgstr "Chiusura del gioco…"
 
-#: src/credit.rs:487
+#: src/credit.rs:494
 #: src/dialogs.rs:322
 #: src/web/api.rs:35
 msgid "Code"
@@ -529,7 +529,7 @@ msgstr "Codice"
 msgid "Code for this app"
 msgstr "Codice di questa app"
 
-#: src/credit.rs:534
+#: src/credit.rs:541
 msgid "Codes"
 msgstr "Codici"
 
@@ -545,11 +545,15 @@ msgstr "File delle console"
 msgid "Console files…"
 msgstr "File delle console…"
 
-#: src/station.rs:100
+#: src/station.rs:163
+msgid "Console's own (fastest)"
+msgstr "Nativa della console (la più veloce)"
+
+#: src/station.rs:101
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "I giochi delle console usano la scheda video a risparmio energetico"
 
-#: src/credit.rs:409
+#: src/credit.rs:416
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "Contano anche i controller. Un minuto prima lo schermo avvisa."
 
@@ -557,18 +561,18 @@ msgstr "Contano anche i controller. Un minuto prima lo schermo avvisa."
 msgid "Controllers, sound and more"
 msgstr "Controller, audio e altro"
 
-#: src/credit.rs:439
-#: src/credit.rs:523
-#: src/payments/dialog.rs:63
-#: src/station.rs:757
+#: src/credit.rs:446
+#: src/credit.rs:530
+#: src/payments/dialog.rs:62
+#: src/station.rs:761
 msgid "Copy"
 msgstr "Copia"
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "Copy the certificate"
 msgstr "Copia il certificato"
 
-#: src/credit.rs:415
+#: src/credit.rs:422
 msgid "Counts for credit that is given from now on."
 msgstr "Vale per il credito dato da ora in poi."
 
@@ -586,7 +590,7 @@ msgstr "Segnalazioni di arresto anomalo"
 msgid "Crashes"
 msgstr "Arresti anomali"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Create accounts"
 msgstr "Creare account"
 
@@ -598,17 +602,13 @@ msgstr "Creare account"
 msgid "Credit"
 msgstr "Credito"
 
-#: src/credit.rs:374
+#: src/credit.rs:378
 msgid "Credit and codes"
 msgstr "Credito e codici"
 
-#: src/credit.rs:247
+#: src/credit.rs:251
 msgid "Credit and codes…"
 msgstr "Credito e codici…"
-
-#: src/credit.rs:414
-msgid "Months until credit expires"
-msgstr "Mesi prima che il credito scada"
 
 #: src/happened.rs:237
 msgid "Credit was taken from {name}: {time}"
@@ -637,11 +637,11 @@ msgstr "Clienti"
 msgid "Customers and their saves"
 msgstr "I clienti e i loro salvataggi"
 
-#: src/credit.rs:402
+#: src/credit.rs:409
 msgid "Customers can log in at the stations by themselves"
 msgstr "I clienti possono accedere da soli alle postazioni"
 
-#: src/credit.rs:246
+#: src/credit.rs:250
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "I clienti non possono ancora accedere alle postazioni: consentilo in «Credito e codici»."
 
@@ -653,11 +653,11 @@ msgstr "I clienti accedono da soli e giocano con il proprio credito o con un cod
 msgid "DOS games"
 msgstr "Giochi DOS"
 
-#: src/station.rs:157
+#: src/station.rs:158
 msgid "Dark"
 msgstr "Scuro"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Days of the longest pass"
 msgstr "Giorni del pass più lungo"
 
@@ -665,7 +665,7 @@ msgstr "Giorni del pass più lungo"
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "Avvia i giochi win32 con il runner GE-Proton per impostazione predefinita"
 
-#: src/credit.rs:456
+#: src/credit.rs:463
 #: src/customers.rs:774
 #: src/customers.rs:860
 #: src/reports.rs:282
@@ -685,7 +685,7 @@ msgstr "Elimina tutte…"
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "Eliminare tutto ciò che {name} ha salvato in {game}, anche le versioni precedenti? L'operazione è irreversibile."
 
-#: src/credit.rs:455
+#: src/credit.rs:462
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "Eliminare il codice {code}? Nessuno potrà più usarlo, e ciò che vi resta andrà perso."
 
@@ -693,7 +693,7 @@ msgstr "Eliminare il codice {code}? Nessuno potrà più usarlo, e ciò che vi re
 msgid "Delete them"
 msgstr "Eliminale"
 
-#: src/credit.rs:467
+#: src/credit.rs:474
 #: src/web/api.rs:54
 msgid "Delete this code…"
 msgstr "Elimina questo codice…"
@@ -734,7 +734,7 @@ msgstr "Fallo comunque"
 msgid "Do it all the same?"
 msgstr "Farlo comunque?"
 
-#: src/station.rs:683
+#: src/station.rs:687
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Non aggiungerla"
@@ -748,7 +748,7 @@ msgstr "Operazioni dal banco"
 msgid "Download"
 msgstr "Scarica"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Scarica da sé un file mancante quando questo banco non risponde"
 
@@ -761,7 +761,7 @@ msgstr "Scarica {size}"
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Ogni file viene scaricato una sola volta, su questo computer, e le postazioni lo ricevono da qui."
 
-#: src/credit.rs:254
+#: src/credit.rs:258
 #: src/web/api.rs:52
 msgid "Email address or username"
 msgstr "Indirizzo e-mail o nome utente"
@@ -793,7 +793,7 @@ msgid "End"
 msgstr "Fine"
 
 #: src/dialogs.rs:190
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -809,7 +809,7 @@ msgstr "Termina la sessione…"
 msgid "End the session?"
 msgstr "Terminare la sessione?"
 
-#: src/station.rs:774
+#: src/station.rs:778
 msgid "Ended"
 msgstr "Terminato"
 
@@ -821,11 +821,11 @@ msgstr "Ogni giorno"
 msgid "Every week"
 msgstr "Ogni settimana"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "Chiunque lo usi riceve l'intera quantità per sé, anche se lo usano in molti contemporaneamente."
 
-#: src/credit.rs:448
+#: src/credit.rs:455
 msgid "Everybody who uses it gets: {what}"
 msgstr "Chiunque lo usi riceve: {what}"
 
@@ -876,7 +876,7 @@ msgstr "File per le postazioni"
 msgid "First visit"
 msgstr "Prima visita"
 
-#: src/station.rs:155
+#: src/station.rs:156
 msgid "Follow the desktop"
 msgstr "Segui il desktop"
 
@@ -888,12 +888,12 @@ msgstr "Per un gioco che non risponde. La sessione e il suo tempo continuano."
 msgid "For all stations"
 msgstr "Per tutte le postazioni"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For many people"
 msgstr "Per molte persone"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For one place at a time"
 msgstr "Per una sola postazione alla volta"
@@ -906,7 +906,7 @@ msgstr "Per il prossimo visitatore: chiude i giochi e distrugge tutto ciò che l
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Per il prossimo visitatore: chiude i giochi. Ciò che un cliente ha salvato resta su questo computer."
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "Serve ai sistemi per riconoscere questo computer. Non è segreto."
 
@@ -971,7 +971,7 @@ msgstr "Dall'elenco"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:172
+#: src/station.rs:176
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -991,8 +991,8 @@ msgstr "Gamertag"
 #: src/lib.rs:691
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:219
-#: src/station.rs:396
+#: src/station.rs:223
+#: src/station.rs:400
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Giochi"
@@ -1010,7 +1010,7 @@ msgstr "Installazione dei giochi in corso"
 msgid "Games are coming: {percent} %"
 msgstr "Giochi in arrivo: {percent}%"
 
-#: src/station.rs:202
+#: src/station.rs:206
 msgid "Games are made ready once it is free"
 msgstr "I giochi vengono preparati appena è libera"
 
@@ -1030,7 +1030,7 @@ msgstr "Giochi su questo computer, da inviare alle postazioni"
 msgid "Games played"
 msgstr "Giochi giocati"
 
-#: src/station.rs:316
+#: src/station.rs:320
 msgid "Games that are installed already stay."
 msgstr "I giochi già installati restano."
 
@@ -1046,7 +1046,7 @@ msgstr "I giochi aspettano ciò che li fa funzionare"
 msgid "Games wait until it is free"
 msgstr "I giochi aspettano che sia libera"
 
-#: src/station.rs:705
+#: src/station.rs:709
 msgid "Games:"
 msgstr "Giochi:"
 
@@ -1067,9 +1067,13 @@ msgstr "In preparazione: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "In preparazione: {percent}%, ancora {time}"
 
-#: src/station.rs:203
+#: src/station.rs:207
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Preparazione dei giochi: {done} di {all}"
+
+#: src/payments/mod.rs:219
+msgid "Give it a name that isn't used yet."
+msgstr "Scegli un nome non ancora usato."
 
 #: src/customers.rs:765
 msgid "Go back to this one"
@@ -1089,11 +1093,11 @@ msgstr "Continua senza limite di tempo"
 msgid "Goes on with the time that is left."
 msgstr "Riprende con il tempo rimasto."
 
-#: src/station.rs:722
+#: src/station.rs:726
 msgid "Good for"
 msgstr "Valido per"
 
-#: src/credit.rs:491
+#: src/credit.rs:498
 #: src/web/api.rs:53
 msgid "Good for days (0: for ever)"
 msgstr "Giorni di validità (0: per sempre)"
@@ -1102,11 +1106,11 @@ msgstr "Giorni di validità (0: per sempre)"
 msgid "Good for {time}"
 msgstr "Valido ancora per {time}"
 
-#: src/credit.rs:444
+#: src/credit.rs:451
 msgid "Good until {date}"
 msgstr "Valido fino al {date}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 #: src/web/api.rs:52
 msgid "Guest codes"
 msgstr "Codici ospite"
@@ -1123,7 +1127,7 @@ msgstr "Da aggiungere di nuovo"
 msgid "Has what is here so far"
 msgstr "Ha quello che c'è qui finora"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Heading"
 msgstr "Titolo"
 
@@ -1132,23 +1136,28 @@ msgstr "Titolo"
 msgid "Here"
 msgstr "Qui"
 
+#: src/credit.rs:236
+#: src/web/api.rs:53
+msgid "History"
+msgstr "Cronologia"
+
 #: src/credit.rs:136
 msgid "Hours"
 msgstr "Ore"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "Hours of credit in a day"
 msgstr "Ore di credito al giorno"
 
-#: src/payments/dialog.rs:168
+#: src/payments/dialog.rs:169
 msgid "Hours of credit in one payment"
 msgstr "Ore di credito per pagamento"
 
-#: src/station.rs:131
+#: src/station.rs:132
 msgid "How games run"
 msgstr "Come girano i giochi"
 
-#: src/payments/dialog.rs:70
+#: src/payments/dialog.rs:71
 msgid "I have copied it"
 msgstr "L'ho copiata"
 
@@ -1169,18 +1178,18 @@ msgstr "Installazione dell'aggiornamento…"
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Installa le novità senza interrompere chi gioca."
 
+#: src/station.rs:159
+msgid "Internet"
+msgstr "Internet"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
 msgstr "Adesso è su {station}"
 
-#: src/payments/dialog.rs:160
+#: src/payments/dialog.rs:161
 msgid "It can"
 msgstr "Il sistema può"
-
-#: src/payments/dialog.rs:85
-msgid "Payment systems can't reach this computer: {error}"
-msgstr "I sistemi di pagamento non riescono a raggiungere questo computer: {error}"
 
 #: src/updates.rs:475
 msgid "It couldn't be installed. The old version is still there."
@@ -1191,14 +1200,14 @@ msgid "It couldn't be made ready"
 msgstr "Non è stato possibile prepararla"
 
 #: src/credit.rs:74
-#: src/credit.rs:418
+#: src/credit.rs:425
 #: src/customers.rs:815
 #: src/lib.rs:552
-#: src/lib.rs:730
-#: src/payments/dialog.rs:81
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:196
-#: src/station.rs:808
+#: src/lib.rs:734
+#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:197
+#: src/station.rs:812
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Impossibile salvare: {error}"
@@ -1213,8 +1222,8 @@ msgstr "Arresto anomalo"
 msgid "It didn't start"
 msgstr "Non si è avviato"
 
-#: src/credit.rs:461
-#: src/credit.rs:625
+#: src/credit.rs:468
+#: src/credit.rs:632
 #: src/customers.rs:184
 #: src/customers.rs:517
 #: src/customers.rs:671
@@ -1226,17 +1235,17 @@ msgstr "Non si è avviato"
 #: src/itself.rs:363
 #: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:129
+#: src/payments/dialog.rs:130
 #: src/shared.rs:759
 #: src/shared.rs:871
-#: src/station.rs:685
-#: src/station.rs:777
+#: src/station.rs:689
+#: src/station.rs:781
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
 #: src/web/api.rs:526
 #: src/web/dialog.rs:142
-#: src/web/mod.rs:519
+#: src/web/mod.rs:545
 msgid "It didn't work: {error}"
 msgstr "Non ha funzionato: {error}"
 
@@ -1244,7 +1253,7 @@ msgstr "Non ha funzionato: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Non riconosce {file}"
 
-#: src/station.rs:409
+#: src/station.rs:413
 msgid "It gets the settings, games and files that {name} has."
 msgstr "Riceve le impostazioni, i giochi e i file che ha {name}."
 
@@ -1252,7 +1261,7 @@ msgstr "Riceve le impostazioni, i giochi e i file che ha {name}."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Viene chiesto a ogni avvio dell'app e dopo che l'hai bloccata."
 
-#: src/station.rs:486
+#: src/station.rs:490
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Viene rimosso appena nessuno gioca su quella postazione."
@@ -1265,7 +1274,7 @@ msgstr "Non c'è più."
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "Le serve qualcosa da questa app, e non è riuscita a raggiungerla."
 
-#: src/station.rs:143
+#: src/station.rs:144
 msgid "It was locked from the desk."
 msgstr "È stato bloccato dal banco."
 
@@ -1273,11 +1282,11 @@ msgstr "È stato bloccato dal banco."
 msgid "It was used, or its time is over."
 msgstr "È stato usato oppure è scaduto."
 
-#: src/station.rs:374
+#: src/station.rs:378
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Il suo Pogue è troppo vecchio per questo. Prima aggiornalo."
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Its key (a .pem file)"
 msgstr "La sua chiave (un file .pem)"
 
@@ -1310,7 +1319,7 @@ msgstr "Tienili aggiornati e dalli a ogni postazione"
 msgid "Kept on this computer only."
 msgstr "Conservate solo su questo computer."
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Key"
 msgstr "Chiave"
 
@@ -1331,11 +1340,11 @@ msgstr "Ultima ricerca: {time}"
 msgid "Last visit"
 msgstr "Ultima visita"
 
-#: src/payments/dialog.rs:184
+#: src/payments/dialog.rs:185
 msgid "Leave it empty for any address."
 msgstr "Lascia vuoto per consentire qualsiasi indirizzo."
 
-#: src/station.rs:533
+#: src/station.rs:537
 msgid "Leave one empty for Pogue's own text."
 msgstr "Lascia vuoto un campo per usare il testo di Pogue."
 
@@ -1347,13 +1356,17 @@ msgstr "Escluse, perché ciò che hanno inviato ad altre postazioni non era corr
 msgid "Left: {time}"
 msgstr "Tempo rimasto: {time}"
 
-#: src/station.rs:156
+#: src/station.rs:157
 msgid "Light"
 msgstr "Chiaro"
 
 #: src/station.rs:84
 msgid "Live tiles"
 msgstr "Riquadri animati"
+
+#: src/station.rs:160
+msgid "Local network only"
+msgstr "Solo rete locale"
 
 #: src/sidebar.rs:205
 #: src/web/api.rs:33
@@ -1377,36 +1390,28 @@ msgstr "Bloccata: il computer è stato riavviato"
 #: src/happened.rs:468
 #: src/lib.rs:666
 #: src/lib.rs:682
-#: src/lib.rs:730
+#: src/lib.rs:734
 #: src/web/api.rs:24
 msgid "Log"
 msgstr "Registro"
 
-#: src/credit.rs:190
-#: src/credit.rs:304
+#: src/credit.rs:194
+#: src/credit.rs:308
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Log off"
 msgstr "Disconnetti"
 
-#: src/credit.rs:411
-msgid "Minutes until log-off during a break"
-msgstr "Minuti di pausa prima della disconnessione"
-
-#: src/credit.rs:408
-msgid "Minutes until log-off when nobody touches anything"
-msgstr "Minuti senza che nessuno tocchi nulla prima della disconnessione"
-
-#: src/credit.rs:301
+#: src/credit.rs:305
 msgid "Log them off all the same?"
 msgstr "Disconnettere comunque?"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Logged in at {station}"
 msgstr "Accesso effettuato su {station}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Logging in"
 msgstr "Accesso"
 
@@ -1444,12 +1449,12 @@ msgstr "Verifica di ciò che è disponibile…"
 msgid "Looking what this computer has already…"
 msgstr "Verifica di ciò che questo computer ha già…"
 
-#: src/credit.rs:488
+#: src/credit.rs:495
 #: src/web/api.rs:52
 msgid "Made up for you"
 msgstr "Creato automaticamente"
 
-#: src/credit.rs:505
+#: src/credit.rs:512
 #: src/web/api.rs:52
 msgid "Make the code"
 msgstr "Crea il codice"
@@ -1482,19 +1487,31 @@ msgid "Minutes played"
 msgstr "Minuti giocati"
 
 #: src/dialogs.rs:644
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Minuti prima che si chiuda una sessione con il tempo scaduto (0: mai)"
+
+#: src/credit.rs:418
+msgid "Minutes until log-off during a break"
+msgstr "Minuti di pausa prima della disconnessione"
+
+#: src/credit.rs:415
+msgid "Minutes until log-off when nobody touches anything"
+msgstr "Minuti senza che nessuno tocchi nulla prima della disconnessione"
 
 #: src/customers.rs:435
 msgid "Minutes used"
 msgstr "Minuti usati"
 
+#: src/credit.rs:421
+msgid "Months until credit expires"
+msgstr "Mesi prima che il credito scada"
+
 #: src/web/api.rs:24
 msgid "More"
 msgstr "Altro"
 
-#: src/credit.rs:496
+#: src/credit.rs:503
 msgid "Most uses (0: any number)"
 msgstr "Numero massimo di utilizzi (0: illimitato)"
 
@@ -1505,8 +1522,8 @@ msgstr "Numero massimo di utilizzi (0: illimitato)"
 #: src/customers.rs:800
 #: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/payments/dialog.rs:156
-#: src/station.rs:522
+#: src/payments/dialog.rs:157
+#: src/station.rs:526
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1517,13 +1534,17 @@ msgstr "Nome"
 msgid "Name (optional)"
 msgstr "Nome (facoltativo)"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Name to log in with"
 msgstr "Nome per l'accesso"
 
-#: src/credit.rs:408
-#: src/credit.rs:411
-#: src/credit.rs:414
+#: src/station.rs:100
+msgid "Network for games"
+msgstr "Rete per i giochi"
+
+#: src/credit.rs:415
+#: src/credit.rs:418
+#: src/credit.rs:421
 msgid "Never"
 msgstr "Mai"
 
@@ -1531,15 +1552,13 @@ msgstr "Mai"
 msgid "New"
 msgstr "Novità"
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:179
 msgid "New accounts in a day"
 msgstr "Nuovi account al giorno"
 
-#: src/credit.rs:476
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
-#: src/web/api.rs:52
 msgid "New code"
 msgstr "Nuovo codice"
 
@@ -1566,7 +1585,7 @@ msgstr[1] "Nuova sessione: {n} minuti…"
 msgid "New session…"
 msgstr "Nuova sessione…"
 
-#: src/station.rs:569
+#: src/station.rs:573
 msgid "New stations get these settings."
 msgstr "Le nuove postazioni ricevono queste impostazioni."
 
@@ -1583,7 +1602,7 @@ msgstr "Nuovo visitatore"
 msgid "Nintendo and Sega"
 msgstr "Nintendo e Sega"
 
-#: src/credit.rs:531
+#: src/credit.rs:538
 #: src/web/api.rs:52
 msgid "No codes yet"
 msgstr "Ancora nessun codice"
@@ -1598,10 +1617,14 @@ msgstr "Nessun cliente ha questo nome"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Ancora nessun cliente. Aggiungine uno qui, o scegli «Conserva come cliente…» mentre un visitatore gioca."
 
-#: src/station.rs:336
+#: src/station.rs:340
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Qui non ci sono ancora giochi"
+
+#: src/station.rs:161
+msgid "No network"
+msgstr "Nessuna rete"
 
 #: src/customers.rs:830
 msgid "No picture"
@@ -1611,7 +1634,7 @@ msgstr "Nessuna immagine"
 msgid "No sessions yet"
 msgstr "Ancora nessuna sessione"
 
-#: src/lib.rs:758
+#: src/lib.rs:762
 #: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "Ancora nessuna postazione"
@@ -1629,7 +1652,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Nessuno potrà più usarlo, e ciò che vi resta andrà perso."
 
 #: src/dialogs.rs:462
-#: src/station.rs:282
+#: src/station.rs:286
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Chi gioca non viene interrotto: una postazione con un visitatore riceve i file lentamente e li installa quando la sessione è finita."
 
@@ -1637,8 +1660,8 @@ msgstr "Chi gioca non viene interrotto: una postazione con un visitatore riceve 
 msgid "None yet"
 msgstr "Ancora nessuno"
 
-#: src/credit.rs:179
-#: src/credit.rs:577
+#: src/credit.rs:183
+#: src/credit.rs:584
 msgid "Not begun yet: {pass}"
 msgstr "Non ancora iniziato: {pass}"
 
@@ -1655,7 +1678,7 @@ msgid "Not reachable"
 msgstr "Non raggiungibile"
 
 #: src/lib.rs:451
-#: src/station.rs:507
+#: src/station.rs:511
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Non raggiungibili, quindi lì non è stato fatto nulla: {names}"
@@ -1664,7 +1687,7 @@ msgstr "Non raggiungibili, quindi lì non è stato fatto nulla: {names}"
 msgid "Not ready to be played: {names}"
 msgstr "Giochi non pronti: {names}"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 msgid "Not used yet"
 msgstr "Non ancora usato"
 
@@ -1680,7 +1703,7 @@ msgstr "Nulla risponde a questo indirizzo. La postazione è accesa, con la modal
 msgid "Nothing has happened yet"
 msgstr "Non è ancora successo nulla"
 
-#: src/station.rs:775
+#: src/station.rs:779
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Non aggiunge più nulla. Le postazioni già aggiunte restano."
 
@@ -1697,7 +1720,7 @@ msgstr "Nel registro non c'è nulla del genere"
 #: src/customers.rs:938
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/payments/dialog.rs:141
+#: src/payments/dialog.rs:142
 #: src/shared.rs:854
 msgid "Nothing yet"
 msgstr "Ancora niente"
@@ -1714,11 +1737,11 @@ msgstr "Precedenti"
 msgid "On"
 msgstr "Sì"
 
-#: src/station.rs:751
+#: src/station.rs:755
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Su ogni nuovo computer metti Pogue e questo file ed esegui questo comando una volta, nell'account usato dai visitatori. Il nome lo scegli tu; senza, viene usato quello del computer."
 
-#: src/station.rs:731
+#: src/station.rs:735
 msgid "Only for this many stations:"
 msgstr "Solo per questo numero di postazioni:"
 
@@ -1726,7 +1749,7 @@ msgstr "Solo per questo numero di postazioni:"
 msgid "Only for those I tick"
 msgstr "Solo per quelle che spunto"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Only from these addresses"
 msgstr "Solo da questi indirizzi"
 
@@ -1746,7 +1769,7 @@ msgstr "Solo quello che serve ai miei giochi"
 msgid "Only when I ask"
 msgstr "Solo quando lo chiedo io"
 
-#: src/credit.rs:499
+#: src/credit.rs:506
 #: src/web/api.rs:53
 msgid "Only with an account, and once for each"
 msgstr "Solo con un account, e una volta per ciascuno"
@@ -1785,7 +1808,7 @@ msgstr "Pass"
 msgid "Pass for {time}"
 msgstr "Pass di {time}"
 
-#: src/payments/dialog.rs:177
+#: src/payments/dialog.rs:178
 msgid "Passes in a day"
 msgstr "Pass al giorno"
 
@@ -1798,15 +1821,19 @@ msgstr "Password"
 msgid "Password for phones"
 msgstr "Password per i telefoni"
 
-#: src/payments/dialog.rs:80
+#: src/payments/dialog.rs:81
 msgid "Payment systems and websites can add credit"
 msgstr "I sistemi di pagamento e i siti web possono aggiungere credito"
 
-#: src/credit.rs:376
+#: src/payments/dialog.rs:86
+msgid "Payment systems can't reach this computer: {error}"
+msgstr "I sistemi di pagamento non riescono a raggiungere questo computer: {error}"
+
+#: src/credit.rs:380
 msgid "Payments and websites"
 msgstr "Pagamenti e siti web"
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:171
 msgid "Payments in a day"
 msgstr "Pagamenti al giorno"
 
@@ -1838,7 +1865,7 @@ msgstr "Immagini dei giochi conosciuti"
 msgid "Play multiplayer games"
 msgstr "Giocare in multigiocatore"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3: cerchio conferma e croce torna indietro"
 
@@ -1858,7 +1885,7 @@ msgstr "Giocato nelle ultime dodici settimane"
 msgid "Player"
 msgstr "Giocatore"
 
-#: src/station.rs:129
+#: src/station.rs:130
 msgid "Players"
 msgstr "Giocatori"
 
@@ -1894,16 +1921,16 @@ msgstr "Pogue è stato avviato su {station}"
 msgid "Pogue was closed at {station}"
 msgstr "Pogue è stato chiuso su {station}"
 
-#: src/station.rs:700
+#: src/station.rs:704
 msgid "Pogue's own settings instead"
 msgstr "Torna alle impostazioni di Pogue"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "Porta"
 
-#: src/station.rs:246
+#: src/station.rs:250
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Lettura di {n} file…"
@@ -1917,16 +1944,20 @@ msgstr "Ricezione dell'aggiornamento: {percent}%"
 msgid "Reduce motion"
 msgstr "Riduci le animazioni"
 
-#: src/station.rs:488
+#: src/payments/dialog.rs:192
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: src/station.rs:492
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Rimuovi"
 
-#: src/station.rs:485
+#: src/station.rs:489
 msgid "Remove {title} from this station?"
 msgstr "Rimuovere {title} da questa postazione?"
 
-#: src/station.rs:477
+#: src/station.rs:481
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Rimuovi…"
@@ -1945,11 +1976,15 @@ msgstr "Rinomina il giocatore"
 msgid "Rename the player…"
 msgstr "Rinomina il giocatore…"
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:139
+msgid "Requests"
+msgstr "Richieste"
+
+#: src/payments/dialog.rs:180
 msgid "Requests in a minute"
 msgstr "Richieste al minuto"
 
-#: src/station.rs:130
+#: src/station.rs:131
 msgid "Resolution of the consoles' games"
 msgstr "Risoluzione dei giochi delle console"
 
@@ -1966,11 +2001,11 @@ msgstr "Spazio dei salvataggi"
 msgid "Room of the saves in MB"
 msgstr "Spazio dei salvataggi in MB"
 
-#: src/credit.rs:262
+#: src/credit.rs:266
 #: src/customers.rs:812
-#: src/payments/dialog.rs:132
-#: src/payments/dialog.rs:204
-#: src/station.rs:549
+#: src/payments/dialog.rs:133
+#: src/payments/dialog.rs:205
+#: src/station.rs:553
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Salva"
@@ -1979,7 +2014,7 @@ msgstr "Salva"
 msgid "Save a copy to a file…"
 msgstr "Salva una copia in un file…"
 
-#: src/station.rs:674
+#: src/station.rs:678
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Salva un file di configurazione e dallo a ogni nuovo computer, per esempio con uno script. I computer si aggiungono qui da soli, senza codice, e ricevono da questo tutto ciò che serve."
 
@@ -1989,12 +2024,12 @@ msgstr "Salva un file di configurazione e dallo a ogni nuovo computer, per esemp
 msgid "Save as CSV…"
 msgstr "Salva come CSV…"
 
-#: src/station.rs:736
+#: src/station.rs:740
 msgid "Save the setup file…"
 msgstr "Salva il file di configurazione…"
 
 #: src/lib.rs:551
-#: src/station.rs:750
+#: src/station.rs:754
 msgid "Saved as {file}"
 msgstr "Salvato come {file}"
 
@@ -2022,7 +2057,7 @@ msgstr "Cerca"
 msgid "See content other players made"
 msgstr "Vedere i contenuti creati da altri giocatori"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "See how much credit an account has"
 msgstr "Vedere quanto credito ha un account"
 
@@ -2035,7 +2070,7 @@ msgid "Send"
 msgstr "Invia"
 
 #: src/sidebar.rs:275
-#: src/station.rs:498
+#: src/station.rs:502
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Invia giochi…"
@@ -2045,12 +2080,12 @@ msgstr "Invia giochi…"
 msgid "Send the message"
 msgstr "Invia il messaggio"
 
-#: src/station.rs:290
+#: src/station.rs:294
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Inviali alle"
 
-#: src/station.rs:287
+#: src/station.rs:291
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Inviali ora"
@@ -2060,7 +2095,7 @@ msgstr "Inviali ora"
 msgid "Send to Pogue's developer"
 msgstr "Invia allo sviluppatore di Pogue"
 
-#: src/station.rs:305
+#: src/station.rs:309
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Invia a {n} postazione"
@@ -2078,7 +2113,7 @@ msgstr "Sessioni"
 msgid "Sessions and time"
 msgstr "Sessioni e tempo"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "Set all stations like this"
 msgstr "Imposta così tutte le postazioni"
 
@@ -2086,19 +2121,19 @@ msgstr "Imposta così tutte le postazioni"
 msgid "Set it at all stations"
 msgstr "Imposta su tutte le postazioni"
 
-#: src/station.rs:638
+#: src/station.rs:642
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Impostalo su {n} postazione connessa"
 msgstr[1] "Impostalo su tutte le {n} postazioni connesse"
 
-#: src/station.rs:404
+#: src/station.rs:408
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Configura come…"
 
 #: src/dialogs.rs:667
-#: src/station.rs:635
+#: src/station.rs:639
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Imposta il codice"
@@ -2114,19 +2149,19 @@ msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Porta il tempo rimasto a {n} minuto"
 msgstr[1] "Porta il tempo rimasto a {n} minuti"
 
-#: src/station.rs:673
+#: src/station.rs:677
 msgid "Set up many at once"
 msgstr "Configura molte postazioni insieme"
 
 #: src/dialogs.rs:332
-#: src/lib.rs:765
+#: src/lib.rs:769
 msgid "Set up many at once…"
 msgstr "Configura molte postazioni insieme…"
 
 #: src/dialogs.rs:601
 #: src/lib.rs:666
 #: src/lib.rs:679
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Impostazioni"
@@ -2135,20 +2170,20 @@ msgstr "Impostazioni"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Sono state cambiate impostazioni di {station}: {names}"
 
-#: src/station.rs:696
+#: src/station.rs:700
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Impostazioni: quelle di Pogue. Per sceglierne altre, configura una postazione, apri qui le sue impostazioni e fai clic su «Usa per le nuove postazioni»."
 
-#: src/station.rs:699
+#: src/station.rs:703
 msgid "Settings: as at {name}"
 msgstr "Impostazioni: come su {name}"
 
-#: src/station.rs:765
+#: src/station.rs:769
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "File di configurazione"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "Più giocatori anche nei giochi Xbox 360 e PlayStation 3"
 
@@ -2213,7 +2248,7 @@ msgstr "Qualcuno ha effettuato l'accesso su {station}"
 msgid "Somebody logged off at {station}"
 msgstr "Qualcuno si è disconnesso da {station}"
 
-#: src/credit.rs:303
+#: src/credit.rs:307
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "Qualcuno potrebbe continuare a giocare lì finché il credito che ha ricevuto non è esaurito. Ciò che usa verrà scalato dal suo credito appena la postazione sarà di nuovo raggiungibile."
 
@@ -2238,13 +2273,13 @@ msgstr "Su {station} è successo qualcosa che questa app non conosce ancora: {na
 msgid "Something went wrong at the station."
 msgstr "Qualcosa è andato storto sulla postazione."
 
-#: src/lib.rs:831
-#: src/lib.rs:834
+#: src/lib.rs:835
+#: src/lib.rs:838
 #: src/web/api.rs:28
 msgid "Sort by"
 msgstr "Ordina per"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "Spread several players over all screens"
 msgstr "Distribuisci più giocatori su tutti gli schermi"
 
@@ -2291,7 +2326,7 @@ msgstr "Postazione"
 
 #: src/dialogs.rs:442
 #: src/shared.rs:812
-#: src/station.rs:258
+#: src/station.rs:262
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "Postazioni"
@@ -2300,7 +2335,7 @@ msgstr "Postazioni"
 msgid "Stations pass large files on to each other"
 msgstr "Le postazioni si passano i file grandi tra loro"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Le postazioni aggiunte con un file di configurazione ricevono queste impostazioni."
 
@@ -2312,7 +2347,7 @@ msgstr "Le postazioni aggiunte con un file di configurazione ricevono queste imp
 msgid "Stop"
 msgstr "Interrompi"
 
-#: src/station.rs:316
+#: src/station.rs:320
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Interrompi l'invio"
@@ -2326,12 +2361,12 @@ msgstr "Interrompi gli aggiornamenti"
 msgid "Store apps"
 msgstr "App dello Store"
 
-#: src/credit.rs:211
+#: src/credit.rs:215
 #: src/web/api.rs:51
 msgid "Take away…"
 msgstr "Togli…"
 
-#: src/station.rs:220
+#: src/station.rs:224
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Prendi i giochi da Pogue su questo computer oppure aggiungi file .pogue: in Pogue, su qualsiasi computer, apri il menu di un gioco e scegli «Esporta come archivio .pogue…». Quei file restano dove sono."
 
@@ -2339,19 +2374,19 @@ msgstr "Prendi i giochi da Pogue su questo computer oppure aggiungi file .pogue:
 msgid "Take in from a file…"
 msgstr "Importa da un file…"
 
-#: src/credit.rs:180
-#: src/credit.rs:217
+#: src/credit.rs:184
+#: src/credit.rs:221
 #: src/web/api.rs:51
 msgid "Take it away"
 msgstr "Togli"
 
 #: src/dialogs.rs:225
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Togli"
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Toglilo da questo elenco ed elimina questa copia. Il gioco in Pogue resta."
 
@@ -2359,15 +2394,11 @@ msgstr "Toglilo da questo elenco ed elimina questa copia. Il gioco in Pogue rest
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Toglilo da questo elenco. Le postazioni che lo hanno lo conservano."
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list. The file stays."
 msgstr "Toglilo da questo elenco. Il file resta."
 
-#: src/payments/dialog.rs:191
-msgid "Remove"
-msgstr "Rimuovi"
-
-#: src/payments/dialog.rs:225
+#: src/payments/dialog.rs:226
 msgid "Take it out…"
 msgstr "Rimuovi…"
 
@@ -2375,7 +2406,7 @@ msgstr "Rimuovi…"
 msgid "Take them from Pogue on this computer"
 msgstr "Prendili da Pogue su questo computer"
 
-#: src/credit.rs:216
+#: src/credit.rs:220
 msgid "Take this away: {what}?"
 msgstr "Togliere questo: {what}?"
 
@@ -2388,11 +2419,11 @@ msgstr "Togli questa postazione dall'elenco…"
 msgid "Take {name} off the list?"
 msgstr "Togliere {name} dall'elenco?"
 
-#: src/payments/dialog.rs:190
+#: src/payments/dialog.rs:191
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Rimuovere {name}? La sua chiave non servirà più a nulla. Ciò che questo sistema ha aggiunto resta."
 
-#: src/credit.rs:562
+#: src/credit.rs:569
 msgid "Taken away: {what}"
 msgstr "Tolto: {what}"
 
@@ -2400,16 +2431,16 @@ msgstr "Tolto: {what}"
 msgid "Taking a break"
 msgstr "In pausa"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Taking a break at {station}"
 msgstr "In pausa su {station}"
 
-#: src/station.rs:108
+#: src/station.rs:109
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Di' ai visitatori che al banco possono conservare i loro salvataggi"
 
-#: src/station.rs:133
+#: src/station.rs:134
 msgid "Texts on the locked screen"
 msgstr "Testi della schermata di blocco"
 
@@ -2417,7 +2448,7 @@ msgstr "Testi della schermata di blocco"
 msgid "That amount can't be given or taken."
 msgstr "Questa quantità non può essere né data né tolta."
 
-#: src/credit.rs:596
+#: src/credit.rs:603
 #: src/payments/mod.rs:222
 #: src/web/api.rs:83
 msgid "That can't be done."
@@ -2439,8 +2470,8 @@ msgstr "Non è il codice mostrato da questa postazione. Controlla che sia quella
 msgid "That isn't the code."
 msgstr "Non è il codice giusto."
 
-#: src/web/mod.rs:500
-#: src/web/mod.rs:516
+#: src/web/mod.rs:526
+#: src/web/mod.rs:542
 msgid "That isn't the password."
 msgstr "Non è la password giusta."
 
@@ -2448,7 +2479,7 @@ msgstr "Non è la password giusta."
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "Quella postazione non è raggiungibile, o il suo Pogue è troppo vecchio per i clienti."
 
-#: src/credit.rs:426
+#: src/credit.rs:433
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "Il Pogue di queste postazioni è troppo vecchio per questo: {names}"
 
@@ -2472,17 +2503,13 @@ msgstr "Il certificato di questa pagina"
 msgid "The code is set."
 msgstr "Il codice è impostato."
 
-#: src/station.rs:617
+#: src/station.rs:621
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Il codice apre il menu del gestore su una postazione. Invialo solo ai computer che hai verificato essere tuoi: chiunque abbia il file di configurazione potrebbe averne aggiunto un altro."
 
 #: src/happened.rs:41
 msgid "The computers"
 msgstr "I computer"
-
-#: src/station.rs:159
-msgid "Console's own (fastest)"
-msgstr "Nativa della console (la più veloce)"
 
 #: src/web/api.rs:28
 msgid "The desk can't be reached. Is this phone on its network?"
@@ -2523,7 +2550,7 @@ msgstr "Lì i giochi vengono chiusi. Ciò che un cliente ha salvato resta su que
 msgid "The list of known games"
 msgstr "L'elenco dei giochi conosciuti"
 
-#: src/lib.rs:733
+#: src/lib.rs:737
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Impossibile leggere o salvare l'elenco delle sessioni: {error}"
 
@@ -2554,11 +2581,11 @@ msgstr[1] "Il prossimo visitatore riparte da zero con {n} minuti."
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "Il prossimo visitatore riparte da zero, senza limite di tempo."
 
-#: src/lib.rs:840
+#: src/lib.rs:844
 msgid "The other way round"
 msgstr "Ordine inverso"
 
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Codice del gestore"
@@ -2654,7 +2681,7 @@ msgid "The stations have everything that is new."
 msgstr "Le postazioni hanno tutte le novità."
 
 #: src/dialogs.rs:607
-#: src/station.rs:153
+#: src/station.rs:154
 msgid "The system's"
 msgstr "Quella del sistema"
 
@@ -2677,7 +2704,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Il tempo si ferma e viene conservato finché non la sblocchi."
 
 #: src/dialogs.rs:671
-#: src/station.rs:648
+#: src/station.rs:652
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2725,11 +2752,7 @@ msgstr "I loro salvataggi e le impostazioni sono solo su questo computer, e li s
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "I salvataggi, le impostazioni e le statistiche vengono eliminati qui e nelle postazioni, e il nome viene tolto dal registro. L'operazione è irreversibile. Se sta giocando, continua come visitatore."
 
-#: src/credit.rs:270
-msgid "At two stations their time is used twice as fast, and so on."
-msgstr "Su due postazioni il tempo si consuma due volte più in fretta, e così via."
-
-#: src/station.rs:458
+#: src/station.rs:462
 msgid "There are no games at this station yet."
 msgstr "Su questa postazione non ci sono ancora giochi."
 
@@ -2762,20 +2785,20 @@ msgstr "Non c'è abbastanza spazio sul suo disco."
 msgid "There isn't enough room on the station's disk."
 msgstr "Non c'è abbastanza spazio sul disco della postazione."
 
-#: src/credit.rs:302
-#: src/credit.rs:609
+#: src/credit.rs:306
+#: src/credit.rs:616
 msgid "These stations can't be reached: {names}"
 msgstr "Queste postazioni non sono raggiungibili: {names}"
 
-#: src/station.rs:717
+#: src/station.rs:721
 msgid "They also get the updates that were downloaded here."
 msgstr "Ricevono anche gli aggiornamenti scaricati qui."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "L'accesso è stato effettuato con un credito gestito da un altro computer: da qui non si può aggiungere tempo."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "Qui qualcuno ha effettuato l'accesso: il tempo si aggiunge al suo credito ed è disponibile subito."
 
@@ -2791,7 +2814,7 @@ msgstr "Occupano fino a {size} su questo computer. {room} sono liberi."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Qui questa app non può sostituire il proprio file. Scarica la nuova versione dalla sua pagina e da ora in poi avvia quella."
 
-#: src/station.rs:299
+#: src/station.rs:303
 msgid "This app has to be open then."
 msgstr "In quel momento questa app deve essere aperta."
 
@@ -2799,11 +2822,11 @@ msgstr "In quel momento questa app deve essere aperta."
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Questo computer risponde, ma non conosce più questa app: la modalità arcade è stata configurata di nuovo, oppure un altro computer ha il suo indirizzo. Aggiungilo di nuovo con un nuovo codice."
 
-#: src/station.rs:140
+#: src/station.rs:141
 msgid "This computer is locked"
 msgstr "Questo computer è bloccato"
 
-#: src/station.rs:144
+#: src/station.rs:145
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Questo computer è stato riavviato. Per continuare, chiedi al banco."
 
@@ -2811,7 +2834,7 @@ msgstr "Questo computer è stato riavviato. Per continuare, chiedi al banco."
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "L'orologio di questo computer è indietro. Regolalo: i pass e il credito dipendono da esso."
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "This computer's own"
 msgstr "Quello di questo computer"
 
@@ -2824,7 +2847,7 @@ msgstr "Questa è la sua chiave. Viene mostrata ora e mai più: copiala nel sist
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Ecco cosa viene inviato, insieme al registro completo dell'esecuzione del gioco:"
 
-#: src/web/mod.rs:526
+#: src/web/mod.rs:552
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "Questo link non è più valido. Fanne mostrare uno nuovo dall'app al banco."
 
@@ -2844,11 +2867,11 @@ msgstr "Questo telefono non è stato aggiunto. Nell'app al banco apri Impostazio
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Questo telefono non viene usato da un po'. Scrivi la password per i telefoni per continuare."
 
-#: src/station.rs:620
+#: src/station.rs:624
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Questa postazione non ne ha uno, quindi il suo menu del gestore resta chiuso."
 
-#: src/station.rs:619
+#: src/station.rs:623
 msgid "This station has one."
 msgstr "Questa postazione ne ha uno."
 
@@ -2939,7 +2962,7 @@ msgstr "Riprova"
 msgid "Turn it on"
 msgstr "Attivala"
 
-#: src/lib.rs:759
+#: src/lib.rs:763
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Attiva la modalità arcade in Pogue su ogni computer usato dai visitatori, poi aggiungilo qui."
 
@@ -2955,7 +2978,7 @@ msgstr "Scrivi il codice per aprirla"
 msgid "Type the password for phones, and this phone is added."
 msgstr "Scrivi la password per i telefoni e questo telefono verrà aggiunto."
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "Unchanged"
 msgstr "Invariato"
 
@@ -3040,16 +3063,16 @@ msgstr "Si aggiorna a fine visita"
 msgid "Update…"
 msgstr "Aggiorna…"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Use for new stations"
 msgstr "Usa per le nuove postazioni"
 
-#: src/credit.rs:563
+#: src/credit.rs:570
 msgid "Used at {station}: {time}"
 msgstr "Usato su {station}: {time}"
 
 #: src/credit.rs:58
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used so far: {n}"
 msgstr "Utilizzi finora: {n}"
 
@@ -3057,7 +3080,7 @@ msgstr "Utilizzi finora: {n}"
 msgid "Used up"
 msgstr "Esaurito"
 
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used {n} times of {most}"
 msgstr "Usato {n} volte su {most}"
 
@@ -3069,7 +3092,7 @@ msgstr "È uscita la versione {version}. Questa è la {current}."
 msgid "Video chat"
 msgstr "Videochat"
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Visitors can see, invite and join each other"
 msgstr "I visitatori possono vedersi, invitarsi e unirsi tra loro"
 
@@ -3077,7 +3100,7 @@ msgstr "I visitatori possono vedersi, invitarsi e unirsi tra loro"
 msgid "Visitors see the games that are ticked."
 msgstr "I visitatori vedono i giochi spuntati."
 
-#: src/station.rs:443
+#: src/station.rs:447
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "I visitatori vedono i giochi spuntati. Quelli inviati da un banco si possono rimuovere da qui; gli altri dalla postazione stessa."
 
@@ -3088,16 +3111,16 @@ msgstr "I visitatori vedono i giochi spuntati. Quelli inviati da un banco si pos
 msgid "Visits"
 msgstr "Visite"
 
-#: src/station.rs:378
+#: src/station.rs:382
 msgid "Waiting for its turn"
 msgstr "In attesa del suo turno"
 
-#: src/station.rs:677
+#: src/station.rs:681
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "In attesa della tua risposta"
 
-#: src/station.rs:145
+#: src/station.rs:146
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Vuoi conservare i tuoi salvataggi? Chiedi al banco."
 
@@ -3117,7 +3140,7 @@ msgstr "Quello che Pogue ha già su questo computer viene preso da lì."
 msgid "What every customer's visits come to."
 msgstr "Il totale delle visite di ogni cliente."
 
-#: src/station.rs:132
+#: src/station.rs:133
 msgid "What games made for the Xbox network may do"
 msgstr "Cosa possono fare i giochi creati per la rete Xbox"
 
@@ -3134,11 +3157,6 @@ msgstr "Quello che serve ai giochi oltre a Pogue. Viene scaricato una sola volta
 msgid "What happened"
 msgstr "Che cosa è successo"
 
-#: src/credit.rs:232
-#: src/web/api.rs:53
-msgid "History"
-msgstr "Cronologia"
-
 #: src/dialogs.rs:471
 msgid "What is being installed already is finished."
 msgstr "Ciò che è già in corso di installazione viene completato."
@@ -3151,7 +3169,7 @@ msgstr "Novità"
 msgid "What it was sent can't be used."
 msgstr "Ciò che le è stato inviato non è utilizzabile."
 
-#: src/station.rs:693
+#: src/station.rs:697
 msgid "What new stations get"
 msgstr "Cosa ricevono le nuove postazioni"
 
@@ -3176,10 +3194,6 @@ msgstr "Ciò che questo visitatore ha salvato resta su questo computer per la pr
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "Ciò che questo visitatore ha salvato e scelto in Pogue resta su questo computer. Lo ritroverà la prossima volta che gli dai del tempo, su qualsiasi postazione."
 
-#: src/payments/dialog.rs:138
-msgid "Requests"
-msgstr "Richieste"
-
 #: src/dialogs.rs:211
 #: src/web/api.rs:56
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
@@ -3193,28 +3207,28 @@ msgstr "Prima viene portato lì ciò che {name} ha salvato; poi il tempo inizia.
 msgid "When"
 msgstr "Quando"
 
-#: src/station.rs:113
+#: src/station.rs:114
 msgid "When it was locked from the desk"
 msgstr "Quando è stato bloccato dal banco"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "When nobody plays"
 msgstr "Quando nessuno gioca"
 
 #: src/dialogs.rs:643
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When the time is over"
 msgstr "Quando il tempo è finito"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Chi lo ha gioca con questo, su una sola postazione alla volta, finché non è esaurito."
 
-#: src/station.rs:735
+#: src/station.rs:739
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Chi ha questo file può aggiungere qui un computer e ricevere i giochi e le impostazioni destinati a quel computer. Conserva il file dove i visitatori non possano leggerlo."
 
-#: src/credit.rs:412
+#: src/credit.rs:419
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "Chi fa una pausa blocca la postazione, e i giochi continuano. Si consuma un decimo del tempo."
 
@@ -3227,11 +3241,11 @@ msgstr "Giochi per Windows 3.x"
 msgid "Windows games"
 msgstr "Giochi Windows"
 
-#: src/credit.rs:403
+#: src/credit.rs:410
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "Con l'indirizzo e-mail o il nome utente e il PIN che imposti nella loro pagina in «Clienti», oppure con un codice ospite. Giocano con il proprio credito e si disconnettono quando vogliono: ciò che resta rimane su questo computer, che deve essere acceso perché si possa accedere."
 
-#: src/credit.rs:501
+#: src/credit.rs:508
 msgid "Without an account, the same person can use it again and again."
 msgstr "Senza un account, la stessa persona può usarlo quante volte vuole."
 
@@ -3247,7 +3261,7 @@ msgstr "Senza l'avviso"
 msgid "Yes, update"
 msgstr "Sì, aggiorna"
 
-#: src/station.rs:142
+#: src/station.rs:143
 msgid "Your time is over. You can get more at the desk."
 msgstr "Il tuo tempo è scaduto. Puoi averne altro al banco."
 
@@ -3291,7 +3305,7 @@ msgstr "è stato creato con un Pogue più recente"
 msgid "its file isn't on this computer any more"
 msgstr "il suo file non è più su questo computer"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "ultimo uso: {time}"
@@ -3327,7 +3341,7 @@ msgstr "non c'è abbastanza spazio sul disco di questo computer"
 msgid "this isn't a copy of a customer's saves"
 msgstr "questa non è una copia dei salvataggi di un cliente"
 
-#: src/station.rs:774
+#: src/station.rs:778
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "fino al {time}"
@@ -3336,7 +3350,7 @@ msgstr "fino al {time}"
 msgid "will be asked at the station"
 msgstr "verrà chiesto alla postazione"
 
-#: src/payments/dialog.rs:206
+#: src/payments/dialog.rs:207
 msgid "{address} isn't an address."
 msgstr "{address} non è un indirizzo."
 
@@ -3546,7 +3560,7 @@ msgstr[0] "{n} cliente, i cui salvataggi occupano {size}. Sul disco restano {fre
 msgstr[1] "{n} clienti, i cui salvataggi occupano {size}. Sul disco restano {free}."
 
 #: src/credit.rs:29
-#: src/station.rs:723
+#: src/station.rs:727
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} giorno"
@@ -3564,13 +3578,13 @@ msgid_plural "{n} files are missing"
 msgstr[0] "Manca {n} file"
 msgstr[1] "Mancano {n} file"
 
-#: src/station.rs:380
+#: src/station.rs:384
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} gioco"
 msgstr[1] "{n} giochi"
 
-#: src/station.rs:204
+#: src/station.rs:208
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "Non è stato possibile preparare {n} gioco"
@@ -3582,7 +3596,7 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} gioco non è installato"
 msgstr[1] "{n} giochi non sono installati"
 
-#: src/station.rs:411
+#: src/station.rs:415
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} gioco di quella postazione non è su questo computer, quindi non viene inviato."
@@ -3600,13 +3614,13 @@ msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{n} gioco è stato preparato su {station}, ma non {names}"
 msgstr[1] "{n} giochi sono stati preparati su {station}, ma non {names}"
 
-#: src/station.rs:265
+#: src/station.rs:269
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} ha avuto un problema"
 msgstr[1] "{n} hanno avuto problemi"
 
-#: src/station.rs:261
+#: src/station.rs:265
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} deve ancora ricevere giochi"
@@ -3618,7 +3632,7 @@ msgid_plural "{n} more games after it"
 msgstr[0] "poi ancora {n} gioco"
 msgstr[1] "poi ancora {n} giochi"
 
-#: src/station.rs:662
+#: src/station.rs:666
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} nuova postazione aspetta"
@@ -3636,7 +3650,7 @@ msgid_plural "{n} of them run on credit: add time there to one station at a time
 msgstr[0] "{n} di queste usa il credito: lì aggiungi tempo a una postazione alla volta."
 msgstr[1] "{n} di queste usano il credito: lì aggiungi tempo a una postazione alla volta."
 
-#: src/station.rs:259
+#: src/station.rs:263
 msgid "{n} of {all} connected"
 msgstr "{n} di {all} connesse"
 
@@ -3647,7 +3661,7 @@ msgstr[0] "{n} avvio"
 msgstr[1] "{n} avvii"
 
 #: src/sidebar.rs:104
-#: src/station.rs:771
+#: src/station.rs:775
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} postazione"
@@ -3741,7 +3755,7 @@ msgstr "{size} sono arrivati da altre postazioni"
 msgid "{size} left"
 msgstr "Ancora {size}"
 
-#: src/station.rs:372
+#: src/station.rs:376
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: i giochi vengono inviati quando torna disponibile"
 
@@ -3807,7 +3821,7 @@ msgstr "{station} è stata aggiornata"
 msgid "{system} made an account for {name}"
 msgstr "{system} ha creato un account per {name}"
 
-#: src/credit.rs:170
+#: src/credit.rs:174
 msgid "{time} of it expires on {date}"
 msgstr "Di cui {time} in scadenza il {date}"
 
@@ -3819,7 +3833,7 @@ msgstr "{title} viene preso da Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} non è stato aggiunto: {error}"
 
-#: src/station.rs:770
+#: src/station.rs:774
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} di {n} postazione"

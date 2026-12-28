@@ -199,7 +199,7 @@ impl Contents for Library {
         let size = || Takes::OneOf(["auto", "1", "2", "3", "4"].map(String::from).to_vec());
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), on("tile_web"), on("tray_icon"), on("ge_proton_by_default"), on("playstation_circle"), on("spread_instances"), on("heavy_instances"),
+            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), on("tile_web"), on("tray_icon"), on("ge_proton_by_default"), one_of("games_net", &["internet", "lan", "none"]), on("playstation_circle"), on("spread_instances"), on("heavy_instances"),
             ("resolution.ps2".into(), Value::Text("auto".into()), size()), ("resolution.gamecube".into(), Value::Text("2".into()), size()),
             on("say_keep"), on("own_downloads"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];

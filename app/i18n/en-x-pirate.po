@@ -20,7 +20,7 @@ msgstr "1 week"
 msgid "30 days"
 msgstr "30 days"
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "4 digits or more"
 msgstr "4 digits or more"
 
@@ -67,7 +67,7 @@ msgstr "A message in a bottle went to {station}"
 msgid "A name for this phone"
 msgstr "A name fer this phone"
 
-#: src/station.rs:720
+#: src/station.rs:724
 msgid "A new setup file"
 msgstr "A new setup file"
 
@@ -75,8 +75,8 @@ msgstr "A new setup file"
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "A page fer phones that does what this here app does. It be off till ye turn it on."
 
-#: src/credit.rs:174
-#: src/credit.rs:575
+#: src/credit.rs:178
+#: src/credit.rs:582
 msgid "A pass runs until {time}"
 msgstr "A pass runs till {time}"
 
@@ -102,7 +102,7 @@ msgstr "A voyage without a time limit set sail at {station}"
 msgid "A sound when a station's time is up"
 msgstr "Ring the bell when a station's time be up"
 
-#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:84
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "A till or a website, fer example, that takes a payment an' puts the time on the regular's account here. Each system gets a key o' its own, an' can do only what ye allow it. None of 'em can take credit away, or see a PIN."
 
@@ -110,12 +110,12 @@ msgstr "A till or a website, fer example, that takes a payment an' puts the time
 msgid "A wrong code was typed at {station}"
 msgstr "Some scallywag typed a wrong code at {station}"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "About keeping saves"
 msgstr "About keepin' saves"
 
 #: src/dialogs.rs:337
-#: src/station.rs:682
+#: src/station.rs:686
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -132,16 +132,16 @@ msgstr "Bring a phone aboard"
 #: src/dialogs.rs:273
 #: src/lib.rs:666
 #: src/lib.rs:701
-#: src/lib.rs:761
+#: src/lib.rs:765
 #: src/web/api.rs:40
 msgid "Add a station"
 msgstr "Bring a station aboard"
 
-#: src/payments/dialog.rs:103
+#: src/payments/dialog.rs:104
 msgid "Add a system…"
 msgstr "Bring a system aboard…"
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:162
 msgid "Add credit"
 msgstr "Add credit"
 
@@ -149,20 +149,20 @@ msgstr "Add credit"
 msgid "Add friends"
 msgstr "Add shipmates"
 
-#: src/station.rs:240
+#: src/station.rs:244
 msgid "Add from Pogue on this computer…"
 msgstr "Bring aboard from Pogue on this computer…"
 
-#: src/station.rs:232
-#: src/station.rs:714
+#: src/station.rs:236
+#: src/station.rs:718
 msgid "Add games…"
 msgstr "Bring games aboard…"
 
-#: src/payments/dialog.rs:204
+#: src/payments/dialog.rs:205
 msgid "Add it and show its key"
 msgstr "Add it an' show its key"
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:163
 msgid "Add passes"
 msgstr "Add passes"
 
@@ -187,7 +187,7 @@ msgid_plural "Add {n} minutes"
 msgstr[0] "Add {n} minute"
 msgstr[1] "Add {n} minutes"
 
-#: src/credit.rs:202
+#: src/credit.rs:206
 msgid "Add {what}"
 msgstr "Add {what}"
 
@@ -195,7 +195,7 @@ msgstr "Add {what}"
 msgid "Added"
 msgstr "Aboard"
 
-#: src/credit.rs:561
+#: src/credit.rs:568
 msgid "Added: {what}"
 msgstr "Added: {what}"
 
@@ -206,22 +206,22 @@ msgstr "Added: {what}"
 msgid "Address"
 msgstr "Address"
 
-#: src/payments/dialog.rs:108
+#: src/payments/dialog.rs:109
 msgid "Address and certificate"
 msgstr "Address an' certificate"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "After a restart"
 msgstr "After a restart"
 
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr "Once more"
 
-#: src/credit.rs:436
+#: src/credit.rs:443
 msgid "All codes"
 msgstr "All the codes"
 
@@ -238,7 +238,7 @@ msgstr "All the games"
 msgid "All of them"
 msgstr "All of 'em"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "All these settin's but the name an' the gamertag. A station that be off gets 'em when it be back."
 
@@ -250,11 +250,11 @@ msgstr "All hands"
 msgid "All stations"
 msgstr "The whole fleet"
 
-#: src/station.rs:564
+#: src/station.rs:568
 msgid "All stations get these settings."
 msgstr "All stations get these settin's."
 
-#: src/payments/dialog.rs:154
+#: src/payments/dialog.rs:155
 msgid "All systems"
 msgstr "All the systems"
 
@@ -262,15 +262,15 @@ msgstr "All the systems"
 msgid "All {n} games"
 msgstr "All {n} o' the games"
 
-#: src/credit.rs:405
+#: src/credit.rs:412
 msgid "Allow customers to create their own accounts"
 msgstr "Allow regulars to make their own accounts"
 
-#: src/payments/dialog.rs:114
+#: src/payments/dialog.rs:115
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "Always encrypted. With its own certificate this computer can be reached from yer network. Fer a website on the internet, give it a certificate fer its name there, an' let yer router pass the port on. Systems that always come from the same address should be allowed from there only."
 
-#: src/credit.rs:387
+#: src/credit.rs:394
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "An account can't be read, an' nothin' be changed in it: {file}"
 
@@ -294,15 +294,15 @@ msgstr "As many minutes as ye please: click to type it"
 msgid "Appearance"
 msgstr "Looks o' the ship"
 
-#: src/station.rs:141
+#: src/station.rs:142
 msgid "Ask at the desk to play."
 msgstr "Ask at the desk to play, matey."
 
-#: src/station.rs:105
+#: src/station.rs:106
 msgid "Ask each visitor for a name"
 msgstr "Ask each visitor fer a name"
 
-#: src/station.rs:734
+#: src/station.rs:738
 msgid "Ask me before each station is added"
 msgstr "Ask me afore each station comes aboard"
 
@@ -315,7 +315,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Asks fer the code to open it again. The stations sail on."
 
 #: src/dialogs.rs:669
-#: src/station.rs:646
+#: src/station.rs:650
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -327,7 +327,7 @@ msgid_plural "At least {n} characters, please."
 msgstr[0] "At least {n} character, if ye please."
 msgstr[1] "At least {n} characters, if ye please."
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "At most"
 msgstr "At most"
 
@@ -336,11 +336,11 @@ msgstr "At most"
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "At the station, open arcade mode in Pogue's settin's an' have it show a code. Pick the station here an' type the code in."
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "At two stations their time is used twice as fast, and so on."
 msgstr "At two stations their time be used twice as fast, an' so on."
 
-#: src/station.rs:158
+#: src/station.rs:162
 msgid "Automatic"
 msgstr "Automatic"
 
@@ -378,11 +378,11 @@ msgstr "Brings what games run on up to date, so that no visitor has to wait fer 
 msgid "Buy content"
 msgstr "Buy content"
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "Can be logged in at several stations at once"
 msgstr "Can be logged in at several stations at once"
 
-#: src/credit.rs:275
+#: src/credit.rs:279
 msgid "Can't log in for now"
 msgstr "Can't log in fer now"
 
@@ -393,12 +393,12 @@ msgstr "Can't log in fer now"
 #: src/dialogs.rs:585
 #: src/happened.rs:571
 #: src/reports.rs:295
-#: src/station.rs:492
+#: src/station.rs:496
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Belay that"
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Certificate (a .pem file)"
 msgstr "Certificate (a .pem file)"
 
@@ -443,12 +443,12 @@ msgstr "Pick a picture…"
 msgid "Choose a station"
 msgstr "Pick a station"
 
-#: src/lib.rs:783
+#: src/lib.rs:787
 #: src/web/api.rs:28
 msgid "Choose all"
 msgstr "Pick 'em all"
 
-#: src/lib.rs:786
+#: src/lib.rs:790
 msgid "Choose none"
 msgstr "Pick none"
 
@@ -460,7 +460,7 @@ msgstr "Pick one to read it."
 msgid "Choose several"
 msgstr "Pick several"
 
-#: src/lib.rs:793
+#: src/lib.rs:797
 #: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "Pick those whose time be up"
@@ -485,7 +485,7 @@ msgstr "Wipe their stats…"
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Click a station to give it time. Tick the boxes to pick several at once."
 
-#: src/credit.rs:396
+#: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:888
@@ -496,16 +496,16 @@ msgstr "Click a station to give it time. Tick the boxes to pick several at once.
 #: src/own.rs:244
 #: src/reports.rs:301
 #: src/shared.rs:831
-#: src/station.rs:323
-#: src/station.rs:393
-#: src/station.rs:434
-#: src/station.rs:786
+#: src/station.rs:327
+#: src/station.rs:397
+#: src/station.rs:438
+#: src/station.rs:790
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
 msgstr "Close"
 
-#: src/credit.rs:190
+#: src/credit.rs:194
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Closes the games there. What wasn't used stays."
@@ -519,7 +519,7 @@ msgstr "Closes the games, destroys what the visitor saved, an' leaves the statio
 msgid "Closing the game…"
 msgstr "Closin' the game…"
 
-#: src/credit.rs:487
+#: src/credit.rs:494
 #: src/dialogs.rs:322
 #: src/web/api.rs:35
 msgid "Code"
@@ -529,7 +529,7 @@ msgstr "Code"
 msgid "Code for this app"
 msgstr "Code fer this app"
 
-#: src/credit.rs:534
+#: src/credit.rs:541
 msgid "Codes"
 msgstr "Codes"
 
@@ -545,15 +545,15 @@ msgstr "Console files"
 msgid "Console files…"
 msgstr "Console files…"
 
-#: src/station.rs:159
+#: src/station.rs:163
 msgid "Console's own (fastest)"
 msgstr "The console's own (swiftest)"
 
-#: src/station.rs:100
+#: src/station.rs:101
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "Consoles' games use the graphics card that saves power"
 
-#: src/credit.rs:409
+#: src/credit.rs:416
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "Controllers count too. A minute afore, the screen says so."
 
@@ -561,18 +561,18 @@ msgstr "Controllers count too. A minute afore, the screen says so."
 msgid "Controllers, sound and more"
 msgstr "Controllers, sound an' more"
 
-#: src/credit.rs:439
-#: src/credit.rs:523
-#: src/payments/dialog.rs:63
-#: src/station.rs:757
+#: src/credit.rs:446
+#: src/credit.rs:530
+#: src/payments/dialog.rs:62
+#: src/station.rs:761
 msgid "Copy"
 msgstr "Copy"
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "Copy the certificate"
 msgstr "Copy the certificate"
 
-#: src/credit.rs:415
+#: src/credit.rs:422
 msgid "Counts for credit that is given from now on."
 msgstr "Counts fer credit that be given from now on."
 
@@ -590,7 +590,7 @@ msgstr "Crash reports"
 msgid "Crashes"
 msgstr "Crashes"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Create accounts"
 msgstr "Make accounts"
 
@@ -602,11 +602,11 @@ msgstr "Make accounts"
 msgid "Credit"
 msgstr "Credit"
 
-#: src/credit.rs:374
+#: src/credit.rs:378
 msgid "Credit and codes"
 msgstr "Credit an' codes"
 
-#: src/credit.rs:247
+#: src/credit.rs:251
 msgid "Credit and codes…"
 msgstr "Credit an' codes…"
 
@@ -637,11 +637,11 @@ msgstr "Regulars"
 msgid "Customers and their saves"
 msgstr "Regulars an' their saves"
 
-#: src/credit.rs:402
+#: src/credit.rs:409
 msgid "Customers can log in at the stations by themselves"
 msgstr "Regulars can log in at the stations by themselves"
 
-#: src/credit.rs:246
+#: src/credit.rs:250
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "Regulars can't log in at the stations yet: allow it under “Credit an' codes”."
 
@@ -653,11 +653,11 @@ msgstr "Regulars log in by themselves an' play on their credit, or with a guest 
 msgid "DOS games"
 msgstr "DOS games"
 
-#: src/station.rs:157
+#: src/station.rs:158
 msgid "Dark"
 msgstr "Dark as night"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Days of the longest pass"
 msgstr "Days o' the longest pass"
 
@@ -665,7 +665,7 @@ msgstr "Days o' the longest pass"
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "Default win32 games to use GE-Proton runner"
 
-#: src/credit.rs:456
+#: src/credit.rs:463
 #: src/customers.rs:774
 #: src/customers.rs:860
 #: src/reports.rs:282
@@ -685,7 +685,7 @@ msgstr "Delete 'em all…"
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "Delete everythin' {name} saved in {game}, the earlier ones too? There be no undoin' it."
 
-#: src/credit.rs:455
+#: src/credit.rs:462
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "Delete the code {code}? Nobody can use it any more, an' what be left on it be gone."
 
@@ -693,7 +693,7 @@ msgstr "Delete the code {code}? Nobody can use it any more, an' what be left on 
 msgid "Delete them"
 msgstr "Delete 'em"
 
-#: src/credit.rs:467
+#: src/credit.rs:474
 #: src/web/api.rs:54
 msgid "Delete this code…"
 msgstr "Delete this code…"
@@ -734,7 +734,7 @@ msgstr "Do it all the same"
 msgid "Do it all the same?"
 msgstr "Do it all the same?"
 
-#: src/station.rs:683
+#: src/station.rs:687
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Leave it ashore"
@@ -748,7 +748,7 @@ msgstr "Done from the desk"
 msgid "Download"
 msgstr "Haul it in"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Haul in a missin' file itself when this desk don't answer"
 
@@ -761,7 +761,7 @@ msgstr "Haul in {size}"
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Each file be hauled in once, to this computer, an' the stations get it from here."
 
-#: src/credit.rs:254
+#: src/credit.rs:258
 #: src/web/api.rs:52
 msgid "Email address or username"
 msgstr "Email address or username"
@@ -793,7 +793,7 @@ msgid "End"
 msgstr "End"
 
 #: src/dialogs.rs:190
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -809,7 +809,7 @@ msgstr "End the voyage…"
 msgid "End the session?"
 msgstr "End the voyage?"
 
-#: src/station.rs:774
+#: src/station.rs:778
 msgid "Ended"
 msgstr "Ended"
 
@@ -821,11 +821,11 @@ msgstr "Every day"
 msgid "Every week"
 msgstr "Every week"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "Everybody who uses it gets the whole amount o' their own, any number of 'em at once."
 
-#: src/credit.rs:448
+#: src/credit.rs:455
 msgid "Everybody who uses it gets: {what}"
 msgstr "Everybody who uses it gets: {what}"
 
@@ -876,7 +876,7 @@ msgstr "Files fer the stations"
 msgid "First visit"
 msgstr "First visit"
 
-#: src/station.rs:155
+#: src/station.rs:156
 msgid "Follow the desktop"
 msgstr "Follow the desktop"
 
@@ -888,12 +888,12 @@ msgstr "Fer a game that hangs. The voyage an' its time sail on."
 msgid "For all stations"
 msgstr "Fer all stations"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For many people"
 msgstr "Fer many people"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For one place at a time"
 msgstr "Fer one station at a time"
@@ -906,7 +906,7 @@ msgstr "Fer the next visitor: closes the games an' destroys everythin' the last 
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Fer the next visitor: closes the games. What a regular saved be kept on this computer."
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "Fer the systems to know this computer by. It ain't secret."
 
@@ -971,7 +971,7 @@ msgstr "From the list"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:172
+#: src/station.rs:176
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -991,8 +991,8 @@ msgstr "Gamertag"
 #: src/lib.rs:691
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:219
-#: src/station.rs:396
+#: src/station.rs:223
+#: src/station.rs:400
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Games"
@@ -1010,7 +1010,7 @@ msgstr "Games be gettin' installed"
 msgid "Games are coming: {percent} %"
 msgstr "Games be sailin' in: {percent} %"
 
-#: src/station.rs:202
+#: src/station.rs:206
 msgid "Games are made ready once it is free"
 msgstr "Games be made shipshape once it be free"
 
@@ -1030,7 +1030,7 @@ msgstr "Games on this computer, to send to the stations"
 msgid "Games played"
 msgstr "Games played"
 
-#: src/station.rs:316
+#: src/station.rs:320
 msgid "Games that are installed already stay."
 msgstr "Games that be installed already stay."
 
@@ -1046,7 +1046,7 @@ msgstr "Games wait fer what they run on"
 msgid "Games wait until it is free"
 msgstr "Games wait till it be free"
 
-#: src/station.rs:705
+#: src/station.rs:709
 msgid "Games:"
 msgstr "Games:"
 
@@ -1067,7 +1067,7 @@ msgstr "Makin' ready: {percent} %"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Makin' ready: {percent} %, {time} left"
 
-#: src/station.rs:203
+#: src/station.rs:207
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Makin' the games shipshape: {done} o' {all}"
 
@@ -1093,11 +1093,11 @@ msgstr "Sail on without a time limit"
 msgid "Goes on with the time that is left."
 msgstr "Sails on with the time that be left."
 
-#: src/station.rs:722
+#: src/station.rs:726
 msgid "Good for"
 msgstr "Good fer"
 
-#: src/credit.rs:491
+#: src/credit.rs:498
 #: src/web/api.rs:53
 msgid "Good for days (0: for ever)"
 msgstr "Good fer days (0: fer ever)"
@@ -1106,11 +1106,11 @@ msgstr "Good fer days (0: fer ever)"
 msgid "Good for {time}"
 msgstr "Good fer {time}"
 
-#: src/credit.rs:444
+#: src/credit.rs:451
 msgid "Good until {date}"
 msgstr "Good till {date}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 #: src/web/api.rs:52
 msgid "Guest codes"
 msgstr "Guest codes"
@@ -1127,7 +1127,7 @@ msgstr "Has to be brought aboard again"
 msgid "Has what is here so far"
 msgstr "Has what be here so far"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Heading"
 msgstr "Headin'"
 
@@ -1136,7 +1136,7 @@ msgstr "Headin'"
 msgid "Here"
 msgstr "Here"
 
-#: src/credit.rs:232
+#: src/credit.rs:236
 #: src/web/api.rs:53
 msgid "History"
 msgstr "History"
@@ -1145,19 +1145,19 @@ msgstr "History"
 msgid "Hours"
 msgstr "Hours"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "Hours of credit in a day"
 msgstr "Hours o' credit in a day"
 
-#: src/payments/dialog.rs:168
+#: src/payments/dialog.rs:169
 msgid "Hours of credit in one payment"
 msgstr "Hours o' credit in one payment"
 
-#: src/station.rs:131
+#: src/station.rs:132
 msgid "How games run"
 msgstr "How games run"
 
-#: src/payments/dialog.rs:70
+#: src/payments/dialog.rs:71
 msgid "I have copied it"
 msgstr "I have copied it"
 
@@ -1178,12 +1178,16 @@ msgstr "Installin' the update…"
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Installs what be new, without botherin' any soul who plays."
 
+#: src/station.rs:159
+msgid "Internet"
+msgstr "Internet"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
 msgstr "Be at {station} now"
 
-#: src/payments/dialog.rs:160
+#: src/payments/dialog.rs:161
 msgid "It can"
 msgstr "It can"
 
@@ -1196,14 +1200,14 @@ msgid "It couldn't be made ready"
 msgstr "It couldn't be made shipshape"
 
 #: src/credit.rs:74
-#: src/credit.rs:418
+#: src/credit.rs:425
 #: src/customers.rs:815
 #: src/lib.rs:552
-#: src/lib.rs:730
-#: src/payments/dialog.rs:81
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:196
-#: src/station.rs:808
+#: src/lib.rs:734
+#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:197
+#: src/station.rs:812
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Blimey, couldn't save it: {error}"
@@ -1218,8 +1222,8 @@ msgstr "It crashed on the rocks"
 msgid "It didn't start"
 msgstr "It didn't set sail"
 
-#: src/credit.rs:461
-#: src/credit.rs:625
+#: src/credit.rs:468
+#: src/credit.rs:632
 #: src/customers.rs:184
 #: src/customers.rs:517
 #: src/customers.rs:671
@@ -1231,17 +1235,17 @@ msgstr "It didn't set sail"
 #: src/itself.rs:363
 #: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:129
+#: src/payments/dialog.rs:130
 #: src/shared.rs:759
 #: src/shared.rs:871
-#: src/station.rs:685
-#: src/station.rs:777
+#: src/station.rs:689
+#: src/station.rs:781
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
 #: src/web/api.rs:526
 #: src/web/dialog.rs:142
-#: src/web/mod.rs:519
+#: src/web/mod.rs:545
 msgid "It didn't work: {error}"
 msgstr "Blimey, it didn't work: {error}"
 
@@ -1249,7 +1253,7 @@ msgstr "Blimey, it didn't work: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "It don't recognise {file}"
 
-#: src/station.rs:409
+#: src/station.rs:413
 msgid "It gets the settings, games and files that {name} has."
 msgstr "It gets the settin's, games an' files that {name} has."
 
@@ -1257,7 +1261,7 @@ msgstr "It gets the settin's, games an' files that {name} has."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "It be asked fer each time the app starts, an' after ye lock it."
 
-#: src/station.rs:486
+#: src/station.rs:490
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "It be removed once nobody plays there."
@@ -1270,7 +1274,7 @@ msgstr "It ain't there any more."
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "It needs somethin' from this app, an' couldn't reach it."
 
-#: src/station.rs:143
+#: src/station.rs:144
 msgid "It was locked from the desk."
 msgstr "It was locked from the desk."
 
@@ -1278,11 +1282,11 @@ msgstr "It was locked from the desk."
 msgid "It was used, or its time is over."
 msgstr "It was used, or its time be up."
 
-#: src/station.rs:374
+#: src/station.rs:378
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Its Pogue be too old fer this. Update it first."
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Its key (a .pem file)"
 msgstr "Its key (a .pem file)"
 
@@ -1315,7 +1319,7 @@ msgstr "Keep 'em up to date an' give 'em to every station"
 msgid "Kept on this computer only."
 msgstr "Kept on this here computer only."
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Key"
 msgstr "Key"
 
@@ -1336,11 +1340,11 @@ msgstr "Last looked: {time}"
 msgid "Last visit"
 msgstr "Last visit"
 
-#: src/payments/dialog.rs:184
+#: src/payments/dialog.rs:185
 msgid "Leave it empty for any address."
 msgstr "Leave it empty fer any address."
 
-#: src/station.rs:533
+#: src/station.rs:537
 msgid "Leave one empty for Pogue's own text."
 msgstr "Leave one empty fer Pogue's own words."
 
@@ -1352,13 +1356,17 @@ msgstr "Left ashore, 'cause what they sent other stations wasn't right: {names}"
 msgid "Left: {time}"
 msgstr "Left: {time}"
 
-#: src/station.rs:156
+#: src/station.rs:157
 msgid "Light"
 msgstr "Light as day"
 
 #: src/station.rs:84
 msgid "Live tiles"
 msgstr "Live tiles"
+
+#: src/station.rs:160
+msgid "Local network only"
+msgstr "Local network only"
 
 #: src/sidebar.rs:205
 #: src/web/api.rs:33
@@ -1382,38 +1390,34 @@ msgstr "Locked: the computer was restarted"
 #: src/happened.rs:468
 #: src/lib.rs:666
 #: src/lib.rs:682
-#: src/lib.rs:730
+#: src/lib.rs:734
 #: src/web/api.rs:24
 msgid "Log"
 msgstr "Ship's log"
 
-#: src/credit.rs:190
-#: src/credit.rs:304
+#: src/credit.rs:194
+#: src/credit.rs:308
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Log off"
 msgstr "Log off"
 
-#: src/credit.rs:301
+#: src/credit.rs:305
 msgid "Log them off all the same?"
 msgstr "Log 'em off all the same?"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Logged in at {station}"
 msgstr "Logged in at {station}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Logging in"
 msgstr "Loggin' in"
 
 #: src/sidebar.rs:265
 msgid "Log…"
 msgstr "Ship's log…"
-
-#: src/credit.rs:411
-msgid "Minutes until log-off during a break"
-msgstr "Minutes till log-off durin' a breather"
 
 #: src/library.rs:481
 msgid "Look again"
@@ -1445,12 +1449,12 @@ msgstr "Spyin' what there be…"
 msgid "Looking what this computer has already…"
 msgstr "Spyin' what this computer has already…"
 
-#: src/credit.rs:488
+#: src/credit.rs:495
 #: src/web/api.rs:52
 msgid "Made up for you"
 msgstr "Made up fer ye"
 
-#: src/credit.rs:505
+#: src/credit.rs:512
 #: src/web/api.rs:52
 msgid "Make the code"
 msgstr "Make the code"
@@ -1483,11 +1487,15 @@ msgid "Minutes played"
 msgstr "Minutes played"
 
 #: src/dialogs.rs:644
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Minutes till a voyage be closed whose time be over (0: never)"
 
-#: src/credit.rs:408
+#: src/credit.rs:418
+msgid "Minutes until log-off during a break"
+msgstr "Minutes till log-off durin' a breather"
+
+#: src/credit.rs:415
 msgid "Minutes until log-off when nobody touches anything"
 msgstr "Minutes till log-off when nobody touches anythin'"
 
@@ -1495,7 +1503,7 @@ msgstr "Minutes till log-off when nobody touches anythin'"
 msgid "Minutes used"
 msgstr "Minutes used"
 
-#: src/credit.rs:414
+#: src/credit.rs:421
 msgid "Months until credit expires"
 msgstr "Months till credit expires"
 
@@ -1503,7 +1511,7 @@ msgstr "Months till credit expires"
 msgid "More"
 msgstr "More"
 
-#: src/credit.rs:496
+#: src/credit.rs:503
 msgid "Most uses (0: any number)"
 msgstr "Most uses (0: any number)"
 
@@ -1514,8 +1522,8 @@ msgstr "Most uses (0: any number)"
 #: src/customers.rs:800
 #: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/payments/dialog.rs:156
-#: src/station.rs:522
+#: src/payments/dialog.rs:157
+#: src/station.rs:526
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1526,13 +1534,17 @@ msgstr "Name"
 msgid "Name (optional)"
 msgstr "Name (if ye like)"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Name to log in with"
 msgstr "Name to log in with"
 
-#: src/credit.rs:408
-#: src/credit.rs:411
-#: src/credit.rs:414
+#: src/station.rs:100
+msgid "Network for games"
+msgstr "Network fer games"
+
+#: src/credit.rs:415
+#: src/credit.rs:418
+#: src/credit.rs:421
 msgid "Never"
 msgstr "Never"
 
@@ -1540,15 +1552,13 @@ msgstr "Never"
 msgid "New"
 msgstr "New"
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:179
 msgid "New accounts in a day"
 msgstr "New accounts in a day"
 
-#: src/credit.rs:476
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
-#: src/web/api.rs:52
 msgid "New code"
 msgstr "New code"
 
@@ -1575,7 +1585,7 @@ msgstr[1] "Fresh voyage: {n} minutes…"
 msgid "New session…"
 msgstr "Fresh voyage…"
 
-#: src/station.rs:569
+#: src/station.rs:573
 msgid "New stations get these settings."
 msgstr "New stations get these settin's."
 
@@ -1592,7 +1602,7 @@ msgstr "New visitor"
 msgid "Nintendo and Sega"
 msgstr "Nintendo an' Sega"
 
-#: src/credit.rs:531
+#: src/credit.rs:538
 #: src/web/api.rs:52
 msgid "No codes yet"
 msgstr "No codes yet"
@@ -1607,10 +1617,14 @@ msgstr "No regular has that name"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "No regulars yet. Sign one on here, or pick “Keep as a regular…” while a visitor plays."
 
-#: src/station.rs:336
+#: src/station.rs:340
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "No games aboard yet"
+
+#: src/station.rs:161
+msgid "No network"
+msgstr "No network"
 
 #: src/customers.rs:830
 msgid "No picture"
@@ -1620,7 +1634,7 @@ msgstr "No picture"
 msgid "No sessions yet"
 msgstr "No voyages yet"
 
-#: src/lib.rs:758
+#: src/lib.rs:762
 #: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "No stations in the fleet yet"
@@ -1638,7 +1652,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Nobody can use it any more, an' what be left on it be gone."
 
 #: src/dialogs.rs:462
-#: src/station.rs:282
+#: src/station.rs:286
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "No soul who plays be bothered: a station with a visitor takes the files aboard slowly an' installs 'em once the voyage be over."
 
@@ -1646,8 +1660,8 @@ msgstr "No soul who plays be bothered: a station with a visitor takes the files 
 msgid "None yet"
 msgstr "None yet"
 
-#: src/credit.rs:179
-#: src/credit.rs:577
+#: src/credit.rs:183
+#: src/credit.rs:584
 msgid "Not begun yet: {pass}"
 msgstr "Not begun yet: {pass}"
 
@@ -1664,7 +1678,7 @@ msgid "Not reachable"
 msgstr "Out o' reach"
 
 #: src/lib.rs:451
-#: src/station.rs:507
+#: src/station.rs:511
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Out o' reach, so nothin' was done there: {names}"
@@ -1673,7 +1687,7 @@ msgstr "Out o' reach, so nothin' was done there: {names}"
 msgid "Not ready to be played: {names}"
 msgstr "Not shipshape yet: {names}"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 msgid "Not used yet"
 msgstr "Not used yet"
 
@@ -1689,7 +1703,7 @@ msgstr "Nothin' answers at this address. Be the station on, with arcade mode tur
 msgid "Nothing has happened yet"
 msgstr "Nothin' has happened yet"
 
-#: src/station.rs:775
+#: src/station.rs:779
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Nothin' comes aboard with it any more. The stations that did stay."
 
@@ -1706,7 +1720,7 @@ msgstr "Nothin' like that be in the log"
 #: src/customers.rs:938
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/payments/dialog.rs:141
+#: src/payments/dialog.rs:142
 #: src/shared.rs:854
 msgid "Nothing yet"
 msgstr "Nothin' yet"
@@ -1723,11 +1737,11 @@ msgstr "Older"
 msgid "On"
 msgstr "On"
 
-#: src/station.rs:751
+#: src/station.rs:755
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "On each new computer, put Pogue an' this file there an' run this once, in the account that visitors use. The name be yers to pick; without it the computer's own be taken."
 
-#: src/station.rs:731
+#: src/station.rs:735
 msgid "Only for this many stations:"
 msgstr "Only fer this many stations:"
 
@@ -1735,7 +1749,7 @@ msgstr "Only fer this many stations:"
 msgid "Only for those I tick"
 msgstr "Only fer those I tick"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Only from these addresses"
 msgstr "Only from these addresses"
 
@@ -1755,7 +1769,7 @@ msgstr "Only what me games need"
 msgid "Only when I ask"
 msgstr "Only when I holler"
 
-#: src/credit.rs:499
+#: src/credit.rs:506
 #: src/web/api.rs:53
 msgid "Only with an account, and once for each"
 msgstr "Only with an account, an' once fer each"
@@ -1794,7 +1808,7 @@ msgstr "Pass"
 msgid "Pass for {time}"
 msgstr "Pass fer {time}"
 
-#: src/payments/dialog.rs:177
+#: src/payments/dialog.rs:178
 msgid "Passes in a day"
 msgstr "Passes in a day"
 
@@ -1807,19 +1821,19 @@ msgstr "Password"
 msgid "Password for phones"
 msgstr "Password fer phones"
 
-#: src/payments/dialog.rs:80
+#: src/payments/dialog.rs:81
 msgid "Payment systems and websites can add credit"
 msgstr "Payment systems an' websites can add credit"
 
-#: src/payments/dialog.rs:85
+#: src/payments/dialog.rs:86
 msgid "Payment systems can't reach this computer: {error}"
 msgstr "Payment systems can't reach this computer: {error}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Payments and websites"
 msgstr "Payments an' websites"
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:171
 msgid "Payments in a day"
 msgstr "Payments in a day"
 
@@ -1851,7 +1865,7 @@ msgstr "Pictures o' known games"
 msgid "Play multiplayer games"
 msgstr "Play multiplayer games"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3: circle says aye, an' cross goes back"
 
@@ -1871,7 +1885,7 @@ msgstr "Played in the last twelve weeks"
 msgid "Player"
 msgstr "Player"
 
-#: src/station.rs:129
+#: src/station.rs:130
 msgid "Players"
 msgstr "Players"
 
@@ -1907,16 +1921,16 @@ msgstr "Pogue set sail at {station}"
 msgid "Pogue was closed at {station}"
 msgstr "Pogue was closed at {station}"
 
-#: src/station.rs:700
+#: src/station.rs:704
 msgid "Pogue's own settings instead"
 msgstr "Pogue's own settin's instead"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "Port"
 
-#: src/station.rs:246
+#: src/station.rs:250
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Readin' {n} file…"
@@ -1930,20 +1944,20 @@ msgstr "Takin' the update aboard: {percent} %"
 msgid "Reduce motion"
 msgstr "Reduce motion (calm seas)"
 
-#: src/payments/dialog.rs:191
+#: src/payments/dialog.rs:192
 msgid "Remove"
 msgstr "Remove"
 
-#: src/station.rs:488
+#: src/station.rs:492
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Remove it"
 
-#: src/station.rs:485
+#: src/station.rs:489
 msgid "Remove {title} from this station?"
 msgstr "Remove {title} from this station?"
 
-#: src/station.rs:477
+#: src/station.rs:481
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Remove…"
@@ -1962,15 +1976,15 @@ msgstr "Rename the player"
 msgid "Rename the player…"
 msgstr "Rename the player…"
 
-#: src/payments/dialog.rs:138
+#: src/payments/dialog.rs:139
 msgid "Requests"
 msgstr "Requests"
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:180
 msgid "Requests in a minute"
 msgstr "Requests in a minute"
 
-#: src/station.rs:130
+#: src/station.rs:131
 msgid "Resolution of the consoles' games"
 msgstr "Resolution o' the consoles' games"
 
@@ -1987,11 +2001,11 @@ msgstr "Room o' the saves"
 msgid "Room of the saves in MB"
 msgstr "Room o' the saves in MB"
 
-#: src/credit.rs:262
+#: src/credit.rs:266
 #: src/customers.rs:812
-#: src/payments/dialog.rs:132
-#: src/payments/dialog.rs:204
-#: src/station.rs:549
+#: src/payments/dialog.rs:133
+#: src/payments/dialog.rs:205
+#: src/station.rs:553
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Stow it"
@@ -2000,7 +2014,7 @@ msgstr "Stow it"
 msgid "Save a copy to a file…"
 msgstr "Stow a copy in a file…"
 
-#: src/station.rs:674
+#: src/station.rs:678
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Stow a setup file an' give it to each new computer, by a script fer example. The computers then come aboard by themselves, without a code, an' get everythin' they need from this one."
 
@@ -2010,12 +2024,12 @@ msgstr "Stow a setup file an' give it to each new computer, by a script fer exam
 msgid "Save as CSV…"
 msgstr "Stow as CSV…"
 
-#: src/station.rs:736
+#: src/station.rs:740
 msgid "Save the setup file…"
 msgstr "Stow the setup file…"
 
 #: src/lib.rs:551
-#: src/station.rs:750
+#: src/station.rs:754
 msgid "Saved as {file}"
 msgstr "Stowed as {file}"
 
@@ -2043,7 +2057,7 @@ msgstr "Search"
 msgid "See content other players made"
 msgstr "See content other players made"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "See how much credit an account has"
 msgstr "See how much credit an account has"
 
@@ -2056,7 +2070,7 @@ msgid "Send"
 msgstr "Send it"
 
 #: src/sidebar.rs:275
-#: src/station.rs:498
+#: src/station.rs:502
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Send games…"
@@ -2066,12 +2080,12 @@ msgstr "Send games…"
 msgid "Send the message"
 msgstr "Send the message"
 
-#: src/station.rs:290
+#: src/station.rs:294
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Send 'em at"
 
-#: src/station.rs:287
+#: src/station.rs:291
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Send 'em now"
@@ -2081,7 +2095,7 @@ msgstr "Send 'em now"
 msgid "Send to Pogue's developer"
 msgstr "Send by bottle to Pogue's developer"
 
-#: src/station.rs:305
+#: src/station.rs:309
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Send to {n} station"
@@ -2099,7 +2113,7 @@ msgstr "Voyages"
 msgid "Sessions and time"
 msgstr "Voyages an' time"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "Set all stations like this"
 msgstr "Set the whole fleet like this"
 
@@ -2107,19 +2121,19 @@ msgstr "Set the whole fleet like this"
 msgid "Set it at all stations"
 msgstr "Set it fer the whole fleet"
 
-#: src/station.rs:638
+#: src/station.rs:642
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Set it at the {n} station that be connected"
 msgstr[1] "Set it at all {n} stations that be connected"
 
-#: src/station.rs:404
+#: src/station.rs:408
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Rig it up like…"
 
 #: src/dialogs.rs:667
-#: src/station.rs:635
+#: src/station.rs:639
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Set the code"
@@ -2135,19 +2149,19 @@ msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Set the time left to {n} minute"
 msgstr[1] "Set the time left to {n} minutes"
 
-#: src/station.rs:673
+#: src/station.rs:677
 msgid "Set up many at once"
 msgstr "Rig up a whole fleet at once"
 
 #: src/dialogs.rs:332
-#: src/lib.rs:765
+#: src/lib.rs:769
 msgid "Set up many at once…"
 msgstr "Rig up a whole fleet at once…"
 
 #: src/dialogs.rs:601
 #: src/lib.rs:666
 #: src/lib.rs:679
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Settin's"
@@ -2156,20 +2170,20 @@ msgstr "Settin's"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Settin's o' {station} were changed: {names}"
 
-#: src/station.rs:696
+#: src/station.rs:700
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Settin's: Pogue's own. To pick others, rig up one station, open its settin's here an' click \"Use fer new stations\"."
 
-#: src/station.rs:699
+#: src/station.rs:703
 msgid "Settings: as at {name}"
 msgstr "Settin's: as at {name}"
 
-#: src/station.rs:765
+#: src/station.rs:769
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "Setup files"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "A whole crew in Xbox 360 an' PlayStation 3 games too"
 
@@ -2234,7 +2248,7 @@ msgstr "Some soul logged in at {station}"
 msgid "Somebody logged off at {station}"
 msgstr "Some soul logged off at {station}"
 
-#: src/credit.rs:303
+#: src/credit.rs:307
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "Some soul may go on playin' there till the credit they were given be used. What they use be taken off their credit as soon as the station can be reached again."
 
@@ -2259,13 +2273,13 @@ msgstr "Somethin' happened at {station} that this app don't know yet: {name}"
 msgid "Something went wrong at the station."
 msgstr "Somethin' went wrong at the station."
 
-#: src/lib.rs:831
-#: src/lib.rs:834
+#: src/lib.rs:835
+#: src/lib.rs:838
 #: src/web/api.rs:28
 msgid "Sort by"
 msgstr "Line 'em up by"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "Spread several players over all screens"
 msgstr "Spread a whole crew over all screens"
 
@@ -2312,7 +2326,7 @@ msgstr "Station"
 
 #: src/dialogs.rs:442
 #: src/shared.rs:812
-#: src/station.rs:258
+#: src/station.rs:262
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "Stations"
@@ -2321,7 +2335,7 @@ msgstr "Stations"
 msgid "Stations pass large files on to each other"
 msgstr "Stations pass large files on to each other"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Stations that come aboard with a setup file get these settin's."
 
@@ -2333,7 +2347,7 @@ msgstr "Stations that come aboard with a setup file get these settin's."
 msgid "Stop"
 msgstr "Stop 'er"
 
-#: src/station.rs:316
+#: src/station.rs:320
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Stop sendin'"
@@ -2347,12 +2361,12 @@ msgstr "Stop the updates"
 msgid "Store apps"
 msgstr "Store apps"
 
-#: src/credit.rs:211
+#: src/credit.rs:215
 #: src/web/api.rs:51
 msgid "Take away…"
 msgstr "Take away…"
 
-#: src/station.rs:220
+#: src/station.rs:224
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu an' pick \"Export as a .pogue bundle…\". Those files stay where they be."
 
@@ -2360,19 +2374,19 @@ msgstr "Take games from Pogue on this computer, or add .pogue files: in Pogue on
 msgid "Take in from a file…"
 msgstr "Take aboard from a file…"
 
-#: src/credit.rs:180
-#: src/credit.rs:217
+#: src/credit.rs:184
+#: src/credit.rs:221
 #: src/web/api.rs:51
 msgid "Take it away"
 msgstr "Take it away"
 
 #: src/dialogs.rs:225
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Cast it off"
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Cast it off this list an' delete this copy. The game in Pogue stays."
 
@@ -2380,11 +2394,11 @@ msgstr "Cast it off this list an' delete this copy. The game in Pogue stays."
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Cast it off this list. Stations that have it keep it."
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list. The file stays."
 msgstr "Cast it off this list. The file stays."
 
-#: src/payments/dialog.rs:225
+#: src/payments/dialog.rs:226
 msgid "Take it out…"
 msgstr "Take it out…"
 
@@ -2392,7 +2406,7 @@ msgstr "Take it out…"
 msgid "Take them from Pogue on this computer"
 msgstr "Take 'em from Pogue on this computer"
 
-#: src/credit.rs:216
+#: src/credit.rs:220
 msgid "Take this away: {what}?"
 msgstr "Take this away: {what}?"
 
@@ -2405,11 +2419,11 @@ msgstr "Cast this station off the list…"
 msgid "Take {name} off the list?"
 msgstr "Cast {name} off the list?"
 
-#: src/payments/dialog.rs:190
+#: src/payments/dialog.rs:191
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Take {name} out? Its key be o' no use from then on. What it added stays."
 
-#: src/credit.rs:562
+#: src/credit.rs:569
 msgid "Taken away: {what}"
 msgstr "Taken away: {what}"
 
@@ -2417,16 +2431,16 @@ msgstr "Taken away: {what}"
 msgid "Taking a break"
 msgstr "Takin' a breather"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Taking a break at {station}"
 msgstr "Takin' a breather at {station}"
 
-#: src/station.rs:108
+#: src/station.rs:109
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Tell visitors that the desk can keep their saves"
 
-#: src/station.rs:133
+#: src/station.rs:134
 msgid "Texts on the locked screen"
 msgstr "Words on the locked screen"
 
@@ -2434,7 +2448,7 @@ msgstr "Words on the locked screen"
 msgid "That amount can't be given or taken."
 msgstr "That amount can't be given or taken."
 
-#: src/credit.rs:596
+#: src/credit.rs:603
 #: src/payments/mod.rs:222
 #: src/web/api.rs:83
 msgid "That can't be done."
@@ -2456,8 +2470,8 @@ msgstr "That ain't the code this station shows. Check it be the right station: a
 msgid "That isn't the code."
 msgstr "That ain't the code."
 
-#: src/web/mod.rs:500
-#: src/web/mod.rs:516
+#: src/web/mod.rs:526
+#: src/web/mod.rs:542
 msgid "That isn't the password."
 msgstr "That ain't the password."
 
@@ -2465,7 +2479,7 @@ msgstr "That ain't the password."
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "That station can't be reached, or its Pogue be too old fer regulars."
 
-#: src/credit.rs:426
+#: src/credit.rs:433
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "The Pogue at these stations be too old fer this: {names}"
 
@@ -2489,7 +2503,7 @@ msgstr "The certificate o' this page"
 msgid "The code is set."
 msgstr "The code be set."
 
-#: src/station.rs:617
+#: src/station.rs:621
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "The code opens the cap'n's menu at a station. Send it only to computers that ye've seen be yers: any scallywag with the setup file could have brought another one aboard already."
 
@@ -2536,7 +2550,7 @@ msgstr "The games there be closed. What a regular saved be kept on this computer
 msgid "The list of known games"
 msgstr "The list o' known games"
 
-#: src/lib.rs:733
+#: src/lib.rs:737
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "The list o' voyages can't be read or saved: {error}"
 
@@ -2567,11 +2581,11 @@ msgstr[1] "The next visitor starts afresh with {n} minutes."
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "The next visitor starts afresh, without a time limit."
 
-#: src/lib.rs:840
+#: src/lib.rs:844
 msgid "The other way round"
 msgstr "T'other way round"
 
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "The cap'n's code"
@@ -2667,7 +2681,7 @@ msgid "The stations have everything that is new."
 msgstr "The stations have all that be new."
 
 #: src/dialogs.rs:607
-#: src/station.rs:153
+#: src/station.rs:154
 msgid "The system's"
 msgstr "The system's"
 
@@ -2690,7 +2704,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "The time stops, an' be kept till ye unlock it."
 
 #: src/dialogs.rs:671
-#: src/station.rs:648
+#: src/station.rs:652
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2738,7 +2752,7 @@ msgstr "Their saves an' settin's be kept on this computer only, an' follow 'em t
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Their saves, settin's an' stats be deleted here an' at the stations, an' their name be taken out o' the log. There be no undoin' it. If they be playin', they sail on as a visitor."
 
-#: src/station.rs:458
+#: src/station.rs:462
 msgid "There are no games at this station yet."
 msgstr "There be no games at this station yet."
 
@@ -2771,20 +2785,20 @@ msgstr "There ain't enough room on its disk."
 msgid "There isn't enough room on the station's disk."
 msgstr "There ain't enough room on the station's disk."
 
-#: src/credit.rs:302
-#: src/credit.rs:609
+#: src/credit.rs:306
+#: src/credit.rs:616
 msgid "These stations can't be reached: {names}"
 msgstr "These stations be out o' reach: {names}"
 
-#: src/station.rs:717
+#: src/station.rs:721
 msgid "They also get the updates that were downloaded here."
 msgstr "They also get the updates that were hauled in here."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "They logged in with credit that another computer keeps: time can't be added from here."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "They logged in: the time goes on their credit, an' they have it at once."
 
@@ -2800,7 +2814,7 @@ msgstr "They take up to {size} on this computer. {room} be free."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "This app can't replace its own file here. Haul in the new version from its page, an' start that one from now on."
 
-#: src/station.rs:299
+#: src/station.rs:303
 msgid "This app has to be open then."
 msgstr "This app has to be open then."
 
@@ -2808,11 +2822,11 @@ msgstr "This app has to be open then."
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "This computer answers, but it don't know this app any more: arcade mode was set up again there, or another computer has its address. Bring it aboard again with a new code."
 
-#: src/station.rs:140
+#: src/station.rs:141
 msgid "This computer is locked"
 msgstr "This computer be locked"
 
-#: src/station.rs:144
+#: src/station.rs:145
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "This computer was started again. Ask at the desk to sail on."
 
@@ -2820,7 +2834,7 @@ msgstr "This computer was started again. Ask at the desk to sail on."
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "This computer's clock be behind. Put it right: passes an' credit go by it."
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "This computer's own"
 msgstr "This computer's own"
 
@@ -2833,7 +2847,7 @@ msgstr "This be its key. It be shown now an' never again: copy it to the system,
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "This be what goes in the bottle, together with the whole log o' the game's run:"
 
-#: src/web/mod.rs:526
+#: src/web/mod.rs:552
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "This link be no good any more. Let the app at the desk show a new one."
 
@@ -2853,11 +2867,11 @@ msgstr "This phone ain't aboard. In the app at the desk, open Settin's, then Pho
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "This phone wasn't used fer a while. Type the password fer phones to sail on."
 
-#: src/station.rs:620
+#: src/station.rs:624
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "This station has none, so its cap'n's menu stays closed."
 
-#: src/station.rs:619
+#: src/station.rs:623
 msgid "This station has one."
 msgstr "This station has one."
 
@@ -2948,7 +2962,7 @@ msgstr "Try again"
 msgid "Turn it on"
 msgstr "Turn it on"
 
-#: src/lib.rs:759
+#: src/lib.rs:763
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Turn on arcade mode in Pogue on each computer that visitors use, then bring it aboard here."
 
@@ -2964,7 +2978,7 @@ msgstr "Type the code to open it"
 msgid "Type the password for phones, and this phone is added."
 msgstr "Type the password fer phones, an' this phone comes aboard."
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "Unchanged"
 msgstr "Unchanged"
 
@@ -3049,16 +3063,16 @@ msgstr "Updates when the visitor be finished"
 msgid "Update…"
 msgstr "Update…"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Use for new stations"
 msgstr "Use fer new stations"
 
-#: src/credit.rs:563
+#: src/credit.rs:570
 msgid "Used at {station}: {time}"
 msgstr "Used at {station}: {time}"
 
 #: src/credit.rs:58
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used so far: {n}"
 msgstr "Used so far: {n}"
 
@@ -3066,7 +3080,7 @@ msgstr "Used so far: {n}"
 msgid "Used up"
 msgstr "Used up"
 
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used {n} times of {most}"
 msgstr "Used {n} times o' {most}"
 
@@ -3078,7 +3092,7 @@ msgstr "Version {version} be out. This here be {current}."
 msgid "Video chat"
 msgstr "Video chat"
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Visitors can see, invite and join each other"
 msgstr "Visitors can see, invite an' join each other"
 
@@ -3086,7 +3100,7 @@ msgstr "Visitors can see, invite an' join each other"
 msgid "Visitors see the games that are ticked."
 msgstr "Visitors see the games that be ticked."
 
-#: src/station.rs:443
+#: src/station.rs:447
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Visitors see the games that be ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 
@@ -3097,16 +3111,16 @@ msgstr "Visitors see the games that be ticked. Games that were sent from a desk 
 msgid "Visits"
 msgstr "Visits"
 
-#: src/station.rs:378
+#: src/station.rs:382
 msgid "Waiting for its turn"
 msgstr "Waitin' its turn"
 
-#: src/station.rs:677
+#: src/station.rs:681
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Waitin' fer yer word"
 
-#: src/station.rs:145
+#: src/station.rs:146
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Want to keep yer saves? Ask at the desk."
 
@@ -3126,7 +3140,7 @@ msgstr "What Pogue on this computer has already be taken from there."
 msgid "What every customer's visits come to."
 msgstr "What every regular's visits come to."
 
-#: src/station.rs:132
+#: src/station.rs:133
 msgid "What games made for the Xbox network may do"
 msgstr "What games made fer the Xbox network may do"
 
@@ -3155,7 +3169,7 @@ msgstr "What be new"
 msgid "What it was sent can't be used."
 msgstr "What it was sent can't be used."
 
-#: src/station.rs:693
+#: src/station.rs:697
 msgid "What new stations get"
 msgstr "What new stations get"
 
@@ -3193,28 +3207,28 @@ msgstr "What {name} saved be brought there first; then the time begins."
 msgid "When"
 msgstr "When"
 
-#: src/station.rs:113
+#: src/station.rs:114
 msgid "When it was locked from the desk"
 msgstr "When it was locked from the desk"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "When nobody plays"
 msgstr "When nobody plays"
 
 #: src/dialogs.rs:643
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When the time is over"
 msgstr "When the time be up"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Whoever has it plays on it, at one station at a time, till it be used up."
 
-#: src/station.rs:735
+#: src/station.rs:739
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Whoever has this file can bring a computer aboard here, an' that computer gets games an' settin's from this one. Keep it where visitors can't read it."
 
-#: src/credit.rs:412
+#: src/credit.rs:419
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "Whoever takes a breather locks the station, an' the games sail on. It uses a tenth o' the time."
 
@@ -3227,11 +3241,11 @@ msgstr "Windows 3.x games"
 msgid "Windows games"
 msgstr "Windows games"
 
-#: src/credit.rs:403
+#: src/credit.rs:410
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "With the email address or username an' the PIN that ye set on their page under Regulars, or with a guest code. They play on their credit an' log off when they want: what be left stays on this computer, which has to be on fer loggin' in."
 
-#: src/credit.rs:501
+#: src/credit.rs:508
 msgid "Without an account, the same person can use it again and again."
 msgstr "Without an account, the same soul can use it again an' again."
 
@@ -3247,7 +3261,7 @@ msgstr "Without the warnin'"
 msgid "Yes, update"
 msgstr "Aye, update"
 
-#: src/station.rs:142
+#: src/station.rs:143
 msgid "Your time is over. You can get more at the desk."
 msgstr "Yer time be up, matey. Ye can get more at the desk."
 
@@ -3291,7 +3305,7 @@ msgstr "it was made by a newer Pogue"
 msgid "its file isn't on this computer any more"
 msgstr "its file be gone from this computer"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "last used {time}"
@@ -3327,7 +3341,7 @@ msgstr "there ain't enough room on this computer's disk"
 msgid "this isn't a copy of a customer's saves"
 msgstr "this be no copy o' a regular's saves"
 
-#: src/station.rs:774
+#: src/station.rs:778
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "till {time}"
@@ -3336,7 +3350,7 @@ msgstr "till {time}"
 msgid "will be asked at the station"
 msgstr "will be asked there"
 
-#: src/payments/dialog.rs:206
+#: src/payments/dialog.rs:207
 msgid "{address} isn't an address."
 msgstr "{address} ain't an address."
 
@@ -3546,7 +3560,7 @@ msgstr[0] "{n} regular, whose saves take {size}. The disk has {free} left."
 msgstr[1] "{n} regulars, whose saves take {size}. The disk has {free} left."
 
 #: src/credit.rs:29
-#: src/station.rs:723
+#: src/station.rs:727
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} day"
@@ -3564,13 +3578,13 @@ msgid_plural "{n} files are missing"
 msgstr[0] "{n} file be missin'"
 msgstr[1] "{n} files be missin'"
 
-#: src/station.rs:380
+#: src/station.rs:384
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} game"
 msgstr[1] "{n} games"
 
-#: src/station.rs:204
+#: src/station.rs:208
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} game couldn't be made shipshape"
@@ -3582,7 +3596,7 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} game ain't installed"
 msgstr[1] "{n} games ain't installed"
 
-#: src/station.rs:411
+#: src/station.rs:415
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} game o' that station ain't on this computer, so it ain't sent."
@@ -3600,13 +3614,13 @@ msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{n} game was made shipshape at {station}, but not {names}"
 msgstr[1] "{n} games were made shipshape at {station}, but not {names}"
 
-#: src/station.rs:265
+#: src/station.rs:269
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} had a problem"
 msgstr[1] "{n} had problems"
 
-#: src/station.rs:261
+#: src/station.rs:265
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} be still waitin' fer games"
@@ -3618,7 +3632,7 @@ msgid_plural "{n} more games after it"
 msgstr[0] "{n} more game after it"
 msgstr[1] "{n} more games after it"
 
-#: src/station.rs:662
+#: src/station.rs:666
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} new station waits"
@@ -3636,7 +3650,7 @@ msgid_plural "{n} of them run on credit: add time there to one station at a time
 msgstr[0] "{n} of 'em runs on credit: add time there to one station at a time."
 msgstr[1] "{n} of 'em run on credit: add time there to one station at a time."
 
-#: src/station.rs:259
+#: src/station.rs:263
 msgid "{n} of {all} connected"
 msgstr "{n} o' {all} connected"
 
@@ -3647,7 +3661,7 @@ msgstr[0] "{n} start"
 msgstr[1] "{n} starts"
 
 #: src/sidebar.rs:104
-#: src/station.rs:771
+#: src/station.rs:775
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} station"
@@ -3741,7 +3755,7 @@ msgstr "{size} came from other stations"
 msgid "{size} left"
 msgstr "{size} left"
 
-#: src/station.rs:372
+#: src/station.rs:376
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: the games be sent when it be back"
 
@@ -3807,7 +3821,7 @@ msgstr "{station} was updated"
 msgid "{system} made an account for {name}"
 msgstr "{system} made an account fer {name}"
 
-#: src/credit.rs:170
+#: src/credit.rs:174
 msgid "{time} of it expires on {date}"
 msgstr "{time} of it expires on {date}"
 
@@ -3819,7 +3833,7 @@ msgstr "{title} be comin' aboard from Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} didn't come aboard: {error}"
 
-#: src/station.rs:770
+#: src/station.rs:774
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} o' {n} station"

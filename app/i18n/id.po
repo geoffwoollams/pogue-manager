@@ -13,14 +13,14 @@ msgid "1 hour"
 msgstr "1 jam"
 
 #: src/credit.rs:17
-msgid "30 days"
-msgstr "30 hari"
-
-#: src/credit.rs:17
 msgid "1 week"
 msgstr "1 minggu"
 
-#: src/credit.rs:258
+#: src/credit.rs:17
+msgid "30 days"
+msgstr "30 hari"
+
+#: src/credit.rs:262
 msgid "4 digits or more"
 msgstr "4 angka atau lebih"
 
@@ -67,7 +67,7 @@ msgstr "Pesan telah dikirim ke {station}"
 msgid "A name for this phone"
 msgstr "Nama untuk ponsel ini"
 
-#: src/station.rs:720
+#: src/station.rs:724
 msgid "A new setup file"
 msgstr "File penyiapan baru"
 
@@ -75,14 +75,14 @@ msgstr "File penyiapan baru"
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "Halaman untuk ponsel dengan fungsi yang sama seperti aplikasi ini. Halaman ini nonaktif sampai Anda mengaktifkannya."
 
+#: src/credit.rs:178
+#: src/credit.rs:582
+msgid "A pass runs until {time}"
+msgstr "Ada tiket terusan yang berlaku sampai {time}"
+
 #: src/credit.rs:142
 msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
 msgstr "Tiket terusan mulai berlaku saat pelanggan pertama kali login, lalu berjalan menurut kalender, baik mereka bermain maupun tidak. Sampai masa berlakunya habis, mereka bisa login sesering yang mereka mau. Tiket ini dipakai sebelum saldo waktu."
-
-#: src/credit.rs:174
-#: src/credit.rs:575
-msgid "A pass runs until {time}"
-msgstr "Ada tiket terusan yang berlaku sampai {time}"
 
 #: src/web/dialog.rs:230
 msgid "A phone"
@@ -101,7 +101,7 @@ msgstr "Sesi tanpa batas waktu dimulai di {station}"
 msgid "A sound when a station's time is up"
 msgstr "Bunyi saat waktu di sebuah PC habis"
 
-#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:84
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Misalnya mesin kasir atau situs web yang menerima pembayaran dan menambahkan waktu ke akun pelanggan di sini. Setiap sistem mendapat kuncinya sendiri, dan hanya bisa melakukan yang Anda izinkan. Tidak satu pun bisa menarik saldo waktu atau melihat PIN."
 
@@ -109,12 +109,12 @@ msgstr "Misalnya mesin kasir atau situs web yang menerima pembayaran dan menamba
 msgid "A wrong code was typed at {station}"
 msgstr "Kode yang salah dimasukkan di {station}"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "About keeping saves"
 msgstr "Tentang menyimpan data game"
 
 #: src/dialogs.rs:337
-#: src/station.rs:682
+#: src/station.rs:686
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -131,16 +131,16 @@ msgstr "Tambahkan ponsel"
 #: src/dialogs.rs:273
 #: src/lib.rs:666
 #: src/lib.rs:701
-#: src/lib.rs:761
+#: src/lib.rs:765
 #: src/web/api.rs:40
 msgid "Add a station"
 msgstr "Tambahkan PC"
 
-#: src/payments/dialog.rs:103
+#: src/payments/dialog.rs:104
 msgid "Add a system…"
 msgstr "Tambahkan sistem…"
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:162
 msgid "Add credit"
 msgstr "Menambahkan saldo waktu"
 
@@ -148,20 +148,20 @@ msgstr "Menambahkan saldo waktu"
 msgid "Add friends"
 msgstr "Menambahkan teman"
 
-#: src/station.rs:240
+#: src/station.rs:244
 msgid "Add from Pogue on this computer…"
 msgstr "Tambahkan dari Pogue di komputer ini…"
 
-#: src/station.rs:232
-#: src/station.rs:714
+#: src/station.rs:236
+#: src/station.rs:718
 msgid "Add games…"
 msgstr "Tambahkan game…"
 
-#: src/payments/dialog.rs:204
+#: src/payments/dialog.rs:205
 msgid "Add it and show its key"
 msgstr "Tambahkan dan tampilkan kuncinya"
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:163
 msgid "Add passes"
 msgstr "Menambahkan tiket terusan"
 
@@ -184,7 +184,7 @@ msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "Tambah {n} menit"
 
-#: src/credit.rs:202
+#: src/credit.rs:206
 msgid "Add {what}"
 msgstr "Tambahkan: {what}"
 
@@ -192,7 +192,7 @@ msgstr "Tambahkan: {what}"
 msgid "Added"
 msgstr "Ditambahkan"
 
-#: src/credit.rs:561
+#: src/credit.rs:568
 msgid "Added: {what}"
 msgstr "Ditambahkan: {what}"
 
@@ -203,22 +203,22 @@ msgstr "Ditambahkan: {what}"
 msgid "Address"
 msgstr "Alamat"
 
-#: src/payments/dialog.rs:108
+#: src/payments/dialog.rs:109
 msgid "Address and certificate"
 msgstr "Alamat dan sertifikat"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "After a restart"
 msgstr "Setelah dinyalakan ulang"
 
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr "Sekali lagi"
 
-#: src/credit.rs:436
+#: src/credit.rs:443
 msgid "All codes"
 msgstr "Semua kode"
 
@@ -235,7 +235,7 @@ msgstr "Semua game"
 msgid "All of them"
 msgstr "Semuanya"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Semua pengaturan ini kecuali nama dan gamertag. PC yang sedang mati akan menerimanya saat menyala lagi."
 
@@ -247,11 +247,11 @@ msgstr "Semua pemain"
 msgid "All stations"
 msgstr "Semua PC"
 
-#: src/station.rs:564
+#: src/station.rs:568
 msgid "All stations get these settings."
 msgstr "Semua PC menerima pengaturan ini."
 
-#: src/payments/dialog.rs:154
+#: src/payments/dialog.rs:155
 msgid "All systems"
 msgstr "Semua sistem"
 
@@ -259,15 +259,15 @@ msgstr "Semua sistem"
 msgid "All {n} games"
 msgstr "Semua {n} game"
 
-#: src/credit.rs:405
+#: src/credit.rs:412
 msgid "Allow customers to create their own accounts"
 msgstr "Izinkan pelanggan membuat akun sendiri"
 
-#: src/payments/dialog.rs:114
+#: src/payments/dialog.rs:115
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "Selalu terenkripsi. Dengan sertifikatnya sendiri, komputer ini bisa dijangkau dari jaringan Anda. Untuk situs web di internet, beri komputer ini sertifikat untuk namanya di sana, dan atur router Anda agar meneruskan port-nya. Sistem yang selalu terhubung dari alamat yang sama sebaiknya hanya diizinkan dari alamat itu."
 
-#: src/credit.rs:387
+#: src/credit.rs:394
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "Ada akun yang tidak dapat dibaca, dan tidak ada yang diubah di dalamnya: {file}"
 
@@ -278,10 +278,6 @@ msgstr "Alamat email atau nama pengguna terdiri dari 3 sampai 100 karakter tanpa
 #: src/updates.rs:477
 msgid "Another desk is updating this station."
 msgstr "Operator lain sedang memperbarui PC ini."
-
-#: src/payments/mod.rs:219
-msgid "Give it a name that isn't used yet."
-msgstr "Beri nama yang belum dipakai."
 
 #: src/web/dialog.rs:119
 msgid "Another one signs all phones out."
@@ -295,15 +291,15 @@ msgstr "Berapa menit pun: klik untuk mengetiknya"
 msgid "Appearance"
 msgstr "Tampilan"
 
-#: src/station.rs:141
+#: src/station.rs:142
 msgid "Ask at the desk to play."
 msgstr "Hubungi operator untuk bermain."
 
-#: src/station.rs:105
+#: src/station.rs:106
 msgid "Ask each visitor for a name"
 msgstr "Tanyakan nama setiap pengunjung"
 
-#: src/station.rs:734
+#: src/station.rs:738
 msgid "Ask me before each station is added"
 msgstr "Tanya saya sebelum setiap PC ditambahkan"
 
@@ -316,7 +312,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Meminta kode untuk membukanya lagi. Semua PC tetap berjalan."
 
 #: src/dialogs.rs:669
-#: src/station.rs:646
+#: src/station.rs:650
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -327,7 +323,7 @@ msgid "At least {n} character, please."
 msgid_plural "At least {n} characters, please."
 msgstr[0] "Minimal {n} karakter."
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "At most"
 msgstr "Paling banyak"
 
@@ -336,7 +332,11 @@ msgstr "Paling banyak"
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "Di PC tersebut, buka mode arcade di pengaturan Pogue dan minta kodenya ditampilkan. Pilih PC itu di sini, lalu ketikkan kodenya."
 
-#: src/station.rs:158
+#: src/credit.rs:274
+msgid "At two stations their time is used twice as fast, and so on."
+msgstr "Di dua PC, waktunya terpakai dua kali lebih cepat, dan seterusnya."
+
+#: src/station.rs:162
 msgid "Automatic"
 msgstr "Otomatis"
 
@@ -374,11 +374,11 @@ msgstr "Memperbarui lingkungan tempat game berjalan, supaya pengunjung tidak per
 msgid "Buy content"
 msgstr "Membeli konten"
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "Can be logged in at several stations at once"
 msgstr "Bisa login di beberapa PC sekaligus"
 
-#: src/credit.rs:275
+#: src/credit.rs:279
 msgid "Can't log in for now"
 msgstr "Untuk sementara tidak bisa login"
 
@@ -389,12 +389,12 @@ msgstr "Untuk sementara tidak bisa login"
 #: src/dialogs.rs:585
 #: src/happened.rs:571
 #: src/reports.rs:295
-#: src/station.rs:492
+#: src/station.rs:496
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Batal"
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Certificate (a .pem file)"
 msgstr "Sertifikat (file .pem)"
 
@@ -439,12 +439,12 @@ msgstr "Pilih gambar…"
 msgid "Choose a station"
 msgstr "Pilih PC"
 
-#: src/lib.rs:783
+#: src/lib.rs:787
 #: src/web/api.rs:28
 msgid "Choose all"
 msgstr "Pilih semua"
 
-#: src/lib.rs:786
+#: src/lib.rs:790
 msgid "Choose none"
 msgstr "Batalkan semua pilihan"
 
@@ -456,7 +456,7 @@ msgstr "Pilih satu untuk membacanya."
 msgid "Choose several"
 msgstr "Pilih beberapa"
 
-#: src/lib.rs:793
+#: src/lib.rs:797
 #: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "Pilih yang waktunya habis"
@@ -481,7 +481,7 @@ msgstr "Kosongkan statistiknya…"
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Klik PC untuk memberinya waktu. Centang kotaknya untuk memilih beberapa sekaligus."
 
-#: src/credit.rs:396
+#: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:888
@@ -492,16 +492,16 @@ msgstr "Klik PC untuk memberinya waktu. Centang kotaknya untuk memilih beberapa 
 #: src/own.rs:244
 #: src/reports.rs:301
 #: src/shared.rs:831
-#: src/station.rs:323
-#: src/station.rs:393
-#: src/station.rs:434
-#: src/station.rs:786
+#: src/station.rs:327
+#: src/station.rs:397
+#: src/station.rs:438
+#: src/station.rs:790
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
 msgstr "Tutup"
 
-#: src/credit.rs:190
+#: src/credit.rs:194
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Closes the games there. What wasn't used stays."
@@ -515,7 +515,7 @@ msgstr "Menutup game, menghapus data yang disimpan pengunjung, lalu membiarkan P
 msgid "Closing the game…"
 msgstr "Menutup game…"
 
-#: src/credit.rs:487
+#: src/credit.rs:494
 #: src/dialogs.rs:322
 #: src/web/api.rs:35
 msgid "Code"
@@ -525,7 +525,7 @@ msgstr "Kode"
 msgid "Code for this app"
 msgstr "Kode aplikasi ini"
 
-#: src/credit.rs:534
+#: src/credit.rs:541
 msgid "Codes"
 msgstr "Kode"
 
@@ -541,11 +541,15 @@ msgstr "File konsol"
 msgid "Console files…"
 msgstr "File konsol…"
 
-#: src/station.rs:100
+#: src/station.rs:163
+msgid "Console's own (fastest)"
+msgstr "Resolusi asli konsol (tercepat)"
+
+#: src/station.rs:101
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "Game konsol memakai kartu grafis yang hemat daya"
 
-#: src/credit.rs:409
+#: src/credit.rs:416
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "Kontroler juga dihitung. Semenit sebelumnya, layar memberi tahu."
 
@@ -553,18 +557,18 @@ msgstr "Kontroler juga dihitung. Semenit sebelumnya, layar memberi tahu."
 msgid "Controllers, sound and more"
 msgstr "Kontroler, suara, dan lainnya"
 
-#: src/credit.rs:439
-#: src/credit.rs:523
-#: src/payments/dialog.rs:63
-#: src/station.rs:757
+#: src/credit.rs:446
+#: src/credit.rs:530
+#: src/payments/dialog.rs:62
+#: src/station.rs:761
 msgid "Copy"
 msgstr "Salin"
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "Copy the certificate"
 msgstr "Salin sertifikat"
 
-#: src/credit.rs:415
+#: src/credit.rs:422
 msgid "Counts for credit that is given from now on."
 msgstr "Berlaku untuk saldo waktu yang diberikan mulai sekarang."
 
@@ -582,7 +586,7 @@ msgstr "Laporan crash"
 msgid "Crashes"
 msgstr "Crash"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Create accounts"
 msgstr "Membuat akun"
 
@@ -594,17 +598,13 @@ msgstr "Membuat akun"
 msgid "Credit"
 msgstr "Saldo waktu"
 
-#: src/credit.rs:374
+#: src/credit.rs:378
 msgid "Credit and codes"
 msgstr "Saldo waktu dan kode"
 
-#: src/credit.rs:247
+#: src/credit.rs:251
 msgid "Credit and codes…"
 msgstr "Saldo waktu dan kode…"
-
-#: src/credit.rs:414
-msgid "Months until credit expires"
-msgstr "Bulan sampai saldo waktu hangus"
 
 #: src/happened.rs:237
 msgid "Credit was taken from {name}: {time}"
@@ -633,11 +633,11 @@ msgstr "Pelanggan"
 msgid "Customers and their saves"
 msgstr "Pelanggan dan data simpanannya"
 
-#: src/credit.rs:402
+#: src/credit.rs:409
 msgid "Customers can log in at the stations by themselves"
 msgstr "Pelanggan bisa login sendiri di PC"
 
-#: src/credit.rs:246
+#: src/credit.rs:250
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "Pelanggan belum bisa login di PC: izinkan di “Saldo waktu dan kode”."
 
@@ -649,11 +649,11 @@ msgstr "Pelanggan login sendiri dan bermain dengan saldo waktunya, atau dengan k
 msgid "DOS games"
 msgstr "Game DOS"
 
-#: src/station.rs:157
+#: src/station.rs:158
 msgid "Dark"
 msgstr "Gelap"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Days of the longest pass"
 msgstr "Lama tiket terusan terpanjang, dalam hari"
 
@@ -661,7 +661,7 @@ msgstr "Lama tiket terusan terpanjang, dalam hari"
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "Jadikan runner GE-Proton default untuk game win32"
 
-#: src/credit.rs:456
+#: src/credit.rs:463
 #: src/customers.rs:774
 #: src/customers.rs:860
 #: src/reports.rs:282
@@ -681,7 +681,7 @@ msgstr "Hapus semua…"
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "Hapus semua yang disimpan {name} di {game}, termasuk yang lama? Tindakan ini tidak dapat dibatalkan."
 
-#: src/credit.rs:455
+#: src/credit.rs:462
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "Hapus kode {code}? Tidak ada yang bisa memakainya lagi, dan sisa di dalamnya hilang."
 
@@ -689,7 +689,7 @@ msgstr "Hapus kode {code}? Tidak ada yang bisa memakainya lagi, dan sisa di dala
 msgid "Delete them"
 msgstr "Hapus"
 
-#: src/credit.rs:467
+#: src/credit.rs:474
 #: src/web/api.rs:54
 msgid "Delete this code…"
 msgstr "Hapus kode ini…"
@@ -730,7 +730,7 @@ msgstr "Tetap lakukan"
 msgid "Do it all the same?"
 msgstr "Tetap lakukan?"
 
-#: src/station.rs:683
+#: src/station.rs:687
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Jangan tambahkan"
@@ -744,7 +744,7 @@ msgstr "Dilakukan dari meja operator"
 msgid "Download"
 msgstr "Unduh"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Unduh sendiri file yang kurang saat meja operator ini tidak menjawab"
 
@@ -757,7 +757,7 @@ msgstr "Unduh {size}"
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Setiap file diunduh sekali ke komputer ini, lalu semua PC mengambilnya dari sini."
 
-#: src/credit.rs:254
+#: src/credit.rs:258
 #: src/web/api.rs:52
 msgid "Email address or username"
 msgstr "Alamat email atau nama pengguna"
@@ -789,7 +789,7 @@ msgid "End"
 msgstr "Berakhir"
 
 #: src/dialogs.rs:190
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -805,7 +805,7 @@ msgstr "Akhiri sesi…"
 msgid "End the session?"
 msgstr "Akhiri sesi?"
 
-#: src/station.rs:774
+#: src/station.rs:778
 msgid "Ended"
 msgstr "Berakhir"
 
@@ -817,11 +817,11 @@ msgstr "Setiap hari"
 msgid "Every week"
 msgstr "Setiap minggu"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "Setiap orang yang memakainya mendapat jumlah penuh untuk dirinya sendiri, dan berapa pun orang bisa memakainya sekaligus."
 
-#: src/credit.rs:448
+#: src/credit.rs:455
 msgid "Everybody who uses it gets: {what}"
 msgstr "Setiap orang yang memakainya mendapat: {what}"
 
@@ -872,7 +872,7 @@ msgstr "File untuk PC"
 msgid "First visit"
 msgstr "Kunjungan pertama"
 
-#: src/station.rs:155
+#: src/station.rs:156
 msgid "Follow the desktop"
 msgstr "Ikuti desktop"
 
@@ -884,12 +884,12 @@ msgstr "Untuk game yang macet. Sesi dan waktunya tetap berjalan."
 msgid "For all stations"
 msgstr "Untuk semua PC"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For many people"
 msgstr "Untuk banyak orang"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For one place at a time"
 msgstr "Untuk satu tempat pada satu waktu"
@@ -902,7 +902,7 @@ msgstr "Untuk pengunjung berikutnya: menutup game dan menghapus semua yang disim
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Untuk pengunjung berikutnya: menutup game. Yang disimpan pelanggan tetap ada di komputer ini."
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "Agar sistem bisa mengenali komputer ini. Ini bukan rahasia."
 
@@ -967,7 +967,7 @@ msgstr "Dari daftar"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:172
+#: src/station.rs:176
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -987,8 +987,8 @@ msgstr "Gamertag"
 #: src/lib.rs:691
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:219
-#: src/station.rs:396
+#: src/station.rs:223
+#: src/station.rs:400
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Game"
@@ -1006,7 +1006,7 @@ msgstr "Game sedang diinstal"
 msgid "Games are coming: {percent} %"
 msgstr "Game sedang dikirim: {percent}%"
 
-#: src/station.rs:202
+#: src/station.rs:206
 msgid "Games are made ready once it is free"
 msgstr "Game disiapkan setelah PC kosong"
 
@@ -1026,7 +1026,7 @@ msgstr "Game di komputer ini, untuk dikirim ke PC"
 msgid "Games played"
 msgstr "Game yang dimainkan"
 
-#: src/station.rs:316
+#: src/station.rs:320
 msgid "Games that are installed already stay."
 msgstr "Game yang sudah diinstal tetap ada."
 
@@ -1042,7 +1042,7 @@ msgstr "Game menunggu komponen yang dibutuhkannya"
 msgid "Games wait until it is free"
 msgstr "Game menunggu sampai PC kosong"
 
-#: src/station.rs:705
+#: src/station.rs:709
 msgid "Games:"
 msgstr "Game:"
 
@@ -1063,9 +1063,13 @@ msgstr "Menyiapkan: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Menyiapkan: {percent}%, sisa {time}"
 
-#: src/station.rs:203
+#: src/station.rs:207
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Menyiapkan game: {done} dari {all}"
+
+#: src/payments/mod.rs:219
+msgid "Give it a name that isn't used yet."
+msgstr "Beri nama yang belum dipakai."
 
 #: src/customers.rs:765
 msgid "Go back to this one"
@@ -1085,11 +1089,11 @@ msgstr "Lanjutkan tanpa batas waktu"
 msgid "Goes on with the time that is left."
 msgstr "Berlanjut dengan sisa waktu yang ada."
 
-#: src/station.rs:722
+#: src/station.rs:726
 msgid "Good for"
 msgstr "Berlaku untuk"
 
-#: src/credit.rs:491
+#: src/credit.rs:498
 #: src/web/api.rs:53
 msgid "Good for days (0: for ever)"
 msgstr "Berlaku berapa hari (0: selamanya)"
@@ -1098,11 +1102,11 @@ msgstr "Berlaku berapa hari (0: selamanya)"
 msgid "Good for {time}"
 msgstr "Berlaku selama {time}"
 
-#: src/credit.rs:444
+#: src/credit.rs:451
 msgid "Good until {date}"
 msgstr "Berlaku sampai {date}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 #: src/web/api.rs:52
 msgid "Guest codes"
 msgstr "Kode pengunjung"
@@ -1119,7 +1123,7 @@ msgstr "Harus ditambahkan lagi"
 msgid "Has what is here so far"
 msgstr "Punya semua yang ada di sini sejauh ini"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Heading"
 msgstr "Judul"
 
@@ -1128,23 +1132,28 @@ msgstr "Judul"
 msgid "Here"
 msgstr "Di sini"
 
+#: src/credit.rs:236
+#: src/web/api.rs:53
+msgid "History"
+msgstr "Riwayat"
+
 #: src/credit.rs:136
 msgid "Hours"
 msgstr "Jam"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "Hours of credit in a day"
 msgstr "Jam saldo waktu dalam sehari"
 
-#: src/payments/dialog.rs:168
+#: src/payments/dialog.rs:169
 msgid "Hours of credit in one payment"
 msgstr "Jam saldo waktu dalam satu pembayaran"
 
-#: src/station.rs:131
+#: src/station.rs:132
 msgid "How games run"
 msgstr "Cara game berjalan"
 
-#: src/payments/dialog.rs:70
+#: src/payments/dialog.rs:71
 msgid "I have copied it"
 msgstr "Sudah saya salin"
 
@@ -1165,18 +1174,18 @@ msgstr "Menginstal pembaruan…"
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Menginstal yang baru tanpa mengganggu siapa pun yang sedang bermain."
 
+#: src/station.rs:159
+msgid "Internet"
+msgstr "Internet"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
 msgstr "Sekarang ada di {station}"
 
-#: src/payments/dialog.rs:160
+#: src/payments/dialog.rs:161
 msgid "It can"
 msgstr "Sistem ini bisa"
-
-#: src/payments/dialog.rs:85
-msgid "Payment systems can't reach this computer: {error}"
-msgstr "Sistem pembayaran tidak dapat menjangkau komputer ini: {error}"
 
 #: src/updates.rs:475
 msgid "It couldn't be installed. The old version is still there."
@@ -1187,14 +1196,14 @@ msgid "It couldn't be made ready"
 msgstr "Tidak dapat disiapkan"
 
 #: src/credit.rs:74
-#: src/credit.rs:418
+#: src/credit.rs:425
 #: src/customers.rs:815
 #: src/lib.rs:552
-#: src/lib.rs:730
-#: src/payments/dialog.rs:81
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:196
-#: src/station.rs:808
+#: src/lib.rs:734
+#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:197
+#: src/station.rs:812
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Tidak dapat disimpan: {error}"
@@ -1209,8 +1218,8 @@ msgstr "Mengalami crash"
 msgid "It didn't start"
 msgstr "Tidak bisa dimulai"
 
-#: src/credit.rs:461
-#: src/credit.rs:625
+#: src/credit.rs:468
+#: src/credit.rs:632
 #: src/customers.rs:184
 #: src/customers.rs:517
 #: src/customers.rs:671
@@ -1222,17 +1231,17 @@ msgstr "Tidak bisa dimulai"
 #: src/itself.rs:363
 #: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:129
+#: src/payments/dialog.rs:130
 #: src/shared.rs:759
 #: src/shared.rs:871
-#: src/station.rs:685
-#: src/station.rs:777
+#: src/station.rs:689
+#: src/station.rs:781
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
 #: src/web/api.rs:526
 #: src/web/dialog.rs:142
-#: src/web/mod.rs:519
+#: src/web/mod.rs:545
 msgid "It didn't work: {error}"
 msgstr "Tidak berhasil: {error}"
 
@@ -1240,7 +1249,7 @@ msgstr "Tidak berhasil: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "PC ini tidak mengenali {file}"
 
-#: src/station.rs:409
+#: src/station.rs:413
 msgid "It gets the settings, games and files that {name} has."
 msgstr "PC ini mendapat pengaturan, game, dan file yang dimiliki {name}."
 
@@ -1248,7 +1257,7 @@ msgstr "PC ini mendapat pengaturan, game, dan file yang dimiliki {name}."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Kode ini diminta setiap kali aplikasi dimulai, dan setelah Anda menguncinya."
 
-#: src/station.rs:486
+#: src/station.rs:490
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Dihapus setelah tidak ada yang bermain di sana."
@@ -1261,7 +1270,7 @@ msgstr "Sudah tidak ada lagi."
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "PC ini membutuhkan sesuatu dari aplikasi ini, tetapi tidak dapat menjangkaunya."
 
-#: src/station.rs:143
+#: src/station.rs:144
 msgid "It was locked from the desk."
 msgstr "Dikunci dari meja operator."
 
@@ -1269,11 +1278,11 @@ msgstr "Dikunci dari meja operator."
 msgid "It was used, or its time is over."
 msgstr "Sudah dipakai, atau waktunya habis."
 
-#: src/station.rs:374
+#: src/station.rs:378
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Versi Pogue di sana terlalu lama untuk ini. Perbarui dulu."
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Its key (a .pem file)"
 msgstr "Kuncinya (file .pem)"
 
@@ -1306,7 +1315,7 @@ msgstr "Selalu perbarui dan berikan ke semua PC"
 msgid "Kept on this computer only."
 msgstr "Disimpan di komputer ini saja."
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Key"
 msgstr "Kunci"
 
@@ -1327,11 +1336,11 @@ msgstr "Terakhir diperiksa: {time}"
 msgid "Last visit"
 msgstr "Kunjungan terakhir"
 
-#: src/payments/dialog.rs:184
+#: src/payments/dialog.rs:185
 msgid "Leave it empty for any address."
 msgstr "Kosongkan untuk mengizinkan alamat mana pun."
 
-#: src/station.rs:533
+#: src/station.rs:537
 msgid "Leave one empty for Pogue's own text."
 msgstr "Kosongkan untuk memakai teks bawaan Pogue."
 
@@ -1343,13 +1352,17 @@ msgstr "Tidak disertakan karena yang dikirimnya ke PC lain tidak benar: {names}"
 msgid "Left: {time}"
 msgstr "Sisa: {time}"
 
-#: src/station.rs:156
+#: src/station.rs:157
 msgid "Light"
 msgstr "Terang"
 
 #: src/station.rs:84
 msgid "Live tiles"
 msgstr "Ubin langsung"
+
+#: src/station.rs:160
+msgid "Local network only"
+msgstr "Hanya jaringan lokal"
 
 #: src/sidebar.rs:205
 #: src/web/api.rs:33
@@ -1373,36 +1386,28 @@ msgstr "Terkunci: komputer dinyalakan ulang"
 #: src/happened.rs:468
 #: src/lib.rs:666
 #: src/lib.rs:682
-#: src/lib.rs:730
+#: src/lib.rs:734
 #: src/web/api.rs:24
 msgid "Log"
 msgstr "Log"
 
-#: src/credit.rs:190
-#: src/credit.rs:304
+#: src/credit.rs:194
+#: src/credit.rs:308
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Log off"
 msgstr "Logout"
 
-#: src/credit.rs:411
-msgid "Minutes until log-off during a break"
-msgstr "Menit istirahat sebelum logout otomatis"
-
-#: src/credit.rs:408
-msgid "Minutes until log-off when nobody touches anything"
-msgstr "Menit tanpa ada yang menyentuh apa pun sebelum logout otomatis"
-
-#: src/credit.rs:301
+#: src/credit.rs:305
 msgid "Log them off all the same?"
 msgstr "Tetap lakukan logout?"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Logged in at {station}"
 msgstr "Login di {station}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Logging in"
 msgstr "Login"
 
@@ -1440,12 +1445,12 @@ msgstr "Memeriksa apa saja yang ada…"
 msgid "Looking what this computer has already…"
 msgstr "Memeriksa apa yang sudah ada di komputer ini…"
 
-#: src/credit.rs:488
+#: src/credit.rs:495
 #: src/web/api.rs:52
 msgid "Made up for you"
 msgstr "Dibuatkan otomatis"
 
-#: src/credit.rs:505
+#: src/credit.rs:512
 #: src/web/api.rs:52
 msgid "Make the code"
 msgstr "Buat kode"
@@ -1477,19 +1482,31 @@ msgid "Minutes played"
 msgstr "Menit bermain"
 
 #: src/dialogs.rs:644
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Menit sampai sesi yang waktunya habis ditutup (0: tidak pernah)"
+
+#: src/credit.rs:418
+msgid "Minutes until log-off during a break"
+msgstr "Menit istirahat sebelum logout otomatis"
+
+#: src/credit.rs:415
+msgid "Minutes until log-off when nobody touches anything"
+msgstr "Menit tanpa ada yang menyentuh apa pun sebelum logout otomatis"
 
 #: src/customers.rs:435
 msgid "Minutes used"
 msgstr "Menit yang dipakai"
 
+#: src/credit.rs:421
+msgid "Months until credit expires"
+msgstr "Bulan sampai saldo waktu hangus"
+
 #: src/web/api.rs:24
 msgid "More"
 msgstr "Lainnya"
 
-#: src/credit.rs:496
+#: src/credit.rs:503
 msgid "Most uses (0: any number)"
 msgstr "Paling banyak dipakai (0: berapa kali pun)"
 
@@ -1500,8 +1517,8 @@ msgstr "Paling banyak dipakai (0: berapa kali pun)"
 #: src/customers.rs:800
 #: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/payments/dialog.rs:156
-#: src/station.rs:522
+#: src/payments/dialog.rs:157
+#: src/station.rs:526
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1512,13 +1529,17 @@ msgstr "Nama"
 msgid "Name (optional)"
 msgstr "Nama (opsional)"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Name to log in with"
 msgstr "Nama untuk login"
 
-#: src/credit.rs:408
-#: src/credit.rs:411
-#: src/credit.rs:414
+#: src/station.rs:100
+msgid "Network for games"
+msgstr "Jaringan untuk game"
+
+#: src/credit.rs:415
+#: src/credit.rs:418
+#: src/credit.rs:421
 msgid "Never"
 msgstr "Tidak pernah"
 
@@ -1526,15 +1547,13 @@ msgstr "Tidak pernah"
 msgid "New"
 msgstr "Baru"
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:179
 msgid "New accounts in a day"
 msgstr "Akun baru dalam sehari"
 
-#: src/credit.rs:476
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
-#: src/web/api.rs:52
 msgid "New code"
 msgstr "Kode baru"
 
@@ -1560,7 +1579,7 @@ msgstr[0] "Sesi baru: {n} menit…"
 msgid "New session…"
 msgstr "Sesi baru…"
 
-#: src/station.rs:569
+#: src/station.rs:573
 msgid "New stations get these settings."
 msgstr "PC baru menerima pengaturan ini."
 
@@ -1577,7 +1596,7 @@ msgstr "Pengunjung baru"
 msgid "Nintendo and Sega"
 msgstr "Nintendo dan Sega"
 
-#: src/credit.rs:531
+#: src/credit.rs:538
 #: src/web/api.rs:52
 msgid "No codes yet"
 msgstr "Belum ada kode"
@@ -1592,10 +1611,14 @@ msgstr "Tidak ada pelanggan dengan nama itu"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Belum ada pelanggan. Tambahkan di sini, atau pilih “Simpan sebagai pelanggan…” saat pengunjung bermain."
 
-#: src/station.rs:336
+#: src/station.rs:340
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Belum ada game di sini"
+
+#: src/station.rs:161
+msgid "No network"
+msgstr "Tanpa jaringan"
 
 #: src/customers.rs:830
 msgid "No picture"
@@ -1605,7 +1628,7 @@ msgstr "Tanpa gambar"
 msgid "No sessions yet"
 msgstr "Belum ada sesi"
 
-#: src/lib.rs:758
+#: src/lib.rs:762
 #: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "Belum ada PC"
@@ -1623,7 +1646,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Tidak ada yang bisa memakainya lagi, dan sisa di dalamnya hilang."
 
 #: src/dialogs.rs:462
-#: src/station.rs:282
+#: src/station.rs:286
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Tidak ada pemain yang terganggu: PC yang sedang dipakai pengunjung menerima file secara perlahan dan menginstalnya setelah sesi berakhir."
 
@@ -1631,8 +1654,8 @@ msgstr "Tidak ada pemain yang terganggu: PC yang sedang dipakai pengunjung mener
 msgid "None yet"
 msgstr "Belum ada"
 
-#: src/credit.rs:179
-#: src/credit.rs:577
+#: src/credit.rs:183
+#: src/credit.rs:584
 msgid "Not begun yet: {pass}"
 msgstr "Belum mulai: {pass}"
 
@@ -1649,7 +1672,7 @@ msgid "Not reachable"
 msgstr "Tidak terjangkau"
 
 #: src/lib.rs:451
-#: src/station.rs:507
+#: src/station.rs:511
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Tidak terjangkau, jadi tidak ada yang dilakukan di sana: {names}"
@@ -1658,7 +1681,7 @@ msgstr "Tidak terjangkau, jadi tidak ada yang dilakukan di sana: {names}"
 msgid "Not ready to be played: {names}"
 msgstr "Belum siap dimainkan: {names}"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 msgid "Not used yet"
 msgstr "Belum pernah dipakai"
 
@@ -1674,7 +1697,7 @@ msgstr "Tidak ada jawaban dari alamat ini. Apakah PC-nya menyala dan mode arcade
 msgid "Nothing has happened yet"
 msgstr "Belum ada kejadian apa pun"
 
-#: src/station.rs:775
+#: src/station.rs:779
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "File ini tidak bisa lagi dipakai untuk menambahkan PC. PC yang sudah ditambahkan tetap ada."
 
@@ -1691,7 +1714,7 @@ msgstr "Tidak ada yang seperti itu di log"
 #: src/customers.rs:938
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/payments/dialog.rs:141
+#: src/payments/dialog.rs:142
 #: src/shared.rs:854
 msgid "Nothing yet"
 msgstr "Belum ada apa-apa"
@@ -1708,11 +1731,11 @@ msgstr "Lebih lama"
 msgid "On"
 msgstr "Aktif"
 
-#: src/station.rs:751
+#: src/station.rs:755
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Di setiap komputer baru, letakkan Pogue dan file ini, lalu jalankan perintah ini sekali di akun yang dipakai pengunjung. Namanya bebas Anda tentukan; tanpa nama, yang dipakai adalah nama komputer itu sendiri."
 
-#: src/station.rs:731
+#: src/station.rs:735
 msgid "Only for this many stations:"
 msgstr "Hanya untuk PC sebanyak:"
 
@@ -1720,7 +1743,7 @@ msgstr "Hanya untuk PC sebanyak:"
 msgid "Only for those I tick"
 msgstr "Hanya untuk yang saya centang"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Only from these addresses"
 msgstr "Hanya dari alamat ini"
 
@@ -1740,7 +1763,7 @@ msgstr "Hanya yang dibutuhkan game saya"
 msgid "Only when I ask"
 msgstr "Hanya saat saya minta"
 
-#: src/credit.rs:499
+#: src/credit.rs:506
 #: src/web/api.rs:53
 msgid "Only with an account, and once for each"
 msgstr "Hanya dengan akun, dan satu kali untuk setiap akun"
@@ -1779,7 +1802,7 @@ msgstr "Tiket terusan"
 msgid "Pass for {time}"
 msgstr "Tiket terusan {time}"
 
-#: src/payments/dialog.rs:177
+#: src/payments/dialog.rs:178
 msgid "Passes in a day"
 msgstr "Tiket terusan dalam sehari"
 
@@ -1792,15 +1815,19 @@ msgstr "Kata sandi"
 msgid "Password for phones"
 msgstr "Kata sandi untuk ponsel"
 
-#: src/payments/dialog.rs:80
+#: src/payments/dialog.rs:81
 msgid "Payment systems and websites can add credit"
 msgstr "Sistem pembayaran dan situs web bisa menambahkan saldo waktu"
 
-#: src/credit.rs:376
+#: src/payments/dialog.rs:86
+msgid "Payment systems can't reach this computer: {error}"
+msgstr "Sistem pembayaran tidak dapat menjangkau komputer ini: {error}"
+
+#: src/credit.rs:380
 msgid "Payments and websites"
 msgstr "Pembayaran dan situs web"
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:171
 msgid "Payments in a day"
 msgstr "Pembayaran dalam sehari"
 
@@ -1832,7 +1859,7 @@ msgstr "Gambar game yang dikenal"
 msgid "Play multiplayer games"
 msgstr "Bermain game multipemain"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3: lingkaran untuk konfirmasi, silang untuk kembali"
 
@@ -1852,7 +1879,7 @@ msgstr "Dimainkan dalam dua belas minggu terakhir"
 msgid "Player"
 msgstr "Pemain"
 
-#: src/station.rs:129
+#: src/station.rs:130
 msgid "Players"
 msgstr "Pemain"
 
@@ -1888,16 +1915,16 @@ msgstr "Pogue dimulai di {station}"
 msgid "Pogue was closed at {station}"
 msgstr "Pogue ditutup di {station}"
 
-#: src/station.rs:700
+#: src/station.rs:704
 msgid "Pogue's own settings instead"
 msgstr "Pakai pengaturan Pogue sendiri"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "Port"
 
-#: src/station.rs:246
+#: src/station.rs:250
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Membaca {n} file…"
@@ -1910,16 +1937,20 @@ msgstr "Menerima pembaruan: {percent}%"
 msgid "Reduce motion"
 msgstr "Kurangi gerakan"
 
-#: src/station.rs:488
+#: src/payments/dialog.rs:192
+msgid "Remove"
+msgstr "Keluarkan"
+
+#: src/station.rs:492
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Hapus"
 
-#: src/station.rs:485
+#: src/station.rs:489
 msgid "Remove {title} from this station?"
 msgstr "Hapus {title} dari PC ini?"
 
-#: src/station.rs:477
+#: src/station.rs:481
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Hapus…"
@@ -1938,11 +1969,15 @@ msgstr "Ganti nama pemain"
 msgid "Rename the player…"
 msgstr "Ganti nama pemain…"
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:139
+msgid "Requests"
+msgstr "Permintaan yang masuk"
+
+#: src/payments/dialog.rs:180
 msgid "Requests in a minute"
 msgstr "Permintaan dalam satu menit"
 
-#: src/station.rs:130
+#: src/station.rs:131
 msgid "Resolution of the consoles' games"
 msgstr "Resolusi game konsol"
 
@@ -1959,11 +1994,11 @@ msgstr "Ruang data simpanan"
 msgid "Room of the saves in MB"
 msgstr "Ruang data simpanan dalam MB"
 
-#: src/credit.rs:262
+#: src/credit.rs:266
 #: src/customers.rs:812
-#: src/payments/dialog.rs:132
-#: src/payments/dialog.rs:204
-#: src/station.rs:549
+#: src/payments/dialog.rs:133
+#: src/payments/dialog.rs:205
+#: src/station.rs:553
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Simpan"
@@ -1972,7 +2007,7 @@ msgstr "Simpan"
 msgid "Save a copy to a file…"
 msgstr "Simpan salinan ke file…"
 
-#: src/station.rs:674
+#: src/station.rs:678
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Simpan file penyiapan dan berikan ke setiap komputer baru, misalnya dengan skrip. Komputer itu lalu menambahkan dirinya di sini, tanpa kode, dan mendapat semua yang dibutuhkannya dari komputer ini."
 
@@ -1982,12 +2017,12 @@ msgstr "Simpan file penyiapan dan berikan ke setiap komputer baru, misalnya deng
 msgid "Save as CSV…"
 msgstr "Simpan sebagai CSV…"
 
-#: src/station.rs:736
+#: src/station.rs:740
 msgid "Save the setup file…"
 msgstr "Simpan file penyiapan…"
 
 #: src/lib.rs:551
-#: src/station.rs:750
+#: src/station.rs:754
 msgid "Saved as {file}"
 msgstr "Disimpan sebagai {file}"
 
@@ -2015,7 +2050,7 @@ msgstr "Cari"
 msgid "See content other players made"
 msgstr "Melihat konten buatan pemain lain"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "See how much credit an account has"
 msgstr "Melihat jumlah saldo waktu sebuah akun"
 
@@ -2028,7 +2063,7 @@ msgid "Send"
 msgstr "Kirim"
 
 #: src/sidebar.rs:275
-#: src/station.rs:498
+#: src/station.rs:502
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Kirim game…"
@@ -2038,12 +2073,12 @@ msgstr "Kirim game…"
 msgid "Send the message"
 msgstr "Kirim pesan"
 
-#: src/station.rs:290
+#: src/station.rs:294
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Kirim pada pukul"
 
-#: src/station.rs:287
+#: src/station.rs:291
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Kirim sekarang"
@@ -2053,7 +2088,7 @@ msgstr "Kirim sekarang"
 msgid "Send to Pogue's developer"
 msgstr "Kirim ke pengembang Pogue"
 
-#: src/station.rs:305
+#: src/station.rs:309
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Kirim ke {n} PC"
@@ -2070,7 +2105,7 @@ msgstr "Sesi"
 msgid "Sessions and time"
 msgstr "Sesi dan waktu"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "Set all stations like this"
 msgstr "Atur semua PC seperti ini"
 
@@ -2078,18 +2113,18 @@ msgstr "Atur semua PC seperti ini"
 msgid "Set it at all stations"
 msgstr "Terapkan di semua PC"
 
-#: src/station.rs:638
+#: src/station.rs:642
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Terapkan di {n} PC yang terhubung"
 
-#: src/station.rs:404
+#: src/station.rs:408
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Siapkan seperti…"
 
 #: src/dialogs.rs:667
-#: src/station.rs:635
+#: src/station.rs:639
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Tetapkan kode"
@@ -2104,19 +2139,19 @@ msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Tetapkan sisa waktu menjadi {n} menit"
 
-#: src/station.rs:673
+#: src/station.rs:677
 msgid "Set up many at once"
 msgstr "Siapkan banyak PC sekaligus"
 
 #: src/dialogs.rs:332
-#: src/lib.rs:765
+#: src/lib.rs:769
 msgid "Set up many at once…"
 msgstr "Siapkan banyak PC sekaligus…"
 
 #: src/dialogs.rs:601
 #: src/lib.rs:666
 #: src/lib.rs:679
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Pengaturan"
@@ -2125,20 +2160,20 @@ msgstr "Pengaturan"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Pengaturan {station} diubah: {names}"
 
-#: src/station.rs:696
+#: src/station.rs:700
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Pengaturan: bawaan Pogue. Untuk memilih yang lain, siapkan satu PC, buka pengaturannya di sini, lalu klik \"Gunakan untuk PC baru\"."
 
-#: src/station.rs:699
+#: src/station.rs:703
 msgid "Settings: as at {name}"
 msgstr "Pengaturan: seperti di {name}"
 
-#: src/station.rs:765
+#: src/station.rs:769
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "File penyiapan"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "Beberapa pemain juga di game Xbox 360 dan PlayStation 3"
 
@@ -2203,7 +2238,7 @@ msgstr "Seseorang login di {station}"
 msgid "Somebody logged off at {station}"
 msgstr "Seseorang logout di {station}"
 
-#: src/credit.rs:303
+#: src/credit.rs:307
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "Bisa jadi seseorang tetap bermain di sana sampai saldo waktu yang diberikan kepadanya habis. Waktu yang dipakainya dipotong dari saldo waktunya begitu PC itu bisa dijangkau lagi."
 
@@ -2228,13 +2263,13 @@ msgstr "Terjadi sesuatu di {station} yang belum dikenal aplikasi ini: {name}"
 msgid "Something went wrong at the station."
 msgstr "Ada yang salah di PC itu."
 
-#: src/lib.rs:831
-#: src/lib.rs:834
+#: src/lib.rs:835
+#: src/lib.rs:838
 #: src/web/api.rs:28
 msgid "Sort by"
 msgstr "Urutkan menurut"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "Spread several players over all screens"
 msgstr "Sebar beberapa pemain ke semua layar"
 
@@ -2280,7 +2315,7 @@ msgstr "PC"
 
 #: src/dialogs.rs:442
 #: src/shared.rs:812
-#: src/station.rs:258
+#: src/station.rs:262
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "PC"
@@ -2289,7 +2324,7 @@ msgstr "PC"
 msgid "Stations pass large files on to each other"
 msgstr "PC saling meneruskan file besar"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Stations that are added with a setup file get these settings."
 msgstr "PC yang ditambahkan dengan file penyiapan menerima pengaturan ini."
 
@@ -2301,7 +2336,7 @@ msgstr "PC yang ditambahkan dengan file penyiapan menerima pengaturan ini."
 msgid "Stop"
 msgstr "Hentikan"
 
-#: src/station.rs:316
+#: src/station.rs:320
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Hentikan pengiriman"
@@ -2315,12 +2350,12 @@ msgstr "Hentikan pembaruan"
 msgid "Store apps"
 msgstr "Aplikasi Store"
 
-#: src/credit.rs:211
+#: src/credit.rs:215
 #: src/web/api.rs:51
 msgid "Take away…"
 msgstr "Tarik kembali…"
 
-#: src/station.rs:220
+#: src/station.rs:224
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Ambil game dari Pogue di komputer ini, atau tambahkan file .pogue: di Pogue pada komputer mana pun, buka menu game dan pilih \"Ekspor sebagai bundel .pogue…\". File itu tetap di tempatnya."
 
@@ -2328,19 +2363,19 @@ msgstr "Ambil game dari Pogue di komputer ini, atau tambahkan file .pogue: di Po
 msgid "Take in from a file…"
 msgstr "Ambil dari file…"
 
-#: src/credit.rs:180
-#: src/credit.rs:217
+#: src/credit.rs:184
+#: src/credit.rs:221
 #: src/web/api.rs:51
 msgid "Take it away"
 msgstr "Tarik kembali"
 
 #: src/dialogs.rs:225
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Keluarkan"
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Keluarkan dari daftar ini dan hapus salinan ini. Game di Pogue tetap ada."
 
@@ -2348,15 +2383,11 @@ msgstr "Keluarkan dari daftar ini dan hapus salinan ini. Game di Pogue tetap ada
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Keluarkan dari daftar ini. PC yang sudah punya tetap menyimpannya."
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list. The file stays."
 msgstr "Keluarkan dari daftar ini. File-nya tetap ada."
 
-#: src/payments/dialog.rs:191
-msgid "Remove"
-msgstr "Keluarkan"
-
-#: src/payments/dialog.rs:225
+#: src/payments/dialog.rs:226
 msgid "Take it out…"
 msgstr "Keluarkan…"
 
@@ -2364,7 +2395,7 @@ msgstr "Keluarkan…"
 msgid "Take them from Pogue on this computer"
 msgstr "Ambil dari Pogue di komputer ini"
 
-#: src/credit.rs:216
+#: src/credit.rs:220
 msgid "Take this away: {what}?"
 msgstr "Tarik kembali ini: {what}?"
 
@@ -2377,11 +2408,11 @@ msgstr "Keluarkan PC ini dari daftar…"
 msgid "Take {name} off the list?"
 msgstr "Keluarkan {name} dari daftar?"
 
-#: src/payments/dialog.rs:190
+#: src/payments/dialog.rs:191
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Keluarkan {name}? Setelah itu kuncinya tidak berlaku lagi. Yang sudah ditambahkannya tetap ada."
 
-#: src/credit.rs:562
+#: src/credit.rs:569
 msgid "Taken away: {what}"
 msgstr "Ditarik kembali: {what}"
 
@@ -2389,16 +2420,16 @@ msgstr "Ditarik kembali: {what}"
 msgid "Taking a break"
 msgstr "Sedang istirahat"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Taking a break at {station}"
 msgstr "Sedang istirahat di {station}"
 
-#: src/station.rs:108
+#: src/station.rs:109
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Beri tahu pengunjung bahwa operator bisa menyimpan data game mereka"
 
-#: src/station.rs:133
+#: src/station.rs:134
 msgid "Texts on the locked screen"
 msgstr "Teks di layar terkunci"
 
@@ -2406,7 +2437,7 @@ msgstr "Teks di layar terkunci"
 msgid "That amount can't be given or taken."
 msgstr "Jumlah itu tidak bisa diberikan atau ditarik."
 
-#: src/credit.rs:596
+#: src/credit.rs:603
 #: src/payments/mod.rs:222
 #: src/web/api.rs:83
 msgid "That can't be done."
@@ -2428,8 +2459,8 @@ msgstr "Itu bukan kode yang ditampilkan PC ini. Pastikan PC-nya benar: setelah t
 msgid "That isn't the code."
 msgstr "Kodenya salah."
 
-#: src/web/mod.rs:500
-#: src/web/mod.rs:516
+#: src/web/mod.rs:526
+#: src/web/mod.rs:542
 msgid "That isn't the password."
 msgstr "Kata sandinya salah."
 
@@ -2437,7 +2468,7 @@ msgstr "Kata sandinya salah."
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "PC itu tidak terjangkau, atau versi Pogue di sana terlalu lama untuk pelanggan."
 
-#: src/credit.rs:426
+#: src/credit.rs:433
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "Versi Pogue di PC berikut terlalu lama untuk ini: {names}"
 
@@ -2461,17 +2492,13 @@ msgstr "Sertifikat halaman ini"
 msgid "The code is set."
 msgstr "Kode sudah ditetapkan."
 
-#: src/station.rs:617
+#: src/station.rs:621
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Kode ini membuka menu pemilik di PC. Kirim hanya ke komputer yang sudah Anda pastikan milik Anda: siapa pun yang punya file penyiapan bisa saja sudah menambahkan komputer lain."
 
 #: src/happened.rs:41
 msgid "The computers"
 msgstr "Komputer"
-
-#: src/station.rs:159
-msgid "Console's own (fastest)"
-msgstr "Resolusi asli konsol (tercepat)"
 
 #: src/web/api.rs:28
 msgid "The desk can't be reached. Is this phone on its network?"
@@ -2511,7 +2538,7 @@ msgstr "Game di sana ditutup. Yang disimpan pelanggan tetap ada di komputer ini.
 msgid "The list of known games"
 msgstr "Daftar game yang dikenal"
 
-#: src/lib.rs:733
+#: src/lib.rs:737
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Daftar sesi tidak dapat dibaca atau disimpan: {error}"
 
@@ -2541,11 +2568,11 @@ msgstr[0] "Pengunjung berikutnya mulai dari awal dengan {n} menit."
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "Pengunjung berikutnya mulai dari awal, tanpa batas waktu."
 
-#: src/lib.rs:840
+#: src/lib.rs:844
 msgid "The other way round"
 msgstr "Balik urutan"
 
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Kode pemilik"
@@ -2640,7 +2667,7 @@ msgid "The stations have everything that is new."
 msgstr "Semua PC sudah punya semua yang baru."
 
 #: src/dialogs.rs:607
-#: src/station.rs:153
+#: src/station.rs:154
 msgid "The system's"
 msgstr "Bahasa sistem"
 
@@ -2662,7 +2689,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Waktu berhenti dan disimpan sampai Anda membuka kuncinya."
 
 #: src/dialogs.rs:671
-#: src/station.rs:648
+#: src/station.rs:652
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2710,11 +2737,7 @@ msgstr "Data simpanan dan pengaturannya hanya disimpan di komputer ini, dan meng
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Data simpanan, pengaturan, dan statistiknya dihapus di sini dan di semua PC, dan namanya dihilangkan dari log. Tindakan ini tidak dapat dibatalkan. Jika sedang bermain, pelanggan ini lanjut sebagai pengunjung."
 
-#: src/credit.rs:270
-msgid "At two stations their time is used twice as fast, and so on."
-msgstr "Di dua PC, waktunya terpakai dua kali lebih cepat, dan seterusnya."
-
-#: src/station.rs:458
+#: src/station.rs:462
 msgid "There are no games at this station yet."
 msgstr "Belum ada game di PC ini."
 
@@ -2747,20 +2770,20 @@ msgstr "Ruang di disknya tidak cukup."
 msgid "There isn't enough room on the station's disk."
 msgstr "Ruang di disk PC itu tidak cukup."
 
-#: src/credit.rs:302
-#: src/credit.rs:609
+#: src/credit.rs:306
+#: src/credit.rs:616
 msgid "These stations can't be reached: {names}"
 msgstr "PC berikut tidak dapat dijangkau: {names}"
 
-#: src/station.rs:717
+#: src/station.rs:721
 msgid "They also get the updates that were downloaded here."
 msgstr "Semua PC juga menerima pembaruan yang diunduh di sini."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "Orang ini login dengan saldo waktu yang disimpan di komputer lain: waktu tidak bisa ditambahkan dari sini."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "Orang ini login sendiri: waktunya masuk ke saldo waktunya, dan langsung bisa dipakai."
 
@@ -2776,7 +2799,7 @@ msgstr "Memakai ruang hingga {size} di komputer ini. Tersedia {room}."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Aplikasi ini tidak dapat mengganti file-nya sendiri di sini. Unduh versi baru dari halamannya, dan mulai sekarang jalankan versi itu."
 
-#: src/station.rs:299
+#: src/station.rs:303
 msgid "This app has to be open then."
 msgstr "Aplikasi ini harus terbuka saat itu."
 
@@ -2784,11 +2807,11 @@ msgstr "Aplikasi ini harus terbuka saat itu."
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Komputer ini menjawab, tetapi tidak lagi mengenal aplikasi ini: mode arcade disiapkan ulang di sana, atau komputer lain memakai alamatnya. Tambahkan lagi dengan kode baru."
 
-#: src/station.rs:140
+#: src/station.rs:141
 msgid "This computer is locked"
 msgstr "Komputer ini terkunci"
 
-#: src/station.rs:144
+#: src/station.rs:145
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Komputer ini dinyalakan ulang. Hubungi operator untuk melanjutkan."
 
@@ -2796,7 +2819,7 @@ msgstr "Komputer ini dinyalakan ulang. Hubungi operator untuk melanjutkan."
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "Jam komputer ini terlambat. Betulkan jamnya: tiket terusan dan saldo waktu dihitung menurut jam ini."
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "This computer's own"
 msgstr "Milik komputer ini sendiri"
 
@@ -2809,7 +2832,7 @@ msgstr "Ini kunci sistem tersebut. Kunci ini hanya ditampilkan sekarang dan tida
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Inilah yang dikirim, bersama seluruh log saat game dijalankan:"
 
-#: src/web/mod.rs:526
+#: src/web/mod.rs:552
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "Tautan ini tidak berlaku lagi. Minta aplikasi di meja operator menampilkan yang baru."
 
@@ -2829,11 +2852,11 @@ msgstr "Ponsel ini belum ditambahkan. Di aplikasi pada meja operator, buka Penga
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Ponsel ini sudah lama tidak dipakai. Untuk melanjutkan, ketik kata sandi untuk ponsel."
 
-#: src/station.rs:620
+#: src/station.rs:624
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "PC ini tidak punya kode, jadi menu pemiliknya tetap tertutup."
 
-#: src/station.rs:619
+#: src/station.rs:623
 msgid "This station has one."
 msgstr "PC ini punya kode."
 
@@ -2923,7 +2946,7 @@ msgstr "Coba lagi"
 msgid "Turn it on"
 msgstr "Aktifkan"
 
-#: src/lib.rs:759
+#: src/lib.rs:763
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Aktifkan mode arcade di Pogue pada setiap komputer yang dipakai pengunjung, lalu tambahkan komputer itu di sini."
 
@@ -2939,7 +2962,7 @@ msgstr "Ketik kode untuk membukanya"
 msgid "Type the password for phones, and this phone is added."
 msgstr "Ketik kata sandi untuk ponsel, dan ponsel ini akan ditambahkan."
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "Unchanged"
 msgstr "Tidak diubah"
 
@@ -3024,16 +3047,16 @@ msgstr "Diperbarui setelah pengunjung selesai"
 msgid "Update…"
 msgstr "Perbarui…"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Use for new stations"
 msgstr "Gunakan untuk PC baru"
 
-#: src/credit.rs:563
+#: src/credit.rs:570
 msgid "Used at {station}: {time}"
 msgstr "Terpakai di {station}: {time}"
 
 #: src/credit.rs:58
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used so far: {n}"
 msgstr "Dipakai sejauh ini: {n} kali"
 
@@ -3041,7 +3064,7 @@ msgstr "Dipakai sejauh ini: {n} kali"
 msgid "Used up"
 msgstr "Sudah habis"
 
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used {n} times of {most}"
 msgstr "Dipakai {n} dari {most} kali"
 
@@ -3053,7 +3076,7 @@ msgstr "Versi {version} sudah dirilis. Ini versi {current}."
 msgid "Video chat"
 msgstr "Obrolan video"
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Visitors can see, invite and join each other"
 msgstr "Pengunjung bisa saling melihat, mengundang, dan bergabung"
 
@@ -3061,7 +3084,7 @@ msgstr "Pengunjung bisa saling melihat, mengundang, dan bergabung"
 msgid "Visitors see the games that are ticked."
 msgstr "Pengunjung melihat game yang dicentang."
 
-#: src/station.rs:443
+#: src/station.rs:447
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Pengunjung melihat game yang dicentang. Game yang dikirim dari meja operator bisa dihapus dari sini; yang lain dihapus di PC itu sendiri."
 
@@ -3072,16 +3095,16 @@ msgstr "Pengunjung melihat game yang dicentang. Game yang dikirim dari meja oper
 msgid "Visits"
 msgstr "Kunjungan"
 
-#: src/station.rs:378
+#: src/station.rs:382
 msgid "Waiting for its turn"
 msgstr "Menunggu giliran"
 
-#: src/station.rs:677
+#: src/station.rs:681
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Menunggu jawaban Anda"
 
-#: src/station.rs:145
+#: src/station.rs:146
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Ingin menyimpan data game Anda? Hubungi operator."
 
@@ -3101,7 +3124,7 @@ msgstr "Yang sudah dimiliki Pogue di komputer ini diambil dari sana."
 msgid "What every customer's visits come to."
 msgstr "Rekap kunjungan setiap pelanggan."
 
-#: src/station.rs:132
+#: src/station.rs:133
 msgid "What games made for the Xbox network may do"
 msgstr "Yang boleh dilakukan game buatan untuk jaringan Xbox"
 
@@ -3118,11 +3141,6 @@ msgstr "Komponen yang dibutuhkan game selain Pogue. Diunduh sekali ke komputer i
 msgid "What happened"
 msgstr "Apa yang terjadi"
 
-#: src/credit.rs:232
-#: src/web/api.rs:53
-msgid "History"
-msgstr "Riwayat"
-
 #: src/dialogs.rs:471
 msgid "What is being installed already is finished."
 msgstr "Yang sudah mulai diinstal akan diselesaikan."
@@ -3135,7 +3153,7 @@ msgstr "Yang baru"
 msgid "What it was sent can't be used."
 msgstr "Yang dikirim ke PC itu tidak bisa dipakai."
 
-#: src/station.rs:693
+#: src/station.rs:697
 msgid "What new stations get"
 msgstr "Yang didapat PC baru"
 
@@ -3160,10 +3178,6 @@ msgstr "Yang disimpan pengunjung ini tetap ada di komputer ini untuk kunjungan b
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "Yang disimpan pengunjung ini, dan yang dipilihnya di Pogue, tetap ada di komputer ini. Semuanya tersedia lagi saat Anda memberinya waktu berikutnya, di PC mana pun."
 
-#: src/payments/dialog.rs:138
-msgid "Requests"
-msgstr "Permintaan yang masuk"
-
 #: src/dialogs.rs:211
 #: src/web/api.rs:56
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
@@ -3177,28 +3191,28 @@ msgstr "Data simpanan {name} dibawa ke sana dulu; setelah itu waktunya dimulai."
 msgid "When"
 msgstr "Kapan"
 
-#: src/station.rs:113
+#: src/station.rs:114
 msgid "When it was locked from the desk"
 msgstr "Saat dikunci dari meja operator"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "When nobody plays"
 msgstr "Saat tidak ada yang bermain"
 
 #: src/dialogs.rs:643
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When the time is over"
 msgstr "Saat waktunya habis"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Siapa pun yang memilikinya bermain dengannya, di satu PC pada satu waktu, sampai habis."
 
-#: src/station.rs:735
+#: src/station.rs:739
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Siapa pun yang punya file ini bisa menambahkan komputer di sini, dan komputer itu mendapat game serta pengaturan dari komputer ini. Simpan di tempat yang tidak bisa dibaca pengunjung."
 
-#: src/credit.rs:412
+#: src/credit.rs:419
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "Siapa pun yang istirahat mengunci PC-nya, dan game tetap berjalan. Waktu yang terpakai hanya sepersepuluhnya."
 
@@ -3211,11 +3225,11 @@ msgstr "Game Windows 3.x"
 msgid "Windows games"
 msgstr "Game Windows"
 
-#: src/credit.rs:403
+#: src/credit.rs:410
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "Dengan alamat email atau nama pengguna dan PIN yang Anda atur di halaman mereka di bagian Pelanggan, atau dengan kode pengunjung. Mereka bermain dengan saldo waktunya dan logout kapan pun mereka mau: sisanya tetap di komputer ini, yang harus menyala agar mereka bisa login."
 
-#: src/credit.rs:501
+#: src/credit.rs:508
 msgid "Without an account, the same person can use it again and again."
 msgstr "Tanpa akun, orang yang sama bisa memakainya berulang kali."
 
@@ -3231,7 +3245,7 @@ msgstr "Tanpa peringatan"
 msgid "Yes, update"
 msgstr "Ya, perbarui"
 
-#: src/station.rs:142
+#: src/station.rs:143
 msgid "Your time is over. You can get more at the desk."
 msgstr "Waktu Anda habis. Untuk menambah waktu, hubungi operator."
 
@@ -3275,7 +3289,7 @@ msgstr "dibuat oleh Pogue yang lebih baru"
 msgid "its file isn't on this computer any more"
 msgstr "file-nya tidak ada lagi di komputer ini"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "terakhir dipakai {time}"
@@ -3311,7 +3325,7 @@ msgstr "ruang di disk komputer ini tidak cukup"
 msgid "this isn't a copy of a customer's saves"
 msgstr "ini bukan salinan data simpanan pelanggan"
 
-#: src/station.rs:774
+#: src/station.rs:778
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "sampai {time}"
@@ -3320,7 +3334,7 @@ msgstr "sampai {time}"
 msgid "will be asked at the station"
 msgstr "akan ditanyakan di PC"
 
-#: src/payments/dialog.rs:206
+#: src/payments/dialog.rs:207
 msgid "{address} isn't an address."
 msgstr "{address} bukan alamat."
 
@@ -3527,7 +3541,7 @@ msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} pelanggan, data simpanannya memakai {size}. Sisa ruang disk {free}."
 
 #: src/credit.rs:29
-#: src/station.rs:723
+#: src/station.rs:727
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} hari"
@@ -3542,12 +3556,12 @@ msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "{n} file belum ada"
 
-#: src/station.rs:380
+#: src/station.rs:384
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} game"
 
-#: src/station.rs:204
+#: src/station.rs:208
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} game tidak dapat disiapkan"
@@ -3557,7 +3571,7 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} game belum diinstal"
 
-#: src/station.rs:411
+#: src/station.rs:415
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} game dari PC itu tidak ada di komputer ini, jadi tidak dikirim."
@@ -3572,12 +3586,12 @@ msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{n} game disiapkan di {station}, tetapi {names} tidak"
 
-#: src/station.rs:265
+#: src/station.rs:269
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} mengalami masalah"
 
-#: src/station.rs:261
+#: src/station.rs:265
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} belum mendapat game"
@@ -3587,7 +3601,7 @@ msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "{n} game lagi setelah ini"
 
-#: src/station.rs:662
+#: src/station.rs:666
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} PC baru menunggu"
@@ -3602,7 +3616,7 @@ msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "{n} di antaranya berjalan dengan saldo waktu: tambahkan waktu di sana ke satu PC saja setiap kali."
 
-#: src/station.rs:259
+#: src/station.rs:263
 msgid "{n} of {all} connected"
 msgstr "{n} dari {all} terhubung"
 
@@ -3612,7 +3626,7 @@ msgid_plural "{n} starts"
 msgstr[0] "dimulai {n} kali"
 
 #: src/sidebar.rs:104
-#: src/station.rs:771
+#: src/station.rs:775
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} PC"
@@ -3704,7 +3718,7 @@ msgstr "{size} datang dari PC lain"
 msgid "{size} left"
 msgstr "sisa {size}"
 
-#: src/station.rs:372
+#: src/station.rs:376
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: game dikirim saat PC itu kembali"
 
@@ -3769,7 +3783,7 @@ msgstr "{station} diperbarui"
 msgid "{system} made an account for {name}"
 msgstr "{system} membuat akun untuk {name}"
 
-#: src/credit.rs:170
+#: src/credit.rs:174
 msgid "{time} of it expires on {date}"
 msgstr "{time} di antaranya hangus pada {date}"
 
@@ -3781,7 +3795,7 @@ msgstr "{title} sedang diambil dari Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} tidak ditambahkan: {error}"
 
-#: src/station.rs:770
+#: src/station.rs:774
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "dipakai {used} dari {n} PC"

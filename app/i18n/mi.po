@@ -20,7 +20,7 @@ msgstr "1 wiki"
 msgid "30 days"
 msgstr "30 rā"
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "4 digits or more"
 msgstr "4 mati, neke atu rānei"
 
@@ -67,7 +67,7 @@ msgstr "I tukuna he karere ki a {station}"
 msgid "A name for this phone"
 msgstr "He ingoa mō tēnei waea"
 
-#: src/station.rs:720
+#: src/station.rs:724
 msgid "A new setup file"
 msgstr "He kōnae whakarite hou"
 
@@ -75,8 +75,8 @@ msgstr "He kōnae whakarite hou"
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "He whārangi mō ngā waea e taea ai ngā mahi a tēnei taupānga. Kei te weto kia whakakāngia rā anō e koe."
 
-#: src/credit.rs:174
-#: src/credit.rs:575
+#: src/credit.rs:178
+#: src/credit.rs:582
 msgid "A pass runs until {time}"
 msgstr "Ka mana tētahi tīkiti tae noa ki te {time}"
 
@@ -102,7 +102,7 @@ msgstr "I tīmata he wāhanga kore tepe wā i te teihana {station}"
 msgid "A sound when a station's time is up"
 msgstr "He oro ina pau te wā o tētahi teihana"
 
-#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:84
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Hei tauira, he pūrere utu, he paetukutuku rānei, ka tango i te utu, ka tāpiri ai i te wā ki te pūkete o te kiritaki i konei. He kī ake tō ia pūnaha, ā, ko ngā mea anake e whakaaetia ana e koe ka taea e ia. Kāore e taea e tētahi o rātou te tango i te wā kua utua, te kite rānei i tētahi PIN."
 
@@ -110,12 +110,12 @@ msgstr "Hei tauira, he pūrere utu, he paetukutuku rānei, ka tango i te utu, ka
 msgid "A wrong code was typed at {station}"
 msgstr "I patopatohia he waehere hē i te teihana {station}"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "About keeping saves"
 msgstr "Mō te pupuri i ngā tiakinga"
 
 #: src/dialogs.rs:337
-#: src/station.rs:682
+#: src/station.rs:686
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -132,16 +132,16 @@ msgstr "Tāpirihia he waea"
 #: src/dialogs.rs:273
 #: src/lib.rs:666
 #: src/lib.rs:701
-#: src/lib.rs:761
+#: src/lib.rs:765
 #: src/web/api.rs:40
 msgid "Add a station"
 msgstr "Tāpirihia he teihana"
 
-#: src/payments/dialog.rs:103
+#: src/payments/dialog.rs:104
 msgid "Add a system…"
 msgstr "Tāpirihia he pūnaha…"
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:162
 msgid "Add credit"
 msgstr "Te tāpiri i te wā kua utua"
 
@@ -149,20 +149,20 @@ msgstr "Te tāpiri i te wā kua utua"
 msgid "Add friends"
 msgstr "Te tāpiri hoa"
 
-#: src/station.rs:240
+#: src/station.rs:244
 msgid "Add from Pogue on this computer…"
 msgstr "Tāpiri mai i a Pogue i tēnei rorohiko…"
 
-#: src/station.rs:232
-#: src/station.rs:714
+#: src/station.rs:236
+#: src/station.rs:718
 msgid "Add games…"
 msgstr "Tāpirihia he kēmu…"
 
-#: src/payments/dialog.rs:204
+#: src/payments/dialog.rs:205
 msgid "Add it and show its key"
 msgstr "Tāpirihia, ka whakaatu i tōna kī"
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:163
 msgid "Add passes"
 msgstr "Te tāpiri tīkiti"
 
@@ -187,7 +187,7 @@ msgid_plural "Add {n} minutes"
 msgstr[0] "Tāpirihia te {n} meneti"
 msgstr[1] "Tāpirihia ngā meneti e {n}"
 
-#: src/credit.rs:202
+#: src/credit.rs:206
 msgid "Add {what}"
 msgstr "Tāpirihia: {what}"
 
@@ -195,7 +195,7 @@ msgstr "Tāpirihia: {what}"
 msgid "Added"
 msgstr "Kua tāpirihia"
 
-#: src/credit.rs:561
+#: src/credit.rs:568
 msgid "Added: {what}"
 msgstr "I tāpirihia: {what}"
 
@@ -206,22 +206,22 @@ msgstr "I tāpirihia: {what}"
 msgid "Address"
 msgstr "Wāhitau"
 
-#: src/payments/dialog.rs:108
+#: src/payments/dialog.rs:109
 msgid "Address and certificate"
 msgstr "Te wāhitau me te tiwhikete"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "After a restart"
 msgstr "I muri i te tīmatanga anō"
 
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
 msgstr "Patopatohia anō"
 
-#: src/credit.rs:436
+#: src/credit.rs:443
 msgid "All codes"
 msgstr "Ngā waehere katoa"
 
@@ -238,7 +238,7 @@ msgstr "Ngā kēmu katoa"
 msgid "All of them"
 msgstr "Te katoa"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Ko ēnei tautuhinga katoa, hāunga te ingoa me te gamertag. Ki te weto tētahi teihana, ka whiwhi ia i ēnei ina hoki mai."
 
@@ -250,11 +250,11 @@ msgstr "Ngā kaitākaro katoa"
 msgid "All stations"
 msgstr "Ngā teihana katoa"
 
-#: src/station.rs:564
+#: src/station.rs:568
 msgid "All stations get these settings."
 msgstr "Ka whiwhi ngā teihana katoa i ēnei tautuhinga."
 
-#: src/payments/dialog.rs:154
+#: src/payments/dialog.rs:155
 msgid "All systems"
 msgstr "Ngā pūnaha katoa"
 
@@ -262,15 +262,15 @@ msgstr "Ngā pūnaha katoa"
 msgid "All {n} games"
 msgstr "Ngā kēmu katoa e {n}"
 
-#: src/credit.rs:405
+#: src/credit.rs:412
 msgid "Allow customers to create their own accounts"
 msgstr "Tukua ngā kiritaki kia hanga i ō rātou ake pūkete"
 
-#: src/payments/dialog.rs:114
+#: src/payments/dialog.rs:115
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "Ka whakamunatia i ngā wā katoa. Mā te tiwhikete ake o tēnei rorohiko ka taea te toro mai i tō whatunga. Mō tētahi paetukutuku i te ipurangi, hoatu he tiwhikete mō te ingoa o tēnei rorohiko i reira, ā, me tuku tō pouara i te tauranga kia uru mai. Ko ngā pūnaha ka toro mai i te wāhitau kotahi i ngā wā katoa, me whakaae mai i taua wāhitau anake."
 
-#: src/credit.rs:387
+#: src/credit.rs:394
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "Kāore e taea te pānui tētahi pūkete, ā, kāore he mea i roto e whakarerekētia: {file}"
 
@@ -294,15 +294,15 @@ msgstr "Te maha o ngā meneti e hiahiatia ana: pāwhiria hei patopato"
 msgid "Appearance"
 msgstr "Āhua"
 
-#: src/station.rs:141
+#: src/station.rs:142
 msgid "Ask at the desk to play."
 msgstr "Kōrero ki ngā kaimahi kia tākaro ai koe."
 
-#: src/station.rs:105
+#: src/station.rs:106
 msgid "Ask each visitor for a name"
 msgstr "Tonoa he ingoa i ia manuhiri"
 
-#: src/station.rs:734
+#: src/station.rs:738
 msgid "Ask me before each station is added"
 msgstr "Pātai mai i mua i te tāpiritanga o ia teihana"
 
@@ -315,7 +315,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Ka tonoa te waehere hei huaki anō i te taupānga. Ka haere tonu ngā teihana."
 
 #: src/dialogs.rs:669
-#: src/station.rs:646
+#: src/station.rs:650
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -327,7 +327,7 @@ msgid_plural "At least {n} characters, please."
 msgstr[0] "Kia {n}, neke atu rānei, te pūāhua."
 msgstr[1] "Kia {n}, neke atu rānei, ngā pūāhua."
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "At most"
 msgstr "Te mōrahi"
 
@@ -336,11 +336,11 @@ msgstr "Te mōrahi"
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "I te teihana, huakina te wāhanga Aratau ārakeiti i ngā tautuhinga o Pogue, ka tuku ai kia whakaatu i tētahi waehere. Kōwhiria te teihana i konei, ka patopato ai i te waehere."
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "At two stations their time is used twice as fast, and so on."
 msgstr "Ki ngā teihana e rua, ka whakareatia ki te 2 te tere o te pau o tō rātou wā, ka pērā tonu mō ngā teihana maha ake."
 
-#: src/station.rs:158
+#: src/station.rs:162
 msgid "Automatic"
 msgstr "Aunoa"
 
@@ -378,11 +378,11 @@ msgstr "Ka whakahoungia ngā mea e whakahaere ana i ngā kēmu, kia kore ai tēt
 msgid "Buy content"
 msgstr "Te hoko ihirangi"
 
-#: src/credit.rs:270
+#: src/credit.rs:274
 msgid "Can be logged in at several stations at once"
 msgstr "Ka taea te takiuru ki ngā teihana maha i te wā kotahi"
 
-#: src/credit.rs:275
+#: src/credit.rs:279
 msgid "Can't log in for now"
 msgstr "Kāore e taea te takiuru mō tēnei wā"
 
@@ -393,12 +393,12 @@ msgstr "Kāore e taea te takiuru mō tēnei wā"
 #: src/dialogs.rs:585
 #: src/happened.rs:571
 #: src/reports.rs:295
-#: src/station.rs:492
+#: src/station.rs:496
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Whakakore"
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Certificate (a .pem file)"
 msgstr "Tiwhikete (he kōnae .pem)"
 
@@ -443,12 +443,12 @@ msgstr "Kōwhiria he whakaahua…"
 msgid "Choose a station"
 msgstr "Kōwhiria he teihana"
 
-#: src/lib.rs:783
+#: src/lib.rs:787
 #: src/web/api.rs:28
 msgid "Choose all"
 msgstr "Kōwhiria te katoa"
 
-#: src/lib.rs:786
+#: src/lib.rs:790
 msgid "Choose none"
 msgstr "Whakakorea ngā kōwhiringa"
 
@@ -460,7 +460,7 @@ msgstr "Kōwhiria tētahi hei pānui."
 msgid "Choose several"
 msgstr "Kōwhiria ētahi"
 
-#: src/lib.rs:793
+#: src/lib.rs:797
 #: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "Kōwhiria ngā teihana kua pau te wā"
@@ -485,7 +485,7 @@ msgstr "Ūkuia ōna tatauranga…"
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Pāwhiria tētahi teihana hei hoatu wā ki taua teihana. Tohua ngā pouaka hei kōwhiri i ētahi teihana i te wā kotahi."
 
-#: src/credit.rs:396
+#: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:888
@@ -496,16 +496,16 @@ msgstr "Pāwhiria tētahi teihana hei hoatu wā ki taua teihana. Tohua ngā poua
 #: src/own.rs:244
 #: src/reports.rs:301
 #: src/shared.rs:831
-#: src/station.rs:323
-#: src/station.rs:393
-#: src/station.rs:434
-#: src/station.rs:786
+#: src/station.rs:327
+#: src/station.rs:397
+#: src/station.rs:438
+#: src/station.rs:790
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
 msgstr "Kati"
 
-#: src/credit.rs:190
+#: src/credit.rs:194
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Closes the games there. What wasn't used stays."
@@ -519,7 +519,7 @@ msgstr "Ka katia ngā kēmu, ka whakangaromia ngā mea i tiakina e te manuhiri, 
 msgid "Closing the game…"
 msgstr "E kati ana i te kēmu…"
 
-#: src/credit.rs:487
+#: src/credit.rs:494
 #: src/dialogs.rs:322
 #: src/web/api.rs:35
 msgid "Code"
@@ -529,7 +529,7 @@ msgstr "Waehere"
 msgid "Code for this app"
 msgstr "Waehere mō tēnei taupānga"
 
-#: src/credit.rs:534
+#: src/credit.rs:541
 msgid "Codes"
 msgstr "Waehere"
 
@@ -545,15 +545,15 @@ msgstr "Ngā kōnae pūrere kēmu"
 msgid "Console files…"
 msgstr "Ngā kōnae pūrere kēmu…"
 
-#: src/station.rs:159
+#: src/station.rs:163
 msgid "Console's own (fastest)"
 msgstr "Tō te pūrere kēmu ake (tere rawa atu)"
 
-#: src/station.rs:100
+#: src/station.rs:101
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "Whakamahia te kāri whakairoiro penapena hiko mō ngā kēmu pūrere kēmu"
 
-#: src/credit.rs:409
+#: src/credit.rs:416
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "Ka tatauria hoki ngā pūmana kēmu. He meneti i mua atu, ka whakaatu te mata i tēnei."
 
@@ -561,18 +561,18 @@ msgstr "Ka tatauria hoki ngā pūmana kēmu. He meneti i mua atu, ka whakaatu te
 msgid "Controllers, sound and more"
 msgstr "Ngā pūmana kēmu, te oro me ētahi atu"
 
-#: src/credit.rs:439
-#: src/credit.rs:523
-#: src/payments/dialog.rs:63
-#: src/station.rs:757
+#: src/credit.rs:446
+#: src/credit.rs:530
+#: src/payments/dialog.rs:62
+#: src/station.rs:761
 msgid "Copy"
 msgstr "Tārua"
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "Copy the certificate"
 msgstr "Tāruatia te tiwhikete"
 
-#: src/credit.rs:415
+#: src/credit.rs:422
 msgid "Counts for credit that is given from now on."
 msgstr "Ka pā ki te wā kua utua ka hoatu mai i nāianei."
 
@@ -590,7 +590,7 @@ msgstr "Pūrongo hinganga"
 msgid "Crashes"
 msgstr "Hinganga"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Create accounts"
 msgstr "Te hanga pūkete"
 
@@ -602,11 +602,11 @@ msgstr "Te hanga pūkete"
 msgid "Credit"
 msgstr "Wā kua utua"
 
-#: src/credit.rs:374
+#: src/credit.rs:378
 msgid "Credit and codes"
 msgstr "Te wā kua utua me ngā waehere"
 
-#: src/credit.rs:247
+#: src/credit.rs:251
 msgid "Credit and codes…"
 msgstr "Te wā kua utua me ngā waehere…"
 
@@ -637,11 +637,11 @@ msgstr "Kiritaki"
 msgid "Customers and their saves"
 msgstr "Ngā kiritaki me ā rātou tiakinga"
 
-#: src/credit.rs:402
+#: src/credit.rs:409
 msgid "Customers can log in at the stations by themselves"
 msgstr "Ka taea e ngā kiritaki te takiuru i ngā teihana mā rātou anō"
 
-#: src/credit.rs:246
+#: src/credit.rs:250
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "Kāore anō e taea e ngā kiritaki te takiuru i ngā teihana: whakaaetia i raro i a “Te wā kua utua me ngā waehere”."
 
@@ -653,11 +653,11 @@ msgstr "Ka takiuru ngā kiritaki mā rātou anō, ka tākaro mā tō rātou wā 
 msgid "DOS games"
 msgstr "Kēmu DOS"
 
-#: src/station.rs:157
+#: src/station.rs:158
 msgid "Dark"
 msgstr "Pōuri"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Days of the longest pass"
 msgstr "Ngā rā o te tīkiti roa rawa atu"
 
@@ -665,7 +665,7 @@ msgstr "Ngā rā o te tīkiti roa rawa atu"
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "Whakamahia te pūwhakahaere GE-Proton hei taunoa mō ngā kēmu win32"
 
-#: src/credit.rs:456
+#: src/credit.rs:463
 #: src/customers.rs:774
 #: src/customers.rs:860
 #: src/reports.rs:282
@@ -685,7 +685,7 @@ msgstr "Mukua te katoa…"
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "Me muku ngā mea katoa i tiakina e {name} i roto i te kēmu {game}, me ngā tiakinga o mua hoki? Kāore e taea te whakahoki mai."
 
-#: src/credit.rs:455
+#: src/credit.rs:462
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "Me muku te waehere {code}? Kua kore e taea e tētahi te whakamahi, ā, ka ngaro ngā mea e toe ana i roto."
 
@@ -693,7 +693,7 @@ msgstr "Me muku te waehere {code}? Kua kore e taea e tētahi te whakamahi, ā, k
 msgid "Delete them"
 msgstr "Mukua"
 
-#: src/credit.rs:467
+#: src/credit.rs:474
 #: src/web/api.rs:54
 msgid "Delete this code…"
 msgstr "Mukua tēnei waehere…"
@@ -734,7 +734,7 @@ msgstr "Mahia ahakoa he aha"
 msgid "Do it all the same?"
 msgstr "Me mahi ahakoa he aha?"
 
-#: src/station.rs:683
+#: src/station.rs:687
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Kaua e tāpirihia"
@@ -748,7 +748,7 @@ msgstr "Ngā mahi a ngā kaimahi"
 msgid "Download"
 msgstr "Tikiake"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Māna tonu e tikiake tētahi kōnae e ngaro ana ina kore tēnei rorohiko whakahaere e whakautu"
 
@@ -761,7 +761,7 @@ msgstr "Tikiake {size}"
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Ka tikiakehia ia kōnae kia kotahi ki tēnei rorohiko, ā, ka tukuna atu i konei ki ngā teihana."
 
-#: src/credit.rs:254
+#: src/credit.rs:258
 #: src/web/api.rs:52
 msgid "Email address or username"
 msgstr "Wāhitau īmēra, ingoa kaiwhakamahi rānei"
@@ -793,7 +793,7 @@ msgid "End"
 msgstr "Mutunga"
 
 #: src/dialogs.rs:190
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -809,7 +809,7 @@ msgstr "Whakamutua te wāhanga…"
 msgid "End the session?"
 msgstr "Me whakamutu te wāhanga?"
 
-#: src/station.rs:774
+#: src/station.rs:778
 msgid "Ended"
 msgstr "Kua mutu"
 
@@ -821,11 +821,11 @@ msgstr "Ia rā"
 msgid "Every week"
 msgstr "Ia wiki"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "Ka whiwhi ia tangata ka whakamahi i te katoa o te rahinga mōna ake, ahakoa tokohia i te wā kotahi."
 
-#: src/credit.rs:448
+#: src/credit.rs:455
 msgid "Everybody who uses it gets: {what}"
 msgstr "Ka whiwhi ia tangata ka whakamahi i tēnei: {what}"
 
@@ -876,7 +876,7 @@ msgstr "Ngā kōnae mā ngā teihana"
 msgid "First visit"
 msgstr "Te toronga tuatahi"
 
-#: src/station.rs:155
+#: src/station.rs:156
 msgid "Follow the desktop"
 msgstr "Whai i te papamahi"
 
@@ -888,12 +888,12 @@ msgstr "Mō tētahi kēmu kua tōtoka. Ka haere tonu te wāhanga me tōna wā."
 msgid "For all stations"
 msgstr "Mā ngā teihana katoa"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For many people"
 msgstr "Mō te tokomaha"
 
-#: src/credit.rs:478
+#: src/credit.rs:485
 #: src/web/api.rs:53
 msgid "For one place at a time"
 msgstr "Mō te wāhi kotahi i te wā kotahi"
@@ -906,7 +906,7 @@ msgstr "Mō te manuhiri e whai ake nei: ka katia ngā kēmu, ka whakangaromia ng
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Mō te manuhiri e whai ake nei: ka katia ngā kēmu. Ka puritia ki tēnei rorohiko ngā mea i tiakina e te kiritaki."
 
-#: src/payments/dialog.rs:126
+#: src/payments/dialog.rs:127
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "Hei whakamōhio i ngā pūnaha ko tēnei rorohiko tēnei. Ehara i te mea muna."
 
@@ -971,7 +971,7 @@ msgstr "Mai i te rārangi"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:172
+#: src/station.rs:176
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -991,8 +991,8 @@ msgstr "Gamertag"
 #: src/lib.rs:691
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:219
-#: src/station.rs:396
+#: src/station.rs:223
+#: src/station.rs:400
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Kēmu"
@@ -1010,7 +1010,7 @@ msgstr "E tāutahia ana ngā kēmu"
 msgid "Games are coming: {percent} %"
 msgstr "E tae mai ana ngā kēmu: {percent} %"
 
-#: src/station.rs:202
+#: src/station.rs:206
 msgid "Games are made ready once it is free"
 msgstr "Ka whakaritea ngā kēmu ina wātea te teihana"
 
@@ -1030,7 +1030,7 @@ msgstr "Ngā kēmu kei tēnei rorohiko, hei tuku ki ngā teihana"
 msgid "Games played"
 msgstr "Ngā kēmu i tākarohia"
 
-#: src/station.rs:316
+#: src/station.rs:320
 msgid "Games that are installed already stay."
 msgstr "Ka noho tonu ngā kēmu kua tāutahia kētia."
 
@@ -1046,7 +1046,7 @@ msgstr "E tatari ana ngā kēmu ki ngā mea e hiahiatia ana"
 msgid "Games wait until it is free"
 msgstr "Ka tatari ngā kēmu kia wātea te teihana"
 
-#: src/station.rs:705
+#: src/station.rs:709
 msgid "Games:"
 msgstr "Kēmu:"
 
@@ -1067,7 +1067,7 @@ msgstr "E whakarite ana: {percent} %"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "E whakarite ana: {percent} %, {time} e toe ana"
 
-#: src/station.rs:203
+#: src/station.rs:207
 msgid "Getting the games ready: {done} of {all}"
 msgstr "E whakarite ana i ngā kēmu: {done} o {all}"
 
@@ -1093,11 +1093,11 @@ msgstr "Haere tonu me te kore tepe wā"
 msgid "Goes on with the time that is left."
 msgstr "Ka haere tonu me te wā e toe ana."
 
-#: src/station.rs:722
+#: src/station.rs:726
 msgid "Good for"
 msgstr "Te roa e mana ai"
 
-#: src/credit.rs:491
+#: src/credit.rs:498
 #: src/web/api.rs:53
 msgid "Good for days (0: for ever)"
 msgstr "Ngā rā e mana ai (0: mō ake tonu)"
@@ -1106,11 +1106,11 @@ msgstr "Ngā rā e mana ai (0: mō ake tonu)"
 msgid "Good for {time}"
 msgstr "{time} e toe ana"
 
-#: src/credit.rs:444
+#: src/credit.rs:451
 msgid "Good until {date}"
 msgstr "Ka mana tae noa ki te {date}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 #: src/web/api.rs:52
 msgid "Guest codes"
 msgstr "Waehere manuhiri"
@@ -1127,7 +1127,7 @@ msgstr "Me tāpiri anō"
 msgid "Has what is here so far"
 msgstr "Kei a ia ngā mea kei konei i tēnei wā"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Heading"
 msgstr "Pane"
 
@@ -1136,7 +1136,7 @@ msgstr "Pane"
 msgid "Here"
 msgstr "Kei konei"
 
-#: src/credit.rs:232
+#: src/credit.rs:236
 #: src/web/api.rs:53
 msgid "History"
 msgstr "Ngā huringa"
@@ -1145,19 +1145,19 @@ msgstr "Ngā huringa"
 msgid "Hours"
 msgstr "Hāora"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "Hours of credit in a day"
 msgstr "Ngā hāora kua utua i te rā kotahi"
 
-#: src/payments/dialog.rs:168
+#: src/payments/dialog.rs:169
 msgid "Hours of credit in one payment"
 msgstr "Ngā hāora kua utua i te utunga kotahi"
 
-#: src/station.rs:131
+#: src/station.rs:132
 msgid "How games run"
 msgstr "Te āhua o te whakahaere kēmu"
 
-#: src/payments/dialog.rs:70
+#: src/payments/dialog.rs:71
 msgid "I have copied it"
 msgstr "Kua tāruatia e au"
 
@@ -1178,12 +1178,16 @@ msgstr "E tāuta ana i te whakahoutanga…"
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Ka tāutahia ngā mea hou, me te kore e whakararu i te hunga e tākaro ana."
 
+#: src/station.rs:159
+msgid "Internet"
+msgstr "Ipurangi"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
 msgstr "Kei te teihana {station} ināianei"
 
-#: src/payments/dialog.rs:160
+#: src/payments/dialog.rs:161
 msgid "It can"
 msgstr "Ka taea e ia"
 
@@ -1196,14 +1200,14 @@ msgid "It couldn't be made ready"
 msgstr "Kāore i taea te whakarite"
 
 #: src/credit.rs:74
-#: src/credit.rs:418
+#: src/credit.rs:425
 #: src/customers.rs:815
 #: src/lib.rs:552
-#: src/lib.rs:730
-#: src/payments/dialog.rs:81
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:196
-#: src/station.rs:808
+#: src/lib.rs:734
+#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:197
+#: src/station.rs:812
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Kāore i taea te tiaki: {error}"
@@ -1218,8 +1222,8 @@ msgstr "I hinga"
 msgid "It didn't start"
 msgstr "Kāore i tīmata"
 
-#: src/credit.rs:461
-#: src/credit.rs:625
+#: src/credit.rs:468
+#: src/credit.rs:632
 #: src/customers.rs:184
 #: src/customers.rs:517
 #: src/customers.rs:671
@@ -1231,17 +1235,17 @@ msgstr "Kāore i tīmata"
 #: src/itself.rs:363
 #: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:129
+#: src/payments/dialog.rs:130
 #: src/shared.rs:759
 #: src/shared.rs:871
-#: src/station.rs:685
-#: src/station.rs:777
+#: src/station.rs:689
+#: src/station.rs:781
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
 #: src/web/api.rs:526
 #: src/web/dialog.rs:142
-#: src/web/mod.rs:519
+#: src/web/mod.rs:545
 msgid "It didn't work: {error}"
 msgstr "Kāore i tutuki: {error}"
 
@@ -1249,7 +1253,7 @@ msgstr "Kāore i tutuki: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Kāore e mōhiotia ana i reira te kōnae {file}"
 
-#: src/station.rs:409
+#: src/station.rs:413
 msgid "It gets the settings, games and files that {name} has."
 msgstr "Ka whiwhi ia i ngā tautuhinga, ngā kēmu me ngā kōnae kei a {name}."
 
@@ -1257,7 +1261,7 @@ msgstr "Ka whiwhi ia i ngā tautuhinga, ngā kēmu me ngā kōnae kei a {name}."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Ka tonoa i ia tīmatanga o te taupānga, i muri hoki i tāu raka i a ia."
 
-#: src/station.rs:486
+#: src/station.rs:490
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Ka tangohia ina kore he tangata e tākaro ana i reira."
@@ -1270,7 +1274,7 @@ msgstr "Kua kore tērā i reira."
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "E hiahiatia ana tētahi mea mai i tēnei taupānga, engari kāore i taea te toro atu ki te taupānga."
 
-#: src/station.rs:143
+#: src/station.rs:144
 msgid "It was locked from the desk."
 msgstr "Nā ngā kaimahi i raka."
 
@@ -1278,11 +1282,11 @@ msgstr "Nā ngā kaimahi i raka."
 msgid "It was used, or its time is over."
 msgstr "Kua whakamahia, kua pau rānei tōna wā."
 
-#: src/station.rs:374
+#: src/station.rs:378
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "He tawhito rawa tōna Pogue mō tēnei. Whakahoungia i te tuatahi."
 
-#: src/payments/dialog.rs:119
+#: src/payments/dialog.rs:120
 msgid "Its key (a .pem file)"
 msgstr "Tōna kī (he kōnae .pem)"
 
@@ -1315,7 +1319,7 @@ msgstr "Whakahoungia tonutia, ka tuku ai ki ia teihana"
 msgid "Kept on this computer only."
 msgstr "Ka tiakina ki tēnei rorohiko anake."
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Key"
 msgstr "Kī"
 
@@ -1336,11 +1340,11 @@ msgstr "Te rapunga whakamutunga: {time}"
 msgid "Last visit"
 msgstr "Te toronga whakamutunga"
 
-#: src/payments/dialog.rs:184
+#: src/payments/dialog.rs:185
 msgid "Leave it empty for any address."
 msgstr "Waiho kia piako mō ngā wāhitau katoa."
 
-#: src/station.rs:533
+#: src/station.rs:537
 msgid "Leave one empty for Pogue's own text."
 msgstr "Waiho kia wātea tētahi mō te kupu ake a Pogue."
 
@@ -1352,13 +1356,17 @@ msgstr "Kāore ēnei teihana e whai wāhi ana, nā te mea kāore i tika ngā mea
 msgid "Left: {time}"
 msgstr "E toe ana: {time}"
 
-#: src/station.rs:156
+#: src/station.rs:157
 msgid "Light"
 msgstr "Mārama"
 
 #: src/station.rs:84
 msgid "Live tiles"
 msgstr "Tāpa hohe"
+
+#: src/station.rs:160
+msgid "Local network only"
+msgstr "Whatunga ā-rohe anake"
 
 #: src/sidebar.rs:205
 #: src/web/api.rs:33
@@ -1382,38 +1390,34 @@ msgstr "Kua rakaina: i tīmata anō te rorohiko"
 #: src/happened.rs:468
 #: src/lib.rs:666
 #: src/lib.rs:682
-#: src/lib.rs:730
+#: src/lib.rs:734
 #: src/web/api.rs:24
 msgid "Log"
 msgstr "Rangitaki"
 
-#: src/credit.rs:190
-#: src/credit.rs:304
+#: src/credit.rs:194
+#: src/credit.rs:308
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Log off"
 msgstr "Takiputa"
 
-#: src/credit.rs:301
+#: src/credit.rs:305
 msgid "Log them off all the same?"
 msgstr "Ahakoa tērā, me takiputa?"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Logged in at {station}"
 msgstr "Kua takiuru i te teihana {station}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Logging in"
 msgstr "Te takiuru"
 
 #: src/sidebar.rs:265
 msgid "Log…"
 msgstr "Rangitaki…"
-
-#: src/credit.rs:411
-msgid "Minutes until log-off during a break"
-msgstr "Ngā meneti i mua i te takiputa aunoa ina whakatā te manuhiri"
 
 #: src/library.rs:481
 msgid "Look again"
@@ -1445,12 +1449,12 @@ msgstr "E rapu ana i ngā mea e wātea ana…"
 msgid "Looking what this computer has already…"
 msgstr "E rapu ana i ngā mea kua tae kē ki tēnei rorohiko…"
 
-#: src/credit.rs:488
+#: src/credit.rs:495
 #: src/web/api.rs:52
 msgid "Made up for you"
 msgstr "Ka hangaia māu"
 
-#: src/credit.rs:505
+#: src/credit.rs:512
 #: src/web/api.rs:52
 msgid "Make the code"
 msgstr "Hangaia te waehere"
@@ -1483,11 +1487,15 @@ msgid "Minutes played"
 msgstr "Ngā meneti i tākaro ai"
 
 #: src/dialogs.rs:644
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Ngā meneti i muri i te paunga o te wā ka katia ai te wāhanga (0: kāore rawa e katia)"
 
-#: src/credit.rs:408
+#: src/credit.rs:418
+msgid "Minutes until log-off during a break"
+msgstr "Ngā meneti i mua i te takiputa aunoa ina whakatā te manuhiri"
+
+#: src/credit.rs:415
 msgid "Minutes until log-off when nobody touches anything"
 msgstr "Ngā meneti i mua i te takiputa aunoa ina kore tētahi e whakamahi ana"
 
@@ -1495,7 +1503,7 @@ msgstr "Ngā meneti i mua i te takiputa aunoa ina kore tētahi e whakamahi ana"
 msgid "Minutes used"
 msgstr "Ngā meneti i whakapaua"
 
-#: src/credit.rs:414
+#: src/credit.rs:421
 msgid "Months until credit expires"
 msgstr "Ngā marama i mua i te mōnehutanga o te wā kua utua"
 
@@ -1503,7 +1511,7 @@ msgstr "Ngā marama i mua i te mōnehutanga o te wā kua utua"
 msgid "More"
 msgstr "Ētahi atu"
 
-#: src/credit.rs:496
+#: src/credit.rs:503
 msgid "Most uses (0: any number)"
 msgstr "Te mōrahi o ngā whakamahinga (0: kore tepe)"
 
@@ -1514,8 +1522,8 @@ msgstr "Te mōrahi o ngā whakamahinga (0: kore tepe)"
 #: src/customers.rs:800
 #: src/dialogs.rs:511
 #: src/order.rs:36
-#: src/payments/dialog.rs:156
-#: src/station.rs:522
+#: src/payments/dialog.rs:157
+#: src/station.rs:526
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1526,13 +1534,17 @@ msgstr "Ingoa"
 msgid "Name (optional)"
 msgstr "Ingoa (kāore i te herea)"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:59
 msgid "Name to log in with"
 msgstr "Ingoa mō te takiuru"
 
-#: src/credit.rs:408
-#: src/credit.rs:411
-#: src/credit.rs:414
+#: src/station.rs:100
+msgid "Network for games"
+msgstr "Te whatunga mō ngā kēmu"
+
+#: src/credit.rs:415
+#: src/credit.rs:418
+#: src/credit.rs:421
 msgid "Never"
 msgstr "Kore rawa"
 
@@ -1540,15 +1552,13 @@ msgstr "Kore rawa"
 msgid "New"
 msgstr "Ngā mea hou"
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:179
 msgid "New accounts in a day"
 msgstr "Ngā pūkete hou i te rā kotahi"
 
-#: src/credit.rs:476
 #: src/dialogs.rs:660
-#: src/station.rs:624
+#: src/station.rs:628
 #: src/web/api.rs:37
-#: src/web/api.rs:52
 msgid "New code"
 msgstr "Waehere hou"
 
@@ -1575,7 +1585,7 @@ msgstr[1] "Wāhanga hou: {n} meneti…"
 msgid "New session…"
 msgstr "Wāhanga hou…"
 
-#: src/station.rs:569
+#: src/station.rs:573
 msgid "New stations get these settings."
 msgstr "Ka whiwhi ngā teihana hou i ēnei tautuhinga."
 
@@ -1592,7 +1602,7 @@ msgstr "Manuhiri hou"
 msgid "Nintendo and Sega"
 msgstr "Nintendo me Sega"
 
-#: src/credit.rs:531
+#: src/credit.rs:538
 #: src/web/api.rs:52
 msgid "No codes yet"
 msgstr "Kāore anō he waehere"
@@ -1607,10 +1617,14 @@ msgstr "Kāore he kiritaki o tēnā ingoa"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Kāore anō he kiritaki. Tāpirihia tētahi ki konei, kōwhiria rānei a “Tāpirihia hei kiritaki…” i te wā e tākaro ana tētahi manuhiri."
 
-#: src/station.rs:336
+#: src/station.rs:340
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Kāore anō he kēmu i konei"
+
+#: src/station.rs:161
+msgid "No network"
+msgstr "Kāore he hononga"
 
 #: src/customers.rs:830
 msgid "No picture"
@@ -1620,7 +1634,7 @@ msgstr "Kāore he whakaahua"
 msgid "No sessions yet"
 msgstr "Kāore anō he wāhanga"
 
-#: src/lib.rs:758
+#: src/lib.rs:762
 #: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "Kāore anō he teihana"
@@ -1638,7 +1652,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Kua kore e taea e tētahi te whakamahi, ā, ka ngaro ngā mea e toe ana i roto."
 
 #: src/dialogs.rs:462
-#: src/station.rs:282
+#: src/station.rs:286
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Kāore e whakararua te hunga e tākaro ana: mēnā he manuhiri kei te teihana, ka āta tukuna atu ngā kōnae, ā, ka tāutahia ina mutu te wāhanga."
 
@@ -1646,8 +1660,8 @@ msgstr "Kāore e whakararua te hunga e tākaro ana: mēnā he manuhiri kei te te
 msgid "None yet"
 msgstr "Kāore anō kia tāpirihia tētahi"
 
-#: src/credit.rs:179
-#: src/credit.rs:577
+#: src/credit.rs:183
+#: src/credit.rs:584
 msgid "Not begun yet: {pass}"
 msgstr "Kāore anō kia tīmata: {pass}"
 
@@ -1664,7 +1678,7 @@ msgid "Not reachable"
 msgstr "Kāore e taea te toro atu"
 
 #: src/lib.rs:451
-#: src/station.rs:507
+#: src/station.rs:511
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Kāore i taea te toro atu, nō reira kāore he mahi i oti i reira: {names}"
@@ -1673,7 +1687,7 @@ msgstr "Kāore i taea te toro atu, nō reira kāore he mahi i oti i reira: {name
 msgid "Not ready to be played: {names}"
 msgstr "Kāore anō kia rite ki te tākaro: {names}"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 msgid "Not used yet"
 msgstr "Kāore anō kia whakamahia"
 
@@ -1689,7 +1703,7 @@ msgstr "Kāore he whakautu i tēnei wāhitau. Kei te kā te teihana me te aratau
 msgid "Nothing has happened yet"
 msgstr "Kāore anō kia pā tētahi mea"
 
-#: src/station.rs:775
+#: src/station.rs:779
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Kāore he teihana e tāpirihia mā tēnei ā muri ake. Ka noho tonu ngā teihana kua tāpirihia kētia."
 
@@ -1706,7 +1720,7 @@ msgstr "Kāore he mea pērā i roto i te rangitaki"
 #: src/customers.rs:938
 #: src/own.rs:143
 #: src/own.rs:157
-#: src/payments/dialog.rs:141
+#: src/payments/dialog.rs:142
 #: src/shared.rs:854
 msgid "Nothing yet"
 msgstr "Kāore anō he mea"
@@ -1723,11 +1737,11 @@ msgstr "Ngā mea o mua"
 msgid "On"
 msgstr "Kā"
 
-#: src/station.rs:751
+#: src/station.rs:755
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "I ia rorohiko hou, whakatakotoria a Pogue me tēnei kōnae ki reira, ka whakahaere ai i tēnei whakahau kia kotahi noa te wā, i te pūkete e whakamahia ana e ngā manuhiri. Māu te ingoa e kōwhiri; ki te kore, ka whakamahia te ingoa ake o te rorohiko."
 
-#: src/station.rs:731
+#: src/station.rs:735
 msgid "Only for this many stations:"
 msgstr "Te mōrahi o ngā teihana:"
 
@@ -1735,7 +1749,7 @@ msgstr "Te mōrahi o ngā teihana:"
 msgid "Only for those I tick"
 msgstr "Mā ērā anake ka tohua e au"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Only from these addresses"
 msgstr "Mai i ēnei wāhitau anake"
 
@@ -1755,7 +1769,7 @@ msgstr "Ko ngā mea anake e hiahiatia ana e aku kēmu"
 msgid "Only when I ask"
 msgstr "I ngā wā anake ka tono ahau"
 
-#: src/credit.rs:499
+#: src/credit.rs:506
 #: src/web/api.rs:53
 msgid "Only with an account, and once for each"
 msgstr "Mō te hunga whai pūkete anake, kia kotahi te wā mō ia pūkete"
@@ -1794,7 +1808,7 @@ msgstr "Tīkiti"
 msgid "Pass for {time}"
 msgstr "Tīkiti mō te {time}"
 
-#: src/payments/dialog.rs:177
+#: src/payments/dialog.rs:178
 msgid "Passes in a day"
 msgstr "Ngā tīkiti i te rā kotahi"
 
@@ -1807,19 +1821,19 @@ msgstr "Kupuhipa"
 msgid "Password for phones"
 msgstr "Kupuhipa mō ngā waea"
 
-#: src/payments/dialog.rs:80
+#: src/payments/dialog.rs:81
 msgid "Payment systems and websites can add credit"
 msgstr "Ka taea e ngā pūnaha utu me ngā paetukutuku te tāpiri i te wā kua utua"
 
-#: src/payments/dialog.rs:85
+#: src/payments/dialog.rs:86
 msgid "Payment systems can't reach this computer: {error}"
 msgstr "Kāore e taea e ngā pūnaha utu te toro mai ki tēnei rorohiko: {error}"
 
-#: src/credit.rs:376
+#: src/credit.rs:380
 msgid "Payments and websites"
 msgstr "Ngā utunga me ngā paetukutuku"
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:171
 msgid "Payments in a day"
 msgstr "Ngā utunga i te rā kotahi"
 
@@ -1851,7 +1865,7 @@ msgstr "Ngā whakaahua o ngā kēmu e mōhiotia ana"
 msgid "Play multiplayer games"
 msgstr "Te tākaro kēmu kaitākaro maha"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3: mā te porohita ka whakaū, mā te rīpeka ka hoki"
 
@@ -1871,7 +1885,7 @@ msgstr "Te tākaro i ngā wiki tekau mā rua kua hori"
 msgid "Player"
 msgstr "Kaitākaro"
 
-#: src/station.rs:129
+#: src/station.rs:130
 msgid "Players"
 msgstr "Kaitākaro"
 
@@ -1907,16 +1921,16 @@ msgstr "I tīmata a Pogue i te teihana {station}"
 msgid "Pogue was closed at {station}"
 msgstr "I katia a Pogue i te teihana {station}"
 
-#: src/station.rs:700
+#: src/station.rs:704
 msgid "Pogue's own settings instead"
 msgstr "Whakahokia ki ngā tautuhinga ake o Pogue"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "Tauranga"
 
-#: src/station.rs:246
+#: src/station.rs:250
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "E pānui ana i te kōnae ({n})…"
@@ -1930,20 +1944,20 @@ msgstr "E tae mai ana te whakahoutanga: {percent} %"
 msgid "Reduce motion"
 msgstr "Whakaitia te nekeneke"
 
-#: src/payments/dialog.rs:191
+#: src/payments/dialog.rs:192
 msgid "Remove"
 msgstr "Tangohia"
 
-#: src/station.rs:488
+#: src/station.rs:492
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Tangohia"
 
-#: src/station.rs:485
+#: src/station.rs:489
 msgid "Remove {title} from this station?"
 msgstr "Me tango a {title} i tēnei teihana?"
 
-#: src/station.rs:477
+#: src/station.rs:481
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Tango…"
@@ -1962,15 +1976,15 @@ msgstr "Tapaina anō te kaitākaro"
 msgid "Rename the player…"
 msgstr "Tapaina anō te kaitākaro…"
 
-#: src/payments/dialog.rs:138
+#: src/payments/dialog.rs:139
 msgid "Requests"
 msgstr "Ngā tono i tae mai"
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:180
 msgid "Requests in a minute"
 msgstr "Ngā tono i te meneti kotahi"
 
-#: src/station.rs:130
+#: src/station.rs:131
 msgid "Resolution of the consoles' games"
 msgstr "Te taumira o ngā kēmu pūrere kēmu"
 
@@ -1987,11 +2001,11 @@ msgstr "Te rahi o ngā tiakinga"
 msgid "Room of the saves in MB"
 msgstr "Te rahi o ngā tiakinga, ki te MB"
 
-#: src/credit.rs:262
+#: src/credit.rs:266
 #: src/customers.rs:812
-#: src/payments/dialog.rs:132
-#: src/payments/dialog.rs:204
-#: src/station.rs:549
+#: src/payments/dialog.rs:133
+#: src/payments/dialog.rs:205
+#: src/station.rs:553
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Tiaki"
@@ -2000,7 +2014,7 @@ msgstr "Tiaki"
 msgid "Save a copy to a file…"
 msgstr "Tiakina he tārua ki tētahi kōnae…"
 
-#: src/station.rs:674
+#: src/station.rs:678
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Tiakina he kōnae whakarite, ka tuku ai ki ia rorohiko hou, mā te hōtuhi pea. Kātahi ka tāpiri ngā rorohiko i a rātou anō ki konei, me te kore waehere, ka whiwhi hoki i ngā mea katoa e hiahiatia ana e rātou mai i tēnei rorohiko."
 
@@ -2010,12 +2024,12 @@ msgstr "Tiakina he kōnae whakarite, ka tuku ai ki ia rorohiko hou, mā te hōtu
 msgid "Save as CSV…"
 msgstr "Tiakina hei CSV…"
 
-#: src/station.rs:736
+#: src/station.rs:740
 msgid "Save the setup file…"
 msgstr "Tiakina te kōnae whakarite…"
 
 #: src/lib.rs:551
-#: src/station.rs:750
+#: src/station.rs:754
 msgid "Saved as {file}"
 msgstr "Kua tiakina ki te kōnae {file}"
 
@@ -2043,7 +2057,7 @@ msgstr "Rapu"
 msgid "See content other players made"
 msgstr "Te kite i te ihirangi i hangaia e ētahi atu kaitākaro"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "See how much credit an account has"
 msgstr "Te kite i te nui o te wā kua utua a tētahi pūkete"
 
@@ -2056,7 +2070,7 @@ msgid "Send"
 msgstr "Tuku"
 
 #: src/sidebar.rs:275
-#: src/station.rs:498
+#: src/station.rs:502
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Tukua he kēmu…"
@@ -2066,12 +2080,12 @@ msgstr "Tukua he kēmu…"
 msgid "Send the message"
 msgstr "Tukua te karere"
 
-#: src/station.rs:290
+#: src/station.rs:294
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Tukua ā te"
 
-#: src/station.rs:287
+#: src/station.rs:291
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Tukua ināianei"
@@ -2081,7 +2095,7 @@ msgstr "Tukua ināianei"
 msgid "Send to Pogue's developer"
 msgstr "Tukua ki te kaiwhakawhanake o Pogue"
 
-#: src/station.rs:305
+#: src/station.rs:309
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Tukua ki te teihana ({n})"
@@ -2099,7 +2113,7 @@ msgstr "Wāhanga"
 msgid "Sessions and time"
 msgstr "Ngā wāhanga me te wā"
 
-#: src/station.rs:559
+#: src/station.rs:563
 msgid "Set all stations like this"
 msgstr "Kia pēnei ngā teihana katoa"
 
@@ -2107,19 +2121,19 @@ msgstr "Kia pēnei ngā teihana katoa"
 msgid "Set it at all stations"
 msgstr "Tautuhia ki ngā teihana katoa"
 
-#: src/station.rs:638
+#: src/station.rs:642
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Tautuhia ki te teihana kua tūhonoa ({n})"
 msgstr[1] "Tautuhia ki ngā teihana katoa e {n} kua tūhonoa"
 
-#: src/station.rs:404
+#: src/station.rs:408
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Whakaritea kia rite ki…"
 
 #: src/dialogs.rs:667
-#: src/station.rs:635
+#: src/station.rs:639
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Tautuhia te waehere"
@@ -2135,19 +2149,19 @@ msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Whakaritea kia {n} meneti te wā e toe ana"
 msgstr[1] "Whakaritea kia {n} meneti te wā e toe ana"
 
-#: src/station.rs:673
+#: src/station.rs:677
 msgid "Set up many at once"
 msgstr "Whakaritea he teihana maha i te wā kotahi"
 
 #: src/dialogs.rs:332
-#: src/lib.rs:765
+#: src/lib.rs:769
 msgid "Set up many at once…"
 msgstr "Whakaritea he teihana maha i te wā kotahi…"
 
 #: src/dialogs.rs:601
 #: src/lib.rs:666
 #: src/lib.rs:679
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Tautuhinga"
@@ -2156,20 +2170,20 @@ msgstr "Tautuhinga"
 msgid "Settings of {station} were changed: {names}"
 msgstr "I whakarerekētia ētahi tautuhinga o {station}: {names}"
 
-#: src/station.rs:696
+#: src/station.rs:700
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Tautuhinga: nō Pogue ake. Hei kōwhiri i ētahi atu, whakaritea tētahi teihana, huakina ōna tautuhinga i konei, ka pāwhiri ai i a “Whakamahia mō ngā teihana hou”."
 
-#: src/station.rs:699
+#: src/station.rs:703
 msgid "Settings: as at {name}"
 msgstr "Tautuhinga: pērā i ō {name}"
 
-#: src/station.rs:765
+#: src/station.rs:769
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "Kōnae whakarite"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "Kaitākaro maha i ngā kēmu Xbox 360 me PlayStation 3 hoki"
 
@@ -2234,7 +2248,7 @@ msgstr "I takiuru tētahi i te teihana {station}"
 msgid "Somebody logged off at {station}"
 msgstr "I takiputa tētahi i te teihana {station}"
 
-#: src/credit.rs:303
+#: src/credit.rs:307
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "Tērā pea ka tākaro tonu tētahi i reira kia pau rā anō te wā kua utua i hoatu ki a ia. Ko te wā ka whakapaua e ia ka tangohia i tōna wā kua utua ina taea anō te toro atu ki te teihana."
 
@@ -2259,13 +2273,13 @@ msgstr "I pā ki a {station} tētahi mea kāore anō kia mōhiotia e tēnei taup
 msgid "Something went wrong at the station."
 msgstr "I puta he raruraru i te teihana."
 
-#: src/lib.rs:831
-#: src/lib.rs:834
+#: src/lib.rs:835
+#: src/lib.rs:838
 #: src/web/api.rs:28
 msgid "Sort by"
 msgstr "Kōmaka:"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "Spread several players over all screens"
 msgstr "Tohaina ngā kaitākaro maha ki ngā mata katoa"
 
@@ -2312,7 +2326,7 @@ msgstr "Teihana"
 
 #: src/dialogs.rs:442
 #: src/shared.rs:812
-#: src/station.rs:258
+#: src/station.rs:262
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "Teihana"
@@ -2321,7 +2335,7 @@ msgstr "Teihana"
 msgid "Stations pass large files on to each other"
 msgstr "Ka tuku ngā teihana i ngā kōnae nui tētahi ki tētahi"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Ka whiwhi i ēnei tautuhinga ngā teihana ka tāpirihia mā te kōnae whakarite."
 
@@ -2333,7 +2347,7 @@ msgstr "Ka whiwhi i ēnei tautuhinga ngā teihana ka tāpirihia mā te kōnae wh
 msgid "Stop"
 msgstr "Whakamutu"
 
-#: src/station.rs:316
+#: src/station.rs:320
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Whakamutua te tuku"
@@ -2347,12 +2361,12 @@ msgstr "Whakamutua ngā whakahoutanga"
 msgid "Store apps"
 msgstr "Taupānga Store"
 
-#: src/credit.rs:211
+#: src/credit.rs:215
 #: src/web/api.rs:51
 msgid "Take away…"
 msgstr "Tango…"
 
-#: src/station.rs:220
+#: src/station.rs:224
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Tīkina ngā kēmu i a Pogue i tēnei rorohiko, tāpirihia rānei he kōnae .pogue: i roto i a Pogue, i tētahi rorohiko ahakoa ko tēhea, huakina te tahua o tētahi kēmu, ka kōwhiri ai i a “Kaweake hei paihere .pogue…”. Ka noho tonu aua kōnae ki tō rātou wāhi."
 
@@ -2360,19 +2374,19 @@ msgstr "Tīkina ngā kēmu i a Pogue i tēnei rorohiko, tāpirihia rānei he kō
 msgid "Take in from a file…"
 msgstr "Tīkina mai i tētahi kōnae…"
 
-#: src/credit.rs:180
-#: src/credit.rs:217
+#: src/credit.rs:184
+#: src/credit.rs:221
 #: src/web/api.rs:51
 msgid "Take it away"
 msgstr "Tangohia"
 
 #: src/dialogs.rs:225
-#: src/station.rs:775
+#: src/station.rs:779
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Tangohia"
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Tangohia i tēnei rārangi, ka muku ai i tēnei tārua. Ka noho tonu te kēmu i roto i a Pogue."
 
@@ -2380,11 +2394,11 @@ msgstr "Tangohia i tēnei rārangi, ka muku ai i tēnei tārua. Ka noho tonu te 
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Tangohia i tēnei rārangi. Ka noho tonu te kōnae ki ngā teihana kua whiwhi kē."
 
-#: src/station.rs:355
+#: src/station.rs:359
 msgid "Take it off this list. The file stays."
 msgstr "Tangohia i tēnei rārangi. Ka noho tonu te kōnae."
 
-#: src/payments/dialog.rs:225
+#: src/payments/dialog.rs:226
 msgid "Take it out…"
 msgstr "Tangohia…"
 
@@ -2392,7 +2406,7 @@ msgstr "Tangohia…"
 msgid "Take them from Pogue on this computer"
 msgstr "Tīkina i a Pogue i tēnei rorohiko"
 
-#: src/credit.rs:216
+#: src/credit.rs:220
 msgid "Take this away: {what}?"
 msgstr "Me tango tēnei: {what}?"
 
@@ -2405,11 +2419,11 @@ msgstr "Tangohia tēnei teihana i te rārangi…"
 msgid "Take {name} off the list?"
 msgstr "Me tango a {name} i te rārangi?"
 
-#: src/payments/dialog.rs:190
+#: src/payments/dialog.rs:191
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Me tango a {name}? Ka kore tōna kī e whai take mai i reira. Ka noho tonu ngā mea i tāpirihia e ia."
 
-#: src/credit.rs:562
+#: src/credit.rs:569
 msgid "Taken away: {what}"
 msgstr "I tangohia: {what}"
 
@@ -2417,16 +2431,16 @@ msgstr "I tangohia: {what}"
 msgid "Taking a break"
 msgstr "E whakatā ana"
 
-#: src/credit.rs:187
-#: src/credit.rs:578
+#: src/credit.rs:191
+#: src/credit.rs:585
 msgid "Taking a break at {station}"
 msgstr "E whakatā ana i te teihana {station}"
 
-#: src/station.rs:108
+#: src/station.rs:109
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Whakamōhiotia ngā manuhiri ka taea e ngā kaimahi te pupuri i ā rātou tiakinga"
 
-#: src/station.rs:133
+#: src/station.rs:134
 msgid "Texts on the locked screen"
 msgstr "Ngā kupu i te mata kua rakaina"
 
@@ -2434,7 +2448,7 @@ msgstr "Ngā kupu i te mata kua rakaina"
 msgid "That amount can't be given or taken."
 msgstr "Kāore e taea taua rahinga te hoatu, te tango rānei."
 
-#: src/credit.rs:596
+#: src/credit.rs:603
 #: src/payments/mod.rs:222
 #: src/web/api.rs:83
 msgid "That can't be done."
@@ -2456,8 +2470,8 @@ msgstr "Ehara tēnā i te waehere e whakaaturia ana e tēnei teihana. Tirohia m�
 msgid "That isn't the code."
 msgstr "Ehara tēnā i te waehere."
 
-#: src/web/mod.rs:500
-#: src/web/mod.rs:516
+#: src/web/mod.rs:526
+#: src/web/mod.rs:542
 msgid "That isn't the password."
 msgstr "Ehara tēnā i te kupuhipa."
 
@@ -2465,7 +2479,7 @@ msgstr "Ehara tēnā i te kupuhipa."
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "Kāore e taea te toro atu ki tērā teihana, he tawhito rawa rānei tōna Pogue mō ngā kiritaki."
 
-#: src/credit.rs:426
+#: src/credit.rs:433
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "He tawhito rawa te Pogue i ēnei teihana mō tēnei: {names}"
 
@@ -2489,7 +2503,7 @@ msgstr "Te tiwhikete o tēnei whārangi"
 msgid "The code is set."
 msgstr "Kua tautuhia te waehere."
 
-#: src/station.rs:617
+#: src/station.rs:621
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Mā te waehere e huaki te tahua a te rangatira i tētahi teihana. Tukua te waehere ki ngā rorohiko anake kua kitea e koe he mea nōu: tērā pea kua tāpirihia he rorohiko kē e tētahi atu kei a ia te kōnae whakarite."
 
@@ -2536,7 +2550,7 @@ msgstr "Ka katia ngā kēmu i reira. Ka puritia ki tēnei rorohiko ngā mea i ti
 msgid "The list of known games"
 msgstr "Te rārangi kēmu o Pogue"
 
-#: src/lib.rs:733
+#: src/lib.rs:737
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Kāore e taea te pānui, te tiaki rānei i te rārangi o ngā wāhanga: {error}"
 
@@ -2567,11 +2581,11 @@ msgstr[1] "Ka tīmata hou te manuhiri e whai ake nei me ngā meneti e {n}."
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "Ka tīmata hou te manuhiri e whai ake nei, me te kore tepe wā."
 
-#: src/lib.rs:840
+#: src/lib.rs:844
 msgid "The other way round"
 msgstr "Hurihia te raupapa"
 
-#: src/station.rs:396
+#: src/station.rs:400
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Te waehere a te rangatira"
@@ -2667,7 +2681,7 @@ msgid "The stations have everything that is new."
 msgstr "Kei ngā teihana ngā mea hou katoa."
 
 #: src/dialogs.rs:607
-#: src/station.rs:153
+#: src/station.rs:154
 msgid "The system's"
 msgstr "Tō te pūnaha"
 
@@ -2690,7 +2704,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Ka tū te wā, ā, ka puritia kia wetekina rā anō e koe te raka."
 
 #: src/dialogs.rs:671
-#: src/station.rs:648
+#: src/station.rs:652
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2738,7 +2752,7 @@ msgstr "Kei tēnei rorohiko anake ā rātou tiakinga me ō rātou tautuhinga, ā
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Ka mukua āna tiakinga, ōna tautuhinga me ōna tatauranga i konei, i ngā teihana hoki, ā, ka tangohia tōna ingoa i te rangitaki. Kāore e taea te whakahoki mai. Mēnā kei te tākaro ia, ka haere tonu ia hei manuhiri."
 
-#: src/station.rs:458
+#: src/station.rs:462
 msgid "There are no games at this station yet."
 msgstr "Kāore anō he kēmu i tēnei teihana."
 
@@ -2771,20 +2785,20 @@ msgstr "Kāore i te rawaka te wāhi wātea i tōna kōpae."
 msgid "There isn't enough room on the station's disk."
 msgstr "Kāore i te rawaka te wāhi wātea i te kōpae o te teihana."
 
-#: src/credit.rs:302
-#: src/credit.rs:609
+#: src/credit.rs:306
+#: src/credit.rs:616
 msgid "These stations can't be reached: {names}"
 msgstr "Kāore e taea te toro atu ki ēnei teihana: {names}"
 
-#: src/station.rs:717
+#: src/station.rs:721
 msgid "They also get the updates that were downloaded here."
 msgstr "Ka whiwhi hoki rātou i ngā whakahoutanga kua tikiakehia ki konei."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "I takiuru rātou mā te wā kua utua kei tētahi atu rorohiko: kāore e taea te tāpiri wā i konei."
 
-#: src/credit.rs:297
+#: src/credit.rs:301
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "I takiuru rātou: ka tāpirihia te wā ki tō rātou wā kua utua, ā, ka whiwhi tonu atu rātou."
 
@@ -2800,7 +2814,7 @@ msgstr "{size} te mōrahi ka pau i tēnei rorohiko. {room} te wāhi wātea."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Kāore e taea e tēnei taupānga te whakakapi i tōna ake kōnae i konei. Tikiakehia te putanga hou i tōna whārangi, ka whakarewaina tērā ā muri ake nei."
 
-#: src/station.rs:299
+#: src/station.rs:303
 msgid "This app has to be open then."
 msgstr "Me tuwhera tēnei taupānga i taua wā."
 
@@ -2808,11 +2822,11 @@ msgstr "Me tuwhera tēnei taupānga i taua wā."
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "E whakautu ana tēnei rorohiko, engari kua kore e mōhio ki tēnei taupānga: i whakaritea anō te aratau ārakeiti i reira, kei tētahi atu rorohiko rānei tōna wāhitau. Tāpirihia anō mā tētahi waehere hou."
 
-#: src/station.rs:140
+#: src/station.rs:141
 msgid "This computer is locked"
 msgstr "Kua rakaina tēnei rorohiko"
 
-#: src/station.rs:144
+#: src/station.rs:145
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "I tīmata anō tēnei rorohiko. Kōrero ki ngā kaimahi kia haere tonu ai koe."
 
@@ -2820,7 +2834,7 @@ msgstr "I tīmata anō tēnei rorohiko. Kōrero ki ngā kaimahi kia haere tonu a
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "Kei muri i te wā tika te karaka o tēnei rorohiko. Whakatikahia: ka whai ngā tīkiti me te wā kua utua i tēnei karaka."
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "This computer's own"
 msgstr "Tō tēnei rorohiko ake"
 
@@ -2833,7 +2847,7 @@ msgstr "Ko tōna kī tēnei. Ka whakaaturia ināianei anake, kāore rawa ā muri
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Koinei ngā mea ka tukuna, me te rangitaki katoa o te whakahaeretanga o te kēmu:"
 
-#: src/web/mod.rs:526
+#: src/web/mod.rs:552
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "Kua kore e mana tēnei hononga. Me whakaatu te taupānga i te rorohiko whakahaere i tētahi hononga hou."
 
@@ -2853,11 +2867,11 @@ msgstr "Kāore anō kia tāpirihia tēnei waea. I te taupānga i te rorohiko wha
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Kua roa te wā kāore tēnei waea i whakamahia. Patopatohia te kupuhipa mō ngā waea kia haere tonu ai."
 
-#: src/station.rs:620
+#: src/station.rs:624
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Kāore he waehere o tēnei teihana, nō reira ka noho kati tonu te tahua a te rangatira."
 
-#: src/station.rs:619
+#: src/station.rs:623
 msgid "This station has one."
 msgstr "He waehere tō tēnei teihana."
 
@@ -2948,7 +2962,7 @@ msgstr "Ngana anō"
 msgid "Turn it on"
 msgstr "Whakakāngia"
 
-#: src/lib.rs:759
+#: src/lib.rs:763
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Whakakāngia te aratau ārakeiti i Pogue i ia rorohiko e whakamahia ana e ngā manuhiri, ka tāpiri ai ki konei."
 
@@ -2964,7 +2978,7 @@ msgstr "Patopatohia te waehere hei huaki"
 msgid "Type the password for phones, and this phone is added."
 msgstr "Patopatohia te kupuhipa mō ngā waea, ka tāpirihia tēnei waea."
 
-#: src/credit.rs:258
+#: src/credit.rs:262
 msgid "Unchanged"
 msgstr "Kāore i whakarerekētia"
 
@@ -3049,16 +3063,16 @@ msgstr "Ka whakahou ina mutu te wāhanga"
 msgid "Update…"
 msgstr "Whakahou…"
 
-#: src/station.rs:566
+#: src/station.rs:570
 msgid "Use for new stations"
 msgstr "Whakamahia mō ngā teihana hou"
 
-#: src/credit.rs:563
+#: src/credit.rs:570
 msgid "Used at {station}: {time}"
 msgstr "I whakapaua i te teihana {station}: {time}"
 
 #: src/credit.rs:58
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used so far: {n}"
 msgstr "Ngā whakamahinga ā mohoa nei: {n}"
 
@@ -3066,7 +3080,7 @@ msgstr "Ngā whakamahinga ā mohoa nei: {n}"
 msgid "Used up"
 msgstr "Kua pau"
 
-#: src/credit.rs:449
+#: src/credit.rs:456
 msgid "Used {n} times of {most}"
 msgstr "Kua whakamahia: {n} o te {most}"
 
@@ -3078,7 +3092,7 @@ msgstr "Kua puta te putanga {version}. Ko {current} tēnei."
 msgid "Video chat"
 msgstr "Kōrerorero ataata"
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Visitors can see, invite and join each other"
 msgstr "Ka taea e ngā manuhiri te kite me te pōwhiri tētahi i tētahi, me te hono atu tētahi ki tētahi"
 
@@ -3086,7 +3100,7 @@ msgstr "Ka taea e ngā manuhiri te kite me te pōwhiri tētahi i tētahi, me te 
 msgid "Visitors see the games that are ticked."
 msgstr "Ka kite ngā manuhiri i ngā kēmu kua tohua."
 
-#: src/station.rs:443
+#: src/station.rs:447
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Ka kite ngā manuhiri i ngā kēmu kua tohua. Ka taea i konei te tango i ngā kēmu i tukuna mai i tētahi Pogue Manager; ko ērā atu, me tango i te teihana tonu."
 
@@ -3097,16 +3111,16 @@ msgstr "Ka kite ngā manuhiri i ngā kēmu kua tohua. Ka taea i konei te tango i
 msgid "Visits"
 msgstr "Toronga"
 
-#: src/station.rs:378
+#: src/station.rs:382
 msgid "Waiting for its turn"
 msgstr "E tatari ana ki tōna wā"
 
-#: src/station.rs:677
+#: src/station.rs:681
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "E tatari ana ki tō whakautu"
 
-#: src/station.rs:145
+#: src/station.rs:146
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Kei te pīrangi koe ki te pupuri i āu tiakinga? Kōrero ki ngā kaimahi."
 
@@ -3126,7 +3140,7 @@ msgstr "Ko ngā mea kua tae kē ki a Pogue i tēnei rorohiko, ka tīkina i reira
 msgid "What every customer's visits come to."
 msgstr "Te tapeke o ngā toronga a ia kiritaki."
 
-#: src/station.rs:132
+#: src/station.rs:133
 msgid "What games made for the Xbox network may do"
 msgstr "Ngā mea ka taea e ngā kēmu i hangaia mō te whatunga Xbox"
 
@@ -3155,7 +3169,7 @@ msgstr "Ngā mea hou"
 msgid "What it was sent can't be used."
 msgstr "Kāore e taea te whakamahi i ngā mea i tukuna atu ki reira."
 
-#: src/station.rs:693
+#: src/station.rs:697
 msgid "What new stations get"
 msgstr "Ngā mea ka tukuna ki ngā teihana hou"
 
@@ -3193,28 +3207,28 @@ msgstr "Ka mātua kawea ki reira ngā tiakinga a {name}; kātahi ka tīmata te w
 msgid "When"
 msgstr "Nōnahea"
 
-#: src/station.rs:113
+#: src/station.rs:114
 msgid "When it was locked from the desk"
 msgstr "Ina rakaina e ngā kaimahi"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "When nobody plays"
 msgstr "I te wā kāore he tangata e tākaro ana"
 
 #: src/dialogs.rs:643
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When the time is over"
 msgstr "Ina pau te wā"
 
-#: src/credit.rs:484
+#: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Ka tākaro te tangata kei a ia te waehere mā tēnei, i te teihana kotahi i te wā kotahi, kia pau rā anō."
 
-#: src/station.rs:735
+#: src/station.rs:739
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Ka taea e te tangata kei a ia tēnei kōnae te tāpiri i tētahi rorohiko ki konei, ā, ka whiwhi taua rorohiko i ngā kēmu me ngā tautuhinga i tēnei rorohiko whakahaere. Tiakina ki te wāhi e kore ai e taea e ngā manuhiri te pānui."
 
-#: src/credit.rs:412
+#: src/credit.rs:419
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "Ka rakaina te teihana e te tangata e whakatā ana, ā, ka haere tonu ngā kēmu. Ko te 10% anake o te wā ka pau."
 
@@ -3227,11 +3241,11 @@ msgstr "Kēmu Windows 3.x"
 msgid "Windows games"
 msgstr "Kēmu Windows"
 
-#: src/credit.rs:403
+#: src/credit.rs:410
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "Mā te wāhitau īmēra, te ingoa kaiwhakamahi rānei, me te PIN ka tautuhia e koe i tō rātou whārangi i raro i a “Kiritaki”, mā tētahi waehere manuhiri rānei. Ka tākaro rātou mā tō rātou wā kua utua, ka takiputa ai ina hiahia: ka puritia te toenga ki tēnei rorohiko, ā, me kā tēnei rorohiko kia taea ai te takiuru."
 
-#: src/credit.rs:501
+#: src/credit.rs:508
 msgid "Without an account, the same person can use it again and again."
 msgstr "Ki te kore e hiahiatia he pūkete, ka taea e te tangata kotahi te whakamahi anō, anō."
 
@@ -3247,7 +3261,7 @@ msgstr "Kia kore he whakatūpato"
 msgid "Yes, update"
 msgstr "Āe, whakahou"
 
-#: src/station.rs:142
+#: src/station.rs:143
 msgid "Your time is over. You can get more at the desk."
 msgstr "Kua pau tō wā. Ka taea te tiki wā anō i ngā kaimahi."
 
@@ -3291,7 +3305,7 @@ msgstr "nā tētahi Pogue hou ake i hanga"
 msgid "its file isn't on this computer any more"
 msgstr "kua kore te kōnae i tēnei rorohiko"
 
-#: src/payments/dialog.rs:99
+#: src/payments/dialog.rs:100
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "whakamahinga whakamutunga: {time}"
@@ -3327,7 +3341,7 @@ msgstr "kāore i te rawaka te wāhi wātea i te kōpae o tēnei rorohiko"
 msgid "this isn't a copy of a customer's saves"
 msgstr "ehara tēnei i te tārua o ngā tiakinga a tētahi kiritaki"
 
-#: src/station.rs:774
+#: src/station.rs:778
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "ā tae noa ki te {time}"
@@ -3336,7 +3350,7 @@ msgstr "ā tae noa ki te {time}"
 msgid "will be asked at the station"
 msgstr "ka uia i te teihana"
 
-#: src/payments/dialog.rs:206
+#: src/payments/dialog.rs:207
 msgid "{address} isn't an address."
 msgstr "Ehara a {address} i te wāhitau."
 
@@ -3546,7 +3560,7 @@ msgstr[0] "{n} kiritaki, {size} te rahi o āna tiakinga. {free} te wāhi wātea 
 msgstr[1] "{n} kiritaki, {size} te rahi o ā rātou tiakinga. {free} te wāhi wātea i te kōpae."
 
 #: src/credit.rs:29
-#: src/station.rs:723
+#: src/station.rs:727
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} rā"
@@ -3564,13 +3578,13 @@ msgid_plural "{n} files are missing"
 msgstr[0] "E ngaro ana te kōnae ({n})"
 msgstr[1] "E ngaro ana ngā kōnae e {n}"
 
-#: src/station.rs:380
+#: src/station.rs:384
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} kēmu"
 msgstr[1] "{n} kēmu"
 
-#: src/station.rs:204
+#: src/station.rs:208
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "Kāore i taea te whakarite i te kēmu ({n})"
@@ -3582,7 +3596,7 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "Kāore i tāutahia te kēmu ({n})"
 msgstr[1] "Kāore i tāutahia ngā kēmu e {n}"
 
-#: src/station.rs:411
+#: src/station.rs:415
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "Kāore tētahi kēmu ({n}) o taua teihana i tēnei rorohiko, nō reira kāore e tukuna."
@@ -3600,13 +3614,13 @@ msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "I whakaritea te kēmu ({n}) i te teihana {station}, engari kāore i taea te whakarite i a {names}"
 msgstr[1] "I whakaritea ngā kēmu e {n} i te teihana {station}, engari kāore i taea te whakarite i a {names}"
 
-#: src/station.rs:265
+#: src/station.rs:269
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "I raru te teihana ({n})"
 msgstr[1] "I raru ngā teihana e {n}"
 
-#: src/station.rs:261
+#: src/station.rs:265
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "e tatari tonu ana te teihana ({n}) ki ngā kēmu"
@@ -3618,7 +3632,7 @@ msgid_plural "{n} more games after it"
 msgstr[0] "{n} anō te kēmu ka whai mai"
 msgstr[1] "{n} anō ngā kēmu ka whai mai"
 
-#: src/station.rs:662
+#: src/station.rs:666
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "E tatari ana te teihana hou ({n})"
@@ -3636,7 +3650,7 @@ msgid_plural "{n} of them run on credit: add time there to one station at a time
 msgstr[0] "E haere ana tētahi ({n}) o ēnei teihana mā te wā kua utua: tāpirihia he wā ki reira, kia kotahi te teihana i te wā."
 msgstr[1] "E haere ana ētahi ({n}) o ēnei teihana mā te wā kua utua: tāpirihia he wā ki reira, kia kotahi te teihana i te wā."
 
-#: src/station.rs:259
+#: src/station.rs:263
 msgid "{n} of {all} connected"
 msgstr "{n} o {all} kua tūhonoa"
 
@@ -3647,7 +3661,7 @@ msgstr[0] "{n} whakarewatanga"
 msgstr[1] "{n} whakarewatanga"
 
 #: src/sidebar.rs:104
-#: src/station.rs:771
+#: src/station.rs:775
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} teihana"
@@ -3741,7 +3755,7 @@ msgstr "{size} i tae mai i ētahi atu teihana"
 msgid "{size} left"
 msgstr "{size} e toe ana"
 
-#: src/station.rs:372
+#: src/station.rs:376
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: ka tukuna ngā kēmu ina hoki mai te teihana"
 
@@ -3807,7 +3821,7 @@ msgstr "I whakahoungia a {station}"
 msgid "{system} made an account for {name}"
 msgstr "I hangaia e {system} he pūkete mō {name}"
 
-#: src/credit.rs:170
+#: src/credit.rs:174
 msgid "{time} of it expires on {date}"
 msgstr "Ko te {time} o tēnei ka mōnehu ā te {date}"
 
@@ -3819,7 +3833,7 @@ msgstr "E tīkina mai ana a {title} i a Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "Kāore i tāpirihia a {title}: {error}"
 
-#: src/station.rs:770
+#: src/station.rs:774
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} o te teihana ({n})"
