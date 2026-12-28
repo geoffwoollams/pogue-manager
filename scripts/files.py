@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes app/src/files.txt, what games run on that isn't in a published list, and app/src/sizes.txt, how large the published
-files are: files.py WINE-POGUE POGUE POGUE-DATA, with a checkout of each. With --check it only says whether files.txt is as it
+"""Writes app/src/files.txt, what games run on that isn't in a published list, app/src/sizes.txt, how large the published
+files are, and app/src/published.txt, the published lists and releases themselves: files.py WINE-POGUE POGUE POGUE-DATA, with a checkout of each. With --check it only says whether files.txt is as it
 should be."""
-import os, re, struct, sys, urllib.parse, urllib.request
+import hashlib, json, os, re, struct, sys, urllib.parse, urllib.request
 
 args = [a for a in sys.argv[1:] if a != "--check"]
 if len(args) != 3:
@@ -81,3 +81,41 @@ with open(files, "w") as f:
     f.write("# What games run on, from its makers' own addresses: name, version, SHA-256, size, address (#member of a ZIP there).\n# Written by scripts/files.py.\n" + "".join(lines(known)))
 with open(sizes, "w") as f:
     f.write("# SHA-256 and size of files in the published lists. Written by scripts/files.py.\n" + "".join(sorted({"%s %s\n" % (e["sha256"], known[e["sha256"]]) for e in more})))
+
+# what is out now, for a desk that is never on the internet: the lists by their own checksums, and what each names. Lines of
+# before stay, as a station may have those.
+rust = open(os.path.join(SRC, "updates.rs")).read()
+rust = rust[rust.index("SOURCES: &"):rust.index("];", rust.index("SOURCES: &"))]
+places = {}
+for repo, name in re.findall(r'From::(?:List|File) \{ repo: "([^"]+)", file: "([^"]+)"', rust):
+    places[name] = "https://raw.githubusercontent.com/geoffwoollams/%s/main/%s" % (repo, name)
+
+
+def fetched(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "wine-pogue"}), timeout=60) as f:
+        return f.read()
+
+
+at = os.path.join(SRC, "published.txt")
+lines_before = [l for l in open(at)] if os.path.exists(at) else []
+all_lines = dict.fromkeys(l for l in lines_before if not l.startswith("#"))
+for name, url in places.items():
+    try:
+        b = fetched(url)
+    except Exception as e:
+        print("%s: %s" % (url, e), file=sys.stderr)
+        continue
+    s = hashlib.sha256(b).hexdigest()
+    all_lines["%s %s %s\n" % ("knownapps" if name == "knownapps.json" else "list/" + name, s[:12], s)] = None
+for part, repo, files_there in re.findall(r'\("([^"]+)", From::Release \{ repo: "([^"]+)", files: &\[([^\]]+)\]', rust):
+    try:
+        r = json.loads(fetched("https://api.github.com/repos/geoffwoollams/%s/releases/latest" % repo))
+        have = [a["name"] for a in r["assets"]]
+        name = next(n for n in re.findall(r'"([^"]+)"', files_there) if n in have)
+        s = fetched("https://github.com/geoffwoollams/%s/releases/download/%s/%s.sha256" % (repo, r["tag_name"], name)).split()[0].decode()
+        if re.fullmatch("[0-9a-f]{64}", s):
+            all_lines["%s %s %s\n" % (part, r["tag_name"].removeprefix("v"), s)] = None
+    except Exception as e:
+        print("%s: %s" % (repo, e), file=sys.stderr)
+with open(at, "w") as f:
+    f.write("# The published lists and releases: name, version, SHA-256. Written by scripts/files.py.\n" + "".join(all_lines))
