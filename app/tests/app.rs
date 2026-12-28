@@ -909,7 +909,7 @@ fn files_for_the_stations() {
     let (s64, s86, so, sp) = (sum(&x64), sum(&x86), sum(&old), sum(&picture));
     until(&mut h, "all have them", |_| (0..3).all(|i| has(i, &x64, &s64) && has(i, &x86, &s86) && has(i, &old, &so) && has(i, list.as_bytes(), &sum(list.as_bytes()))));
     // what is built in isn't on this internet
-    until(&mut h, "it says so", |h| h.query_all_by_label("Has what is here so far").count() == 3 && h.query_by_label_contains("files couldn't be downloaded").is_some());
+    until(&mut h, "it says so", |h| h.query_all_by_label("Has what is here so far").count() == 3 && h.query_by_label_contains("couldn't be downloaded").is_some());
     let count = |p: &str| asked.lock().unwrap().iter().filter(|a| a.ends_with(p)).count();
     assert_eq!((count("all.zip"), count("old"), count("a.png"), count("not-this")), (1, 1, 0, 0));
     // a game at one of them needs what the owner left out
