@@ -94,6 +94,14 @@ pub fn setting(name: &str) -> Option<&'static str> {
         "allow.friends" => t!("Add friends"),
         "allow.profiles" => t!("See other players' profiles"),
         "allow.sharing" => t!("Share and broadcast"),
+        "tile_web" => t!("Fetch tile updates from the web"),
+        "tray_icon" => t!("Show an icon beside the clock"),
+        "ge_proton_by_default" => t!("Run Windows games on GE-Proton unless a game says otherwise"),
+        "playstation_saves_power" => t!("Consoles' games use the graphics card that saves power"),
+        "playstation_circle" => t!("PlayStation 3: circle confirms, and cross goes back"),
+        "spread_instances" => t!("Spread several players over all screens"),
+        "heavy_instances" => t!("Several players in Xbox 360 and PlayStation 3 games too"),
+        n if n.starts_with(RESOLUTION) => return CONSOLES.iter().find(|c| **c == &n[RESOLUTION.len()..]).map(|c| crate::updates::title(c)),
         "ask_name" => t!("Ask each visitor for a name"),
         "play_together" => t!("Visitors can see, invite and join each other"),
         "session.close_after" => t!("Minutes until a session is closed whose time is over (0: never)"),
@@ -109,11 +117,18 @@ pub fn setting(name: &str) -> Option<&'static str> {
     })
 }
 
+/// Before the name of a console: how large the pictures of its games are.
+const RESOLUTION: &str = "resolution.";
+/// Those whose pictures have a size to choose.
+const CONSOLES: &[&str] = &["xbox360", "xbox", "psx", "ps2", "ps3", "gamecube", "psp", "dreamcast", "nds"];
+
 /// The settings that belong together, with their heading.
-pub(crate) fn groups() -> [(&'static str, &'static [&'static str]); 4] {
+pub(crate) fn groups() -> [(&'static str, &'static [&'static str]); 6] {
     [
-        ("", &["language", "theme", "live_tiles", "reduce_motion", "fullscreen_games", "gamertag", "own_downloads"]),
+        ("", &["language", "theme", "live_tiles", "tile_web", "reduce_motion", "fullscreen_games", "tray_icon", "gamertag", "own_downloads"]),
         (t!("Players"), &["ask_name", "play_together", "session.close_after", "say_keep"]),
+        (t!("Resolution of the consoles' games"), &["resolution.xbox360", "resolution.xbox", "resolution.psx", "resolution.ps2", "resolution.ps3", "resolution.gamecube", "resolution.psp", "resolution.dreamcast", "resolution.nds"]),
+        (t!("How games run"), &["ge_proton_by_default", "playstation_saves_power", "playstation_circle", "spread_instances", "heavy_instances"]),
         (t!("What games made for the Xbox network may do"), &["allow.multiplayer", "allow.parties", "allow.chat", "allow.video", "allow.ugc", "allow.purchases", "allow.friends", "allow.profiles", "allow.sharing"]),
         (t!("Texts on the locked screen"), &["lock.title", "lock.free", "lock.time_up", "lock.locked", "lock.restarted", "lock.keep"]),
     ]
@@ -140,6 +155,9 @@ pub(crate) fn choice(name: &str, value: &str) -> String {
         ("theme", "system") => t!("Follow the desktop").into(),
         ("theme", "light") => t!("Light").into(),
         ("theme", "dark") => t!("Dark").into(),
+        (n, "auto") if n.starts_with(RESOLUTION) => t!("Automatic").into(),
+        (n, "1") if n.starts_with(RESOLUTION) => t!("The console's own (fastest)").into(),
+        (n, v) if n.starts_with(RESOLUTION) => format!("{v}x"),
         (_, v) => v.into(),
     }
 }

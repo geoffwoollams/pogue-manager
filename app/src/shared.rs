@@ -8,7 +8,7 @@ use crate::{theme, App};
 use eframe::egui::{self, RichText, Ui};
 use pogue_arcade_protocol::files::LARGEST_FILE;
 use pogue_arcade_protocol::keys::Public;
-use pogue_arcade_protocol::message::{FileKind, SharedFile, Step, Why};
+use pogue_arcade_protocol::message::{FileKind, SharedFile, Step, Value, Why};
 use pogue_arcade_protocol::owner::{Link, Stock, View};
 use pogue_arcade_protocol::update::sha256;
 use serde::{Deserialize, Serialize};
@@ -43,7 +43,7 @@ const LIVE: &[(&str, &str, &str)] = &[
     ("ps3", "live/ps3-patches", "https://rpcs3.net/compatibility?patch&api=v1&v=1.2"),
 ];
 /// In the order they are sent. "" is what always goes along.
-const GROUPS: &[&str] = &["", "windows", "store", "win3x", "ps3", "font", "art"];
+const GROUPS: &[&str] = &["", "windows", "runner", "store", "win3x", "ps3", "font", "art"];
 
 /// The group of a file, by its name; None: it isn't handed out.
 fn group(name: &str) -> Option<&'static str> {
@@ -51,6 +51,8 @@ fn group(name: &str) -> Option<&'static str> {
         "list" => "",
         "vcredist" | "vb" | "physx" | "mono" | "directx" => "windows",
         "framework" | "clr" => "store",
+        // (plain Wine only when a station asks for it)
+        "runner" => if name == "runner/wine" { "wine" } else { "runner" },
         "font" => "font",
         "art" => "art",
         "ps3" => "ps3",
@@ -65,6 +67,7 @@ fn group(name: &str) -> Option<&'static str> {
 fn title(group: &str) -> &'static str {
     match group {
         "windows" => t!("Windows games"),
+        "runner" => "GE-Proton",
         "store" => t!("Store apps"),
         "win3x" => t!("Windows 3.x games"),
         "ps3" => "PlayStation 3",
@@ -244,13 +247,15 @@ impl Inner {
         items.extend(read_list(BUILT_IN, "", true, &sizes));
         for (console, from) in SOURCES {
             let From::List { repo, file } = from else { continue };
-            if *file == "downloads.txt" || !consoles.contains(*console) {
+            // (no station says that it has none of the runners: they are looked for with Windows games)
+            let there = consoles.contains(*console) || *console == "runner" && consoles.contains("wine-pogue");
+            if *file == "downloads.txt" || !there {
                 continue;
             }
             if let Some((i, b)) = fetch(&format!("list/{file}"), &format!("{RAW}/{repo}/main/{file}")) {
                 items.push(i);
                 // what belongs to the runner comes with the updates
-                items.extend(read_list(&String::from_utf8_lossy(&b), &format!("{console}/"), false, &sizes).into_iter().filter(|i| i.name == "ps3/firmware"));
+                items.extend(read_list(&String::from_utf8_lossy(&b), &format!("{console}/"), false, &sizes).into_iter().filter(|i| i.name == "ps3/firmware" || i.name.starts_with("runner/")));
             }
         }
         for (console, name, url) in LIVE {
@@ -547,10 +552,11 @@ impl Shared {
         GROUPS.iter().filter(|g| {
             let needed = match **g {
                 "windows" => ["windows", "store"].iter().any(|k| kinds.contains(*k)),
-                "store" | "win3x" | "ps3" => kinds.contains(**g),
+                "store" | "win3x" | "ps3" | "runner" => kinds.contains(**g),
                 _ => true,
             };
-            g.is_empty() || if n.kept.needed { needed } else { !n.kept.off.contains(**g) }
+            // large, and of use only where games are set to run on it
+            g.is_empty() || if **g == "runner" { kinds.contains("runner") } else if n.kept.needed { needed } else { !n.kept.off.contains(**g) }
         }).copied().collect()
     }
 
@@ -571,7 +577,7 @@ impl Shared {
                     }
                 }
             }
-            (r.files > 0).then_some(r)
+            (r.files > 0 && (*g != "runner" || groups.contains(g))).then_some(r)
         }).collect()
     }
 
@@ -615,7 +621,8 @@ pub fn says(v: &View) -> String {
 impl App {
     fn kinds(&self) -> HashSet<String> {
         let here = self.games.have().iter().flat_map(|h| &h.games).map(|g| g.kind.clone());
-        here.chain(self.stations.iter().filter_map(|v| v.games.as_ref()).flat_map(|g| g.iter()).map(|g| g.kind.clone())).collect()
+        let runner = self.stations.iter().filter_map(|v| v.settings.as_ref()).flat_map(|s| s.iter()).any(|s| s.name == "ge_proton_by_default" && s.value == Value::On(true));
+        here.chain(runner.then(|| "runner".to_string())).chain(self.stations.iter().filter_map(|v| v.games.as_ref()).flat_map(|g| g.iter()).map(|g| g.kind.clone())).collect()
     }
 
     /// The stations could have files from here, and the owner hasn't said whether they should.
@@ -729,7 +736,7 @@ impl App {
         egui::Grid::new("files").num_columns(3).spacing([24.0, 6.0]).show(ui, |ui| {
             for r in &rows {
                 let mut on = groups.contains(r.group);
-                if ui.add_enabled_ui(!kept.needed, |ui| theme::check(ui, &mut on, title(r.group))).inner.changed() {
+                if ui.add_enabled_ui(!kept.needed && r.group != "runner", |ui| theme::check(ui, &mut on, title(r.group))).inner.changed() {
                     if on { kept.off.remove(r.group); } else { kept.off.insert(r.group.into()); }
                     changed = true;
                 }
@@ -937,6 +944,11 @@ mod tests {
         assert_eq!(of(&["dos"]), ["", "art", "font"]);
         assert_eq!(of(&["store"]), ["", "art", "font", "store", "windows"]);
         assert_eq!(of(&["windows", "ps3"]), ["", "art", "font", "ps3", "windows"]);
+        assert_eq!(of(&["dos", "runner"]), ["", "art", "font", "runner"]);
+        lock(&s.inner.now).kept.needed = false;
+        // not with everything either, unless a station's games are to run on it
+        assert!(!of(&["windows"]).contains(&"runner") && of(&["runner"]).contains(&"runner"));
+        assert_eq!([group("runner/ge-proton"), group("runner/steamrt4"), group("runner/wine")], [Some("runner"), Some("runner"), Some("wine")]);
         let _ = std::fs::remove_dir_all(&d);
         // every file that is built in has a size and a group, and nothing is there twice
         let l = read_list(BUILT_IN, "", true, &sizes);
