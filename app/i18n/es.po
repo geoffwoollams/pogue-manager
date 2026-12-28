@@ -36,7 +36,7 @@ msgstr "Un programa de Pogue o su instalador sin conexión"
 msgid "A code has 4 to 40 letters and digits."
 msgstr "Un código tiene de 4 a 40 letras y dígitos."
 
-#: src/dialogs.rs:659
+#: src/dialogs.rs:661
 msgid "A code to open this app"
 msgstr "Un código para abrir esta app"
 
@@ -77,7 +77,7 @@ msgstr "Un nombre para este teléfono"
 msgid "A new setup file"
 msgstr "Un nuevo archivo de configuración"
 
-#: src/dialogs.rs:695
+#: src/dialogs.rs:697
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "Una página para teléfonos que hace lo mismo que esta app. Está desactivada hasta que la actives."
 
@@ -104,7 +104,7 @@ msgstr[1] "Empezó una sesión de {n} minutos en {station}"
 msgid "A session without a time limit began at {station}"
 msgstr "Empezó una sesión sin límite de tiempo en {station}"
 
-#: src/dialogs.rs:625
+#: src/dialogs.rs:627
 msgid "A sound when a station's time is up"
 msgstr "Un sonido cuando se acaba el tiempo de un puesto"
 
@@ -124,7 +124,7 @@ msgstr "Se escribió un código incorrecto en {station}"
 msgid "About keeping saves"
 msgstr "Sobre conservar las partidas guardadas"
 
-#: src/dialogs.rs:340
+#: src/dialogs.rs:342
 #: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
@@ -139,7 +139,7 @@ msgstr "Agregar un cliente"
 msgid "Add a phone"
 msgstr "Agregar un teléfono"
 
-#: src/dialogs.rs:276
+#: src/dialogs.rs:278
 #: src/lib.rs:679
 #: src/lib.rs:714
 #: src/lib.rs:778
@@ -213,7 +213,7 @@ msgstr "Agregado"
 msgid "Added: {what}"
 msgstr "Se agregó: {what}"
 
-#: src/dialogs.rs:322
+#: src/dialogs.rs:324
 #: src/sidebar.rs:89
 #: src/web/api.rs:35
 #: src/web/dialog.rs:191
@@ -228,7 +228,7 @@ msgstr "Dirección y certificado"
 msgid "After a restart"
 msgstr "Tras un reinicio"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
@@ -247,7 +247,7 @@ msgstr "Todos los clientes"
 msgid "All games"
 msgstr "Todos los juegos"
 
-#: src/dialogs.rs:211
+#: src/dialogs.rs:213
 #: src/web/api.rs:55
 msgid "All of them"
 msgstr "Todos"
@@ -332,7 +332,7 @@ msgstr "Preguntando al puesto qué tiene…"
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "Pide el código para volver a abrirla. Los puestos siguen funcionando."
 
-#: src/dialogs.rs:672
+#: src/dialogs.rs:674
 #: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
@@ -349,7 +349,7 @@ msgstr[1] "Al menos {n} caracteres, por favor."
 msgid "At most"
 msgstr "Como máximo"
 
-#: src/dialogs.rs:277
+#: src/dialogs.rs:279
 #: src/web/api.rs:40
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "En el puesto, abre el modo arcade en la configuración de Pogue y haz que muestre un código. Elige aquí el puesto y escribe el código."
@@ -371,12 +371,12 @@ msgstr "Volver a los juegos"
 msgid "Began"
 msgstr "Empezó"
 
-#: src/dialogs.rs:160
+#: src/dialogs.rs:162
 #: src/web/api.rs:31
 msgid "Begin a new session?"
 msgstr "¿Empezar una sesión nueva?"
 
-#: src/dialogs.rs:172
+#: src/dialogs.rs:174
 #: src/web/api.rs:50
 msgid "Begin it"
 msgstr "Empezar"
@@ -407,9 +407,9 @@ msgstr "No puede iniciar sesión por ahora"
 
 #: src/customers.rs:285
 #: src/dialogs.rs:132
-#: src/dialogs.rs:345
-#: src/dialogs.rs:529
-#: src/dialogs.rs:588
+#: src/dialogs.rs:347
+#: src/dialogs.rs:531
+#: src/dialogs.rs:590
 #: src/happened.rs:576
 #: src/reports.rs:295
 #: src/station.rs:501
@@ -421,7 +421,7 @@ msgstr "Cancelar"
 msgid "Certificate (a .pem file)"
 msgstr "Certificado (un archivo .pem)"
 
-#: src/dialogs.rs:670
+#: src/dialogs.rs:672
 msgid "Change the code"
 msgstr "Cambiar el código"
 
@@ -513,9 +513,9 @@ msgstr "Haz clic en un puesto para darle tiempo. Marca las casillas para elegir 
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:900
-#: src/dialogs.rs:480
-#: src/dialogs.rs:595
-#: src/dialogs.rs:707
+#: src/dialogs.rs:482
+#: src/dialogs.rs:597
+#: src/dialogs.rs:709
 #: src/happened.rs:583
 #: src/own.rs:247
 #: src/pull.rs:660
@@ -545,12 +545,12 @@ msgid "Closing the game…"
 msgstr "Cerrando el juego…"
 
 #: src/credit.rs:494
-#: src/dialogs.rs:325
+#: src/dialogs.rs:327
 #: src/web/api.rs:35
 msgid "Code"
 msgstr "Código"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 msgid "Code for this app"
 msgstr "Código de esta app"
 
@@ -736,12 +736,12 @@ msgstr "¿Eliminar a {name}?"
 msgid "Delete…"
 msgstr "Eliminar…"
 
-#: src/dialogs.rs:172
+#: src/dialogs.rs:174
 #: src/web/api.rs:31
 msgid "Destroy and begin"
 msgstr "Destruir y empezar"
 
-#: src/dialogs.rs:192
+#: src/dialogs.rs:194
 #: src/web/api.rs:32
 msgid "Destroy and end"
 msgstr "Destruir y terminar"
@@ -769,7 +769,7 @@ msgstr "No agregarlo"
 msgid "Done from the desk"
 msgstr "Hecho desde el mostrador"
 
-#: src/dialogs.rs:438
+#: src/dialogs.rs:440
 #: src/web/api.rs:43
 msgid "Download"
 msgstr "Descargar"
@@ -783,7 +783,7 @@ msgstr "Descargar por sí mismo un archivo que falte cuando este mostrador no re
 msgid "Download {size}"
 msgstr "Descargar {size}"
 
-#: src/dialogs.rs:361
+#: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Cada archivo se descarga una sola vez, en este equipo, y los puestos lo reciben desde aquí."
 
@@ -792,16 +792,16 @@ msgstr "Cada archivo se descarga una sola vez, en este equipo, y los puestos lo 
 msgid "Email address or username"
 msgstr "Correo electrónico o nombre de usuario"
 
-#: src/dialogs.rs:584
+#: src/dialogs.rs:586
 #: src/happened.rs:570
 msgid "Empty it"
 msgstr "Vaciar"
 
-#: src/dialogs.rs:583
+#: src/dialogs.rs:585
 msgid "Empty the list?"
 msgstr "¿Vaciar la lista?"
 
-#: src/dialogs.rs:591
+#: src/dialogs.rs:593
 msgid "Empty the list…"
 msgstr "Vaciar la lista…"
 
@@ -813,12 +813,12 @@ msgstr "Vaciar el registro…"
 msgid "Empty the whole log?"
 msgstr "¿Vaciar todo el registro?"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "End"
 msgstr "Fin"
 
-#: src/dialogs.rs:192
+#: src/dialogs.rs:194
 #: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
@@ -830,7 +830,7 @@ msgstr "Terminar"
 msgid "End session…"
 msgstr "Terminar la sesión…"
 
-#: src/dialogs.rs:184
+#: src/dialogs.rs:186
 #: src/web/api.rs:31
 msgid "End the session?"
 msgstr "¿Terminar la sesión?"
@@ -896,7 +896,7 @@ msgstr "Así los archivos y juegos llegan antes a muchos puestos. Un puesto dond
 msgid "Files for games are coming: {percent} %"
 msgstr "Llegan archivos para juegos: {percent} %"
 
-#: src/dialogs.rs:483
+#: src/dialogs.rs:485
 #: src/shared.rs:765
 #: src/web/api.rs:44
 msgid "Files for the stations"
@@ -941,16 +941,16 @@ msgstr "Para el siguiente visitante: cierra los juegos. Lo que guardó un client
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "Para que los sistemas reconozcan este equipo. No es secreto."
 
-#: src/dialogs.rs:643
+#: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Para esta app y para los puestos. Esta app solo se actualiza después de que digas que sí."
 
-#: src/dialogs.rs:214
+#: src/dialogs.rs:216
 #: src/web/api.rs:55
 msgid "Force close"
 msgstr "Forzar cierre"
 
-#: src/dialogs.rs:202
+#: src/dialogs.rs:204
 #: src/web/api.rs:55
 msgid "Force close the game?"
 msgstr "¿Forzar el cierre del juego?"
@@ -964,7 +964,7 @@ msgstr "Forzar el cierre del juego…"
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "¿Olvidar lo que se contó de {name}? Sus partidas y el registro se quedan."
 
-#: src/dialogs.rs:307
+#: src/dialogs.rs:309
 #: src/web/api.rs:40
 msgid "Found on the network"
 msgstr "Encontrados en la red"
@@ -973,7 +973,7 @@ msgstr "Encontrados en la red"
 msgid "Free"
 msgstr "Libre"
 
-#: src/dialogs.rs:704
+#: src/dialogs.rs:706
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Software libre bajo la GNU GPL, versión 3 o posterior, sin ninguna garantía."
 
@@ -989,7 +989,7 @@ msgstr "De un archivo"
 msgid "From a file…"
 msgstr "De un archivo…"
 
-#: src/dialogs.rs:694
+#: src/dialogs.rs:696
 msgid "From a phone"
 msgstr "Desde un teléfono"
 
@@ -1238,7 +1238,7 @@ msgstr "En este Pogue, los juegos de Windows comparten un prefijo, así que una 
 msgid "Install Pogue"
 msgstr "Instalar Pogue"
 
-#: src/dialogs.rs:461
+#: src/dialogs.rs:463
 #: src/web/api.rs:44
 msgid "Install as soon as a station is free"
 msgstr "Instalar en cuanto un puesto esté libre"
@@ -1305,9 +1305,9 @@ msgstr "No se inició"
 #: src/customers.rs:517
 #: src/customers.rs:671
 #: src/customers.rs:703
-#: src/dialogs.rs:381
-#: src/dialogs.rs:682
-#: src/dialogs.rs:687
+#: src/dialogs.rs:383
+#: src/dialogs.rs:684
+#: src/dialogs.rs:689
 #: src/happened.rs:572
 #: src/here.rs:330
 #: src/here.rs:355
@@ -1344,7 +1344,7 @@ msgstr "Se agrega a Pogue en este equipo en cuanto Pogue esté listo."
 msgid "It goes on once nobody plays there."
 msgstr "Continúa en cuanto nadie juegue allí."
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:663
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Se pide cada vez que se inicia la app y después de bloquearla."
 
@@ -1401,7 +1401,7 @@ msgstr "Conservar como cliente…"
 msgid "Keep them up to date and give them to every station"
 msgstr "Mantenerlos al día y darlos a todos los puestos"
 
-#: src/dialogs.rs:537
+#: src/dialogs.rs:539
 #: src/happened.rs:484
 msgid "Kept on this computer only."
 msgstr "Se guardan solo en este equipo."
@@ -1414,12 +1414,12 @@ msgstr "Clave"
 msgid "Known games: the list and the pictures"
 msgstr "Juegos conocidos: la lista y las imágenes"
 
-#: src/dialogs.rs:608
+#: src/dialogs.rs:610
 #: src/station.rs:82
 msgid "Language"
 msgstr "Idioma"
 
-#: src/dialogs.rs:369
+#: src/dialogs.rs:371
 #: src/web/api.rs:508
 msgid "Last looked: {time}"
 msgstr "Última búsqueda: {time}"
@@ -1516,21 +1516,21 @@ msgstr "Registro…"
 msgid "Look again"
 msgstr "Buscar de nuevo"
 
-#: src/dialogs.rs:632
+#: src/dialogs.rs:634
 msgid "Look for updates"
 msgstr "Buscar actualizaciones"
 
-#: src/dialogs.rs:371
+#: src/dialogs.rs:373
 #: src/shared.rs:888
 #: src/web/api.rs:43
 msgid "Look now"
 msgstr "Buscar ahora"
 
-#: src/dialogs.rs:304
+#: src/dialogs.rs:306
 msgid "Looking for stations on the network…"
 msgstr "Buscando puestos en la red…"
 
-#: src/dialogs.rs:367
+#: src/dialogs.rs:369
 msgid "Looking for updates…"
 msgstr "Buscando actualizaciones…"
 
@@ -1570,7 +1570,7 @@ msgid "Minutes"
 msgstr "Minutos"
 
 #: src/customers.rs:435
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "Minutes given"
 msgstr "Minutos dados"
@@ -1579,7 +1579,7 @@ msgstr "Minutos dados"
 msgid "Minutes played"
 msgstr "Minutos jugados"
 
-#: src/dialogs.rs:647
+#: src/dialogs.rs:649
 #: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Minutos hasta que se cierra una sesión cuyo tiempo se acabó (0: nunca)"
@@ -1613,7 +1613,7 @@ msgstr "Máximo de usos (0: sin límite)"
 #: src/customers.rs:507
 #: src/customers.rs:525
 #: src/customers.rs:817
-#: src/dialogs.rs:514
+#: src/dialogs.rs:516
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
 #: src/station.rs:531
@@ -1622,7 +1622,7 @@ msgstr "Máximo de usos (0: sin límite)"
 msgid "Name"
 msgstr "Nombre"
 
-#: src/dialogs.rs:500
+#: src/dialogs.rs:502
 #: src/web/api.rs:34
 msgid "Name (optional)"
 msgstr "Nombre (opcional)"
@@ -1641,7 +1641,7 @@ msgstr "Red para los juegos"
 msgid "Never"
 msgstr "Nunca"
 
-#: src/dialogs.rs:414
+#: src/dialogs.rs:416
 msgid "New"
 msgstr "Novedades"
 
@@ -1649,7 +1649,7 @@ msgstr "Novedades"
 msgid "New accounts in a day"
 msgstr "Cuentas nuevas por día"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
@@ -1723,7 +1723,7 @@ msgstr "Sin red"
 msgid "No picture"
 msgstr "Sin imagen"
 
-#: src/dialogs.rs:542
+#: src/dialogs.rs:544
 msgid "No sessions yet"
 msgstr "Todavía no hay sesiones"
 
@@ -1744,7 +1744,7 @@ msgstr "No se acaba ningún tiempo: sigue hasta que bloquees el puesto, termines
 msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Nadie podrá usarlo más, y lo que le quede se pierde."
 
-#: src/dialogs.rs:465
+#: src/dialogs.rs:467
 #: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "No se interrumpe a nadie que esté jugando: un puesto con visitante recibe los archivos despacio y los instala cuando termina la sesión."
@@ -1758,7 +1758,7 @@ msgstr "Ninguno todavía"
 msgid "Not begun yet: {pass}"
 msgstr "Aún sin empezar: {pass}"
 
-#: src/dialogs.rs:424
+#: src/dialogs.rs:426
 msgid "Not downloaded yet"
 msgstr "Sin descargar todavía"
 
@@ -1867,12 +1867,12 @@ msgstr "Solo cuando yo lo pida"
 msgid "Only with an account, and once for each"
 msgstr "Solo con una cuenta, y una vez por cada una"
 
-#: src/dialogs.rs:744
+#: src/dialogs.rs:746
 #: src/web/api.rs:25
 msgid "Open"
 msgstr "Abrir"
 
-#: src/dialogs.rs:686
+#: src/dialogs.rs:688
 msgid "Open without a code"
 msgstr "Abrir sin código"
 
@@ -1884,7 +1884,7 @@ msgstr "Abre el registro"
 msgid "Other runners for Windows games"
 msgstr "Otros runners para juegos de Windows"
 
-#: src/dialogs.rs:513
+#: src/dialogs.rs:515
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "Los demás ven este nombre cuando juegan juntos, y aparece en el registro. Los juegos abiertos lo toman cuando se inician de nuevo."
 
@@ -1942,7 +1942,7 @@ msgstr "Los teléfonos y otros equipos de tu red podrán abrir una página que h
 msgid "Phones that were added"
 msgstr "Teléfonos agregados"
 
-#: src/dialogs.rs:696
+#: src/dialogs.rs:698
 msgid "Phones…"
 msgstr "Teléfonos…"
 
@@ -2071,12 +2071,12 @@ msgstr "¿Quitar {title} de este puesto?"
 msgid "Remove…"
 msgstr "Quitar…"
 
-#: src/dialogs.rs:525
+#: src/dialogs.rs:527
 #: src/web/api.rs:34
 msgid "Rename"
 msgstr "Cambiar nombre"
 
-#: src/dialogs.rs:511
+#: src/dialogs.rs:513
 msgid "Rename the player"
 msgstr "Cambiar el nombre del jugador"
 
@@ -2128,7 +2128,7 @@ msgid "Save a setup file and give it to each new computer, by a script for examp
 msgstr "Guarda un archivo de configuración y llévalo a cada equipo nuevo, por ejemplo con un script. Los equipos se agregan aquí por sí mismos, sin código, y reciben de este todo lo que necesitan."
 
 #: src/customers.rs:596
-#: src/dialogs.rs:574
+#: src/dialogs.rs:576
 #: src/happened.rs:558
 msgid "Save as CSV…"
 msgstr "Guardar como CSV…"
@@ -2226,7 +2226,7 @@ msgstr "Sesiones y tiempo"
 msgid "Set all stations like this"
 msgstr "Configurar así todos los puestos"
 
-#: src/dialogs.rs:650
+#: src/dialogs.rs:652
 msgid "Set it at all stations"
 msgstr "Ponerlo en todos los puestos"
 
@@ -2241,7 +2241,7 @@ msgstr[1] "Ponerlo en los {n} puestos conectados"
 msgid "Set it up like…"
 msgstr "Prepararlo como…"
 
-#: src/dialogs.rs:670
+#: src/dialogs.rs:672
 #: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
@@ -2262,12 +2262,12 @@ msgstr[1] "Dejar el tiempo restante en {n} minutos"
 msgid "Set up many at once"
 msgstr "Configurar muchos a la vez"
 
-#: src/dialogs.rs:335
+#: src/dialogs.rs:337
 #: src/lib.rs:782
 msgid "Set up many at once…"
 msgstr "Configurar muchos a la vez…"
 
-#: src/dialogs.rs:604
+#: src/dialogs.rs:606
 #: src/lib.rs:679
 #: src/lib.rs:692
 #: src/station.rs:405
@@ -2424,7 +2424,7 @@ msgstr[1] "Empezar con {n} minutos"
 msgid "Start without a time limit"
 msgstr "Empezar sin límite de tiempo"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "Started"
 msgstr "Inicio"
@@ -2434,7 +2434,7 @@ msgstr "Inicio"
 msgid "State"
 msgstr "Estado"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/happened.rs:450
 #: src/log.rs:200
 #: src/pull.rs:768
@@ -2442,7 +2442,7 @@ msgstr "Estado"
 msgid "Station"
 msgstr "Puesto"
 
-#: src/dialogs.rs:445
+#: src/dialogs.rs:447
 #: src/shared.rs:866
 #: src/station.rs:267
 #: src/web/api.rs:24
@@ -2457,7 +2457,7 @@ msgstr "Los puestos se pasan los archivos grandes unos a otros"
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Los puestos que se agregan con un archivo de configuración reciben estos ajustes."
 
-#: src/dialogs.rs:434
+#: src/dialogs.rs:436
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
@@ -2472,7 +2472,7 @@ msgstr "Detener"
 msgid "Stop sending"
 msgstr "Dejar de enviar"
 
-#: src/dialogs.rs:474
+#: src/dialogs.rs:476
 #: src/web/api.rs:43
 msgid "Stop the updates"
 msgstr "Detener las actualizaciones"
@@ -2508,7 +2508,7 @@ msgstr "Importar de un archivo…"
 msgid "Take it away"
 msgstr "Quitar"
 
-#: src/dialogs.rs:227
+#: src/dialogs.rs:229
 #: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
@@ -2555,7 +2555,7 @@ msgstr "¿Quitar esto: {what}?"
 msgid "Take this station off the list…"
 msgstr "Quitar este puesto de la lista…"
 
-#: src/dialogs.rs:225
+#: src/dialogs.rs:227
 msgid "Take {name} off the list?"
 msgstr "¿Quitar {name} de la lista?"
 
@@ -2610,7 +2610,7 @@ msgstr "Ese juego ya no está en ejecución ahí."
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Ese no es el código que muestra este puesto. Comprueba que es el puesto correcto: después de tres códigos incorrectos necesita uno nuevo."
 
-#: src/dialogs.rs:756
+#: src/dialogs.rs:758
 msgid "That isn't the code."
 msgstr "Ese no es el código."
 
@@ -2643,7 +2643,7 @@ msgstr "El certificado solo vale para el nombre de este equipo y para direccione
 msgid "The certificate of this page"
 msgstr "El certificado de esta página"
 
-#: src/dialogs.rs:680
+#: src/dialogs.rs:682
 msgid "The code is set."
 msgstr "El código está establecido."
 
@@ -2698,7 +2698,7 @@ msgstr "La lista de juegos conocidos"
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "No se puede leer o guardar la lista de sesiones: {error}"
 
-#: src/dialogs.rs:230
+#: src/dialogs.rs:232
 #: src/web/api.rs:194
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "No se pudo guardar la lista de puestos: {error}"
@@ -2715,13 +2715,13 @@ msgstr "La nueva versión se descarga y se comprueba. Después, esta app se cier
 msgid "The new version starts as soon as everything else is finished."
 msgstr "La nueva versión se abre en cuanto termine todo lo demás."
 
-#: src/dialogs.rs:163
+#: src/dialogs.rs:165
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "El siguiente visitante empieza de cero con {n} minuto."
 msgstr[1] "El siguiente visitante empieza de cero con {n} minutos."
 
-#: src/dialogs.rs:163
+#: src/dialogs.rs:165
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "El siguiente visitante empieza de cero, sin límite de tiempo."
 
@@ -2833,11 +2833,11 @@ msgstr "El puesto tiene una versión más nueva, o ya tuvo esta antes."
 msgid "The station has nothing to give."
 msgstr "El puesto no tiene nada que dar."
 
-#: src/dialogs.rs:411
+#: src/dialogs.rs:413
 msgid "The stations have everything that is new."
 msgstr "Los puestos tienen todas las novedades."
 
-#: src/dialogs.rs:610
+#: src/dialogs.rs:612
 #: src/station.rs:154
 msgid "The system's"
 msgstr "El del sistema"
@@ -2860,7 +2860,7 @@ msgstr[1] "El tiempo restante en {station} se fijó en {n} minutos"
 msgid "The time stops, and is kept until you unlock it."
 msgstr "El tiempo se detiene y se conserva hasta que lo desbloquees."
 
-#: src/dialogs.rs:674
+#: src/dialogs.rs:676
 #: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
@@ -2883,12 +2883,12 @@ msgstr "El visitante de {station} se conserva como cliente: {name}"
 msgid "The visitor at {station} takes a break"
 msgstr "El visitante de {station} se tomó un descanso"
 
-#: src/dialogs.rs:506
+#: src/dialogs.rs:508
 #: src/web/api.rs:34
 msgid "The visitor can't change it"
 msgstr "El visitante no puede cambiarlo"
 
-#: src/dialogs.rs:519
+#: src/dialogs.rs:521
 msgid "The visitor can't change it again"
 msgstr "El visitante no puede volver a cambiarlo"
 
@@ -3096,7 +3096,7 @@ msgstr "Tiempo usado"
 msgid "To"
 msgstr "Hasta"
 
-#: src/dialogs.rs:226
+#: src/dialogs.rs:228
 #: src/web/api.rs:39
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Para volver a darle tiempo desde aquí tendrás que agregarlo con un código nuevo. Una sesión en curso sigue allí hasta que se acabe su tiempo."
@@ -3109,7 +3109,7 @@ msgstr "Para darlo a los puestos: los juegos en “Juegos”, las versiones nuev
 msgid "Today"
 msgstr "Hoy"
 
-#: src/dialogs.rs:754
+#: src/dialogs.rs:756
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Demasiados códigos incorrectos: espera {n} segundo."
@@ -3137,7 +3137,7 @@ msgstr "Activa el modo arcade en Pogue en cada equipo que usen los visitantes y 
 msgid "Turn the page off"
 msgstr "Desactivar la página"
 
-#: src/dialogs.rs:736
+#: src/dialogs.rs:738
 msgid "Type the code to open it"
 msgstr "Escribe el código para abrirla"
 
@@ -3167,7 +3167,7 @@ msgstr "Desbloquear"
 msgid "Unlocks the station for a new visitor."
 msgstr "Desbloquea el puesto para un nuevo visitante."
 
-#: src/dialogs.rs:656
+#: src/dialogs.rs:658
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "Hasta entonces, con más tiempo se sigue donde estaba. Después se cierran los juegos y se destruye todo lo que guardó el visitante. Un puesto puede tener otro número, en sus ajustes."
 
@@ -3194,7 +3194,7 @@ msgstr "Primero actualiza allí Pogue a mano"
 msgid "Update Pogue there first"
 msgstr "Primero actualiza allí Pogue"
 
-#: src/dialogs.rs:470
+#: src/dialogs.rs:472
 #: src/web/api.rs:43
 msgid "Update all"
 msgstr "Actualizar todos"
@@ -3219,7 +3219,7 @@ msgstr "¿Actualizar {app}?"
 msgid "Update: waiting for its turn"
 msgstr "Actualización: esperando su turno"
 
-#: src/dialogs.rs:360
+#: src/dialogs.rs:362
 #: src/lib.rs:679
 #: src/lib.rs:699
 #: src/sidebar.rs:78
@@ -3320,7 +3320,7 @@ msgstr "Lo que suman las visitas de cada cliente."
 msgid "What games made for the Xbox network may do"
 msgstr "Lo que pueden hacer los juegos creados para la red Xbox"
 
-#: src/dialogs.rs:485
+#: src/dialogs.rs:487
 msgid "What games run on besides Pogue itself"
 msgstr "Lo que necesitan los juegos además de Pogue"
 
@@ -3333,7 +3333,7 @@ msgstr "Lo que necesitan los juegos además de Pogue. Se descarga una sola vez, 
 msgid "What happened"
 msgstr "Qué pasó"
 
-#: src/dialogs.rs:474
+#: src/dialogs.rs:476
 msgid "What is being installed already is finished."
 msgstr "Lo que ya se está instalando se termina."
 
@@ -3374,7 +3374,7 @@ msgstr "Lo que guardó este visitante se conserva en este equipo para su próxim
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "Lo que este visitante guardó y eligió en Pogue se conserva en este equipo. Lo tendrá otra vez cuando le des tiempo, en cualquier puesto."
 
-#: src/dialogs.rs:213
+#: src/dialogs.rs:215
 #: src/web/api.rs:56
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
 msgstr "Lo que no se guardó en él se pierde. La sesión, su tiempo y lo guardado se conservan, y el puesto vuelve a sus juegos."
@@ -3395,7 +3395,7 @@ msgstr "Cuando se bloqueó desde el mostrador"
 msgid "When nobody plays"
 msgstr "Cuando nadie juega"
 
-#: src/dialogs.rs:646
+#: src/dialogs.rs:648
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Cuando se acaba el tiempo"
@@ -3429,7 +3429,7 @@ msgstr "Con el correo electrónico o nombre de usuario y el PIN que definas en s
 msgid "Without an account, the same person can use it again and again."
 msgstr "Sin una cuenta, la misma persona puede usarlo una y otra vez."
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:663
 msgid "Without one, anyone at this computer can give time."
 msgstr "Sin código, cualquiera en este equipo puede dar tiempo."
 
@@ -3457,7 +3457,7 @@ msgstr "otro mostrador está enviando juegos allí"
 msgid "choose first which of the others to go on with"
 msgstr "elige primero con cuál de las otras continuar"
 
-#: src/dialogs.rs:565
+#: src/dialogs.rs:567
 msgid "goes on"
 msgstr "en curso"
 
@@ -3511,7 +3511,7 @@ msgstr "su archivo ya no está en este equipo"
 msgid "last used {time}"
 msgstr "último uso: {time}"
 
-#: src/dialogs.rs:564
+#: src/dialogs.rs:566
 msgid "not known"
 msgstr "no se sabe"
 
@@ -3579,7 +3579,7 @@ msgstr "hasta {time}"
 msgid "whole Windows installation"
 msgstr "instalación completa de Windows"
 
-#: src/dialogs.rs:502
+#: src/dialogs.rs:504
 msgid "will be asked at the station"
 msgstr "se pregunta en el puesto"
 
@@ -3731,7 +3731,7 @@ msgstr "{name} juega sin límite de tiempo"
 msgid "{name} shows the message."
 msgstr "{name} muestra el mensaje."
 
-#: src/dialogs.rs:283
+#: src/dialogs.rs:285
 #: src/games.rs:632
 msgid "{name} was added."
 msgstr "Se agregó {name}."

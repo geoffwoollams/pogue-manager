@@ -154,6 +154,8 @@ impl App {
         };
         let m = egui::Modal::new(egui::Id::new("dialog")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::same(20))).show(ctx, |ui| {
             ui.set_width(width);
+            // (as high as it needs: else it would only have the room that the one before took)
+            ui.set_max_height(ctx.screen_rect().height() - 80.0);
             match &mut d {
                 Dialog::Pair { address, code, going, said } => self.pair_dialog(ui, address, code, going, said),
                 Dialog::New { views, secs } => {

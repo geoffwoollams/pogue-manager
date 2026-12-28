@@ -36,7 +36,7 @@ msgstr "Pogue 프로그램 또는 오프라인 설치 프로그램"
 msgid "A code has 4 to 40 letters and digits."
 msgstr "코드는 영문자와 숫자 4~40자입니다."
 
-#: src/dialogs.rs:659
+#: src/dialogs.rs:661
 msgid "A code to open this app"
 msgstr "이 앱을 여는 코드"
 
@@ -77,7 +77,7 @@ msgstr "이 휴대폰의 이름"
 msgid "A new setup file"
 msgstr "새 설정 파일"
 
-#: src/dialogs.rs:695
+#: src/dialogs.rs:697
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "이 앱과 똑같은 일을 할 수 있는 휴대폰용 페이지입니다. 켜기 전까지는 꺼져 있습니다."
 
@@ -103,7 +103,7 @@ msgstr[0] "{station}에서 {n}분 이용이 시작되었습니다"
 msgid "A session without a time limit began at {station}"
 msgstr "{station}에서 시간 제한 없는 이용이 시작되었습니다"
 
-#: src/dialogs.rs:625
+#: src/dialogs.rs:627
 msgid "A sound when a station's time is up"
 msgstr "좌석의 시간이 다 되면 소리로 알림"
 
@@ -123,7 +123,7 @@ msgstr "{station}에서 잘못된 코드를 입력했습니다"
 msgid "About keeping saves"
 msgstr "저장 데이터 보관 안내"
 
-#: src/dialogs.rs:340
+#: src/dialogs.rs:342
 #: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
@@ -138,7 +138,7 @@ msgstr "회원 추가"
 msgid "Add a phone"
 msgstr "휴대폰 추가"
 
-#: src/dialogs.rs:276
+#: src/dialogs.rs:278
 #: src/lib.rs:679
 #: src/lib.rs:714
 #: src/lib.rs:778
@@ -210,7 +210,7 @@ msgstr "추가됨"
 msgid "Added: {what}"
 msgstr "추가됨: {what}"
 
-#: src/dialogs.rs:322
+#: src/dialogs.rs:324
 #: src/sidebar.rs:89
 #: src/web/api.rs:35
 #: src/web/dialog.rs:191
@@ -225,7 +225,7 @@ msgstr "주소 및 인증서"
 msgid "After a restart"
 msgstr "다시 시작한 뒤"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
@@ -244,7 +244,7 @@ msgstr "모든 회원"
 msgid "All games"
 msgstr "모든 게임"
 
-#: src/dialogs.rs:211
+#: src/dialogs.rs:213
 #: src/web/api.rs:55
 msgid "All of them"
 msgstr "모두"
@@ -329,7 +329,7 @@ msgstr "좌석에 무엇이 있는지 묻는 중…"
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "다시 열려면 코드가 필요합니다. 좌석은 계속 작동합니다."
 
-#: src/dialogs.rs:672
+#: src/dialogs.rs:674
 #: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
@@ -345,7 +345,7 @@ msgstr[0] "{n}자 이상 입력하세요."
 msgid "At most"
 msgstr "최대"
 
-#: src/dialogs.rs:277
+#: src/dialogs.rs:279
 #: src/web/api.rs:40
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "좌석에서 Pogue 설정의 아케이드 모드를 열고 코드를 표시하세요. 여기에서 좌석을 선택하고 코드를 입력하세요."
@@ -367,12 +367,12 @@ msgstr "게임으로 돌아가기"
 msgid "Began"
 msgstr "시작"
 
-#: src/dialogs.rs:160
+#: src/dialogs.rs:162
 #: src/web/api.rs:31
 msgid "Begin a new session?"
 msgstr "새 이용을 시작할까요?"
 
-#: src/dialogs.rs:172
+#: src/dialogs.rs:174
 #: src/web/api.rs:50
 msgid "Begin it"
 msgstr "시작"
@@ -403,9 +403,9 @@ msgstr "당분간 로그인 불가"
 
 #: src/customers.rs:285
 #: src/dialogs.rs:132
-#: src/dialogs.rs:345
-#: src/dialogs.rs:529
-#: src/dialogs.rs:588
+#: src/dialogs.rs:347
+#: src/dialogs.rs:531
+#: src/dialogs.rs:590
 #: src/happened.rs:576
 #: src/reports.rs:295
 #: src/station.rs:501
@@ -417,7 +417,7 @@ msgstr "취소"
 msgid "Certificate (a .pem file)"
 msgstr "인증서(.pem 파일)"
 
-#: src/dialogs.rs:670
+#: src/dialogs.rs:672
 msgid "Change the code"
 msgstr "코드 변경"
 
@@ -509,9 +509,9 @@ msgstr "시간을 주려면 좌석을 클릭하세요. 여러 좌석을 한 번�
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:900
-#: src/dialogs.rs:480
-#: src/dialogs.rs:595
-#: src/dialogs.rs:707
+#: src/dialogs.rs:482
+#: src/dialogs.rs:597
+#: src/dialogs.rs:709
 #: src/happened.rs:583
 #: src/own.rs:247
 #: src/pull.rs:660
@@ -541,12 +541,12 @@ msgid "Closing the game…"
 msgstr "게임 닫는 중…"
 
 #: src/credit.rs:494
-#: src/dialogs.rs:325
+#: src/dialogs.rs:327
 #: src/web/api.rs:35
 msgid "Code"
 msgstr "코드"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 msgid "Code for this app"
 msgstr "이 앱의 코드"
 
@@ -732,12 +732,12 @@ msgstr "{name} 님을 삭제할까요?"
 msgid "Delete…"
 msgstr "삭제…"
 
-#: src/dialogs.rs:172
+#: src/dialogs.rs:174
 #: src/web/api.rs:31
 msgid "Destroy and begin"
 msgstr "삭제하고 시작"
 
-#: src/dialogs.rs:192
+#: src/dialogs.rs:194
 #: src/web/api.rs:32
 msgid "Destroy and end"
 msgstr "삭제하고 종료"
@@ -765,7 +765,7 @@ msgstr "추가하지 않기"
 msgid "Done from the desk"
 msgstr "카운터에서 한 일"
 
-#: src/dialogs.rs:438
+#: src/dialogs.rs:440
 #: src/web/api.rs:43
 msgid "Download"
 msgstr "다운로드"
@@ -779,7 +779,7 @@ msgstr "카운터가 응답하지 않으면 없는 파일을 직접 다운로드
 msgid "Download {size}"
 msgstr "{size} 다운로드"
 
-#: src/dialogs.rs:361
+#: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "각 파일은 이 컴퓨터에 한 번만 다운로드되고, 좌석은 여기에서 받습니다."
 
@@ -788,16 +788,16 @@ msgstr "각 파일은 이 컴퓨터에 한 번만 다운로드되고, 좌석은 
 msgid "Email address or username"
 msgstr "이메일 주소 또는 사용자 이름"
 
-#: src/dialogs.rs:584
+#: src/dialogs.rs:586
 #: src/happened.rs:570
 msgid "Empty it"
 msgstr "비우기"
 
-#: src/dialogs.rs:583
+#: src/dialogs.rs:585
 msgid "Empty the list?"
 msgstr "목록을 비울까요?"
 
-#: src/dialogs.rs:591
+#: src/dialogs.rs:593
 msgid "Empty the list…"
 msgstr "목록 비우기…"
 
@@ -809,12 +809,12 @@ msgstr "기록 비우기…"
 msgid "Empty the whole log?"
 msgstr "기록을 모두 비울까요?"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "End"
 msgstr "종료"
 
-#: src/dialogs.rs:192
+#: src/dialogs.rs:194
 #: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
@@ -826,7 +826,7 @@ msgstr "종료하기"
 msgid "End session…"
 msgstr "이용 종료…"
 
-#: src/dialogs.rs:184
+#: src/dialogs.rs:186
 #: src/web/api.rs:31
 msgid "End the session?"
 msgstr "이용을 종료할까요?"
@@ -892,7 +892,7 @@ msgstr "이렇게 하면 파일과 게임이 여러 좌석에 더 빨리 전달�
 msgid "Files for games are coming: {percent} %"
 msgstr "게임용 파일 받는 중: {percent}%"
 
-#: src/dialogs.rs:483
+#: src/dialogs.rs:485
 #: src/shared.rs:765
 #: src/web/api.rs:44
 msgid "Files for the stations"
@@ -937,16 +937,16 @@ msgstr "다음 손님용: 게임을 닫습니다. 회원이 저장한 내용은 
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "시스템이 이 컴퓨터를 알아보는 데 씁니다. 비밀이 아닙니다."
 
-#: src/dialogs.rs:643
+#: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "이 앱과 좌석에 적용됩니다. 이 앱은 동의한 뒤에만 업데이트됩니다."
 
-#: src/dialogs.rs:214
+#: src/dialogs.rs:216
 #: src/web/api.rs:55
 msgid "Force close"
 msgstr "강제 종료"
 
-#: src/dialogs.rs:202
+#: src/dialogs.rs:204
 #: src/web/api.rs:55
 msgid "Force close the game?"
 msgstr "게임을 강제 종료할까요?"
@@ -960,7 +960,7 @@ msgstr "게임 강제 종료…"
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "{name} 님의 집계를 지울까요? 저장 데이터와 기록은 남습니다."
 
-#: src/dialogs.rs:307
+#: src/dialogs.rs:309
 #: src/web/api.rs:40
 msgid "Found on the network"
 msgstr "네트워크에서 찾은 좌석"
@@ -969,7 +969,7 @@ msgstr "네트워크에서 찾은 좌석"
 msgid "Free"
 msgstr "비어 있음"
 
-#: src/dialogs.rs:704
+#: src/dialogs.rs:706
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "GNU GPL 버전 3 이상에 따른 자유 소프트웨어이며, 어떠한 보증도 없습니다."
 
@@ -985,7 +985,7 @@ msgstr "파일에서"
 msgid "From a file…"
 msgstr "파일에서…"
 
-#: src/dialogs.rs:694
+#: src/dialogs.rs:696
 msgid "From a phone"
 msgstr "휴대폰에서"
 
@@ -1234,7 +1234,7 @@ msgstr "이 Pogue에서는 Windows 게임이 프리픽스 하나를 함께 쓰�
 msgid "Install Pogue"
 msgstr "Pogue 설치"
 
-#: src/dialogs.rs:461
+#: src/dialogs.rs:463
 #: src/web/api.rs:44
 msgid "Install as soon as a station is free"
 msgstr "좌석이 비는 즉시 설치"
@@ -1301,9 +1301,9 @@ msgstr "시작되지 않음"
 #: src/customers.rs:517
 #: src/customers.rs:671
 #: src/customers.rs:703
-#: src/dialogs.rs:381
-#: src/dialogs.rs:682
-#: src/dialogs.rs:687
+#: src/dialogs.rs:383
+#: src/dialogs.rs:684
+#: src/dialogs.rs:689
 #: src/happened.rs:572
 #: src/here.rs:330
 #: src/here.rs:355
@@ -1340,7 +1340,7 @@ msgstr "이 컴퓨터의 Pogue가 준비되는 대로 추가됩니다."
 msgid "It goes on once nobody plays there."
 msgstr "그 좌석에서 아무도 플레이하지 않을 때 계속합니다."
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:663
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "앱을 시작할 때마다, 그리고 앱을 잠근 뒤에 입력해야 합니다."
 
@@ -1397,7 +1397,7 @@ msgstr "회원으로 등록…"
 msgid "Keep them up to date and give them to every station"
 msgstr "최신 상태로 유지하고 모든 좌석에 보내기"
 
-#: src/dialogs.rs:537
+#: src/dialogs.rs:539
 #: src/happened.rs:484
 msgid "Kept on this computer only."
 msgstr "이 컴퓨터에만 보관됩니다."
@@ -1410,12 +1410,12 @@ msgstr "키"
 msgid "Known games: the list and the pictures"
 msgstr "알려진 게임: 목록과 그림"
 
-#: src/dialogs.rs:608
+#: src/dialogs.rs:610
 #: src/station.rs:82
 msgid "Language"
 msgstr "언어"
 
-#: src/dialogs.rs:369
+#: src/dialogs.rs:371
 #: src/web/api.rs:508
 msgid "Last looked: {time}"
 msgstr "마지막 확인: {time}"
@@ -1512,21 +1512,21 @@ msgstr "기록…"
 msgid "Look again"
 msgstr "다시 찾기"
 
-#: src/dialogs.rs:632
+#: src/dialogs.rs:634
 msgid "Look for updates"
 msgstr "업데이트 확인"
 
-#: src/dialogs.rs:371
+#: src/dialogs.rs:373
 #: src/shared.rs:888
 #: src/web/api.rs:43
 msgid "Look now"
 msgstr "지금 확인"
 
-#: src/dialogs.rs:304
+#: src/dialogs.rs:306
 msgid "Looking for stations on the network…"
 msgstr "네트워크에서 좌석을 찾는 중…"
 
-#: src/dialogs.rs:367
+#: src/dialogs.rs:369
 msgid "Looking for updates…"
 msgstr "업데이트를 찾는 중…"
 
@@ -1565,7 +1565,7 @@ msgid "Minutes"
 msgstr "분"
 
 #: src/customers.rs:435
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "Minutes given"
 msgstr "제공한 시간(분)"
@@ -1574,7 +1574,7 @@ msgstr "제공한 시간(분)"
 msgid "Minutes played"
 msgstr "플레이한 시간(분)"
 
-#: src/dialogs.rs:647
+#: src/dialogs.rs:649
 #: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "시간이 끝난 이용을 자동으로 종료하기까지의 시간(분, 0: 종료하지 않음)"
@@ -1608,7 +1608,7 @@ msgstr "최대 사용 횟수(0: 제한 없음)"
 #: src/customers.rs:507
 #: src/customers.rs:525
 #: src/customers.rs:817
-#: src/dialogs.rs:514
+#: src/dialogs.rs:516
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
 #: src/station.rs:531
@@ -1617,7 +1617,7 @@ msgstr "최대 사용 횟수(0: 제한 없음)"
 msgid "Name"
 msgstr "이름"
 
-#: src/dialogs.rs:500
+#: src/dialogs.rs:502
 #: src/web/api.rs:34
 msgid "Name (optional)"
 msgstr "이름 (선택 사항)"
@@ -1636,7 +1636,7 @@ msgstr "게임의 네트워크 연결"
 msgid "Never"
 msgstr "안 함"
 
-#: src/dialogs.rs:414
+#: src/dialogs.rs:416
 msgid "New"
 msgstr "새로운 항목"
 
@@ -1644,7 +1644,7 @@ msgstr "새로운 항목"
 msgid "New accounts in a day"
 msgstr "하루 새 계정 수"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
@@ -1717,7 +1717,7 @@ msgstr "모든 연결 차단"
 msgid "No picture"
 msgstr "사진 없음"
 
-#: src/dialogs.rs:542
+#: src/dialogs.rs:544
 msgid "No sessions yet"
 msgstr "아직 이용 내역이 없습니다"
 
@@ -1738,7 +1738,7 @@ msgstr "시간이 끝나지 않습니다. 좌석을 잠그거나 이용을 종�
 msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "더 이상 아무도 사용할 수 없고, 남아 있는 시간은 사라집니다."
 
-#: src/dialogs.rs:465
+#: src/dialogs.rs:467
 #: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "게임 중인 사람은 방해받지 않습니다. 손님이 있는 좌석은 파일을 천천히 받고, 이용이 끝난 뒤 설치합니다."
@@ -1752,7 +1752,7 @@ msgstr "아직 없음"
 msgid "Not begun yet: {pass}"
 msgstr "아직 시작 안 함: {pass}"
 
-#: src/dialogs.rs:424
+#: src/dialogs.rs:426
 msgid "Not downloaded yet"
 msgstr "아직 다운로드하지 않음"
 
@@ -1861,12 +1861,12 @@ msgstr "내가 요청할 때만"
 msgid "Only with an account, and once for each"
 msgstr "계정이 있는 사람만, 계정마다 한 번씩"
 
-#: src/dialogs.rs:744
+#: src/dialogs.rs:746
 #: src/web/api.rs:25
 msgid "Open"
 msgstr "열기"
 
-#: src/dialogs.rs:686
+#: src/dialogs.rs:688
 msgid "Open without a code"
 msgstr "코드 없이 열기"
 
@@ -1878,7 +1878,7 @@ msgstr "기록을 엽니다"
 msgid "Other runners for Windows games"
 msgstr "Windows 게임용 다른 러너"
 
-#: src/dialogs.rs:513
+#: src/dialogs.rs:515
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "함께 플레이할 때 다른 사람에게 이 이름이 보이며 기록에도 남습니다. 열려 있는 게임에는 다시 시작할 때 적용됩니다."
 
@@ -1936,7 +1936,7 @@ msgstr "네트워크에 있는 휴대폰과 다른 컴퓨터에서 이 앱과 �
 msgid "Phones that were added"
 msgstr "추가한 휴대폰"
 
-#: src/dialogs.rs:696
+#: src/dialogs.rs:698
 msgid "Phones…"
 msgstr "휴대폰…"
 
@@ -2064,12 +2064,12 @@ msgstr "이 좌석에서 {title}을(를) 제거할까요?"
 msgid "Remove…"
 msgstr "제거…"
 
-#: src/dialogs.rs:525
+#: src/dialogs.rs:527
 #: src/web/api.rs:34
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: src/dialogs.rs:511
+#: src/dialogs.rs:513
 msgid "Rename the player"
 msgstr "플레이어 이름 바꾸기"
 
@@ -2121,7 +2121,7 @@ msgid "Save a setup file and give it to each new computer, by a script for examp
 msgstr "설정 파일을 저장해 스크립트 등으로 새 컴퓨터마다 넣어 주세요. 그러면 컴퓨터가 코드 없이 스스로 여기에 추가되고, 필요한 것을 모두 이 컴퓨터에서 받습니다."
 
 #: src/customers.rs:596
-#: src/dialogs.rs:574
+#: src/dialogs.rs:576
 #: src/happened.rs:558
 msgid "Save as CSV…"
 msgstr "CSV로 저장…"
@@ -2218,7 +2218,7 @@ msgstr "이용과 시간"
 msgid "Set all stations like this"
 msgstr "모든 좌석을 이렇게 설정"
 
-#: src/dialogs.rs:650
+#: src/dialogs.rs:652
 msgid "Set it at all stations"
 msgstr "모든 좌석에 설정"
 
@@ -2232,7 +2232,7 @@ msgstr[0] "연결된 좌석 {n}개 모두에 설정"
 msgid "Set it up like…"
 msgstr "다른 좌석과 똑같이 설정…"
 
-#: src/dialogs.rs:670
+#: src/dialogs.rs:672
 #: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
@@ -2252,12 +2252,12 @@ msgstr[0] "남은 시간을 {n}분으로 설정"
 msgid "Set up many at once"
 msgstr "한꺼번에 여러 대 설정"
 
-#: src/dialogs.rs:335
+#: src/dialogs.rs:337
 #: src/lib.rs:782
 msgid "Set up many at once…"
 msgstr "한꺼번에 여러 대 설정…"
 
-#: src/dialogs.rs:604
+#: src/dialogs.rs:606
 #: src/lib.rs:679
 #: src/lib.rs:692
 #: src/station.rs:405
@@ -2413,7 +2413,7 @@ msgstr[0] "{n}분으로 시작"
 msgid "Start without a time limit"
 msgstr "시간 제한 없이 시작"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/log.rs:200
 msgid "Started"
 msgstr "시작"
@@ -2423,7 +2423,7 @@ msgstr "시작"
 msgid "State"
 msgstr "상태"
 
-#: src/dialogs.rs:557
+#: src/dialogs.rs:559
 #: src/happened.rs:450
 #: src/log.rs:200
 #: src/pull.rs:768
@@ -2431,7 +2431,7 @@ msgstr "상태"
 msgid "Station"
 msgstr "좌석"
 
-#: src/dialogs.rs:445
+#: src/dialogs.rs:447
 #: src/shared.rs:866
 #: src/station.rs:267
 #: src/web/api.rs:24
@@ -2446,7 +2446,7 @@ msgstr "좌석끼리 큰 파일을 서로 전달"
 msgid "Stations that are added with a setup file get these settings."
 msgstr "설정 파일로 추가되는 좌석이 이 설정을 받습니다."
 
-#: src/dialogs.rs:434
+#: src/dialogs.rs:436
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
@@ -2461,7 +2461,7 @@ msgstr "중지"
 msgid "Stop sending"
 msgstr "보내기 중지"
 
-#: src/dialogs.rs:474
+#: src/dialogs.rs:476
 #: src/web/api.rs:43
 msgid "Stop the updates"
 msgstr "업데이트 중지"
@@ -2497,7 +2497,7 @@ msgstr "파일에서 가져오기…"
 msgid "Take it away"
 msgstr "회수"
 
-#: src/dialogs.rs:227
+#: src/dialogs.rs:229
 #: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
@@ -2544,7 +2544,7 @@ msgstr "회수할까요: {what}"
 msgid "Take this station off the list…"
 msgstr "이 좌석을 목록에서 제거…"
 
-#: src/dialogs.rs:225
+#: src/dialogs.rs:227
 msgid "Take {name} off the list?"
 msgstr "{name}을(를) 목록에서 제거할까요?"
 
@@ -2599,7 +2599,7 @@ msgstr "그 게임은 더 이상 그곳에서 실행되고 있지 않습니다."
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "이 좌석에 표시된 코드가 아닙니다. 올바른 좌석인지 확인하세요. 코드를 세 번 틀리면 새 코드가 필요합니다."
 
-#: src/dialogs.rs:756
+#: src/dialogs.rs:758
 msgid "That isn't the code."
 msgstr "코드가 틀렸습니다."
 
@@ -2632,7 +2632,7 @@ msgstr "이 인증서는 이 컴퓨터의 이름과 로컬 네트워크의 주�
 msgid "The certificate of this page"
 msgstr "이 페이지의 인증서"
 
-#: src/dialogs.rs:680
+#: src/dialogs.rs:682
 msgid "The code is set."
 msgstr "코드를 설정했습니다."
 
@@ -2686,7 +2686,7 @@ msgstr "알려진 게임 목록"
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "이용 내역을 읽거나 저장할 수 없습니다: {error}"
 
-#: src/dialogs.rs:230
+#: src/dialogs.rs:232
 #: src/web/api.rs:194
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "좌석 목록을 저장하지 못했습니다: {error}"
@@ -2703,12 +2703,12 @@ msgstr "새 버전을 다운로드해 확인합니다. 그런 다음 이 앱이 
 msgid "The new version starts as soon as everything else is finished."
 msgstr "다른 작업이 모두 끝나면 새 버전이 시작됩니다."
 
-#: src/dialogs.rs:163
+#: src/dialogs.rs:165
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "다음 손님은 {n}분으로 처음부터 시작합니다."
 
-#: src/dialogs.rs:163
+#: src/dialogs.rs:165
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "다음 손님은 시간 제한 없이 처음부터 시작합니다."
 
@@ -2819,11 +2819,11 @@ msgstr "좌석에 더 새로운 버전이 있거나, 전에 이 버전을 쓴 �
 msgid "The station has nothing to give."
 msgstr "좌석에 가져올 것이 없습니다."
 
-#: src/dialogs.rs:411
+#: src/dialogs.rs:413
 msgid "The stations have everything that is new."
 msgstr "모든 좌석이 최신 상태입니다."
 
-#: src/dialogs.rs:610
+#: src/dialogs.rs:612
 #: src/station.rs:154
 msgid "The system's"
 msgstr "시스템 언어"
@@ -2845,7 +2845,7 @@ msgstr[0] "{station}의 남은 시간을 {n}분으로 설정했습니다"
 msgid "The time stops, and is kept until you unlock it."
 msgstr "시간이 멈추고, 잠금을 해제할 때까지 유지됩니다."
 
-#: src/dialogs.rs:674
+#: src/dialogs.rs:676
 #: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
@@ -2868,12 +2868,12 @@ msgstr "{station}의 손님을 회원으로 등록했습니다: {name}"
 msgid "The visitor at {station} takes a break"
 msgstr "{station}의 손님이 자리를 비웠습니다"
 
-#: src/dialogs.rs:506
+#: src/dialogs.rs:508
 #: src/web/api.rs:34
 msgid "The visitor can't change it"
 msgstr "손님이 바꿀 수 없음"
 
-#: src/dialogs.rs:519
+#: src/dialogs.rs:521
 msgid "The visitor can't change it again"
 msgstr "손님이 다시 바꿀 수 없음"
 
@@ -3081,7 +3081,7 @@ msgstr "사용 시간"
 msgid "To"
 msgstr "종료일"
 
-#: src/dialogs.rs:226
+#: src/dialogs.rs:228
 #: src/web/api.rs:39
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "여기에서 다시 시간을 주려면 새 코드로 추가해야 합니다. 진행 중인 이용은 시간이 다 될 때까지 계속됩니다."
@@ -3094,7 +3094,7 @@ msgstr "좌석에 보내려면 게임은 “게임”에서, 새 버전은 “�
 msgid "Today"
 msgstr "오늘"
 
-#: src/dialogs.rs:754
+#: src/dialogs.rs:756
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "코드를 너무 많이 틀렸습니다. {n}초 기다리세요."
@@ -3121,7 +3121,7 @@ msgstr "손님이 사용하는 각 컴퓨터의 Pogue에서 아케이드 모드�
 msgid "Turn the page off"
 msgstr "페이지 끄기"
 
-#: src/dialogs.rs:736
+#: src/dialogs.rs:738
 msgid "Type the code to open it"
 msgstr "열려면 코드를 입력하세요"
 
@@ -3151,7 +3151,7 @@ msgstr "잠금 해제"
 msgid "Unlocks the station for a new visitor."
 msgstr "새 손님을 위해 좌석의 잠금을 해제합니다."
 
-#: src/dialogs.rs:656
+#: src/dialogs.rs:658
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "그때까지는 시간을 추가하면 하던 곳에서 이어집니다. 그 후에는 게임이 닫히고 손님이 저장한 모든 것이 삭제됩니다. 좌석마다 설정에서 다른 값을 정할 수 있습니다."
 
@@ -3178,7 +3178,7 @@ msgstr "먼저 그곳의 Pogue를 직접 업데이트하세요"
 msgid "Update Pogue there first"
 msgstr "먼저 그곳의 Pogue를 업데이트하세요"
 
-#: src/dialogs.rs:470
+#: src/dialogs.rs:472
 #: src/web/api.rs:43
 msgid "Update all"
 msgstr "모두 업데이트"
@@ -3203,7 +3203,7 @@ msgstr "{app} 앱을 업데이트할까요?"
 msgid "Update: waiting for its turn"
 msgstr "업데이트: 차례를 기다리는 중"
 
-#: src/dialogs.rs:360
+#: src/dialogs.rs:362
 #: src/lib.rs:679
 #: src/lib.rs:699
 #: src/sidebar.rs:78
@@ -3304,7 +3304,7 @@ msgstr "회원별 방문 합계입니다."
 msgid "What games made for the Xbox network may do"
 msgstr "Xbox 네트워크용 게임에 허용할 일"
 
-#: src/dialogs.rs:485
+#: src/dialogs.rs:487
 msgid "What games run on besides Pogue itself"
 msgstr "Pogue 외에 게임에 필요한 것"
 
@@ -3317,7 +3317,7 @@ msgstr "Pogue 외에 게임에 필요한 것입니다. 이 컴퓨터에 한 번�
 msgid "What happened"
 msgstr "발생한 일"
 
-#: src/dialogs.rs:474
+#: src/dialogs.rs:476
 msgid "What is being installed already is finished."
 msgstr "이미 설치 중인 것은 끝까지 설치됩니다."
 
@@ -3358,7 +3358,7 @@ msgstr "이 손님이 저장한 내용을 다음 방문을 위해 이 컴퓨터�
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "이 손님이 저장한 내용과 Pogue에서 선택한 것을 이 컴퓨터에 보관합니다. 다음에 시간을 주면 어느 좌석에서나 다시 쓸 수 있습니다."
 
-#: src/dialogs.rs:213
+#: src/dialogs.rs:215
 #: src/web/api.rs:56
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
 msgstr "그 게임에서 저장하지 않은 내용은 사라집니다. 이용과 남은 시간, 이미 저장한 내용은 그대로 남고, 좌석은 게임 목록으로 돌아갑니다."
@@ -3379,7 +3379,7 @@ msgstr "카운터에서 잠갔을 때"
 msgid "When nobody plays"
 msgstr "아무도 플레이하지 않을 때"
 
-#: src/dialogs.rs:646
+#: src/dialogs.rs:648
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "시간이 끝났을 때"
@@ -3413,7 +3413,7 @@ msgstr "회원의 개별 페이지에서 설정한 이메일 주소나 사용자
 msgid "Without an account, the same person can use it again and again."
 msgstr "계정이 필요하지 않으면 같은 사람이 몇 번이고 다시 사용할 수 있습니다."
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:663
 msgid "Without one, anyone at this computer can give time."
 msgstr "코드가 없으면 이 컴퓨터를 쓰는 누구나 시간을 줄 수 있습니다."
 
@@ -3441,7 +3441,7 @@ msgstr "다른 카운터에서 게임을 보내고 있습니다"
 msgid "choose first which of the others to go on with"
 msgstr "먼저 다른 저장 데이터 중 어느 것으로 계속할지 선택하세요"
 
-#: src/dialogs.rs:565
+#: src/dialogs.rs:567
 msgid "goes on"
 msgstr "진행 중"
 
@@ -3495,7 +3495,7 @@ msgstr "파일이 이 컴퓨터에 더 이상 없습니다"
 msgid "last used {time}"
 msgstr "마지막 사용: {time}"
 
-#: src/dialogs.rs:564
+#: src/dialogs.rs:566
 msgid "not known"
 msgstr "알 수 없음"
 
@@ -3563,7 +3563,7 @@ msgstr "{time}까지"
 msgid "whole Windows installation"
 msgstr "Windows 전체 설치본"
 
-#: src/dialogs.rs:502
+#: src/dialogs.rs:504
 msgid "will be asked at the station"
 msgstr "좌석에서 묻기"
 
@@ -3715,7 +3715,7 @@ msgstr "{name} 님은 시간 제한 없이 플레이합니다"
 msgid "{name} shows the message."
 msgstr "{name}에 메시지가 표시되었습니다."
 
-#: src/dialogs.rs:283
+#: src/dialogs.rs:285
 #: src/games.rs:632
 msgid "{name} was added."
 msgstr "{name}을(를) 추가했습니다."

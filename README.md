@@ -52,7 +52,7 @@ Both times can be changed, or set to **Never**. The desk's computer has to be on
 
 ### Payments and websites
 
-A till or a website that takes payments can add credit and passes to your customers' accounts. This is off until you turn it on under **Credit**, **Payments and websites**. Each system gets its own key and can do only what you allow it; none of them can take credit away or see a PIN. The connection is encrypted and uses TCP port 5556, which you can change. If a firewall runs on the desk's computer, open that port. How a system talks to it is in the [wiki](https://github.com/geoffwoollams/pogue-manager/wiki/Payment-systems-and-websites).
+A till or a website that takes payments can add credit and passes to your customers' accounts. This is off until you turn it on under **Credit**, **Payments and websites**. Each system gets its own key and can do only what you allow it; none of them can take credit away or see a PIN. The connection is encrypted and uses TCP port 5556, which you can change. If a firewall runs on the desk's computer, open that port. How a system talks to it is in the [wiki](https://github.com/geoffwoollams/pogue-manager/wiki/API-for-payments-and-websites).
 
 ## More about it
 

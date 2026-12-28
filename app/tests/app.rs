@@ -315,6 +315,27 @@ fn closed_with_a_code() {
     until(&mut h, "closed again", |h| h.query_by_label("Type the code to open it").is_some());
 }
 
+/// The settings have the whole height, whatever small window was open before.
+#[test]
+fn a_window_is_as_high_as_it_needs() {
+    let d = dir("height");
+    // it is in the middle, so as much is free below it as above: nothing of it has to be scrolled to
+    let fits = |h: &mut Harness| {
+        click(h, "Settings");
+        h.run_steps(5);
+        let at = |l: &str| h.query_all_by_label(l).last().unwrap().raw_bounds().unwrap();
+        let (top, end) = (at("Settings").y0, at("Close").y1);
+        assert!((top + end - 900.0).abs() < 4.0, "{top} {end}");
+        click(h, "Close");
+    };
+    let mut h = open(&d);
+    fits(&mut h);
+    click(&mut h, "Add a station");
+    h.run_steps(5);
+    click(&mut h, "Cancel");
+    fits(&mut h);
+}
+
 /// What is out, in a folder.
 struct Net(PathBuf);
 impl Net {
