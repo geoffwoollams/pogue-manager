@@ -1560,3 +1560,157 @@ fn the_certificate_is_copied() {
     });
     assert_eq!(rx.recv_timeout(Duration::from_secs(90)), Ok(true), "the window hangs");
 }
+
+/// A station that others can be filled from, with made-up files.
+struct Full {
+    all: Vec<pogue_arcade_protocol::pull::Given>,
+    bundle: Vec<u8>,
+}
+impl pogue_arcade_protocol::pull::Gives for Full {
+    fn list(&self) -> Vec<pogue_arcade_protocol::pull::Given> {
+        self.all.clone()
+    }
+    fn make(&self, name: &str, to: &std::path::Path, progress: &dyn Fn(u8), _: &dyn Fn() -> bool) -> Result<(), Why> {
+        assert_eq!(name, "win:one");
+        progress(50);
+        std::fs::write(to, &self.bundle).map_err(|_| Why::Disk)
+    }
+}
+
+/// No internet anywhere: one station fills a new desk, whose Pogue is installed from there too, and another station gets it from the desk.
+#[test]
+fn a_station_fills_a_new_desk() {
+    use pogue_arcade_protocol::files::Keeping;
+    use pogue_arcade_protocol::message::{Give, GiveKind};
+    use pogue_arcade_protocol::pull::{Given, Giving};
+    use std::io::Write;
+    let d = dir("pull");
+    let from = d.0.join("from");
+    std::fs::create_dir_all(&from).unwrap();
+    let mut n = 0;
+    let mut file = |kind: GiveKind, name: &str, version: &str, data: &[u8]| {
+        n += 1;
+        let path = from.join(n.to_string());
+        std::fs::write(&path, data).unwrap();
+        let (sha256, size) = sha256(&path).unwrap();
+        Given { give: Give { kind, name: name.into(), version: version.into(), size, sha256, ..Give::default() }, path: Some(path) }
+    };
+    // it installs itself, notes what it is asked, and says it has what it is given
+    let (app, log) = (d.0.join("app"), d.0.join("asked"));
+    let here = app.join("pogue");
+    let pogue = format!(r#"#!/bin/sh
+echo "$1" >> "{log}"
+case "$1" in
+  --version) echo "pogue 0.9.2" ;;
+  --install-self) cp "$0" "{here}.new" && mv "{here}.new" "{here}" ;;
+  --desk-state) [ -e "{app}/own" ] && o=true || o=false; [ -e "{app}/station" ] && s=true || s=false
+    echo '{{"version":"0.9.2","station":'$s',"own_prefixes":'$o'}}' ;;
+  --own-prefixes) touch "{app}/own" ;;
+  --take-files) cp "$2/files.json" "{app}/took.json"
+    for f in $(ls "$2" | grep -v json); do echo '{{"sha256":"'$f'","how":"done","why":""}}'; done; echo "progress 1.00" ;;
+  --take-game) cp "$2" "{app}/took.pogue"; echo '{{"how":"done","ids":["win:here"],"why":""}}' ;;
+  --games-for-stations) echo '[{{"id":"win:here","title":"Commander","kind":"dos","size":5,"whole":true,"changed":7}}]' ;;
+  *) exit 2 ;;
+esac
+"#, log = log.display(), here = here.display(), app = app.display());
+    let sum = |b: &[u8]| {
+        std::fs::write(d.0.join("sum"), b).unwrap();
+        sha256(&d.0.join("sum")).unwrap().0
+    };
+    let (runner, system, firmware) = (b"a made-up runner".to_vec(), b"a made-up system".repeat(400_000), b"made-up software".to_vec());
+    let list = format!("runtime v7 {} 0.9.0 https://example.org/a\nfirmware 4.93 {} 0 https://example.org/b\n", sum(&runner), sum(&firmware));
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(vec![]));
+    z.start_file("pogue.json", zip::write::SimpleFileOptions::default()).unwrap();
+    z.write_all(br#"{"format":1,"games":[{"kind":"dos","title":"Commander"}]}"#).unwrap();
+    let bundle = z.finish().unwrap().into_inner();
+    let mut all = vec![
+        file(GiveKind::File, "pogue", "0.9.2", pogue.as_bytes()),
+        file(GiveKind::File, "list/downloads_ps3.txt", "", list.as_bytes()),
+        file(GiveKind::File, "ps3/runtime", "v7", &runner),
+        file(GiveKind::File, "ps3/firmware", "4.93", &firmware),
+        file(GiveKind::File, "android/system", "1", &system),
+        file(GiveKind::File, "vb9run.exe", "1", b"for old games"),
+        file(GiveKind::Own, "ps2/made up.bin", "", b"made up: Version 1"),
+    ];
+    all.push(Given { give: Give { kind: GiveKind::Game, name: "win:one".into(), title: "Commander".into(), runs_on: "dos".into(), size: bundle.len() as u64, ..Give::default() }, path: None });
+    all.push(Given { give: Give { kind: GiveKind::File, name: "dosbox-x".into(), version: "1".into(), size: 0, ..Give::default() }, path: None });
+    let gives = Some(Giving { dir: d.0.join("one/gives"), with: Arc::new(Full { all, bundle: bundle.clone() }) });
+    let one = Arcade::start(Options { port: 0, announce: false, gives, ..Options::new(d.0.join("one"), "PC 1", "0.9.2") }, Arc::new(Room::default())).unwrap();
+    // one that lacks everything, and is too old to give anything
+    let have = d.0.join("two/have");
+    std::fs::create_dir_all(&have).unwrap();
+    let files = Some(Keeping { dir: d.0.join("two/coming"), with: Arc::new(Stock(have.clone(), Mutex::default())) });
+    let two = Arcade::start(Options { port: 0, announce: false, files, ..Options::new(d.0.join("two"), "PC 2", "0.9.1") }, Arc::new(Room::default())).unwrap();
+
+    let mut h = open(&d);
+    pair(&mut h, &one);
+    pair(&mut h, &two);
+    click(&mut h, "Games");
+    click(&mut h, "Add from Pogue on this computer…");
+    until(&mut h, "there is none", |h| h.query_by_label("Install Pogue").is_some());
+    // without internet, and with no copy here
+    click(&mut h, "Install Pogue");
+    until(&mut h, "it says so", |h| h.query_by_label_contains("It didn't work").is_some());
+    assert!(!here.exists());
+    click(&mut h, "From a station…");
+    until(&mut h, "what it has", |h| h.query_by_label("Android").is_some() && h.query_by_label("Commander").is_some());
+    // nothing comes that the owner didn't agree to, as none of it is published
+    let came = || std::fs::read_dir(app.join("pulled/came")).map_or(0, |d| d.count());
+    until(&mut h, "it can't be compared", |h| h.query_by_label_contains("couldn't be compared with the published lists").is_some());
+    assert!(h.query_by_label("1 can't be given").is_some());
+    click(&mut h, "Take them");
+    for _ in 0..20 {
+        h.step();
+    }
+    assert_eq!(came(), 0);
+    click(&mut h, "Take these too: I trust this station");
+    until(&mut h, "how much", |h| h.query_by_label("Take 6.4 MB").is_some());
+    click(&mut h, "Take 6.4 MB");
+    until(&mut h, "it is here", |h| h.query_by_label("Everything you chose is here.").is_some() && h.query_by_label("Install Pogue").is_some());
+    assert_eq!(came(), 0, "each has its place");
+    click(&mut h, "Install Pogue");
+    until(&mut h, "it went into Pogue", |_| app.join("took.json").is_file() && app.join("took.pogue").is_file());
+    assert!(app.join("own").exists(), "each game can be packed by itself");
+    let took: Vec<serde_json::Value> = serde_json::from_slice(&std::fs::read(app.join("took.json")).unwrap()).unwrap();
+    assert_eq!(took.len(), 7);
+    assert!(took.iter().any(|t| t["name"] == "ps2/made up.bin" && t["own"] == true));
+    assert_eq!(std::fs::read(app.join("took.pogue")).unwrap(), bundle);
+    until(&mut h, "it can be started", |h| h.query_by_label("Start Pogue").is_some());
+    assert!(h.query_by_label("Give each its own prefix").is_none());
+    // the game is that of the Pogue here now
+    let games = || std::fs::read_to_string(app.join("games.json")).unwrap();
+    until(&mut h, "it is known", |_| games().contains("win:here"));
+    // the runner is among the updates, with what the list says of it
+    let found = std::fs::read_to_string(app.join("updates/found.json")).unwrap();
+    assert!(found.contains("ps3/runtime") && found.contains("\"0.9.0\"") && !found.contains("firmware"), "{found}");
+
+    // and the other station gets it from here; Android only when the owner says so
+    click(&mut h, "Back to the games");
+    click(&mut h, "Close");
+    until(&mut h, "the BIOS", |_| have.join(sum(b"made up: Version 1")).is_file());
+    click(&mut h, "Updates");
+    click(&mut h, "Files for the stations");
+    click(&mut h, "Keep them up to date and give them to every station");
+    until(&mut h, "it comes", |_| have.join(sum(&firmware)).is_file() && have.join(sum(b"for old games")).is_file() && have.join(sum(list.as_bytes())).is_file());
+    assert!(!have.join(sum(&system)).exists());
+    click(&mut h, "Android");
+    until(&mut h, "that too", |_| have.join(sum(&system)).is_file());
+    click(&mut h, "Close");
+
+    // all of it is known to be here now
+    click(&mut h, "Games");
+    click(&mut h, "Take from a station…");
+    until(&mut h, "the last one", |h| h.query_by_label("Take more").is_some());
+    click(&mut h, "Take more");
+    until(&mut h, "all is here", |h| h.query_by_label("Android").is_some() && h.query_by_label("Take them").is_some());
+    drop(one);
+    drop(h);
+    // at a computer that is a station the Pogue isn't worked with
+    std::fs::write(app.join("station"), "").unwrap();
+    std::fs::write(&log, "").unwrap();
+    let mut h = open(&d);
+    click(&mut h, "Games");
+    click(&mut h, "Add from Pogue on this computer…");
+    until(&mut h, "it says so", |h| h.query_by_label_contains("This computer is set up as a station").is_some());
+    assert!(!std::fs::read_to_string(&log).unwrap().contains("--games"));
+}

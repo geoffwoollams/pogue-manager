@@ -43,10 +43,10 @@ const LIVE: &[(&str, &str, &str)] = &[
     ("ps3", "live/ps3-patches", "https://rpcs3.net/compatibility?patch&api=v1&v=1.2"),
 ];
 /// In the order they are sent. "" is what always goes along.
-const GROUPS: &[&str] = &["", "windows", "runner", "store", "win3x", "ps3", "font", "art"];
+const GROUPS: &[&str] = &["", "windows", "runner", "store", "win3x", "ps3", "font", "art", "android"];
 
 /// The group of a file, by its name; None: it isn't handed out.
-fn group(name: &str) -> Option<&'static str> {
+pub(crate) fn group(name: &str) -> Option<&'static str> {
     Some(match name.split('/').next().unwrap_or("") {
         "list" => "",
         "vcredist" | "vb" | "physx" | "mono" | "directx" => "windows",
@@ -57,6 +57,7 @@ fn group(name: &str) -> Option<&'static str> {
         "art" => "art",
         "ps3" => "ps3",
         "live" => "ps3",
+        "android" => "android",
         // the updates bring these, and the codec only its maker hands out
         "dosbox-x" | "electron" | "codec" => return None,
         _ if !name.contains('/') => "win3x",
@@ -73,19 +74,20 @@ fn title(group: &str) -> &'static str {
         "ps3" => "PlayStation 3",
         "font" => t!("Chinese, Japanese and Korean text"),
         "art" => t!("Pictures of known games"),
+        "android" => "Android",
         _ => "",
     }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-struct Item {
-    name: String,
-    version: String,
-    sha256: String,
+pub(crate) struct Item {
+    pub name: String,
+    pub version: String,
+    pub sha256: String,
     /// 0 when it isn't known.
-    size: u64,
-    /// An address, or one of a ZIP and "#" and what is in it.
-    from: Vec<String>,
+    pub size: u64,
+    /// An address, or one of a ZIP and "#" and what is in it. None for one that came from a station.
+    pub from: Vec<String>,
 }
 impl Item {
     fn group(&self) -> &'static str {
@@ -104,6 +106,10 @@ struct Kept {
     off: BTreeSet<String>,
     looked: i64,
     items: Vec<Item>,
+    /// Those that came from a station, by their SHA-256: they stay until a list has something newer.
+    pulled: BTreeSet<String>,
+    /// What Android games run on is handed out too: large, so only when the owner says so.
+    android: bool,
     /// Stations don't pass files on to each other.
     alone: bool,
 }
@@ -130,8 +136,8 @@ struct Now {
     rev: u64,
 }
 
-struct Inner {
-    dir: PathBuf,
+pub(crate) struct Inner {
+    pub dir: PathBuf,
     net: Net,
     now: Mutex<Now>,
     /// Where this computer's own Pogue keeps such files.
@@ -163,7 +169,7 @@ pub struct Row {
 }
 
 /// The lines of a list of downloads that are handed out: "name version sha256 number address...". `prefix` goes before the names.
-fn read_list(text: &str, prefix: &str, number_is_size: bool, sizes: &HashMap<&str, u64>) -> Vec<Item> {
+pub(crate) fn read_list(text: &str, prefix: &str, number_is_size: bool, sizes: &HashMap<&str, u64>) -> Vec<Item> {
     text.lines().map(str::trim).filter(|l| !l.starts_with('#')).filter_map(|l| {
         let f: Vec<&str> = l.split_whitespace().collect();
         let [name, version, sum, number, from @ ..] = f.as_slice() else { return None };
@@ -176,12 +182,12 @@ fn read_list(text: &str, prefix: &str, number_is_size: bool, sizes: &HashMap<&st
 }
 
 /// Whether a station takes it for a name.
-fn is_plain(s: &str) -> bool {
+pub(crate) fn is_plain(s: &str) -> bool {
     !s.is_empty() && s.len() <= 200 && s.bytes().all(|b| (b' '..=b'~').contains(&b) && b != b'\\') && !s.starts_with('/') && !s.split('/').any(|p| p == "..")
 }
 
 /// The pictures that the list of known games names.
-fn pictures(v: &serde_json::Value, out: &mut Vec<Item>) {
+pub(crate) fn pictures(v: &serde_json::Value, out: &mut Vec<Item>) {
     match v {
         serde_json::Value::Object(o) => {
             if let (Some(sum), Some(file)) = (o.get("sha256").and_then(|s| s.as_str()), o.get("file").and_then(|f| f.as_str())) {
@@ -222,7 +228,7 @@ impl Inner {
     }
 
     /// Reads the lists. A list, and what has none, is fetched right away: it is small.
-    fn look(&self, consoles: &BTreeSet<String>) {
+    pub(crate) fn look(&self, consoles: &BTreeSet<String>) {
         let sizes: HashMap<&str, u64> = SIZES.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(' ')).filter_map(|(s, n)| Some((s, n.trim().parse().ok()?))).collect();
         let mut items: Vec<Item> = Vec::new();
         let mut error = None;
@@ -272,6 +278,8 @@ impl Inner {
         let mut n = lock(&self.now);
         let mut at: HashMap<String, usize> = HashMap::new();
         let mut all: Vec<Item> = Vec::new();
+        // (only what a list said just now is no longer a station's word alone)
+        let listed: HashSet<String> = items.iter().map(|i| i.sha256.clone()).collect();
         // with something missing, what was known before stays
         let before = if error.is_some() { std::mem::take(&mut n.kept.items) } else { vec![] };
         for i in items.into_iter().chain(before) {
@@ -287,6 +295,10 @@ impl Inner {
                 }
             }
         }
+        // what a station gave stays, unless a list has another one by that name now
+        let names: HashSet<String> = all.iter().map(|i| i.name.clone()).collect();
+        all.extend(n.kept.items.iter().filter(|i| n.kept.pulled.contains(&i.sha256) && !names.contains(&i.name) && !at.contains_key(&i.sha256)).cloned());
+        n.kept.pulled = all.iter().map(|i| i.sha256.clone()).filter(|s| n.kept.pulled.contains(s) && !listed.contains(s)).collect();
         all.sort_by_key(|i| GROUPS.iter().position(|g| *g == i.group()));
         n.kept.items = all;
         if error.is_none() {
@@ -316,6 +328,43 @@ impl Inner {
             n.here = here;
             n.rev += 1;
         }
+    }
+
+    /// A file that came from a station, and lies in this folder already.
+    pub fn adopt(&self, i: Item) {
+        let sha = i.sha256.clone();
+        {
+            let mut n = lock(&self.now);
+            if !n.kept.items.iter().any(|o| o.sha256 == sha) {
+                n.kept.items.retain(|o| o.name != i.name);
+                n.kept.pulled.insert(sha.clone());
+                n.kept.items.push(i);
+                n.kept.items.sort_by_key(|i| GROUPS.iter().position(|g| *g == i.group()));
+            }
+        }
+        self.came(&sha);
+    }
+    #[cfg(test)]
+    pub fn published(&self, sha: &str) {
+        lock(&self.now).kept.pulled.remove(sha);
+    }
+    pub fn save_adopted(&self) {
+        self.save(&lock(&self.now).kept);
+    }
+    /// Something is known of what there is: it was looked, or came from a station.
+    pub fn hands_out(&self) -> bool {
+        let n = lock(&self.now);
+        n.kept.looked > 0 || !n.kept.pulled.is_empty()
+    }
+    /// The names of the files that are here, with their SHA-256.
+    pub fn names_here(&self) -> HashMap<String, String> {
+        let n = lock(&self.now);
+        n.kept.items.iter().filter(|i| n.here.contains_key(&i.sha256)).map(|i| (i.name.clone(), i.sha256.clone())).collect()
+    }
+    /// What the lists name, by the SHA-256; not what only a station said.
+    pub fn listed(&self) -> Vec<Item> {
+        let n = lock(&self.now);
+        n.kept.items.iter().filter(|i| !n.kept.pulled.contains(&i.sha256)).cloned().chain(read_list(BUILT_IN, "", true, &HashMap::new())).collect()
     }
 
     fn came(&self, sha: &str) {
@@ -511,7 +560,7 @@ impl Shared {
             if n.fetching || n.looking {
                 return;
             }
-            let todo: Vec<Item> = n.kept.items.iter().filter(|i| groups.contains(i.group()) && !n.here.contains_key(&i.sha256)).cloned().collect();
+            let todo: Vec<Item> = n.kept.items.iter().filter(|i| !i.from.is_empty() && groups.contains(i.group()) && !n.here.contains_key(&i.sha256)).cloned().collect();
             if todo.is_empty() {
                 return;
             }
@@ -556,8 +605,12 @@ impl Shared {
                 _ => true,
             };
             // large, and of use only where games are set to run on it
-            g.is_empty() || if **g == "runner" { kinds.contains("runner") } else if n.kept.needed { needed } else { !n.kept.off.contains(**g) }
+            g.is_empty() || if **g == "runner" { kinds.contains("runner") } else if **g == "android" { n.kept.android } else if n.kept.needed { needed } else { !n.kept.off.contains(**g) }
         }).copied().collect()
+    }
+
+    pub(crate) fn inner(&self) -> Arc<Inner> {
+        self.inner.clone()
     }
 
     pub fn rows(&self, groups: &BTreeSet<&'static str>) -> Vec<Row> {
@@ -638,12 +691,13 @@ impl App {
         }
         self.shared.look(&self.stations, false);
         let groups = self.shared.groups(&self.kinds());
-        let (on, looked, stopped) = {
+        let looked = self.shared.inner.hands_out();
+        let (on, stopped) = {
             let n = lock(&self.shared.inner.now);
             if n.looking {
                 return;
             }
-            (n.kept.on, n.kept.looked > 0, !n.failed.is_empty() || n.error.is_some() || n.paused)
+            (n.kept.on, !n.failed.is_empty() || n.error.is_some() || n.paused)
         };
         if on && looked && !stopped {
             self.shared.fetch(&groups);
@@ -736,8 +790,8 @@ impl App {
         egui::Grid::new("files").num_columns(3).spacing([24.0, 6.0]).show(ui, |ui| {
             for r in &rows {
                 let mut on = groups.contains(r.group);
-                if ui.add_enabled_ui(!kept.needed && r.group != "runner", |ui| theme::check(ui, &mut on, title(r.group))).inner.changed() {
-                    if on { kept.off.remove(r.group); } else { kept.off.insert(r.group.into()); }
+                if ui.add_enabled_ui(r.group == "android" || !kept.needed && r.group != "runner", |ui| theme::check(ui, &mut on, title(r.group))).inner.changed() {
+                    if r.group == "android" { kept.android = on; } else if on { kept.off.remove(r.group); } else { kept.off.insert(r.group.into()); }
                     changed = true;
                 }
                 ui.label(RichText::new(megabytes(r.size)).color(theme::dim(ui)));
@@ -748,7 +802,7 @@ impl App {
         });
         if changed {
             let mut n = lock(&self.shared.inner.now);
-            (n.kept.needed, n.kept.off) = (kept.needed, kept.off.clone());
+            (n.kept.needed, n.kept.off, n.kept.android) = (kept.needed, kept.off.clone(), kept.android);
             self.shared.inner.save(&n.kept);
         }
         let missing: u64 = rows.iter().map(|r| r.missing).sum();
@@ -785,7 +839,7 @@ impl App {
             }
             para(ui, RichText::new(t!("What Pogue on this computer has already is taken from there.")).size(13.0).color(theme::dim(ui)));
         }
-        if kept.on || missing == 0 && !rows.is_empty() {
+        if kept.on || (missing == 0 || !kept.pulled.is_empty()) && !rows.is_empty() {
             let mut on = kept.on;
             if theme::check(ui, &mut on, t!("Keep them up to date and give them to every station")).changed() {
                 self.shared.turn_on(on);

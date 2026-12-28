@@ -140,8 +140,8 @@ struct Now {
     here: Vec<(String, u64)>,
 }
 
-struct Inner {
-    dir: PathBuf,
+pub(crate) struct Inner {
+    pub dir: PathBuf,
     net: Net,
     now: Mutex<Now>,
     wake: Box<dyn Fn() + Send + Sync>,
@@ -192,6 +192,28 @@ pub(crate) fn release(net: &Net, repo: &str, files: &[&str]) -> Result<(String, 
 }
 
 impl Inner {
+    /// A file that came from a station, and lies in this folder already: it takes the place of what isn't here.
+    pub fn adopt(&self, f: Found) {
+        {
+            let mut n = lock(&self.now);
+            if !n.known.found.iter().any(|o| o.sha256 == f.sha256 && o.part == f.part) {
+                n.known.found.retain(|o| o.part != f.part);
+                n.known.found.push(f);
+            }
+            self.keep(&n.known);
+        }
+        self.tidy();
+    }
+    /// The file of a part that is here: the last that is named.
+    pub fn has(&self, part: &str) -> Option<Found> {
+        let n = lock(&self.now);
+        n.known.found.iter().rfind(|f| f.part == part && n.here.iter().any(|h| h.0 == f.sha256)).cloned()
+    }
+    /// What the lists name; not what only a station said.
+    pub fn listed(&self) -> Vec<Found> {
+        lock(&self.now).known.found.iter().filter(|f| !f.from.is_empty()).cloned().collect()
+    }
+
     fn file(&self, sha: &str) -> PathBuf {
         self.dir.join(sha)
     }
@@ -216,8 +238,10 @@ impl Inner {
         }
     }
 
-    fn look_all(&self, groups: &BTreeSet<String>) {
+    pub(crate) fn look_all(&self, groups: &BTreeSet<String>) {
         let (mut found, mut done, mut error) = (Vec::new(), BTreeSet::new(), None);
+        // of these nothing is out where it was looked: what is here stays, as it may have come from a station
+        let mut nothing = BTreeSet::new();
         let end = Instant::now() + LOOK_TIME;
         for (g, from) in SOURCES.iter().filter(|(g, _)| groups.contains(*g)) {
             if Instant::now() > end {
@@ -231,6 +255,7 @@ impl Inner {
                 }
                 Err(Failed::Nothing) => {
                     done.insert(g.to_string());
+                    nothing.insert(g.to_string());
                 }
                 Err(Failed::Other(e)) => {
                     eprintln!("pogue-manager: updates of {g}: {e}");
@@ -240,7 +265,7 @@ impl Inner {
         }
         let mut n = lock(&self.now);
         // what couldn't be looked up stays as it was
-        found.extend(n.known.found.iter().filter(|f| !done.contains(group(&f.part))).cloned());
+        found.extend(n.known.found.iter().filter(|f| !done.contains(group(&f.part)) || nothing.contains(group(&f.part)) && n.here.iter().any(|h| h.0 == f.sha256)).cloned());
         n.known.before = n.known.found.iter().filter(|o| !found.contains(o)).map(|o| o.sha256.clone()).collect();
         n.known.found = found;
         n.since.extend(done.iter().cloned());
@@ -363,7 +388,7 @@ impl Inner {
 
 /// The lines of a list of downloads that are for these computers. Of several lines for the same thing the last that can be used
 /// counts, so all are kept.
-fn list(of: &str, text: &str) -> Vec<Found> {
+pub(crate) fn list(of: &str, text: &str) -> Vec<Found> {
     let mut out = Vec::new();
     for l in text.lines().map(str::trim).filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = l.split_whitespace().collect();
@@ -537,6 +562,15 @@ impl Updates {
         self.start(Busy::Looking, move |i| i.look_all(&groups));
     }
 
+    pub(crate) fn inner(&self) -> Arc<Inner> {
+        self.0.clone()
+    }
+    /// Something is known of what is out: it was looked, or came from a station.
+    pub fn knows(&self) -> bool {
+        let n = lock(&self.0.now);
+        n.known.looked > 0 || !n.known.found.is_empty()
+    }
+
     pub fn fetch(&self, files: Vec<Found>) {
         self.start(Busy::Fetching { part: String::new(), have: 0, size: 0 }, move |i| i.fetch_all(&files));
     }
@@ -640,7 +674,7 @@ impl Updates {
         }
         if lacks.is_empty() {
             // nothing is known before it was looked
-            return if self.looked().is_some() { How::UpToDate } else { How::Unknown };
+            return if self.knows() { How::UpToDate } else { How::Unknown };
         }
         match (&v.refused, u.step) {
             (Some((_, Why::Gone | Why::Overtaken)), _) => How::New,

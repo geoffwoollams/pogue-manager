@@ -244,6 +244,14 @@ impl Games {
         let f = file.clone();
         self.look_at(vec![(file, Box::new(move || Ok(Have { origin: Some(origin), ..look(&f)? })))], ctx);
     }
+    /// A game that came from a station is that one of the Pogue here now.
+    pub fn is_now(&mut self, id: &str, new: Origin) {
+        let taken = self.kept.have.iter().any(|h| h.origin.as_ref().is_some_and(|o| o.id == new.id && o.id != id));
+        if let Some(h) = self.kept.have.iter_mut().find(|h| h.origin.as_ref().is_some_and(|o| o.id == id)).filter(|_| !taken) {
+            h.origin = Some(new);
+            self.save();
+        }
+    }
     /// What the game with this id was when it was added.
     pub fn origin(&self, id: &str) -> Option<&Origin> {
         self.kept.have.iter().filter_map(|h| h.origin.as_ref()).find(|o| o.id == id)
@@ -459,7 +467,7 @@ impl App {
                 self.console.change(&v.key, Change::Set { values });
                 self.games.asked.insert(v.key, Instant::now());
             }
-            if w.updates && !self.updates.how(&v).going() && self.updates.looked().is_some() {
+            if w.updates && !self.updates.how(&v).going() && self.updates.knows() {
                 if self.updates.package(&v).is_some() {
                     self.send_updates(std::slice::from_ref(&v));
                     self.games.asked.insert(v.key, Instant::now());

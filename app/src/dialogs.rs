@@ -39,6 +39,8 @@ pub enum Dialog {
     Itself { can: bool },
     Files,
     Library(crate::library::Open),
+    /// What a station has is fetched to this computer.
+    Pull(Box<crate::pull::Open>),
     Own,
     Reports(crate::reports::Open),
     Games(crate::station::Sending),
@@ -144,7 +146,7 @@ impl App {
         let width = match &d {
             Dialog::Happened(_) | Dialog::Customers(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
             Dialog::Library(_) => 760.0,
-            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own => 640.0,
+            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Pull(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             Dialog::Phones(_) | Dialog::Credit(_) => 560.0,
             Dialog::Played { .. } => 640.0,
@@ -244,6 +246,7 @@ impl App {
                 Dialog::Files => self.files_dialog(ui),
                 Dialog::Own => self.own_dialog(ui),
                 Dialog::Library(open) => self.library_dialog(ui, open),
+                Dialog::Pull(open) => self.pull_dialog(ui, open),
                 Dialog::Reports(open) => self.reports_dialog(ui, open),
                 Dialog::Games(open) => self.games_dialog(ui, open),
                 Dialog::Station(open) => self.station_dialog(ui, open),

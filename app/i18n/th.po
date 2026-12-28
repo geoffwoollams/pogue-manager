@@ -28,15 +28,19 @@ msgstr "ตัวเลข 4 หลักขึ้นไป"
 msgid "A PIN has {from} to {to} digits."
 msgstr "PIN มีตัวเลข {from} ถึง {to} หลัก"
 
+#: src/here.rs:309
+msgid "A Pogue program, or its offline installer"
+msgstr "โปรแกรม Pogue หรือตัวติดตั้งแบบออฟไลน์ของ Pogue"
+
 #: src/credit.rs:70
 msgid "A code has 4 to 40 letters and digits."
 msgstr "รหัสมีตัวอักษรและตัวเลข 4 ถึง 40 ตัว"
 
-#: src/dialogs.rs:656
+#: src/dialogs.rs:659
 msgid "A code to open this app"
 msgstr "รหัสสำหรับเปิดแอปนี้"
 
-#: src/library.rs:422
+#: src/library.rs:435
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
 msgstr "ระบบจะทำสำเนาของแต่ละเกมให้เครื่องลูก โดยไม่มีเซฟ ชื่อ และเวลาเล่นของคุณรวมอยู่ด้วย"
 
@@ -44,22 +48,24 @@ msgstr "ระบบจะทำสำเนาของแต่ละเกม
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr "สำเนาที่บันทึกไว้ที่นี่หรือใน Pogue Manager อื่น ข้อมูลที่มีอยู่ที่นี่จะเก็บไว้เป็นเวอร์ชันก่อนหน้า"
 
-#: src/updates.rs:473
+#: src/updates.rs:498
 msgid "A file arrived damaged. Try again."
 msgstr "ไฟล์ที่ได้รับเสียหาย ลองอีกครั้ง"
 
 #: src/happened.rs:128
-#: src/happened.rs:145
-#: src/happened.rs:148
-#: src/happened.rs:447
+#: src/happened.rs:133
+#: src/happened.rs:150
+#: src/happened.rs:153
+#: src/happened.rs:452
+#: src/payments/dialog.rs:146
 msgid "A former customer"
 msgstr "อดีตสมาชิก"
 
-#: src/shared.rs:615
+#: src/shared.rs:668
 msgid "A game waits for a file"
 msgstr "มีเกมกำลังรอไฟล์"
 
-#: src/happened.rs:212
+#: src/happened.rs:217
 msgid "A message was sent to {station}"
 msgstr "ส่งข้อความไปยัง {station} แล้ว"
 
@@ -67,11 +73,11 @@ msgstr "ส่งข้อความไปยัง {station} แล้ว"
 msgid "A name for this phone"
 msgstr "ชื่อของโทรศัพท์เครื่องนี้"
 
-#: src/station.rs:724
+#: src/station.rs:728
 msgid "A new setup file"
 msgstr "ไฟล์ตั้งค่าใหม่"
 
-#: src/dialogs.rs:692
+#: src/dialogs.rs:695
 msgid "A page for phones that does what this app does. It is off until you turn it on."
 msgstr "หน้าเว็บสำหรับโทรศัพท์ที่ทำได้เหมือนแอปนี้ ปิดไว้จนกว่าคุณจะเปิด"
 
@@ -88,24 +94,24 @@ msgstr "บัตรผ่านเริ่มเมื่อสมาชิก
 msgid "A phone"
 msgstr "โทรศัพท์"
 
-#: src/happened.rs:185
+#: src/happened.rs:190
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] "เริ่มเซสชัน {n} นาทีที่ {station}"
 
-#: src/happened.rs:183
+#: src/happened.rs:188
 msgid "A session without a time limit began at {station}"
 msgstr "เริ่มเซสชันแบบไม่จำกัดเวลาที่ {station}"
 
-#: src/dialogs.rs:622
+#: src/dialogs.rs:625
 msgid "A sound when a station's time is up"
 msgstr "ส่งเสียงเมื่อเครื่องลูกหมดเวลา"
 
-#: src/payments/dialog.rs:84
+#: src/payments/dialog.rs:85
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "เช่น เครื่องคิดเงินหรือเว็บไซต์ที่รับชำระเงินแล้วเพิ่มเวลาในบัญชีของสมาชิกที่นี่ แต่ละระบบจะได้กุญแจของตัวเอง และทำได้เฉพาะสิ่งที่คุณอนุญาต ไม่มีระบบใดนำเครดิตเวลาออกหรือเห็น PIN ได้"
 
-#: src/happened.rs:180
+#: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr "มีการพิมพ์รหัสผิดที่ {station}"
 
@@ -113,8 +119,8 @@ msgstr "มีการพิมพ์รหัสผิดที่ {station}"
 msgid "About keeping saves"
 msgstr "เกี่ยวกับการเก็บเซฟ"
 
-#: src/dialogs.rs:337
-#: src/station.rs:686
+#: src/dialogs.rs:340
+#: src/station.rs:690
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -128,19 +134,23 @@ msgstr "เพิ่มสมาชิก"
 msgid "Add a phone"
 msgstr "เพิ่มโทรศัพท์"
 
-#: src/dialogs.rs:273
-#: src/lib.rs:666
-#: src/lib.rs:701
-#: src/lib.rs:765
+#: src/dialogs.rs:276
+#: src/lib.rs:679
+#: src/lib.rs:714
+#: src/lib.rs:778
 #: src/web/api.rs:40
 msgid "Add a station"
 msgstr "เพิ่มเครื่องลูก"
 
-#: src/payments/dialog.rs:104
+#: src/pull.rs:697
+msgid "Add a station first: one that has the games and what they run on."
+msgstr "เพิ่มเครื่องลูกก่อน: เครื่องที่มีเกมและสิ่งที่เกมใช้รัน"
+
+#: src/payments/dialog.rs:105
 msgid "Add a system…"
 msgstr "เพิ่มระบบ…"
 
-#: src/payments/dialog.rs:162
+#: src/payments/dialog.rs:164
 msgid "Add credit"
 msgstr "เพิ่มเครดิตเวลา"
 
@@ -153,15 +163,15 @@ msgid "Add from Pogue on this computer…"
 msgstr "เพิ่มจาก Pogue ในคอมพิวเตอร์นี้…"
 
 #: src/station.rs:236
-#: src/station.rs:718
+#: src/station.rs:722
 msgid "Add games…"
 msgstr "เพิ่มเกม…"
 
-#: src/payments/dialog.rs:205
+#: src/payments/dialog.rs:207
 msgid "Add it and show its key"
 msgstr "เพิ่มและแสดงกุญแจ"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:165
 msgid "Add passes"
 msgstr "เพิ่มบัตรผ่าน"
 
@@ -173,7 +183,7 @@ msgstr "เพิ่มเวลา"
 msgid "Add {name} as a customer"
 msgstr "เพิ่ม {name} เป็นสมาชิก"
 
-#: src/library.rs:472
+#: src/library.rs:499
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
 msgstr[0] "เพิ่ม {n} เกม"
@@ -188,7 +198,7 @@ msgstr[0] "เพิ่ม {n} นาที"
 msgid "Add {what}"
 msgstr "เพิ่ม: {what}"
 
-#: src/library.rs:501
+#: src/library.rs:529
 msgid "Added"
 msgstr "เพิ่มแล้ว"
 
@@ -196,14 +206,14 @@ msgstr "เพิ่มแล้ว"
 msgid "Added: {what}"
 msgstr "เพิ่มแล้ว: {what}"
 
-#: src/dialogs.rs:319
+#: src/dialogs.rs:322
 #: src/sidebar.rs:89
 #: src/web/api.rs:35
 #: src/web/dialog.rs:191
 msgid "Address"
 msgstr "ที่อยู่"
 
-#: src/payments/dialog.rs:109
+#: src/payments/dialog.rs:110
 msgid "Address and certificate"
 msgstr "ที่อยู่และใบรับรอง"
 
@@ -211,8 +221,8 @@ msgstr "ที่อยู่และใบรับรอง"
 msgid "After a restart"
 msgstr "หลังรีสตาร์ต"
 
-#: src/dialogs.rs:660
-#: src/station.rs:628
+#: src/dialogs.rs:663
+#: src/station.rs:632
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
@@ -226,36 +236,36 @@ msgstr "รหัสทั้งหมด"
 msgid "All customers"
 msgstr "สมาชิกทั้งหมด"
 
-#: src/happened.rs:499
+#: src/happened.rs:504
 msgid "All games"
 msgstr "เกมทั้งหมด"
 
-#: src/dialogs.rs:209
+#: src/dialogs.rs:211
 #: src/web/api.rs:55
 msgid "All of them"
 msgstr "ทั้งหมด"
 
-#: src/station.rs:563
+#: src/station.rs:567
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "การตั้งค่าทั้งหมดนี้ ยกเว้นชื่อและเกมเมอร์แท็ก เครื่องลูกที่ปิดอยู่จะได้รับเมื่อเปิดอีกครั้ง"
 
-#: src/happened.rs:498
+#: src/happened.rs:503
 msgid "All players"
 msgstr "ผู้เล่นทั้งหมด"
 
-#: src/happened.rs:490
+#: src/happened.rs:495
 msgid "All stations"
 msgstr "เครื่องลูกทั้งหมด"
 
-#: src/station.rs:568
+#: src/station.rs:572
 msgid "All stations get these settings."
 msgstr "เครื่องลูกทุกเครื่องจะได้รับการตั้งค่าเหล่านี้"
 
-#: src/payments/dialog.rs:155
+#: src/payments/dialog.rs:157
 msgid "All systems"
 msgstr "ระบบทั้งหมด"
 
-#: src/customers.rs:951
+#: src/customers.rs:963
 msgid "All {n} games"
 msgstr "ทั้งหมด {n} เกม"
 
@@ -263,7 +273,7 @@ msgstr "ทั้งหมด {n} เกม"
 msgid "Allow customers to create their own accounts"
 msgstr "อนุญาตให้ลูกค้าสร้างบัญชีสมาชิกเอง"
 
-#: src/payments/dialog.rs:115
+#: src/payments/dialog.rs:116
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "เข้ารหัสเสมอ ด้วยใบรับรองของตัวเอง คอมพิวเตอร์นี้เข้าถึงได้จากเครือข่ายของคุณ สำหรับเว็บไซต์บนอินเทอร์เน็ต ให้ใช้ใบรับรองสำหรับชื่อของคอมพิวเตอร์นี้บนอินเทอร์เน็ต และตั้งเราเตอร์ของคุณให้ส่งต่อพอร์ตมา ระบบที่เชื่อมต่อจากที่อยู่เดิมเสมอควรอนุญาตจากที่อยู่นั้นเท่านั้น"
 
@@ -275,7 +285,7 @@ msgstr "อ่านบัญชีหนึ่งไม่ได้ และ�
 msgid "An email address or username has 3 to 100 characters and no spaces."
 msgstr "ที่อยู่อีเมลหรือชื่อผู้ใช้มี 3 ถึง 100 ตัวอักษรและไม่มีช่องว่าง"
 
-#: src/updates.rs:477
+#: src/updates.rs:502
 msgid "Another desk is updating this station."
 msgstr "เคาน์เตอร์อื่นกำลังอัปเดตเครื่องลูกนี้"
 
@@ -299,20 +309,24 @@ msgstr "ติดต่อเคาน์เตอร์เพื่อเล่
 msgid "Ask each visitor for a name"
 msgstr "ถามชื่อลูกค้าทุกคน"
 
-#: src/station.rs:738
+#: src/station.rs:742
 msgid "Ask me before each station is added"
 msgstr "ถามฉันก่อนเพิ่มเครื่องลูกแต่ละเครื่อง"
 
-#: src/library.rs:440
+#: src/library.rs:467
 msgid "Asking Pogue for its games…"
 msgstr "กำลังขอรายการเกมจาก Pogue…"
 
-#: src/lib.rs:676
+#: src/pull.rs:748
+msgid "Asking the station what it has…"
+msgstr "กำลังขอรายการสิ่งที่มีจากเครื่องลูก…"
+
+#: src/lib.rs:689
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "ต้องใส่รหัสเพื่อเปิดอีกครั้ง เครื่องลูกยังทำงานต่อไป"
 
-#: src/dialogs.rs:669
-#: src/station.rs:650
+#: src/dialogs.rs:672
+#: src/station.rs:654
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -323,11 +337,11 @@ msgid "At least {n} character, please."
 msgid_plural "At least {n} characters, please."
 msgstr[0] "ใส่อย่างน้อย {n} อักขระ"
 
-#: src/payments/dialog.rs:167
+#: src/payments/dialog.rs:169
 msgid "At most"
 msgstr "ไม่เกิน"
 
-#: src/dialogs.rs:274
+#: src/dialogs.rs:277
 #: src/web/api.rs:40
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "ที่เครื่องลูก ให้ไปที่ส่วนโหมดอาร์เคดในการตั้งค่าของ Pogue แล้วให้แสดงรหัส จากนั้นเลือกเครื่องลูกที่นี่แล้วพิมพ์รหัสนั้น"
@@ -340,7 +354,8 @@ msgstr "เมื่อใช้สองเครื่อง เวลาข�
 msgid "Automatic"
 msgstr "อัตโนมัติ"
 
-#: src/library.rs:485
+#: src/library.rs:513
+#: src/pull.rs:602
 msgid "Back to the games"
 msgstr "กลับไปที่เกม"
 
@@ -348,12 +363,12 @@ msgstr "กลับไปที่เกม"
 msgid "Began"
 msgstr "เริ่มเมื่อ"
 
-#: src/dialogs.rs:158
+#: src/dialogs.rs:160
 #: src/web/api.rs:31
 msgid "Begin a new session?"
 msgstr "เริ่มเซสชันใหม่หรือไม่?"
 
-#: src/dialogs.rs:170
+#: src/dialogs.rs:172
 #: src/web/api.rs:50
 msgid "Begin it"
 msgstr "เริ่มเลย"
@@ -362,7 +377,7 @@ msgstr "เริ่มเลย"
 msgid "Begins without what is missing."
 msgstr "เริ่มโดยไม่มีสิ่งที่ขาดอยู่"
 
-#: src/games.rs:538
+#: src/games.rs:546
 msgid "Being set up: {n} of {all} done"
 msgstr "กำลังตั้งค่า: เสร็จแล้ว {n} จาก {all}"
 
@@ -383,22 +398,22 @@ msgid "Can't log in for now"
 msgstr "ห้ามเข้าสู่ระบบชั่วคราว"
 
 #: src/customers.rs:285
-#: src/dialogs.rs:130
-#: src/dialogs.rs:342
-#: src/dialogs.rs:526
-#: src/dialogs.rs:585
-#: src/happened.rs:571
+#: src/dialogs.rs:132
+#: src/dialogs.rs:345
+#: src/dialogs.rs:529
+#: src/dialogs.rs:588
+#: src/happened.rs:576
 #: src/reports.rs:295
-#: src/station.rs:496
+#: src/station.rs:500
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "ยกเลิก"
 
-#: src/payments/dialog.rs:120
+#: src/payments/dialog.rs:121
 msgid "Certificate (a .pem file)"
 msgstr "ใบรับรอง (ไฟล์ .pem)"
 
-#: src/dialogs.rs:667
+#: src/dialogs.rs:670
 msgid "Change the code"
 msgstr "เปลี่ยนรหัส"
 
@@ -406,7 +421,7 @@ msgstr "เปลี่ยนรหัส"
 msgid "Change the password"
 msgstr "เปลี่ยนรหัสผ่าน"
 
-#: src/library.rs:500
+#: src/library.rs:528
 msgid "Changed since you added it"
 msgstr "มีการเปลี่ยนแปลงตั้งแต่คุณเพิ่ม"
 
@@ -414,11 +429,16 @@ msgstr "มีการเปลี่ยนแปลงตั้งแต่ค
 msgid "Chat with other players"
 msgstr "แช็ตกับผู้เล่นอื่น"
 
-#: src/updates.rs:458
+#: src/updates.rs:483
 msgid "Checking the update"
 msgstr "กำลังตรวจสอบอัปเดต"
 
-#: src/shared.rs:74
+#: src/pull.rs:688
+msgid "Checking what came…"
+msgstr "กำลังตรวจสอบสิ่งที่ได้รับ…"
+
+#: src/pull.rs:43
+#: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "ข้อความภาษาจีน ญี่ปุ่น และเกาหลี"
 
@@ -427,11 +447,11 @@ msgstr "ข้อความภาษาจีน ญี่ปุ่น แล�
 msgid "Choose a customer, or leave the name empty."
 msgstr "เลือกสมาชิก หรือเว้นชื่อว่างไว้"
 
-#: src/own.rs:184
+#: src/own.rs:187
 msgid "Choose a file…"
 msgstr "เลือกไฟล์…"
 
-#: src/customers.rs:820
+#: src/customers.rs:837
 msgid "Choose a picture…"
 msgstr "เลือกรูปภาพ…"
 
@@ -439,12 +459,12 @@ msgstr "เลือกรูปภาพ…"
 msgid "Choose a station"
 msgstr "เลือกเครื่องลูก"
 
-#: src/lib.rs:787
+#: src/lib.rs:800
 #: src/web/api.rs:28
 msgid "Choose all"
 msgstr "เลือกทั้งหมด"
 
-#: src/lib.rs:790
+#: src/lib.rs:803
 msgid "Choose none"
 msgstr "ไม่เลือกทั้งหมด"
 
@@ -456,7 +476,7 @@ msgstr "เลือกรายงานเพื่ออ่าน"
 msgid "Choose several"
 msgstr "เลือกหลายรายการ"
 
-#: src/lib.rs:797
+#: src/lib.rs:810
 #: src/web/api.rs:30
 msgid "Choose those whose time is up"
 msgstr "เลือกเครื่องที่หมดเวลา"
@@ -484,18 +504,19 @@ msgstr "คลิกเครื่องลูกเพื่อให้เว
 #: src/credit.rs:403
 #: src/customers.rs:606
 #: src/customers.rs:691
-#: src/customers.rs:888
-#: src/dialogs.rs:477
-#: src/dialogs.rs:592
-#: src/dialogs.rs:704
-#: src/happened.rs:578
-#: src/own.rs:244
+#: src/customers.rs:900
+#: src/dialogs.rs:480
+#: src/dialogs.rs:595
+#: src/dialogs.rs:707
+#: src/happened.rs:583
+#: src/own.rs:247
+#: src/pull.rs:599
 #: src/reports.rs:301
-#: src/shared.rs:831
-#: src/station.rs:327
-#: src/station.rs:397
-#: src/station.rs:438
-#: src/station.rs:790
+#: src/shared.rs:885
+#: src/station.rs:331
+#: src/station.rs:401
+#: src/station.rs:442
+#: src/station.rs:794
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -516,12 +537,12 @@ msgid "Closing the game…"
 msgstr "กำลังปิดเกม…"
 
 #: src/credit.rs:494
-#: src/dialogs.rs:322
+#: src/dialogs.rs:325
 #: src/web/api.rs:35
 msgid "Code"
 msgstr "รหัส"
 
-#: src/dialogs.rs:660
+#: src/dialogs.rs:663
 msgid "Code for this app"
 msgstr "รหัสของแอปนี้"
 
@@ -533,11 +554,12 @@ msgstr "รหัส"
 msgid "Connecting…"
 msgstr "กำลังเชื่อมต่อ…"
 
-#: src/own.rs:152
+#: src/own.rs:155
+#: src/pull.rs:42
 msgid "Console files"
 msgstr "ไฟล์ของคอนโซล"
 
-#: src/shared.rs:837
+#: src/shared.rs:891
 msgid "Console files…"
 msgstr "ไฟล์ของคอนโซล…"
 
@@ -553,18 +575,18 @@ msgstr "เกมคอนโซลใช้การ์ดจอตัวที
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "นับคอนโทรลเลอร์ด้วย ก่อนถึงเวลาหนึ่งนาที หน้าจอจะแจ้งให้ทราบ"
 
-#: src/customers.rs:853
+#: src/customers.rs:870
 msgid "Controllers, sound and more"
 msgstr "คอนโทรลเลอร์ เสียง และการตั้งค่าอื่น"
 
 #: src/credit.rs:446
 #: src/credit.rs:530
-#: src/payments/dialog.rs:62
-#: src/station.rs:761
+#: src/payments/dialog.rs:63
+#: src/station.rs:765
 msgid "Copy"
 msgstr "คัดลอก"
 
-#: src/payments/dialog.rs:127
+#: src/payments/dialog.rs:128
 msgid "Copy the certificate"
 msgstr "คัดลอกใบรับรอง"
 
@@ -582,18 +604,18 @@ msgid "Crash reports"
 msgstr "รายงานข้อขัดข้อง"
 
 #: src/customers.rs:435
-#: src/customers.rs:906
+#: src/customers.rs:918
 msgid "Crashes"
 msgstr "ข้อขัดข้อง"
 
-#: src/payments/dialog.rs:165
+#: src/payments/dialog.rs:167
 msgid "Create accounts"
 msgstr "สร้างบัญชี"
 
 #: src/credit.rs:107
 #: src/customers.rs:643
-#: src/lib.rs:666
-#: src/lib.rs:698
+#: src/lib.rs:679
+#: src/lib.rs:711
 #: src/web/api.rs:51
 msgid "Credit"
 msgstr "เครดิตเวลา"
@@ -606,7 +628,7 @@ msgstr "เครดิตเวลาและรหัส"
 msgid "Credit and codes…"
 msgstr "เครดิตเวลาและรหัส…"
 
-#: src/happened.rs:237
+#: src/happened.rs:242
 msgid "Credit was taken from {name}: {time}"
 msgstr "นำเครดิตเวลาของ {name} ออกแล้ว: {time}"
 
@@ -622,9 +644,9 @@ msgid "Customer since"
 msgstr "เป็นสมาชิกตั้งแต่"
 
 #: src/customers.rs:500
-#: src/lib.rs:666
-#: src/lib.rs:694
-#: src/lib.rs:694
+#: src/lib.rs:679
+#: src/lib.rs:707
+#: src/lib.rs:707
 #: src/web/api.rs:47
 msgid "Customers"
 msgstr "สมาชิก"
@@ -641,7 +663,7 @@ msgstr "สมาชิกเข้าสู่ระบบที่เครื
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "สมาชิกยังเข้าสู่ระบบที่เครื่องลูกไม่ได้: อนุญาตได้ใน “เครดิตเวลาและรหัส”"
 
-#: src/lib.rs:698
+#: src/lib.rs:711
 msgid "Customers log in by themselves and play on their credit, or with a guest code"
 msgstr "สมาชิกเข้าสู่ระบบเองแล้วเล่นด้วยเครดิตเวลาของตน หรือเล่นด้วยรหัสลูกค้าทั่วไป"
 
@@ -653,7 +675,7 @@ msgstr "เกม DOS"
 msgid "Dark"
 msgstr "มืด"
 
-#: src/payments/dialog.rs:172
+#: src/payments/dialog.rs:174
 msgid "Days of the longest pass"
 msgstr "จำนวนวันของบัตรผ่านที่นานที่สุด"
 
@@ -663,7 +685,7 @@ msgstr "ใช้รันเนอร์ GE-Proton เป็นค่าเร�
 
 #: src/credit.rs:463
 #: src/customers.rs:774
-#: src/customers.rs:860
+#: src/customers.rs:877
 #: src/reports.rs:282
 #: src/web/api.rs:46
 msgid "Delete"
@@ -694,11 +716,11 @@ msgstr "ลบ"
 msgid "Delete this code…"
 msgstr "ลบรหัสนี้…"
 
-#: src/customers.rs:873
+#: src/customers.rs:885
 msgid "Delete this customer…"
 msgstr "ลบสมาชิกนี้…"
 
-#: src/customers.rs:858
+#: src/customers.rs:875
 msgid "Delete {name}?"
 msgstr "ลบ {name} หรือไม่?"
 
@@ -706,12 +728,12 @@ msgstr "ลบ {name} หรือไม่?"
 msgid "Delete…"
 msgstr "ลบ…"
 
-#: src/dialogs.rs:170
+#: src/dialogs.rs:172
 #: src/web/api.rs:31
 msgid "Destroy and begin"
 msgstr "ลบทิ้งแล้วเริ่ม"
 
-#: src/dialogs.rs:190
+#: src/dialogs.rs:192
 #: src/web/api.rs:32
 msgid "Destroy and end"
 msgstr "ลบทิ้งแล้วสิ้นสุด"
@@ -730,7 +752,7 @@ msgstr "ดำเนินการต่อ"
 msgid "Do it all the same?"
 msgstr "ดำเนินการต่อหรือไม่?"
 
-#: src/station.rs:687
+#: src/station.rs:691
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "ไม่เพิ่ม"
@@ -739,7 +761,7 @@ msgstr "ไม่เพิ่ม"
 msgid "Done from the desk"
 msgstr "สั่งจากเคาน์เตอร์"
 
-#: src/dialogs.rs:435
+#: src/dialogs.rs:438
 #: src/web/api.rs:43
 msgid "Download"
 msgstr "ดาวน์โหลด"
@@ -748,12 +770,12 @@ msgstr "ดาวน์โหลด"
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "ดาวน์โหลดไฟล์ที่ขาดเองเมื่อเคาน์เตอร์นี้ไม่ตอบ"
 
-#: src/shared.rs:781
-#: src/shared.rs:872
+#: src/shared.rs:835
+#: src/shared.rs:926
 msgid "Download {size}"
 msgstr "ดาวน์โหลด {size}"
 
-#: src/dialogs.rs:358
+#: src/dialogs.rs:361
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "แต่ละไฟล์จะดาวน์โหลดมายังคอมพิวเตอร์นี้เพียงครั้งเดียว แล้วเครื่องลูกจะรับจากที่นี่"
 
@@ -762,34 +784,34 @@ msgstr "แต่ละไฟล์จะดาวน์โหลดมายั
 msgid "Email address or username"
 msgstr "ที่อยู่อีเมลหรือชื่อผู้ใช้"
 
-#: src/dialogs.rs:581
-#: src/happened.rs:565
+#: src/dialogs.rs:584
+#: src/happened.rs:570
 msgid "Empty it"
 msgstr "ล้าง"
 
-#: src/dialogs.rs:580
+#: src/dialogs.rs:583
 msgid "Empty the list?"
 msgstr "ล้างรายการหรือไม่?"
 
-#: src/dialogs.rs:588
+#: src/dialogs.rs:591
 msgid "Empty the list…"
 msgstr "ล้างรายการ…"
 
-#: src/happened.rs:574
+#: src/happened.rs:579
 msgid "Empty the log…"
 msgstr "ล้างบันทึกเหตุการณ์…"
 
-#: src/happened.rs:564
+#: src/happened.rs:569
 msgid "Empty the whole log?"
 msgstr "ล้างบันทึกเหตุการณ์ทั้งหมดหรือไม่?"
 
-#: src/dialogs.rs:554
+#: src/dialogs.rs:557
 #: src/log.rs:200
 msgid "End"
 msgstr "สิ้นสุด"
 
-#: src/dialogs.rs:190
-#: src/station.rs:779
+#: src/dialogs.rs:192
+#: src/station.rs:783
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -800,12 +822,12 @@ msgstr "สิ้นสุด"
 msgid "End session…"
 msgstr "สิ้นสุดเซสชัน…"
 
-#: src/dialogs.rs:182
+#: src/dialogs.rs:184
 #: src/web/api.rs:31
 msgid "End the session?"
 msgstr "สิ้นสุดเซสชันหรือไม่?"
 
-#: src/station.rs:778
+#: src/station.rs:782
 msgid "Ended"
 msgstr "สิ้นสุดแล้ว"
 
@@ -825,16 +847,21 @@ msgstr "ทุกคนที่ใช้รหัสนี้จะได้ร
 msgid "Everybody who uses it gets: {what}"
 msgstr "ทุกคนที่ใช้รหัสนี้จะได้รับ: {what}"
 
-#: src/happened.rs:470
-#: src/happened.rs:500
-#: src/happened.rs:501
-#: src/shared.rs:724
+#: src/happened.rs:475
+#: src/happened.rs:505
+#: src/happened.rs:506
+#: src/pull.rs:781
+#: src/shared.rs:778
 msgid "Everything"
 msgstr "ทุกอย่าง"
 
-#: src/lib.rs:682
+#: src/lib.rs:695
 msgid "Everything that happened at the stations"
 msgstr "ทุกอย่างที่เกิดขึ้นที่เครื่องลูก"
+
+#: src/pull.rs:649
+msgid "Everything you chose is here."
+msgstr "ทุกอย่างที่คุณเลือกอยู่ที่นี่แล้ว"
 
 #: src/credit.rs:57
 msgid "Expired"
@@ -853,22 +880,22 @@ msgstr "รับการอัปเดตไทล์จากเว็บ"
 msgid "Fetching what they saved…"
 msgstr "กำลังรับสิ่งที่สมาชิกบันทึกไว้…"
 
-#: src/shared.rs:796
+#: src/shared.rs:850
 msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
 msgstr "วิธีนี้ทำให้ไฟล์และเกมไปถึงเครื่องลูกหลายเครื่องได้เร็วขึ้น เครื่องที่มีคนเล่นอยู่จะไม่มีส่วนร่วม"
 
-#: src/shared.rs:616
+#: src/shared.rs:669
 msgid "Files for games are coming: {percent} %"
 msgstr "กำลังรับไฟล์สำหรับเกม: {percent}%"
 
-#: src/dialogs.rs:480
-#: src/shared.rs:711
+#: src/dialogs.rs:483
+#: src/shared.rs:765
 #: src/web/api.rs:44
 msgid "Files for the stations"
 msgstr "ไฟล์สำหรับเครื่องลูก"
 
 #: src/customers.rs:435
-#: src/customers.rs:904
+#: src/customers.rs:916
 msgid "First visit"
 msgstr "มาครั้งแรก"
 
@@ -880,7 +907,7 @@ msgstr "ตามเดสก์ท็อป"
 msgid "For a game that hangs. The session and its time go on."
 msgstr "สำหรับเกมที่ค้าง เซสชันและเวลาจะเดินต่อไป"
 
-#: src/own.rs:210
+#: src/own.rs:213
 msgid "For all stations"
 msgstr "สำหรับเครื่องลูกทั้งหมด"
 
@@ -902,20 +929,20 @@ msgstr "สำหรับลูกค้าคนถัดไป: ปิดเ�
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "สำหรับลูกค้าคนถัดไป: ปิดเกม สิ่งที่สมาชิกบันทึกไว้จะเก็บไว้ในคอมพิวเตอร์นี้"
 
-#: src/payments/dialog.rs:127
+#: src/payments/dialog.rs:128
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "เพื่อให้ระบบเหล่านั้นรู้จักคอมพิวเตอร์นี้ ไม่ใช่ความลับ"
 
-#: src/dialogs.rs:640
+#: src/dialogs.rs:643
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "สำหรับแอปนี้และเครื่องลูก แอปนี้จะอัปเดตเมื่อคุณตอบตกลงแล้วเท่านั้น"
 
-#: src/dialogs.rs:212
+#: src/dialogs.rs:214
 #: src/web/api.rs:55
 msgid "Force close"
 msgstr "บังคับปิด"
 
-#: src/dialogs.rs:200
+#: src/dialogs.rs:202
 #: src/web/api.rs:55
 msgid "Force close the game?"
 msgstr "บังคับปิดเกมหรือไม่?"
@@ -929,7 +956,7 @@ msgstr "บังคับปิดเกม…"
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "ลบสถิติที่นับไว้ของ {name} หรือไม่? เซฟและบันทึกเหตุการณ์จะยังอยู่"
 
-#: src/dialogs.rs:304
+#: src/dialogs.rs:307
 #: src/web/api.rs:40
 msgid "Found on the network"
 msgstr "พบในเครือข่าย"
@@ -938,11 +965,11 @@ msgstr "พบในเครือข่าย"
 msgid "Free"
 msgstr "ว่าง"
 
-#: src/dialogs.rs:701
+#: src/dialogs.rs:704
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "ซอฟต์แวร์เสรีภายใต้ GNU GPL เวอร์ชัน 3 หรือใหม่กว่า โดยไม่มีการรับประกันใด"
 
-#: src/happened.rs:510
+#: src/happened.rs:515
 msgid "From"
 msgstr "จาก"
 
@@ -950,9 +977,17 @@ msgstr "จาก"
 msgid "From a file"
 msgstr "จากไฟล์"
 
-#: src/dialogs.rs:691
+#: src/here.rs:309
+msgid "From a file…"
+msgstr "จากไฟล์…"
+
+#: src/dialogs.rs:694
 msgid "From a phone"
 msgstr "จากโทรศัพท์"
+
+#: src/here.rs:317
+msgid "From a station…"
+msgstr "จากเครื่องลูก…"
 
 #: src/reports.rs:219
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
@@ -963,7 +998,7 @@ msgstr "จากเกมที่ขัดข้องหรือไม่เ
 msgid "From the list"
 msgstr "จากรายการ"
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
@@ -978,17 +1013,18 @@ msgid "GameCube and Wii"
 msgstr "GameCube และ Wii"
 
 #: src/customers.rs:435
-#: src/customers.rs:803
+#: src/customers.rs:820
 #: src/station.rs:87
 msgid "Gamertag"
 msgstr "เกมเมอร์แท็ก"
 
-#: src/lib.rs:666
-#: src/lib.rs:691
+#: src/lib.rs:679
+#: src/lib.rs:704
+#: src/pull.rs:41
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
 #: src/station.rs:223
-#: src/station.rs:400
+#: src/station.rs:404
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "เกม"
@@ -998,27 +1034,35 @@ msgstr "เกม"
 msgid "Games and settings…"
 msgstr "เกมและการตั้งค่า…"
 
-#: src/games.rs:400
+#: src/pull.rs:583
+msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along."
+msgstr "เกมและสิ่งที่เกมใช้รัน สำหรับ Pogue ในคอมพิวเตอร์นี้และเครื่องลูกอื่น ไม่ต้องใช้อินเทอร์เน็ต เซฟ ชื่อ และเวลาเล่นของทุกคนจะไม่ถูกนำมาด้วย"
+
+#: src/games.rs:408
 msgid "Games are being installed"
 msgstr "กำลังติดตั้งเกม"
 
-#: src/games.rs:398
+#: src/games.rs:406
 msgid "Games are coming: {percent} %"
 msgstr "กำลังรับเกม: {percent}%"
+
+#: src/pull.rs:847
+msgid "Games are in no list, so they can't be compared."
+msgstr "เกมไม่มีอยู่ในรายการใด จึงเปรียบเทียบไม่ได้"
 
 #: src/station.rs:206
 msgid "Games are made ready once it is free"
 msgstr "จะเตรียมเกมให้พร้อมเมื่อเครื่องว่าง"
 
-#: src/games.rs:354
+#: src/games.rs:362
 msgid "Games come at {time}"
 msgstr "จะส่งเกมเวลา {time}"
 
-#: src/library.rs:421
+#: src/library.rs:434
 msgid "Games from Pogue on this computer"
 msgstr "เกมจาก Pogue ในคอมพิวเตอร์นี้"
 
-#: src/lib.rs:691
+#: src/lib.rs:704
 msgid "Games on this computer, to send to the stations"
 msgstr "เกมในคอมพิวเตอร์นี้ที่จะส่งไปยังเครื่องลูก"
 
@@ -1026,7 +1070,7 @@ msgstr "เกมในคอมพิวเตอร์นี้ที่จะ
 msgid "Games played"
 msgstr "เกมที่เล่น"
 
-#: src/station.rs:320
+#: src/station.rs:324
 msgid "Games that are installed already stay."
 msgstr "เกมที่ติดตั้งไว้แล้วจะยังอยู่"
 
@@ -1034,15 +1078,19 @@ msgstr "เกมที่ติดตั้งไว้แล้วจะยั
 msgid "Games that crashed or didn't start at a station"
 msgstr "เกมที่ขัดข้องหรือไม่เริ่มทำงานที่เครื่องลูก"
 
-#: src/games.rs:356
+#: src/games.rs:364
 msgid "Games wait for what they run on"
 msgstr "เกมกำลังรอสิ่งที่ใช้รัน"
 
-#: src/games.rs:399
+#: src/games.rs:407
 msgid "Games wait until it is free"
 msgstr "เกมกำลังรอให้เครื่องว่าง"
 
-#: src/station.rs:709
+#: src/station.rs:248
+msgid "Games, and everything they run on"
+msgstr "เกมและทุกสิ่งที่เกมใช้รัน"
+
+#: src/station.rs:713
 msgid "Games:"
 msgstr "เกม:"
 
@@ -1067,7 +1115,11 @@ msgstr "กำลังเตรียมพร้อม: {percent}% เหล�
 msgid "Getting the games ready: {done} of {all}"
 msgstr "กำลังเตรียมเกมให้พร้อม: {done} จาก {all}"
 
-#: src/payments/mod.rs:219
+#: src/here.rs:358
+msgid "Give each its own prefix"
+msgstr "ให้แต่ละเกมมีพรีฟิกซ์ของตัวเอง"
+
+#: src/payments/mod.rs:255
 msgid "Give it a name that isn't used yet."
 msgstr "ตั้งชื่อที่ยังไม่มีการใช้"
 
@@ -1089,7 +1141,11 @@ msgstr "เล่นต่อแบบไม่จำกัดเวลา"
 msgid "Goes on with the time that is left."
 msgstr "เล่นต่อด้วยเวลาที่เหลือ"
 
-#: src/station.rs:726
+#: src/pull.rs:683
+msgid "Going into Pogue on this computer…"
+msgstr "กำลังนำเข้า Pogue ในคอมพิวเตอร์นี้…"
+
+#: src/station.rs:730
 msgid "Good for"
 msgstr "ใช้ได้นาน"
 
@@ -1111,7 +1167,7 @@ msgstr "ใช้ได้ถึง {date}"
 msgid "Guest codes"
 msgstr "รหัสลูกค้าทั่วไป"
 
-#: src/shared.rs:861
+#: src/shared.rs:915
 msgid "Has everything"
 msgstr "มีครบทุกอย่าง"
 
@@ -1119,7 +1175,7 @@ msgstr "มีครบทุกอย่าง"
 msgid "Has to be added again"
 msgstr "ต้องเพิ่มใหม่อีกครั้ง"
 
-#: src/shared.rs:861
+#: src/shared.rs:915
 msgid "Has what is here so far"
 msgstr "มีทุกอย่างที่มาถึงที่นี่แล้ว"
 
@@ -1127,8 +1183,9 @@ msgstr "มีทุกอย่างที่มาถึงที่นี่
 msgid "Heading"
 msgstr "หัวข้อ"
 
-#: src/shared.rs:744
-#: src/shared.rs:874
+#: src/pull.rs:803
+#: src/shared.rs:798
+#: src/shared.rs:928
 msgid "Here"
 msgstr "ที่นี่"
 
@@ -1141,11 +1198,11 @@ msgstr "ประวัติ"
 msgid "Hours"
 msgstr "ชั่วโมง"
 
-#: src/payments/dialog.rs:170
+#: src/payments/dialog.rs:172
 msgid "Hours of credit in a day"
 msgstr "ชั่วโมงเครดิตเวลาในหนึ่งวัน"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:171
 msgid "Hours of credit in one payment"
 msgstr "ชั่วโมงเครดิตเวลาในการชำระเงินหนึ่งครั้ง"
 
@@ -1153,20 +1210,36 @@ msgstr "ชั่วโมงเครดิตเวลาในการชำ
 msgid "How games run"
 msgstr "วิธีรันเกม"
 
-#: src/payments/dialog.rs:71
+#: src/payments/dialog.rs:72
 msgid "I have copied it"
 msgstr "คัดลอกแล้ว"
+
+#: src/pull.rs:849
+msgid "If somebody has tampered with this station, they could bring that to the others."
+msgstr "หากมีคนดัดแปลงเครื่องลูกนี้ สิ่งที่ดัดแปลงไว้อาจไปถึงเครื่องลูกอื่นด้วย"
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
 msgstr "หากเล่นที่นี่ตอนนี้ จะเริ่มจากสิ่งที่อยู่ในคอมพิวเตอร์นี้ ไม่มีอะไรหายไป: สิ่งที่มาจากเครื่องนั้นภายหลังจะเก็บไว้คู่กัน แล้วคุณเลือกได้ว่าจะใช้อันไหน"
 
-#: src/dialogs.rs:458
+#: src/here.rs:350
+msgid "In this Pogue, Windows games share one prefix, so a part of a game can stay behind when it is sent. Games you add from now on can each get their own."
+msgstr "ใน Pogue นี้ เกม Windows ใช้พรีฟิกซ์เดียวร่วมกัน บางส่วนของเกมจึงอาจไม่ไปด้วยเมื่อส่งเกม เกมที่คุณเพิ่มตั้งแต่นี้ไปมีพรีฟิกซ์ของตัวเองได้"
+
+#: src/here.rs:305
+msgid "Install Pogue"
+msgstr "ติดตั้ง Pogue"
+
+#: src/dialogs.rs:461
 #: src/web/api.rs:44
 msgid "Install as soon as a station is free"
 msgstr "ติดตั้งทันทีที่เครื่องลูกว่าง"
 
-#: src/updates.rs:462
+#: src/here.rs:300
+msgid "Install it to add and try games here before you send them to the stations. It isn't a station itself, and nothing in it is locked."
+msgstr "ติดตั้งเพื่อเพิ่มและลองเล่นเกมที่นี่ก่อนส่งไปยังเครื่องลูก Pogue นี้ไม่ใช่เครื่องลูก และไม่มีอะไรในนั้นถูกล็อก"
+
+#: src/updates.rs:487
 msgid "Installing the update…"
 msgstr "กำลังติดตั้งอัปเดต…"
 
@@ -1183,11 +1256,11 @@ msgstr "อินเทอร์เน็ต"
 msgid "Is at {station} now"
 msgstr "ตอนนี้อยู่ที่ {station}"
 
-#: src/payments/dialog.rs:161
+#: src/payments/dialog.rs:163
 msgid "It can"
 msgstr "ระบบนี้ทำได้"
 
-#: src/updates.rs:475
+#: src/updates.rs:500
 msgid "It couldn't be installed. The old version is still there."
 msgstr "ติดตั้งไม่ได้ เวอร์ชันเดิมยังอยู่"
 
@@ -1197,13 +1270,13 @@ msgstr "เตรียมให้พร้อมไม่ได้"
 
 #: src/credit.rs:74
 #: src/credit.rs:425
-#: src/customers.rs:815
-#: src/lib.rs:552
-#: src/lib.rs:734
-#: src/payments/dialog.rs:82
-#: src/payments/dialog.rs:134
-#: src/payments/dialog.rs:197
-#: src/station.rs:812
+#: src/customers.rs:832
+#: src/lib.rs:565
+#: src/lib.rs:747
+#: src/payments/dialog.rs:83
+#: src/payments/dialog.rs:135
+#: src/payments/dialog.rs:199
+#: src/station.rs:816
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "บันทึกไม่ได้: {error}"
@@ -1224,18 +1297,20 @@ msgstr "เกมไม่เริ่มทำงาน"
 #: src/customers.rs:517
 #: src/customers.rs:671
 #: src/customers.rs:703
-#: src/dialogs.rs:378
-#: src/dialogs.rs:679
-#: src/dialogs.rs:684
-#: src/happened.rs:567
+#: src/dialogs.rs:381
+#: src/dialogs.rs:682
+#: src/dialogs.rs:687
+#: src/happened.rs:572
+#: src/here.rs:330
+#: src/here.rs:355
 #: src/itself.rs:363
-#: src/lib.rs:560
 #: src/lib.rs:573
-#: src/payments/dialog.rs:130
-#: src/shared.rs:759
-#: src/shared.rs:871
-#: src/station.rs:689
-#: src/station.rs:781
+#: src/lib.rs:586
+#: src/payments/dialog.rs:131
+#: src/shared.rs:813
+#: src/shared.rs:925
+#: src/station.rs:693
+#: src/station.rs:785
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
@@ -1245,19 +1320,27 @@ msgstr "เกมไม่เริ่มทำงาน"
 msgid "It didn't work: {error}"
 msgstr "ไม่สำเร็จ: {error}"
 
-#: src/own.rs:140
+#: src/own.rs:143
 msgid "It doesn't recognise {file}"
 msgstr "ไม่รู้จัก {file}"
 
-#: src/station.rs:413
+#: src/station.rs:417
 msgid "It gets the settings, games and files that {name} has."
 msgstr "เครื่องนี้จะได้รับการตั้งค่า เกม และไฟล์ที่ {name} มี"
 
-#: src/dialogs.rs:658
+#: src/pull.rs:667
+msgid "It goes into Pogue on this computer as soon as that is ready."
+msgstr "จะนำเข้า Pogue ในคอมพิวเตอร์นี้ทันทีที่ Pogue พร้อม"
+
+#: src/pull.rs:628
+msgid "It goes on once nobody plays there."
+msgstr "จะดำเนินการต่อเมื่อไม่มีใครเล่นที่เครื่องนั้นแล้ว"
+
+#: src/dialogs.rs:661
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "ต้องใส่ทุกครั้งที่แอปเริ่มทำงาน และหลังจากคุณล็อกแอป"
 
-#: src/station.rs:490
+#: src/station.rs:494
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "จะนำออกเมื่อไม่มีใครเล่นที่เครื่องนั้นแล้ว"
@@ -1278,11 +1361,11 @@ msgstr "เครื่องนี้ถูกล็อกจากเคาน
 msgid "It was used, or its time is over."
 msgstr "ใช้ไปแล้ว หรือหมดเวลาแล้ว"
 
-#: src/station.rs:378
+#: src/station.rs:382
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Pogue ของเครื่องนั้นเก่าเกินไปสำหรับสิ่งนี้ อัปเดตก่อน"
 
-#: src/payments/dialog.rs:120
+#: src/payments/dialog.rs:121
 msgid "Its key (a .pem file)"
 msgstr "กุญแจของใบรับรอง (ไฟล์ .pem)"
 
@@ -1299,52 +1382,56 @@ msgstr "เก็บไว้"
 msgid "Keep as a customer"
 msgstr "เก็บเป็นสมาชิก"
 
-#: src/dialogs.rs:119
+#: src/dialogs.rs:121
 #: src/sidebar.rs:198
 #: src/web/api.rs:48
 msgid "Keep as a customer…"
 msgstr "เก็บเป็นสมาชิก…"
 
-#: src/shared.rs:790
+#: src/shared.rs:844
 #: src/web/api.rs:44
 msgid "Keep them up to date and give them to every station"
 msgstr "อัปเดตให้ใหม่เสมอและส่งให้เครื่องลูกทุกเครื่อง"
 
-#: src/dialogs.rs:534
-#: src/happened.rs:479
+#: src/dialogs.rs:537
+#: src/happened.rs:484
 msgid "Kept on this computer only."
 msgstr "เก็บไว้ในคอมพิวเตอร์นี้เท่านั้น"
 
-#: src/payments/dialog.rs:59
+#: src/payments/dialog.rs:60
 msgid "Key"
 msgstr "กุญแจ"
 
-#: src/dialogs.rs:605
+#: src/pull.rs:44
+msgid "Known games: the list and the pictures"
+msgstr "เกมที่รู้จัก: รายการและรูปภาพ"
+
+#: src/dialogs.rs:608
 #: src/station.rs:82
 msgid "Language"
 msgstr "ภาษา"
 
-#: src/dialogs.rs:366
+#: src/dialogs.rs:369
 #: src/web/api.rs:508
 msgid "Last looked: {time}"
 msgstr "ตรวจสอบล่าสุด: {time}"
 
 #: src/customers.rs:435
 #: src/customers.rs:525
-#: src/customers.rs:905
-#: src/customers.rs:1137
+#: src/customers.rs:917
+#: src/customers.rs:1149
 msgid "Last visit"
 msgstr "มาครั้งล่าสุด"
 
-#: src/payments/dialog.rs:185
+#: src/payments/dialog.rs:187
 msgid "Leave it empty for any address."
 msgstr "เว้นว่างไว้หากอนุญาตทุกที่อยู่"
 
-#: src/station.rs:537
+#: src/station.rs:541
 msgid "Leave one empty for Pogue's own text."
 msgstr "เว้นว่างไว้เพื่อใช้ข้อความของ Pogue เอง"
 
-#: src/shared.rs:808
+#: src/shared.rs:862
 msgid "Left out, because what they sent other stations wasn't right: {names}"
 msgstr "ไม่ให้มีส่วนร่วม เพราะสิ่งที่ส่งไปยังเครื่องลูกอื่นไม่ถูกต้อง: {names}"
 
@@ -1369,8 +1456,8 @@ msgstr "เฉพาะเครือข่ายท้องถิ่น"
 msgid "Lock"
 msgstr "ล็อก"
 
-#: src/lib.rs:666
-#: src/lib.rs:676
+#: src/lib.rs:679
+#: src/lib.rs:689
 msgid "Lock this app"
 msgstr "ล็อกแอปนี้"
 
@@ -1383,10 +1470,10 @@ msgid "Locked: the computer was restarted"
 msgstr "ล็อกอยู่: คอมพิวเตอร์รีสตาร์ต"
 
 #: src/customers.rs:643
-#: src/happened.rs:468
-#: src/lib.rs:666
-#: src/lib.rs:682
-#: src/lib.rs:734
+#: src/happened.rs:473
+#: src/lib.rs:679
+#: src/lib.rs:695
+#: src/lib.rs:747
 #: src/web/api.rs:24
 msgid "Log"
 msgstr "บันทึกเหตุการณ์"
@@ -1415,33 +1502,35 @@ msgstr "การเข้าสู่ระบบ"
 msgid "Log…"
 msgstr "บันทึกเหตุการณ์…"
 
-#: src/library.rs:481
+#: src/here.rs:338
+#: src/library.rs:508
+#: src/pull.rs:715
 msgid "Look again"
 msgstr "ตรวจสอบอีกครั้ง"
 
-#: src/dialogs.rs:629
+#: src/dialogs.rs:632
 msgid "Look for updates"
 msgstr "ตรวจหาอัปเดต"
 
-#: src/dialogs.rs:368
-#: src/shared.rs:834
+#: src/dialogs.rs:371
+#: src/shared.rs:888
 #: src/web/api.rs:43
 msgid "Look now"
 msgstr "ตรวจหาเดี๋ยวนี้"
 
-#: src/dialogs.rs:301
+#: src/dialogs.rs:304
 msgid "Looking for stations on the network…"
 msgstr "กำลังค้นหาเครื่องลูกในเครือข่าย…"
 
-#: src/dialogs.rs:364
+#: src/dialogs.rs:367
 msgid "Looking for updates…"
 msgstr "กำลังตรวจหาอัปเดต…"
 
-#: src/shared.rs:733
+#: src/shared.rs:787
 msgid "Looking what there is…"
 msgstr "กำลังดูว่ามีอะไรบ้าง…"
 
-#: src/shared.rs:771
+#: src/shared.rs:825
 msgid "Looking what this computer has already…"
 msgstr "กำลังดูว่าคอมพิวเตอร์นี้มีอะไรแล้วบ้าง…"
 
@@ -1455,7 +1544,7 @@ msgstr "สร้างให้อัตโนมัติ"
 msgid "Make the code"
 msgstr "สร้างรหัส"
 
-#: src/library.rs:478
+#: src/library.rs:505
 msgid "Make {n} changed game again"
 msgid_plural "Make {n} changed games again"
 msgstr[0] "สร้างเกมที่เปลี่ยนแปลง {n} เกมใหม่อีกครั้ง"
@@ -1472,7 +1561,7 @@ msgid "Minutes"
 msgstr "นาที"
 
 #: src/customers.rs:435
-#: src/dialogs.rs:554
+#: src/dialogs.rs:557
 #: src/log.rs:200
 msgid "Minutes given"
 msgstr "จำนวนนาทีที่ให้"
@@ -1481,7 +1570,7 @@ msgstr "จำนวนนาทีที่ให้"
 msgid "Minutes played"
 msgstr "จำนวนนาทีที่เล่น"
 
-#: src/dialogs.rs:644
+#: src/dialogs.rs:647
 #: src/station.rs:108
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "จำนวนนาทีก่อนปิดเซสชันที่หมดเวลาแล้ว (0: ไม่ปิดเลย)"
@@ -1514,22 +1603,22 @@ msgstr "จำนวนครั้งที่ใช้ได้สูงสุ
 #: src/customers.rs:435
 #: src/customers.rs:507
 #: src/customers.rs:525
-#: src/customers.rs:800
-#: src/dialogs.rs:511
+#: src/customers.rs:817
+#: src/dialogs.rs:514
 #: src/order.rs:36
-#: src/payments/dialog.rs:157
-#: src/station.rs:526
+#: src/payments/dialog.rs:159
+#: src/station.rs:530
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
 msgstr "ชื่อ"
 
-#: src/dialogs.rs:497
+#: src/dialogs.rs:500
 #: src/web/api.rs:34
 msgid "Name (optional)"
 msgstr "ชื่อ (ไม่บังคับ)"
 
-#: src/payments/dialog.rs:59
+#: src/payments/dialog.rs:60
 msgid "Name to log in with"
 msgstr "ชื่อสำหรับเข้าสู่ระบบ"
 
@@ -1543,16 +1632,16 @@ msgstr "เครือข่ายสำหรับเกม"
 msgid "Never"
 msgstr "ไม่มีกำหนด"
 
-#: src/dialogs.rs:411
+#: src/dialogs.rs:414
 msgid "New"
 msgstr "ใหม่"
 
-#: src/payments/dialog.rs:179
+#: src/payments/dialog.rs:181
 msgid "New accounts in a day"
 msgstr "บัญชีใหม่ในหนึ่งวัน"
 
-#: src/dialogs.rs:660
-#: src/station.rs:628
+#: src/dialogs.rs:663
+#: src/station.rs:632
 #: src/web/api.rs:37
 msgid "New code"
 msgstr "รหัสใหม่"
@@ -1579,11 +1668,11 @@ msgstr[0] "เซสชันใหม่: {n} นาที…"
 msgid "New session…"
 msgstr "เซสชันใหม่…"
 
-#: src/station.rs:573
+#: src/station.rs:577
 msgid "New stations get these settings."
 msgstr "เครื่องลูกใหม่จะได้รับการตั้งค่าเหล่านี้"
 
-#: src/lib.rs:688
+#: src/lib.rs:701
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "เวอร์ชันใหม่ของ Pogue และสิ่งที่เกมต้องใช้ สำหรับเครื่องลูกทั้งหมด"
 
@@ -1611,7 +1700,7 @@ msgstr "ไม่มีสมาชิกชื่อนี้"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "ยังไม่มีสมาชิก เพิ่มที่นี่ หรือเลือก “เก็บเป็นสมาชิก…” ขณะที่ลูกค้ากำลังเล่น"
 
-#: src/station.rs:340
+#: src/station.rs:344
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "ยังไม่มีเกมที่นี่"
@@ -1620,15 +1709,15 @@ msgstr "ยังไม่มีเกมที่นี่"
 msgid "No network"
 msgstr "ไม่ใช้เครือข่ายเลย"
 
-#: src/customers.rs:830
+#: src/customers.rs:847
 msgid "No picture"
 msgstr "ไม่มีรูปภาพ"
 
-#: src/dialogs.rs:539
+#: src/dialogs.rs:542
 msgid "No sessions yet"
 msgstr "ยังไม่มีเซสชัน"
 
-#: src/lib.rs:762
+#: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
 msgstr "ยังไม่มีเครื่องลูก"
@@ -1645,8 +1734,8 @@ msgstr "ไม่มีการหมดเวลา: เล่นได้ต�
 msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "จะไม่มีใครใช้รหัสนี้ได้อีก และสิ่งที่เหลืออยู่ในรหัสจะหายไป"
 
-#: src/dialogs.rs:462
-#: src/station.rs:286
+#: src/dialogs.rs:465
+#: src/station.rs:290
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "ไม่รบกวนคนที่กำลังเล่น: เครื่องลูกที่มีลูกค้าอยู่จะรับไฟล์ช้าลง และติดตั้งเมื่อเซสชันสิ้นสุดแล้ว"
 
@@ -1659,7 +1748,7 @@ msgstr "ยังไม่มี"
 msgid "Not begun yet: {pass}"
 msgstr "ยังไม่เริ่ม: {pass}"
 
-#: src/dialogs.rs:421
+#: src/dialogs.rs:424
 msgid "Not downloaded yet"
 msgstr "ยังไม่ได้ดาวน์โหลด"
 
@@ -1671,8 +1760,8 @@ msgstr "ไว้ทีหลัง"
 msgid "Not reachable"
 msgstr "ติดต่อไม่ได้"
 
-#: src/lib.rs:451
-#: src/station.rs:511
+#: src/lib.rs:462
+#: src/station.rs:515
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "ติดต่อไม่ได้ จึงไม่ได้ทำอะไรที่นั่น: {names}"
@@ -1681,11 +1770,11 @@ msgstr "ติดต่อไม่ได้ จึงไม่ได้ทำ�
 msgid "Not ready to be played: {names}"
 msgstr "ยังไม่พร้อมเล่น: {names}"
 
-#: src/payments/dialog.rs:100
+#: src/payments/dialog.rs:101
 msgid "Not used yet"
 msgstr "ยังไม่เคยใช้"
 
-#: src/customers.rs:806
+#: src/customers.rs:823
 msgid "Note"
 msgstr "หมายเหตุ"
 
@@ -1693,11 +1782,11 @@ msgstr "หมายเหตุ"
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "ที่อยู่นี้ไม่มีการตอบกลับ เครื่องลูกเปิดอยู่และเปิดโหมดอาร์เคดไว้หรือไม่?"
 
-#: src/happened.rs:532
+#: src/happened.rs:537
 msgid "Nothing has happened yet"
 msgstr "ยังไม่มีอะไรเกิดขึ้น"
 
-#: src/station.rs:779
+#: src/station.rs:783
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "จะใช้ไฟล์นี้เพิ่มเครื่องไม่ได้อีก เครื่องลูกที่เพิ่มไปแล้วจะยังอยู่"
 
@@ -1705,21 +1794,21 @@ msgstr "จะใช้ไฟล์นี้เพิ่มเครื่อง
 msgid "Nothing is kept of them yet."
 msgstr "ยังไม่ได้เก็บอะไรของสมาชิกนี้"
 
-#: src/happened.rs:532
+#: src/happened.rs:537
 #: src/web/api.rs:45
 msgid "Nothing like that is in the log"
 msgstr "ไม่พบรายการแบบนั้นในบันทึกเหตุการณ์"
 
-#: src/customers.rs:847
-#: src/customers.rs:938
-#: src/own.rs:143
-#: src/own.rs:157
-#: src/payments/dialog.rs:142
-#: src/shared.rs:854
+#: src/customers.rs:864
+#: src/customers.rs:950
+#: src/own.rs:146
+#: src/own.rs:160
+#: src/payments/dialog.rs:143
+#: src/shared.rs:908
 msgid "Nothing yet"
 msgstr "ยังไม่มีอะไร"
 
-#: src/customers.rs:839
+#: src/customers.rs:856
 msgid "Off"
 msgstr "ปิด"
 
@@ -1727,35 +1816,35 @@ msgstr "ปิด"
 msgid "Older"
 msgstr "เก่ากว่า"
 
-#: src/customers.rs:839
+#: src/customers.rs:856
 msgid "On"
 msgstr "เปิด"
 
-#: src/station.rs:755
+#: src/station.rs:759
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "ในคอมพิวเตอร์ใหม่แต่ละเครื่อง ให้วาง Pogue และไฟล์นี้ไว้ที่นั่น แล้วเรียกใช้คำสั่งนี้หนึ่งครั้งในบัญชีที่ลูกค้าใช้ ตั้งชื่อได้ตามต้องการ หากไม่ใส่ จะใช้ชื่อของคอมพิวเตอร์เอง"
 
-#: src/station.rs:735
+#: src/station.rs:739
 msgid "Only for this many stations:"
 msgstr "จำกัดจำนวนเครื่องลูก:"
 
-#: src/own.rs:213
+#: src/own.rs:216
 msgid "Only for those I tick"
 msgstr "เฉพาะเครื่องที่ฉันเลือก"
 
-#: src/payments/dialog.rs:183
+#: src/payments/dialog.rs:185
 msgid "Only from these addresses"
 msgstr "จากที่อยู่เหล่านี้เท่านั้น"
 
-#: src/customers.rs:807
+#: src/customers.rs:824
 msgid "Only seen here"
 msgstr "เห็นเฉพาะที่นี่"
 
-#: src/customers.rs:951
+#: src/customers.rs:963
 msgid "Only the top games"
 msgstr "เฉพาะเกมที่เล่นมากที่สุด"
 
-#: src/shared.rs:725
+#: src/shared.rs:779
 msgid "Only what my games need"
 msgstr "เฉพาะสิ่งที่เกมของฉันต้องใช้"
 
@@ -1768,16 +1857,16 @@ msgstr "เฉพาะเมื่อฉันสั่ง"
 msgid "Only with an account, and once for each"
 msgstr "เฉพาะผู้ที่มีบัญชี และบัญชีละหนึ่งครั้ง"
 
-#: src/dialogs.rs:741
+#: src/dialogs.rs:744
 #: src/web/api.rs:25
 msgid "Open"
 msgstr "เปิด"
 
-#: src/dialogs.rs:683
+#: src/dialogs.rs:686
 msgid "Open without a code"
 msgstr "เปิดโดยไม่ใช้รหัส"
 
-#: src/happened.rs:607
+#: src/happened.rs:612
 msgid "Opens the log"
 msgstr "เปิดบันทึกเหตุการณ์"
 
@@ -1785,7 +1874,7 @@ msgstr "เปิดบันทึกเหตุการณ์"
 msgid "Other runners for Windows games"
 msgstr "รันเนอร์อื่นสำหรับเกม Windows"
 
-#: src/dialogs.rs:510
+#: src/dialogs.rs:513
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "คนอื่นจะเห็นชื่อนี้เมื่อเล่นด้วยกัน และชื่อนี้จะอยู่ในบันทึกเหตุการณ์ เกมที่เปิดอยู่จะใช้ชื่อนี้เมื่อเริ่มเกมใหม่"
 
@@ -1802,7 +1891,7 @@ msgstr "บัตรผ่าน"
 msgid "Pass for {time}"
 msgstr "บัตรผ่าน {time}"
 
-#: src/payments/dialog.rs:178
+#: src/payments/dialog.rs:180
 msgid "Passes in a day"
 msgstr "บัตรผ่านในหนึ่งวัน"
 
@@ -1815,11 +1904,11 @@ msgstr "รหัสผ่าน"
 msgid "Password for phones"
 msgstr "รหัสผ่านสำหรับโทรศัพท์"
 
-#: src/payments/dialog.rs:81
+#: src/payments/dialog.rs:82
 msgid "Payment systems and websites can add credit"
 msgstr "ระบบชำระเงินและเว็บไซต์เพิ่มเครดิตเวลาได้"
 
-#: src/payments/dialog.rs:86
+#: src/payments/dialog.rs:87
 msgid "Payment systems can't reach this computer: {error}"
 msgstr "ระบบชำระเงินเข้าถึงคอมพิวเตอร์นี้ไม่ได้: {error}"
 
@@ -1827,7 +1916,7 @@ msgstr "ระบบชำระเงินเข้าถึงคอมพิ
 msgid "Payments and websites"
 msgstr "การชำระเงินและเว็บไซต์"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:173
 msgid "Payments in a day"
 msgstr "การชำระเงินในหนึ่งวัน"
 
@@ -1843,15 +1932,15 @@ msgstr "โทรศัพท์และคอมพิวเตอร์เค
 msgid "Phones that were added"
 msgstr "โทรศัพท์ที่เพิ่มไว้"
 
-#: src/dialogs.rs:693
+#: src/dialogs.rs:696
 msgid "Phones…"
 msgstr "โทรศัพท์…"
 
-#: src/customers.rs:824
+#: src/customers.rs:841
 msgid "Pictures"
 msgstr "รูปภาพ"
 
-#: src/shared.rs:75
+#: src/shared.rs:76
 msgid "Pictures of known games"
 msgstr "รูปภาพของเกมที่รู้จัก"
 
@@ -1867,11 +1956,11 @@ msgstr "PlayStation 3: วงกลมคือยืนยัน และก�
 msgid "Played here…"
 msgstr "การเล่นที่เครื่องนี้…"
 
-#: src/customers.rs:932
+#: src/customers.rs:944
 msgid "Played in the last twelve weeks"
 msgstr "เวลาที่เล่นในสิบสองสัปดาห์ล่าสุด"
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/order.rs:39
 #: src/sidebar.rs:65
 #: src/web/api.rs:29
@@ -1891,45 +1980,57 @@ msgstr "กำลังเล่น"
 msgid "Playing together"
 msgstr "การเล่นด้วยกัน"
 
-#: src/customers.rs:912
+#: src/customers.rs:924
 msgid "Plays most with"
 msgstr "เล่นด้วยบ่อยที่สุด"
 
-#: src/library.rs:67
+#: src/library.rs:70
 msgid "Pogue couldn't do it: {error}"
 msgstr "Pogue ทำไม่ได้: {error}"
 
-#: src/library.rs:443
+#: src/library.rs:470
 msgid "Pogue has no games here."
 msgstr "Pogue ไม่มีเกมที่นี่"
 
-#: src/own.rs:127
+#: src/here.rs:326
+msgid "Pogue is being installed…"
+msgstr "กำลังติดตั้ง Pogue…"
+
+#: src/here.rs:347
+msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
+msgstr "ติดตั้ง Pogue แล้ว เริ่ม Pogue เพื่อเพิ่มและลองเล่นเกม แล้วส่งเกมจากที่นี่ไปยังเครื่องลูก"
+
+#: src/own.rs:130
 msgid "Pogue on this computer has none."
 msgstr "Pogue ในคอมพิวเตอร์นี้ไม่มีเลย"
 
-#: src/happened.rs:178
+#: src/happened.rs:183
 msgid "Pogue started at {station}"
 msgstr "Pogue เริ่มทำงานที่ {station}"
 
-#: src/happened.rs:179
+#: src/pull.rs:813
+msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
+msgstr "Pogue ที่เครื่องนั้นมีสิ่งเหล่านี้เฉพาะแบบที่แตกไฟล์แล้ว หรือมีเกมที่รวมไฟล์ไม่ได้ สิ่งที่ดาวน์โหลดตั้งแต่นี้ไปจะให้ได้"
+
+#: src/happened.rs:184
 msgid "Pogue was closed at {station}"
 msgstr "Pogue ถูกปิดที่ {station}"
 
-#: src/station.rs:704
+#: src/station.rs:708
 msgid "Pogue's own settings instead"
 msgstr "ใช้การตั้งค่าของ Pogue เองแทน"
 
-#: src/payments/dialog.rs:117
+#: src/payments/dialog.rs:118
 #: src/web/dialog.rs:128
 msgid "Port"
 msgstr "พอร์ต"
 
-#: src/station.rs:250
+#: src/station.rs:254
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "กำลังอ่าน {n} ไฟล์…"
 
-#: src/updates.rs:457
+#: src/updates.rs:482
 msgid "Receiving the update: {percent} %"
 msgstr "กำลังรับอัปเดต: {percent}%"
 
@@ -1937,30 +2038,30 @@ msgstr "กำลังรับอัปเดต: {percent}%"
 msgid "Reduce motion"
 msgstr "ลดการเคลื่อนไหว"
 
-#: src/payments/dialog.rs:192
+#: src/payments/dialog.rs:194
 msgid "Remove"
 msgstr "นำออก"
 
-#: src/station.rs:492
+#: src/station.rs:496
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "นำออก"
 
-#: src/station.rs:489
+#: src/station.rs:493
 msgid "Remove {title} from this station?"
 msgstr "นำ {title} ออกจากเครื่องลูกนี้หรือไม่?"
 
-#: src/station.rs:481
+#: src/station.rs:485
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "นำออก…"
 
-#: src/dialogs.rs:522
+#: src/dialogs.rs:525
 #: src/web/api.rs:34
 msgid "Rename"
 msgstr "เปลี่ยนชื่อ"
 
-#: src/dialogs.rs:508
+#: src/dialogs.rs:511
 msgid "Rename the player"
 msgstr "เปลี่ยนชื่อผู้เล่น"
 
@@ -1969,11 +2070,11 @@ msgstr "เปลี่ยนชื่อผู้เล่น"
 msgid "Rename the player…"
 msgstr "เปลี่ยนชื่อผู้เล่น…"
 
-#: src/payments/dialog.rs:139
+#: src/payments/dialog.rs:140
 msgid "Requests"
 msgstr "คำขอที่ได้รับ"
 
-#: src/payments/dialog.rs:180
+#: src/payments/dialog.rs:182
 msgid "Requests in a minute"
 msgstr "คำขอในหนึ่งนาที"
 
@@ -1985,8 +2086,8 @@ msgstr "ความละเอียดของเกมคอนโซล"
 msgid "Room for the saves of each game, in MB"
 msgstr "พื้นที่สำหรับเซฟของแต่ละเกม (MB)"
 
-#: src/customers.rs:907
-#: src/customers.rs:1141
+#: src/customers.rs:919
+#: src/customers.rs:1153
 msgid "Room of the saves"
 msgstr "พื้นที่ของเซฟ"
 
@@ -1995,10 +2096,10 @@ msgid "Room of the saves in MB"
 msgstr "พื้นที่ของเซฟ (MB)"
 
 #: src/credit.rs:266
-#: src/customers.rs:812
-#: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:205
-#: src/station.rs:553
+#: src/customers.rs:829
+#: src/payments/dialog.rs:134
+#: src/payments/dialog.rs:207
+#: src/station.rs:557
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "บันทึก"
@@ -2007,22 +2108,22 @@ msgstr "บันทึก"
 msgid "Save a copy to a file…"
 msgstr "บันทึกสำเนาลงไฟล์…"
 
-#: src/station.rs:678
+#: src/station.rs:682
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "บันทึกไฟล์ตั้งค่า แล้วนำไปใช้กับคอมพิวเตอร์ใหม่แต่ละเครื่อง เช่น ด้วยสคริปต์ จากนั้นคอมพิวเตอร์จะเพิ่มตัวเองที่นี่โดยไม่ต้องใช้รหัส และรับทุกอย่างที่ต้องใช้จากเครื่องนี้"
 
 #: src/customers.rs:596
-#: src/dialogs.rs:571
-#: src/happened.rs:553
+#: src/dialogs.rs:574
+#: src/happened.rs:558
 msgid "Save as CSV…"
 msgstr "บันทึกเป็น CSV…"
 
-#: src/station.rs:740
+#: src/station.rs:744
 msgid "Save the setup file…"
 msgstr "บันทึกไฟล์ตั้งค่า…"
 
-#: src/lib.rs:551
-#: src/station.rs:754
+#: src/lib.rs:564
+#: src/station.rs:758
 msgid "Saved as {file}"
 msgstr "บันทึกเป็น {file} แล้ว"
 
@@ -2031,7 +2132,7 @@ msgstr "บันทึกเป็น {file} แล้ว"
 msgid "Saves"
 msgstr "เซฟ"
 
-#: src/happened.rs:553
+#: src/happened.rs:558
 msgid "Saves what is shown here."
 msgstr "บันทึกสิ่งที่แสดงอยู่ที่นี่"
 
@@ -2040,8 +2141,8 @@ msgid "Scan this with the phone's camera, and type the password there. The code 
 msgstr "สแกนด้วยกล้องของโทรศัพท์ แล้วพิมพ์รหัสผ่านในโทรศัพท์ รหัสที่สแกนใช้ได้กับโทรศัพท์เครื่องเดียว"
 
 #: src/customers.rs:504
-#: src/happened.rs:508
-#: src/library.rs:448
+#: src/happened.rs:513
+#: src/library.rs:475
 #: src/web/api.rs:45
 msgid "Search"
 msgstr "ค้นหา"
@@ -2050,7 +2151,7 @@ msgstr "ค้นหา"
 msgid "See content other players made"
 msgstr "ดูเนื้อหาที่ผู้เล่นอื่นสร้าง"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:166
 msgid "See how much credit an account has"
 msgstr "ดูว่าบัญชีมีเครดิตเวลาเท่าใด"
 
@@ -2063,7 +2164,7 @@ msgid "Send"
 msgstr "ส่ง"
 
 #: src/sidebar.rs:275
-#: src/station.rs:502
+#: src/station.rs:506
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "ส่งเกม…"
@@ -2073,12 +2174,12 @@ msgstr "ส่งเกม…"
 msgid "Send the message"
 msgstr "ส่งข้อความ"
 
-#: src/station.rs:294
+#: src/station.rs:298
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "ส่งเวลา"
 
-#: src/station.rs:291
+#: src/station.rs:295
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "ส่งเดี๋ยวนี้"
@@ -2088,7 +2189,7 @@ msgstr "ส่งเดี๋ยวนี้"
 msgid "Send to Pogue's developer"
 msgstr "ส่งให้ผู้พัฒนา Pogue"
 
-#: src/station.rs:309
+#: src/station.rs:313
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "ส่งไปยังเครื่องลูก {n} เครื่อง"
@@ -2097,7 +2198,7 @@ msgstr[0] "ส่งไปยังเครื่องลูก {n} เคร�
 msgid "Sending…"
 msgstr "กำลังส่ง…"
 
-#: src/happened.rs:470
+#: src/happened.rs:475
 msgid "Sessions"
 msgstr "เซสชัน"
 
@@ -2105,26 +2206,26 @@ msgstr "เซสชัน"
 msgid "Sessions and time"
 msgstr "เซสชันและเวลา"
 
-#: src/station.rs:563
+#: src/station.rs:567
 msgid "Set all stations like this"
 msgstr "ตั้งค่าเครื่องลูกทั้งหมดแบบนี้"
 
-#: src/dialogs.rs:647
+#: src/dialogs.rs:650
 msgid "Set it at all stations"
 msgstr "ตั้งที่เครื่องลูกทั้งหมด"
 
-#: src/station.rs:642
+#: src/station.rs:646
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "ตั้งที่เครื่องลูกที่เชื่อมต่ออยู่ {n} เครื่อง"
 
-#: src/station.rs:408
+#: src/station.rs:412
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "ตั้งค่าให้เหมือนกับ…"
 
-#: src/dialogs.rs:667
-#: src/station.rs:639
+#: src/dialogs.rs:670
+#: src/station.rs:643
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "ตั้งรหัส"
@@ -2139,36 +2240,36 @@ msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "ตั้งเวลาที่เหลือเป็น {n} นาที"
 
-#: src/station.rs:677
+#: src/station.rs:681
 msgid "Set up many at once"
 msgstr "ตั้งค่าหลายเครื่องพร้อมกัน"
 
-#: src/dialogs.rs:332
-#: src/lib.rs:769
+#: src/dialogs.rs:335
+#: src/lib.rs:782
 msgid "Set up many at once…"
 msgstr "ตั้งค่าหลายเครื่องพร้อมกัน…"
 
-#: src/dialogs.rs:601
-#: src/lib.rs:666
+#: src/dialogs.rs:604
 #: src/lib.rs:679
-#: src/station.rs:400
+#: src/lib.rs:692
+#: src/station.rs:404
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "การตั้งค่า"
 
-#: src/happened.rs:215
+#: src/happened.rs:220
 msgid "Settings of {station} were changed: {names}"
 msgstr "การตั้งค่าของ {station} เปลี่ยนไป: {names}"
 
-#: src/station.rs:700
+#: src/station.rs:704
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "การตั้งค่า: ของ Pogue เอง หากต้องการใช้แบบอื่น ให้ตั้งค่าเครื่องลูกหนึ่งเครื่อง เปิดการตั้งค่าของเครื่องนั้นที่นี่ แล้วคลิก “ใช้กับเครื่องลูกใหม่”"
 
-#: src/station.rs:703
+#: src/station.rs:707
 msgid "Settings: as at {name}"
 msgstr "การตั้งค่า: เหมือนที่ {name}"
 
-#: src/station.rs:769
+#: src/station.rs:773
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "ไฟล์ตั้งค่า"
@@ -2181,7 +2282,7 @@ msgstr "ผู้เล่นหลายคนในเกม Xbox 360 แล�
 msgid "Share and broadcast"
 msgstr "แบ่งปันและถ่ายทอดสด"
 
-#: src/library.rs:502
+#: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "ใช้พรีฟิกซ์ร่วมกับเกมอื่น: สิ่งที่ตัวติดตั้งวางไว้ที่อื่นจะไม่ไปด้วย"
 
@@ -2189,7 +2290,7 @@ msgstr "ใช้พรีฟิกซ์ร่วมกับเกมอื่
 msgid "Show a code for a phone"
 msgstr "แสดงรหัสสำหรับโทรศัพท์"
 
-#: src/happened.rs:520
+#: src/happened.rs:525
 msgid "Show all"
 msgstr "แสดงทั้งหมด"
 
@@ -2197,7 +2298,7 @@ msgstr "แสดงทั้งหมด"
 msgid "Show an icon beside the clock"
 msgstr "แสดงไอคอนข้างนาฬิกา"
 
-#: src/happened.rs:548
+#: src/happened.rs:553
 msgid "Show the latest under the stations"
 msgstr "แสดงเหตุการณ์ล่าสุดใต้เครื่องลูก"
 
@@ -2218,7 +2319,7 @@ msgstr "ออกจากระบบ"
 msgid "Sign this phone out"
 msgstr "ให้โทรศัพท์นี้ออกจากระบบ"
 
-#: src/own.rs:153
+#: src/own.rs:156
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "เกมของคอนโซลบางรุ่นต้องใช้ไฟล์ของคอนโซลเอง เช่น BIOS เพิ่มไฟล์ของคุณที่นี่แล้วเครื่องลูกจะได้รับ เครื่องลูกแต่ละเครื่องจะตรวจสอบไฟล์ก่อนใช้"
 
@@ -2230,11 +2331,11 @@ msgstr "คนอื่น"
 msgid "Somebody else has this email address or username."
 msgstr "มีคนอื่นใช้ที่อยู่อีเมลหรือชื่อผู้ใช้นี้แล้ว"
 
-#: src/happened.rs:229
+#: src/happened.rs:234
 msgid "Somebody logged in at {station}"
 msgstr "มีคนเข้าสู่ระบบที่ {station}"
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "Somebody logged off at {station}"
 msgstr "มีคนออกจากระบบที่ {station}"
 
@@ -2247,15 +2348,19 @@ msgstr "อาจมีคนเล่นต่อที่นั่นจนก
 msgid "Somebody new"
 msgstr "คนใหม่"
 
-#: src/happened.rs:241
+#: src/pull.rs:738
+msgid "Somebody plays there. It can be asked once the station is free."
+msgstr "มีคนกำลังเล่นที่เครื่องนั้น จะขอรายการได้เมื่อเครื่องลูกว่าง"
+
+#: src/happened.rs:246
 msgid "Somebody tried to log in at {station} too often with a wrong PIN or code"
 msgstr "มีคนพยายามเข้าสู่ระบบที่ {station} หลายครั้งเกินไปด้วย PIN หรือรหัสที่ไม่ถูกต้อง"
 
-#: src/lib.rs:694
+#: src/lib.rs:707
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "เซฟของบางคนมีการเปลี่ยนแปลงในสองที่: เลือกว่าจะใช้อันไหน"
 
-#: src/happened.rs:246
+#: src/happened.rs:251
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "เกิดบางอย่างที่ {station} ซึ่งแอปนี้ยังไม่รู้จัก: {name}"
 
@@ -2263,8 +2368,8 @@ msgstr "เกิดบางอย่างที่ {station} ซึ่งแ�
 msgid "Something went wrong at the station."
 msgstr "เกิดข้อผิดพลาดที่เครื่องลูก"
 
-#: src/lib.rs:835
-#: src/lib.rs:838
+#: src/lib.rs:848
+#: src/lib.rs:851
 #: src/web/api.rs:28
 msgid "Sort by"
 msgstr "จัดเรียงตาม"
@@ -2276,6 +2381,10 @@ msgstr "กระจายผู้เล่นหลายคนไปทุก
 #: src/web/api.rs:30
 msgid "Start"
 msgstr "เริ่ม"
+
+#: src/here.rs:353
+msgid "Start Pogue"
+msgstr "เริ่ม Pogue"
 
 #: src/sidebar.rs:116
 #: src/web/api.rs:33
@@ -2296,7 +2405,7 @@ msgstr[0] "เริ่มด้วย {n} นาที"
 msgid "Start without a time limit"
 msgstr "เริ่มแบบไม่จำกัดเวลา"
 
-#: src/dialogs.rs:554
+#: src/dialogs.rs:557
 #: src/log.rs:200
 msgid "Started"
 msgstr "เริ่ม"
@@ -2306,47 +2415,50 @@ msgstr "เริ่ม"
 msgid "State"
 msgstr "สถานะ"
 
-#: src/dialogs.rs:554
-#: src/happened.rs:445
+#: src/dialogs.rs:557
+#: src/happened.rs:450
 #: src/log.rs:200
+#: src/pull.rs:706
 #: src/reports.rs:234
 msgid "Station"
 msgstr "เครื่องลูก"
 
-#: src/dialogs.rs:442
-#: src/shared.rs:812
-#: src/station.rs:262
+#: src/dialogs.rs:445
+#: src/shared.rs:866
+#: src/station.rs:266
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "เครื่องลูก"
 
-#: src/shared.rs:796
+#: src/shared.rs:850
 msgid "Stations pass large files on to each other"
 msgstr "เครื่องลูกส่งต่อไฟล์ขนาดใหญ่ให้กัน"
 
-#: src/station.rs:570
+#: src/station.rs:574
 msgid "Stations that are added with a setup file get these settings."
 msgstr "เครื่องลูกที่เพิ่มด้วยไฟล์ตั้งค่า จะได้รับการตั้งค่าเหล่านี้"
 
-#: src/dialogs.rs:431
+#: src/dialogs.rs:434
+#: src/here.rs:320
 #: src/itself.rs:353
-#: src/library.rs:409
-#: src/shared.rs:775
+#: src/library.rs:422
+#: src/pull.rs:621
+#: src/shared.rs:829
 #: src/web/api.rs:43
 msgid "Stop"
 msgstr "หยุด"
 
-#: src/station.rs:320
+#: src/station.rs:324
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "หยุดส่ง"
 
-#: src/dialogs.rs:471
+#: src/dialogs.rs:474
 #: src/web/api.rs:43
 msgid "Stop the updates"
 msgstr "หยุดการอัปเดต"
 
-#: src/shared.rs:71
+#: src/shared.rs:72
 msgid "Store apps"
 msgstr "แอป Store"
 
@@ -2354,6 +2466,14 @@ msgstr "แอป Store"
 #: src/web/api.rs:51
 msgid "Take away…"
 msgstr "นำออก…"
+
+#: src/pull.rs:582
+msgid "Take from a station"
+msgstr "นำมาจากเครื่องลูก"
+
+#: src/station.rs:248
+msgid "Take from a station…"
+msgstr "นำมาจากเครื่องลูก…"
 
 #: src/station.rs:224
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
@@ -2369,31 +2489,43 @@ msgstr "นำเข้าจากไฟล์…"
 msgid "Take it away"
 msgstr "นำออก"
 
-#: src/dialogs.rs:225
-#: src/station.rs:779
+#: src/dialogs.rs:227
+#: src/station.rs:783
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "นำออก"
 
-#: src/station.rs:359
+#: src/station.rs:363
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "นำออกจากรายการนี้และลบสำเนานี้ เกมใน Pogue จะยังอยู่"
 
-#: src/own.rs:165
+#: src/own.rs:168
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "นำออกจากรายการนี้ เครื่องลูกที่มีไฟล์นี้แล้วจะเก็บไว้ต่อไป"
 
-#: src/station.rs:359
+#: src/station.rs:363
 msgid "Take it off this list. The file stays."
 msgstr "นำออกจากรายการนี้ ไฟล์จะยังอยู่"
 
-#: src/payments/dialog.rs:226
+#: src/payments/dialog.rs:228
 msgid "Take it out…"
 msgstr "นำออก…"
 
-#: src/own.rs:192
+#: src/pull.rs:672
+msgid "Take more"
+msgstr "นำมาเพิ่ม"
+
+#: src/pull.rs:870
+msgid "Take them"
+msgstr "นำมา"
+
+#: src/own.rs:195
 msgid "Take them from Pogue on this computer"
 msgstr "เพิ่มจาก Pogue ในคอมพิวเตอร์นี้"
+
+#: src/pull.rs:855
+msgid "Take these too: I trust this station"
+msgstr "นำสิ่งเหล่านี้มาด้วย: ฉันเชื่อถือเครื่องลูกนี้"
 
 #: src/credit.rs:220
 msgid "Take this away: {what}?"
@@ -2404,13 +2536,17 @@ msgstr "นำสิ่งนี้ออกหรือไม่: {what}?"
 msgid "Take this station off the list…"
 msgstr "นำเครื่องลูกนี้ออกจากรายการ…"
 
-#: src/dialogs.rs:223
+#: src/dialogs.rs:225
 msgid "Take {name} off the list?"
 msgstr "นำ {name} ออกจากรายการหรือไม่?"
 
-#: src/payments/dialog.rs:191
+#: src/payments/dialog.rs:193
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "นำ {name} ออกหรือไม่? หลังจากนั้นกุญแจของระบบนี้จะใช้ไม่ได้อีก สิ่งที่เพิ่มไว้แล้วจะยังอยู่"
+
+#: src/pull.rs:870
+msgid "Take {size}"
+msgstr "นำมา {size}"
 
 #: src/credit.rs:569
 msgid "Taken away: {what}"
@@ -2438,7 +2574,7 @@ msgid "That amount can't be given or taken."
 msgstr "ให้หรือนำออกตามจำนวนนั้นไม่ได้"
 
 #: src/credit.rs:603
-#: src/payments/mod.rs:222
+#: src/payments/mod.rs:258
 #: src/web/api.rs:83
 msgid "That can't be done."
 msgstr "ทำสิ่งนั้นไม่ได้"
@@ -2455,7 +2591,7 @@ msgstr "เกมนั้นไม่ได้ทำงานที่นั่
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "ไม่ตรงกับรหัสที่เครื่องลูกนี้แสดง ตรวจสอบว่าเป็นเครื่องที่ถูกต้อง: หากใส่รหัสผิดสามครั้งจะต้องใช้รหัสใหม่"
 
-#: src/dialogs.rs:753
+#: src/dialogs.rs:756
 msgid "That isn't the code."
 msgstr "รหัสไม่ถูกต้อง"
 
@@ -2472,7 +2608,7 @@ msgstr "ติดต่อเครื่องลูกนั้นไม่ไ
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "Pogue ของเครื่องลูกเหล่านี้เก่าเกินไปสำหรับสิ่งนี้: {names}"
 
-#: src/library.rs:66
+#: src/library.rs:68
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Pogue ในคอมพิวเตอร์นี้เก่าเกินไปสำหรับสิ่งนี้ อัปเดตก่อน"
 
@@ -2488,11 +2624,11 @@ msgstr "ใบรับรองนี้ใช้ได้กับชื่อ
 msgid "The certificate of this page"
 msgstr "ใบรับรองของหน้านี้"
 
-#: src/dialogs.rs:677
+#: src/dialogs.rs:680
 msgid "The code is set."
 msgstr "ตั้งรหัสแล้ว"
 
-#: src/station.rs:621
+#: src/station.rs:625
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "รหัสนี้ใช้เปิดเมนูของเจ้าของร้านที่เครื่องลูกได้ ส่งไปยังคอมพิวเตอร์ที่คุณเห็นแล้วว่าเป็นของคุณเท่านั้น: ใครก็ตามที่มีไฟล์ตั้งค่าอาจเพิ่มเครื่องอื่นเข้ามาแล้ว"
 
@@ -2504,23 +2640,23 @@ msgstr "คอมพิวเตอร์"
 msgid "The desk can't be reached. Is this phone on its network?"
 msgstr "ติดต่อเคาน์เตอร์ไม่ได้ โทรศัพท์นี้อยู่ในเครือข่ายเดียวกันหรือไม่?"
 
-#: src/games.rs:578
+#: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "ไฟล์ของเกมเหล่านี้ถูกย้ายหรือเปลี่ยนแปลง เพิ่มใหม่อีกครั้ง: {names}"
 
-#: src/happened.rs:177
+#: src/happened.rs:182
 msgid "The games at {station} go on"
 msgstr "เกมที่ {station} เล่นต่อแล้ว"
 
-#: src/happened.rs:176
+#: src/happened.rs:181
 msgid "The games at {station} were paused"
 msgstr "หยุดเกมที่ {station} ชั่วคราวแล้ว"
 
-#: src/shared.rs:725
+#: src/shared.rs:779
 msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
 msgstr "เกมในรายการที่นี่และที่เครื่องลูก หากเกมต้องใช้อย่างอื่น เครื่องลูกจะขอมาแล้วจึงดาวน์โหลดตอนนั้น"
 
-#: src/dialogs.rs:101
+#: src/dialogs.rs:103
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "เกมที่นั่นจะปิด และทุกอย่างที่ลูกค้าคนล่าสุดบันทึกไว้จะถูกลบทิ้ง การดำเนินการนี้ย้อนกลับไม่ได้"
@@ -2529,7 +2665,7 @@ msgstr[0] "เกมที่นั่นจะปิด และทุกอ�
 msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr "เกมที่นั่นจะปิด และทุกอย่างที่ลูกค้าคนล่าสุดของแต่ละเครื่องบันทึกไว้จะถูกลบทิ้ง การดำเนินการนี้ย้อนกลับไม่ได้"
 
-#: src/dialogs.rs:108
+#: src/dialogs.rs:110
 #: src/web/api.rs:50
 msgid "The games there are closed. What a customer saved is kept on this computer."
 msgstr "เกมที่นั่นจะปิด สิ่งที่สมาชิกบันทึกไว้จะเก็บไว้ในคอมพิวเตอร์นี้"
@@ -2538,16 +2674,16 @@ msgstr "เกมที่นั่นจะปิด สิ่งที่ส�
 msgid "The list of known games"
 msgstr "รายการเกมที่รู้จัก"
 
-#: src/lib.rs:737
+#: src/lib.rs:750
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "อ่านหรือบันทึกรายการเซสชันไม่ได้: {error}"
 
-#: src/dialogs.rs:228
+#: src/dialogs.rs:230
 #: src/web/api.rs:194
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "บันทึกรายการเครื่องลูกไม่ได้: {error}"
 
-#: src/updates.rs:474
+#: src/updates.rs:499
 msgid "The new version didn't start, so the old one is back."
 msgstr "เวอร์ชันใหม่ไม่เริ่มทำงาน จึงกลับไปใช้เวอร์ชันเดิม"
 
@@ -2559,33 +2695,33 @@ msgstr "ระบบจะดาวน์โหลดและตรวจสอ
 msgid "The new version starts as soon as everything else is finished."
 msgstr "เวอร์ชันใหม่จะเริ่มทำงานทันทีที่งานอื่นเสร็จทั้งหมด"
 
-#: src/dialogs.rs:161
+#: src/dialogs.rs:163
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "ลูกค้าคนถัดไปจะเริ่มใหม่ด้วยเวลา {n} นาที"
 
-#: src/dialogs.rs:161
+#: src/dialogs.rs:163
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "ลูกค้าคนถัดไปจะเริ่มใหม่แบบไม่จำกัดเวลา"
 
-#: src/lib.rs:844
+#: src/lib.rs:857
 msgid "The other way round"
 msgstr "สลับลำดับ"
 
-#: src/station.rs:400
+#: src/station.rs:404
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "รหัสของเจ้าของร้าน"
 
-#: src/happened.rs:217
+#: src/happened.rs:222
 msgid "The owner's code of {station} was changed"
 msgstr "เปลี่ยนรหัสของเจ้าของร้านที่ {station} แล้ว"
 
-#: src/happened.rs:182
+#: src/happened.rs:187
 msgid "The owner's menu was closed at {station}"
 msgstr "ปิดเมนูของเจ้าของร้านที่ {station} แล้ว"
 
-#: src/happened.rs:181
+#: src/happened.rs:186
 msgid "The owner's menu was opened at {station}"
 msgstr "มีการเปิดเมนูของเจ้าของร้านที่ {station}"
 
@@ -2613,15 +2749,15 @@ msgstr "ส่งรายงานเกี่ยวกับ {title} แล้
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "ลูกค้าคนเดิมเล่นต่อ: เกมและทุกอย่างที่บันทึกไว้จะยังอยู่"
 
-#: src/happened.rs:227
+#: src/happened.rs:232
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr "เก็บเซฟของ {name} สำหรับ {game} ที่ {station} ไม่ได้: {why}"
 
-#: src/happened.rs:223
+#: src/happened.rs:228
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr "ได้รับเซฟของ {name} สำหรับ {game} จาก {station} แล้ว ({size})"
 
-#: src/happened.rs:222
+#: src/happened.rs:227
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr "ส่งเซฟของ {name} ไปยัง {station} แล้ว ({size})"
 
@@ -2630,23 +2766,32 @@ msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] "นำเข้าเซฟของ {n} เกมให้ {name} แล้ว"
 
-#: src/happened.rs:196
+#: src/happened.rs:201
 msgid "The session at {station} ended"
 msgstr "เซสชันที่ {station} สิ้นสุดแล้ว"
 
-#: src/happened.rs:193
+#: src/happened.rs:198
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
 msgstr "เซสชันที่ {station} ปิดเอง เพราะหมดเวลามาสักพักแล้ว"
 
-#: src/lib.rs:401
+#: src/lib.rs:412
 msgid "The settings couldn't be saved: {error}"
 msgstr "บันทึกการตั้งค่าไม่ได้: {error}"
 
-#: src/updates.rs:472
+#: src/pull.rs:725
+#: src/pull.rs:742
+msgid "The station can't be reached."
+msgstr "ติดต่อเครื่องลูกไม่ได้"
+
+#: src/pull.rs:627
+msgid "The station can't be reached. It goes on by itself once it can."
+msgstr "ติดต่อเครื่องลูกไม่ได้ เมื่อติดต่อได้แล้วจะดำเนินการต่อเอง"
+
+#: src/updates.rs:497
 msgid "The station couldn't write to its disk."
 msgstr "เครื่องลูกเขียนลงดิสก์ไม่ได้"
 
-#: src/updates.rs:478
+#: src/updates.rs:503
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr "เครื่องลูกไม่รับอัปเดต ให้อัปเดต Pogue ที่เครื่องนั้นด้วยตนเอง"
 
@@ -2658,28 +2803,32 @@ msgstr "เครื่องลูกไม่รับรหัสนี้แ
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr "เครื่องลูกจะนับเวลาต่อเอง และล็อกเมื่อหมดเวลา"
 
-#: src/updates.rs:476
+#: src/updates.rs:501
 msgid "The station has a newer version, or had this one before."
 msgstr "เครื่องลูกมีเวอร์ชันที่ใหม่กว่า หรือเคยมีเวอร์ชันนี้มาก่อน"
 
-#: src/dialogs.rs:408
+#: src/pull.rs:776
+msgid "The station has nothing to give."
+msgstr "เครื่องลูกไม่มีอะไรที่ให้ได้"
+
+#: src/dialogs.rs:411
 msgid "The stations have everything that is new."
 msgstr "เครื่องลูกมีสิ่งใหม่ครบทุกอย่างแล้ว"
 
-#: src/dialogs.rs:607
+#: src/dialogs.rs:610
 #: src/station.rs:154
 msgid "The system's"
 msgstr "ตามระบบ"
 
-#: src/happened.rs:188
+#: src/happened.rs:193
 msgid "The time at {station} is up"
 msgstr "{station} หมดเวลาแล้ว"
 
-#: src/happened.rs:184
+#: src/happened.rs:189
 msgid "The time at {station} isn't limited any more"
 msgstr "เวลาที่ {station} ไม่จำกัดแล้ว"
 
-#: src/happened.rs:187
+#: src/happened.rs:192
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] "ตั้งเวลาที่เหลือที่ {station} เป็น {n} นาทีแล้ว"
@@ -2688,39 +2837,39 @@ msgstr[0] "ตั้งเวลาที่เหลือที่ {station} �
 msgid "The time stops, and is kept until you unlock it."
 msgstr "เวลาจะหยุดและเก็บไว้จนกว่าคุณจะปลดล็อก"
 
-#: src/dialogs.rs:671
-#: src/station.rs:652
+#: src/dialogs.rs:674
+#: src/station.rs:656
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
 msgstr "ทั้งสองช่องไม่ตรงกัน"
 
-#: src/updates.rs:463
+#: src/updates.rs:488
 msgid "The update failed"
 msgstr "อัปเดตไม่สำเร็จ"
 
-#: src/happened.rs:233
+#: src/happened.rs:238
 msgid "The visitor at {station} is back from the break"
 msgstr "ลูกค้าที่ {station} กลับมาจากการพักแล้ว"
 
-#: src/happened.rs:221
+#: src/happened.rs:226
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr "เก็บลูกค้าที่ {station} เป็นสมาชิกแล้ว: {name}"
 
-#: src/happened.rs:232
+#: src/happened.rs:237
 msgid "The visitor at {station} takes a break"
 msgstr "ลูกค้าที่ {station} กำลังพัก"
 
-#: src/dialogs.rs:503
+#: src/dialogs.rs:506
 #: src/web/api.rs:34
 msgid "The visitor can't change it"
 msgstr "ลูกค้าเปลี่ยนไม่ได้"
 
-#: src/dialogs.rs:516
+#: src/dialogs.rs:519
 msgid "The visitor can't change it again"
 msgstr "ลูกค้าเปลี่ยนอีกไม่ได้"
 
-#: src/customers.rs:804
+#: src/customers.rs:821
 msgid "Their name"
 msgstr "ชื่อของสมาชิก"
 
@@ -2733,11 +2882,11 @@ msgstr "หน้าของสมาชิก…"
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "เซฟและการตั้งค่าของสมาชิก จะเก็บไว้ในคอมพิวเตอร์นี้เท่านั้น และตามไปยังเครื่องลูกทุกเครื่องที่สมาชิกใช้"
 
-#: src/customers.rs:859
+#: src/customers.rs:876
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "เซฟ การตั้งค่า และสถิติของสมาชิกจะถูกลบทั้งที่นี่และที่เครื่องลูก และชื่อจะถูกนำออกจากบันทึกเหตุการณ์ การดำเนินการนี้ย้อนกลับไม่ได้ หากกำลังเล่นอยู่ จะเล่นต่อในฐานะลูกค้าทั่วไป"
 
-#: src/station.rs:462
+#: src/station.rs:466
 msgid "There are no games at this station yet."
 msgstr "ยังไม่มีเกมที่เครื่องลูกนี้"
 
@@ -2746,7 +2895,7 @@ msgstr "ยังไม่มีเกมที่เครื่องลูก
 msgid "There are none left."
 msgstr "ไม่เหลือแล้ว"
 
-#: src/happened.rs:224
+#: src/happened.rs:229
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr "{name} มีเซฟของ {game} สองชุดที่ต่างกัน: เลือกว่าจะใช้ชุดไหน"
 
@@ -2758,15 +2907,15 @@ msgstr "มีรหัสแบบนี้อยู่แล้ว"
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
 msgstr "มีสมาชิกชื่อนี้อยู่แล้ว หากเป็นคนเดียวกัน ให้เลือกจากรายการ"
 
-#: src/library.rs:65
-msgid "There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer."
-msgstr "ไม่มี Pogue ในบัญชีนี้ของคอมพิวเตอร์นี้ ติดตั้งที่นี่ก่อน หรือเพิ่มไฟล์ .pogue จากคอมพิวเตอร์เครื่องอื่น"
+#: src/library.rs:67
+msgid "There is no Pogue in this account on this computer."
+msgstr "ไม่มี Pogue ในบัญชีนี้บนคอมพิวเตอร์นี้"
 
 #: src/tile.rs:65
 msgid "There isn't enough room on its disk."
 msgstr "พื้นที่บนดิสก์ของเครื่องนั้นไม่พอ"
 
-#: src/updates.rs:471
+#: src/updates.rs:496
 msgid "There isn't enough room on the station's disk."
 msgstr "พื้นที่บนดิสก์ของเครื่องลูกไม่พอ"
 
@@ -2775,7 +2924,7 @@ msgstr "พื้นที่บนดิสก์ของเครื่อง
 msgid "These stations can't be reached: {names}"
 msgstr "ติดต่อเครื่องลูกเหล่านี้ไม่ได้: {names}"
 
-#: src/station.rs:721
+#: src/station.rs:725
 msgid "They also get the updates that were downloaded here."
 msgstr "เครื่องเหล่านี้จะได้รับอัปเดตที่ดาวน์โหลดไว้ที่นี่ด้วย"
 
@@ -2791,7 +2940,8 @@ msgstr "ลูกค้าเข้าสู่ระบบเอง: เวล�
 msgid "They play on their own credit: add time to one station at a time."
 msgstr "ลูกค้าเล่นด้วยเครดิตเวลาของตัวเอง: เพิ่มเวลาได้ครั้งละหนึ่งเครื่อง"
 
-#: src/library.rs:467
+#: src/library.rs:494
+#: src/pull.rs:864
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "ใช้พื้นที่ในคอมพิวเตอร์นี้สูงสุด {size} มีพื้นที่ว่าง {room}"
 
@@ -2799,7 +2949,7 @@ msgstr "ใช้พื้นที่ในคอมพิวเตอร์น
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "แอปนี้แทนที่ไฟล์ของตัวเองที่นี่ไม่ได้ ให้ดาวน์โหลดเวอร์ชันใหม่จากหน้าเว็บของแอป แล้วใช้เวอร์ชันนั้นตั้งแต่นี้ไป"
 
-#: src/station.rs:303
+#: src/station.rs:307
 msgid "This app has to be open then."
 msgstr "ต้องเปิดแอปนี้ไว้ในเวลานั้น"
 
@@ -2811,6 +2961,10 @@ msgstr "คอมพิวเตอร์นี้ตอบกลับ แต�
 msgid "This computer is locked"
 msgstr "คอมพิวเตอร์นี้ล็อกอยู่"
 
+#: src/library.rs:69
+msgid "This computer is set up as a station, and its Pogue has to be in regular mode for this. Turn arcade mode off in Pogue's settings, or use another computer as the desk."
+msgstr "คอมพิวเตอร์นี้ตั้งค่าเป็นเครื่องลูก แต่การทำสิ่งนี้ Pogue ต้องอยู่ในโหมดปกติ ปิดโหมดอาร์เคดในการตั้งค่าของ Pogue หรือใช้คอมพิวเตอร์เครื่องอื่นเป็นเครื่องที่เคาน์เตอร์"
+
 #: src/station.rs:145
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "คอมพิวเตอร์นี้เพิ่งเริ่มทำงานใหม่ ติดต่อเคาน์เตอร์เพื่อเล่นต่อ"
@@ -2819,11 +2973,11 @@ msgstr "คอมพิวเตอร์นี้เพิ่งเริ่ม
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "นาฬิกาของคอมพิวเตอร์นี้ช้ากว่าเวลาจริง ตั้งให้ถูกต้อง: บัตรผ่านและเครดิตเวลานับตามนาฬิกานี้"
 
-#: src/payments/dialog.rs:122
+#: src/payments/dialog.rs:123
 msgid "This computer's own"
 msgstr "ของคอมพิวเตอร์นี้เอง"
 
-#: src/payments/dialog.rs:57
+#: src/payments/dialog.rs:58
 msgid "This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."
 msgstr "นี่คือกุญแจของระบบ จะแสดงเฉพาะตอนนี้และจะไม่แสดงอีก: คัดลอกไปไว้ในระบบนั้นเท่านั้น อย่าเก็บไว้ที่อื่น ใครก็ตามที่มีกุญแจนี้จะทำสิ่งที่คุณอนุญาตให้ระบบนี้ทำได้"
 
@@ -2836,7 +2990,7 @@ msgstr "นี่คือสิ่งที่จะส่ง พร้อม�
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "ลิงก์นี้ใช้ไม่ได้แล้ว ให้แอปที่เคาน์เตอร์แสดงลิงก์ใหม่"
 
-#: src/customers.rs:899
+#: src/customers.rs:911
 msgid "This month"
 msgstr "เดือนนี้"
 
@@ -2852,11 +3006,11 @@ msgstr "ยังไม่ได้เพิ่มโทรศัพท์นี
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "ไม่ได้ใช้โทรศัพท์นี้มาสักพักแล้ว พิมพ์รหัสผ่านสำหรับโทรศัพท์เพื่อใช้ต่อ"
 
-#: src/station.rs:624
+#: src/station.rs:628
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "เครื่องลูกนี้ไม่มีรหัส เมนูของเจ้าของร้านจึงเปิดไม่ได้"
 
-#: src/station.rs:623
+#: src/station.rs:627
 msgid "This station has one."
 msgstr "เครื่องลูกนี้มีรหัสแล้ว"
 
@@ -2868,20 +3022,20 @@ msgstr "ใช้เวลาไม่กี่วินาที"
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr "มีการบันทึกในสองที่ซึ่งไม่รู้ถึงกันและกัน เลือกอันที่จะเล่นต่อ อันอื่นจะเก็บไว้ที่นี่เป็นเซฟก่อนหน้า"
 
-#: src/customers.rs:900
-#: src/customers.rs:1140
+#: src/customers.rs:912
+#: src/customers.rs:1152
 msgid "This week"
 msgstr "สัปดาห์นี้"
 
-#: src/lib.rs:694
+#: src/lib.rs:707
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "คนที่มีการเก็บเซฟและการตั้งค่าไว้ และสิ่งที่เคยเล่น"
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 msgid "Time"
 msgstr "เวลา"
 
-#: src/customers.rs:902
+#: src/customers.rs:914
 #: src/sidebar.rs:69
 msgid "Time given"
 msgstr "เวลาที่ให้"
@@ -2906,37 +3060,42 @@ msgid "Time left"
 msgstr "เวลาที่เหลือ"
 
 #: src/customers.rs:525
-#: src/customers.rs:898
-#: src/customers.rs:1139
+#: src/customers.rs:910
+#: src/customers.rs:1151
 msgid "Time played"
 msgstr "เวลาที่เล่น"
 
-#: src/customers.rs:903
+#: src/customers.rs:915
 msgid "Time used"
 msgstr "เวลาที่ใช้"
 
-#: src/happened.rs:510
+#: src/happened.rs:515
 msgid "To"
 msgstr "ถึง"
 
-#: src/dialogs.rs:224
+#: src/dialogs.rs:226
 #: src/web/api.rs:39
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "หากต้องการให้เวลาเครื่องนี้จากที่นี่อีก คุณต้องเพิ่มใหม่ด้วยรหัสใหม่ เซสชันที่กำลังเล่นอยู่จะดำเนินต่อไปจนหมดเวลา"
 
-#: src/happened.rs:517
+#: src/pull.rs:670
+msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
+msgstr "วิธีส่งให้เครื่องลูก: เกมอยู่ที่ “เกม” เวอร์ชันใหม่อยู่ที่ “อัปเดต” และส่วนที่เหลืออยู่ที่ “อัปเดต” ในส่วน “ไฟล์สำหรับเครื่องลูก”"
+
+#: src/happened.rs:522
 msgid "Today"
 msgstr "วันนี้"
 
-#: src/dialogs.rs:751
+#: src/dialogs.rs:754
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "ใส่รหัสผิดหลายครั้งเกินไป: รอ {n} วินาที"
 
-#: src/customers.rs:935
+#: src/customers.rs:947
 msgid "Top games"
 msgstr "เกมที่เล่นมากที่สุด"
 
+#: src/pull.rs:662
 #: src/sidebar.rs:113
 #: src/web/api.rs:33
 msgid "Try again"
@@ -2946,7 +3105,7 @@ msgstr "ลองอีกครั้ง"
 msgid "Turn it on"
 msgstr "เปิด"
 
-#: src/lib.rs:763
+#: src/lib.rs:776
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "เปิดโหมดอาร์เคดใน Pogue บนคอมพิวเตอร์แต่ละเครื่องที่ลูกค้าใช้ แล้วเพิ่มเครื่องนั้นที่นี่"
 
@@ -2954,7 +3113,7 @@ msgstr "เปิดโหมดอาร์เคดใน Pogue บนคอ�
 msgid "Turn the page off"
 msgstr "ปิดหน้าเว็บ"
 
-#: src/dialogs.rs:733
+#: src/dialogs.rs:736
 msgid "Type the code to open it"
 msgstr "พิมพ์รหัสเพื่อเปิด"
 
@@ -2969,7 +3128,7 @@ msgstr "ไม่เปลี่ยนแปลง"
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
-#: src/lib.rs:247
+#: src/lib.rs:252
 #: src/sidebar.rs:139
 #: src/web/api.rs:30
 msgid "Unlimited"
@@ -2984,11 +3143,11 @@ msgstr "ปลดล็อก"
 msgid "Unlocks the station for a new visitor."
 msgstr "ปลดล็อกเครื่องลูกให้ลูกค้าใหม่"
 
-#: src/dialogs.rs:653
+#: src/dialogs.rs:656
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "ก่อนถึงตอนนั้น หากเพิ่มเวลาจะเล่นต่อจากเดิมได้ หลังจากนั้นเกมจะปิด และทุกอย่างที่ลูกค้าบันทึกไว้จะถูกลบทิ้ง เครื่องลูกแต่ละเครื่องใช้จำนวนอื่นได้ โดยตั้งในการตั้งค่าของเครื่องนั้น"
 
-#: src/updates.rs:454
+#: src/updates.rs:479
 msgid "Up to date"
 msgstr "เป็นเวอร์ชันล่าสุด"
 
@@ -2997,29 +3156,34 @@ msgstr "เป็นเวอร์ชันล่าสุด"
 msgid "Update"
 msgstr "อัปเดต"
 
-#: src/updates.rs:453
+#: src/here.rs:305
+msgid "Update Pogue"
+msgstr "อัปเดต Pogue"
+
+#: src/updates.rs:478
 msgid "Update Pogue there by hand first"
 msgstr "อัปเดต Pogue ที่เครื่องนั้นด้วยตนเองก่อน"
 
-#: src/own.rs:137
-#: src/shared.rs:848
+#: src/own.rs:140
+#: src/pull.rs:729
+#: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "อัปเดต Pogue ที่เครื่องนั้นก่อน"
 
-#: src/dialogs.rs:467
+#: src/dialogs.rs:470
 #: src/web/api.rs:43
 msgid "Update all"
 msgstr "อัปเดตทั้งหมด"
 
-#: src/updates.rs:455
+#: src/updates.rs:480
 msgid "Update available"
 msgstr "มีอัปเดต"
 
-#: src/updates.rs:461
+#: src/updates.rs:486
 msgid "Update is about to be installed"
 msgstr "กำลังจะติดตั้งอัปเดต"
 
-#: src/updates.rs:459
+#: src/updates.rs:484
 msgid "Update ready to install"
 msgstr "อัปเดตพร้อมติดตั้ง"
 
@@ -3027,19 +3191,19 @@ msgstr "อัปเดตพร้อมติดตั้ง"
 msgid "Update {app}?"
 msgstr "อัปเดต {app} หรือไม่?"
 
-#: src/updates.rs:456
+#: src/updates.rs:481
 msgid "Update: waiting for its turn"
 msgstr "อัปเดต: กำลังรอคิว"
 
-#: src/dialogs.rs:357
-#: src/lib.rs:666
-#: src/lib.rs:686
+#: src/dialogs.rs:360
+#: src/lib.rs:679
+#: src/lib.rs:699
 #: src/sidebar.rs:78
 #: src/web/api.rs:24
 msgid "Updates"
 msgstr "อัปเดต"
 
-#: src/updates.rs:460
+#: src/updates.rs:485
 msgid "Updates when the visitor has finished"
 msgstr "อัปเดตกำลังรอให้ลูกค้าเล่นเสร็จ"
 
@@ -3047,7 +3211,7 @@ msgstr "อัปเดตกำลังรอให้ลูกค้าเล
 msgid "Update…"
 msgstr "อัปเดต…"
 
-#: src/station.rs:570
+#: src/station.rs:574
 msgid "Use for new stations"
 msgstr "ใช้กับเครื่องลูกใหม่"
 
@@ -3084,22 +3248,22 @@ msgstr "ลูกค้ามองเห็น เชิญ และเข้�
 msgid "Visitors see the games that are ticked."
 msgstr "ลูกค้าจะเห็นเกมที่ทำเครื่องหมายไว้"
 
-#: src/station.rs:447
+#: src/station.rs:451
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "ลูกค้าจะเห็นเกมที่ทำเครื่องหมายไว้ เกมที่ส่งจากเคาน์เตอร์นำออกได้จากที่นี่ ส่วนเกมอื่นต้องนำออกที่เครื่องลูกเอง"
 
 #: src/customers.rs:435
 #: src/customers.rs:525
-#: src/customers.rs:901
-#: src/customers.rs:1138
+#: src/customers.rs:913
+#: src/customers.rs:1150
 msgid "Visits"
 msgstr "จำนวนครั้งที่มา"
 
-#: src/station.rs:382
+#: src/station.rs:386
 msgid "Waiting for its turn"
 msgstr "กำลังรอคิว"
 
-#: src/station.rs:681
+#: src/station.rs:685
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "กำลังรอคำตอบจากคุณ"
@@ -3112,13 +3276,17 @@ msgstr "ต้องการเก็บเซฟไว้หรือไม่
 msgid "Web pages in Windows apps"
 msgstr "หน้าเว็บในแอป Windows"
 
-#: src/customers.rs:974
+#: src/customers.rs:986
 msgid "Week of {date}: {time}"
 msgstr "สัปดาห์ของวันที่ {date}: {time}"
 
-#: src/shared.rs:786
+#: src/shared.rs:840
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "สิ่งที่ Pogue ในคอมพิวเตอร์นี้มีอยู่แล้วจะนำมาจากที่นั่น"
+
+#: src/pull.rs:45
+msgid "What Windows games run on"
+msgstr "สิ่งที่เกม Windows ใช้รัน"
 
 #: src/customers.rs:596
 msgid "What every customer's visits come to."
@@ -3128,22 +3296,26 @@ msgstr "ยอดรวมการมาใช้บริการของส
 msgid "What games made for the Xbox network may do"
 msgstr "สิ่งที่เกมซึ่งสร้างสำหรับเครือข่าย Xbox ทำได้"
 
-#: src/dialogs.rs:482
+#: src/dialogs.rs:485
 msgid "What games run on besides Pogue itself"
 msgstr "สิ่งที่เกมใช้รันนอกเหนือจากตัว Pogue"
 
-#: src/shared.rs:712
+#: src/shared.rs:766
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr "สิ่งที่เกมใช้รันนอกเหนือจากตัว Pogue ดาวน์โหลดมายังคอมพิวเตอร์นี้เพียงครั้งเดียว แล้วเครื่องลูกทุกเครื่องจะรับสิ่งที่ขาดจากที่นี่"
 
-#: src/happened.rs:445
+#: src/happened.rs:450
 #: src/reports.rs:234
 msgid "What happened"
 msgstr "สิ่งที่เกิดขึ้น"
 
-#: src/dialogs.rs:471
+#: src/dialogs.rs:474
 msgid "What is being installed already is finished."
 msgstr "สิ่งที่กำลังติดตั้งอยู่แล้วจะติดตั้งจนเสร็จ"
+
+#: src/pull.rs:621
+msgid "What is here by then stays."
+msgstr "สิ่งที่มาถึงที่นี่แล้วจะยังอยู่"
 
 #: src/itself.rs:376
 msgid "What is new"
@@ -3153,11 +3325,11 @@ msgstr "มีอะไรใหม่"
 msgid "What it was sent can't be used."
 msgstr "ใช้สิ่งที่ส่งไปไม่ได้"
 
-#: src/station.rs:697
+#: src/station.rs:701
 msgid "What new stations get"
 msgstr "สิ่งที่เครื่องลูกใหม่จะได้รับ"
 
-#: src/customers.rs:845
+#: src/customers.rs:862
 msgid "What they chose in Pogue"
 msgstr "สิ่งที่สมาชิกเลือกไว้ใน Pogue"
 
@@ -3178,7 +3350,7 @@ msgstr "สิ่งที่ลูกค้าคนนี้บันทึก
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "สิ่งที่ลูกค้าคนนี้บันทึกและเลือกไว้ใน Pogue จะเก็บไว้ในคอมพิวเตอร์นี้ และจะมีให้ใช้อีกครั้งเมื่อคุณให้เวลาครั้งหน้า ไม่ว่าที่เครื่องลูกใด"
 
-#: src/dialogs.rs:211
+#: src/dialogs.rs:213
 #: src/web/api.rs:56
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
 msgstr "สิ่งที่ยังไม่ได้บันทึกในเกมจะหายไป เซสชัน เวลา และสิ่งที่บันทึกไว้แล้วจะยังอยู่ และเครื่องลูกจะกลับไปที่หน้าเกม"
@@ -3199,7 +3371,7 @@ msgstr "เมื่อล็อกจากเคาน์เตอร์"
 msgid "When nobody plays"
 msgstr "เมื่อไม่มีใครเล่น"
 
-#: src/dialogs.rs:643
+#: src/dialogs.rs:646
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "เมื่อหมดเวลา"
@@ -3208,7 +3380,7 @@ msgstr "เมื่อหมดเวลา"
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "ใครก็ตามที่มีรหัสนี้เล่นได้ ครั้งละหนึ่งเครื่อง จนกว่าจะใช้หมด"
 
-#: src/station.rs:739
+#: src/station.rs:743
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "ใครก็ตามที่มีไฟล์นี้จะเพิ่มคอมพิวเตอร์ที่นี่ได้ และคอมพิวเตอร์เครื่องนั้นจะได้รับเกมกับการตั้งค่าจากเครื่องนี้ เก็บไฟล์ไว้ในที่ที่ลูกค้าอ่านไม่ได้"
 
@@ -3216,11 +3388,11 @@ msgstr "ใครก็ตามที่มีไฟล์นี้จะเพ
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "ผู้ที่พักจะล็อกเครื่องลูกไว้ และเกมยังทำงานต่อ ระหว่างนั้นหักเวลาเพียงหนึ่งในสิบของปกติ"
 
-#: src/shared.rs:72
+#: src/shared.rs:73
 msgid "Windows 3.x games"
 msgstr "เกม Windows 3.x"
 
-#: src/shared.rs:69
+#: src/shared.rs:70
 #: src/updates.rs:66
 msgid "Windows games"
 msgstr "เกม Windows"
@@ -3233,7 +3405,7 @@ msgstr "ด้วยที่อยู่อีเมลหรือชื่อ
 msgid "Without an account, the same person can use it again and again."
 msgstr "หากไม่ต้องใช้บัญชี คนเดิมจะใช้รหัสนี้ซ้ำได้เรื่อยไป"
 
-#: src/dialogs.rs:658
+#: src/dialogs.rs:661
 msgid "Without one, anyone at this computer can give time."
 msgstr "หากไม่มีรหัส ใครก็ตามที่ใช้คอมพิวเตอร์นี้จะให้เวลาได้"
 
@@ -3245,6 +3417,10 @@ msgstr "ไม่ให้มีคำเตือน"
 msgid "Yes, update"
 msgstr "อัปเดต"
 
+#: src/pull.rs:633
+msgid "You can close this window meanwhile."
+msgstr "ระหว่างนี้คุณปิดหน้าต่างนี้ได้"
+
 #: src/station.rs:143
 msgid "Your time is over. You can get more at the desk."
 msgstr "หมดเวลาแล้ว เพิ่มเวลาได้ที่เคาน์เตอร์"
@@ -3253,19 +3429,21 @@ msgstr "หมดเวลาแล้ว เพิ่มเวลาได้�
 msgid "another desk is sending games there"
 msgstr "เคาน์เตอร์อื่นกำลังส่งเกมไปที่นั่น"
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "choose first which of the others to go on with"
 msgstr "เลือกก่อนว่าจะใช้อันไหนต่อ"
 
-#: src/dialogs.rs:562
+#: src/dialogs.rs:565
 msgid "goes on"
 msgstr "ดำเนินต่อไป"
 
 #: src/games.rs:190
+#: src/pull.rs:643
 msgid "it arrived damaged"
 msgstr "ไฟล์ที่ได้รับเสียหาย"
 
 #: src/games.rs:191
+#: src/here.rs:167
 msgid "it couldn't be installed"
 msgstr "ติดตั้งไม่ได้"
 
@@ -3281,6 +3459,10 @@ msgstr "ไม่ใช่บันเดิล .pogue"
 msgid "it isn't such a file"
 msgstr "ไม่ใช่ไฟล์ชนิดนี้"
 
+#: src/pull.rs:307
+msgid "it isn't the file that was published"
+msgstr "ไม่ใช่ไฟล์ที่เผยแพร่ไว้"
+
 #: src/games.rs:167
 msgid "it was made by a newer Pogue"
 msgstr "สร้างด้วย Pogue ที่ใหม่กว่า"
@@ -3289,52 +3471,70 @@ msgstr "สร้างด้วย Pogue ที่ใหม่กว่า"
 msgid "its file isn't on this computer any more"
 msgstr "ไฟล์ไม่ได้อยู่ในคอมพิวเตอร์นี้แล้ว"
 
-#: src/payments/dialog.rs:100
+#: src/payments/dialog.rs:101
 #: src/web/dialog.rs:106
 msgid "last used {time}"
 msgstr "ใช้ล่าสุด {time}"
 
-#: src/dialogs.rs:561
+#: src/dialogs.rs:564
 msgid "not known"
 msgstr "ไม่ทราบ"
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "something went wrong"
 msgstr "เกิดข้อผิดพลาด"
+
+#: src/here.rs:160
+msgid "the Pogue on this computer is newer"
+msgstr "Pogue ในคอมพิวเตอร์นี้ใหม่กว่า"
+
+#: src/here.rs:147
+#: src/here.rs:158
+msgid "the file is neither Pogue nor its offline installer"
+msgstr "ไฟล์นี้ไม่ใช่ทั้ง Pogue และตัวติดตั้งแบบออฟไลน์ของ Pogue"
 
 #: src/net.rs:23
 msgid "the file isn't there"
 msgstr "ไม่มีไฟล์นี้"
 
-#: src/customers.rs:1118
+#: src/customers.rs:1130
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "เซฟของ {game} ใหญ่เกินพื้นที่ที่สมาชิกนี้มี"
 
+#: src/pull.rs:644
+msgid "the station couldn't give it"
+msgstr "เครื่องลูกให้สิ่งนี้ไม่ได้"
+
+#: src/pull.rs:642
+msgid "the station doesn't have it any more"
+msgstr "เครื่องลูกไม่มีสิ่งนี้แล้ว"
+
 #: src/games.rs:187
-#: src/library.rs:239
+#: src/library.rs:244
 #: src/own.rs:64
+#: src/pull.rs:641
 msgid "there isn't enough room on its disk"
 msgstr "พื้นที่บนดิสก์ของเครื่องนั้นไม่พอ"
 
-#: src/customers.rs:1121
-#: src/happened.rs:226
+#: src/customers.rs:1133
+#: src/happened.rs:231
 msgid "there isn't enough room on this computer's disk"
 msgstr "พื้นที่บนดิสก์ของคอมพิวเตอร์นี้ไม่พอ"
 
-#: src/customers.rs:1094
+#: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr "ไม่ใช่สำเนาเซฟของสมาชิก"
 
-#: src/station.rs:778
+#: src/station.rs:782
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "ถึง {time}"
 
-#: src/dialogs.rs:499
+#: src/dialogs.rs:502
 msgid "will be asked at the station"
 msgstr "จะถามที่เครื่องลูก"
 
-#: src/payments/dialog.rs:207
+#: src/payments/dialog.rs:209
 msgid "{address} isn't an address."
 msgstr "{address} ไม่ใช่ที่อยู่"
 
@@ -3342,48 +3542,53 @@ msgstr "{address} ไม่ใช่ที่อยู่"
 msgid "{app} {version} is available."
 msgstr "มี {app} {version} แล้ว"
 
-#: src/games.rs:433
+#: src/pull.rs:620
+msgid "{done} of {all}"
+msgstr "{done} จาก {all}"
+
+#: src/games.rs:441
 msgid "{file} wasn't added: {error}"
 msgstr "ไม่ได้เพิ่ม {file}: {error}"
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{from} took the name {to}"
 msgstr "{from} เปลี่ยนชื่อเป็น {to}"
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{from} was given the name {to} from the desk"
 msgstr "เคาน์เตอร์เปลี่ยนชื่อ {from} เป็น {to}"
 
-#: src/happened.rs:203
+#: src/happened.rs:208
 msgid "{game} couldn't be closed at {station}: start that computer again"
 msgstr "ปิด {game} ที่ {station} ไม่ได้: รีสตาร์ตคอมพิวเตอร์เครื่องนั้น"
 
-#: src/happened.rs:157
+#: src/happened.rs:162
 msgid "{game} crashed for {player}"
 msgstr "{game} ขัดข้องขณะ {player} เล่น"
 
-#: src/happened.rs:158
+#: src/happened.rs:163
 msgid "{game} didn't start for {player}"
 msgstr "{player} เปิด {game} ไม่สำเร็จ"
 
-#: src/happened.rs:201
+#: src/happened.rs:206
 msgid "{game} was closed at {station} from the desk"
 msgstr "{game} ที่ {station} ถูกปิดจากเคาน์เตอร์"
 
-#: src/happened.rs:202
+#: src/happened.rs:207
 msgid "{game} was closed by force at {station} from the desk"
 msgstr "{game} ที่ {station} ถูกบังคับปิดจากเคาน์เตอร์"
 
-#: src/happened.rs:197
+#: src/happened.rs:202
 msgid "{game} was installed at {station}"
 msgstr "ติดตั้ง {game} ที่ {station} แล้ว"
 
-#: src/happened.rs:198
+#: src/happened.rs:203
 msgid "{game} was removed from {station}"
 msgstr "นำ {game} ออกจาก {station} แล้ว"
 
-#: src/shared.rs:744
-#: src/shared.rs:874
+#: src/pull.rs:805
+#: src/shared.rs:798
+#: src/shared.rs:928
 msgid "{here} of {files} are here"
 msgstr "อยู่ที่นี่แล้ว {here} จาก {files}"
 
@@ -3401,51 +3606,51 @@ msgstr "{h} ชม. {m} นาที"
 msgid "{m} min"
 msgstr "{m} นาที"
 
-#: src/games.rs:611
+#: src/games.rs:619
 msgid "{name} couldn't change some of its games."
 msgstr "{name} เปลี่ยนบางเกมไม่ได้"
 
-#: src/games.rs:610
+#: src/games.rs:618
 msgid "{name} couldn't save the code."
 msgstr "{name} บันทึกรหัสไม่ได้"
 
-#: src/games.rs:614
+#: src/games.rs:622
 msgid "{name} didn't take these settings: {names}"
 msgstr "{name} ไม่รับการตั้งค่าเหล่านี้: {names}"
 
-#: src/happened.rs:236
+#: src/happened.rs:241
 msgid "{name} doesn't play without a limit any more"
 msgstr "{name} ไม่ได้เล่นแบบไม่จำกัดเวลาอีกแล้ว"
 
-#: src/games.rs:564
+#: src/games.rs:572
 msgid "{name} doesn't take the games: {error}"
 msgstr "{name} ไม่รับเกม: {error}"
 
-#: src/happened.rs:238
+#: src/happened.rs:243
 msgid "{name} got a pass for {time}"
 msgstr "{name} ได้รับบัตรผ่าน {time}"
 
-#: src/happened.rs:239
+#: src/happened.rs:244
 msgid "{name} got a pass from {system} for {time}"
 msgstr "{name} ได้รับบัตรผ่านจาก {system}: {time}"
 
-#: src/happened.rs:235
+#: src/happened.rs:240
 msgid "{name} got credit from {system}: {time}"
 msgstr "{name} ได้รับเครดิตเวลาจาก {system}: {time}"
 
-#: src/happened.rs:234
+#: src/happened.rs:239
 msgid "{name} got credit: {time}"
 msgstr "{name} ได้รับเครดิตเวลา: {time}"
 
-#: src/games.rs:551
+#: src/games.rs:559
 msgid "{name} has its games."
 msgstr "{name} ได้รับเกมแล้ว"
 
-#: src/lib.rs:528
+#: src/lib.rs:539
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name} ไม่มีเวลาเหลือ: เพิ่มเวลาเพื่อปลดล็อก"
 
-#: src/games.rs:599
+#: src/games.rs:607
 msgid "{name} has the new code."
 msgstr "{name} ได้รับรหัสใหม่แล้ว"
 
@@ -3457,28 +3662,28 @@ msgstr "{name} เป็นสมาชิกแล้ว และกำลั�
 msgid "{name} is playing at {station}. End that session first."
 msgstr "{name} กำลังเล่นที่ {station} สิ้นสุดเซสชันนั้นก่อน"
 
-#: src/games.rs:448
+#: src/games.rs:456
 msgid "{name} is set up."
 msgstr "ตั้งค่า {name} แล้ว"
 
-#: src/happened.rs:242
+#: src/happened.rs:247
 msgid "{name} made an account at {station}"
 msgstr "{name} สร้างบัญชีที่ {station}"
 
-#: src/happened.rs:220
+#: src/happened.rs:225
 msgid "{name} plays at {station} as a customer"
 msgstr "{name} เล่นที่ {station} ในฐานะสมาชิก"
 
-#: src/happened.rs:240
+#: src/happened.rs:245
 msgid "{name} plays without a limit"
 msgstr "{name} เล่นแบบไม่จำกัดเวลา"
 
-#: src/lib.rs:522
+#: src/lib.rs:533
 msgid "{name} shows the message."
 msgstr "{name} แสดงข้อความแล้ว"
 
-#: src/dialogs.rs:280
-#: src/games.rs:624
+#: src/dialogs.rs:283
+#: src/games.rs:632
 msgid "{name} was added."
 msgstr "เพิ่ม {name} แล้ว"
 
@@ -3486,38 +3691,38 @@ msgstr "เพิ่ม {name} แล้ว"
 msgid "{name}, asked for a name now"
 msgstr "{name} กำลังถูกถามชื่อ"
 
-#: src/lib.rs:529
+#: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะเครื่องลูกมีเวลาได้มากที่สุดหนึ่งสัปดาห์"
 
-#: src/lib.rs:531
+#: src/lib.rs:542
 msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะกำลังติดตั้งอัปเดตที่นั่น ลองอีกครั้งในอีกไม่กี่นาที"
 
-#: src/lib.rs:527
+#: src/lib.rs:538
 #: src/web/api.rs:398
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะระหว่างนั้นมีเซสชันอื่นเริ่มหรือสิ้นสุดที่นั่น"
 
-#: src/lib.rs:532
+#: src/lib.rs:543
 msgid "{name}: nothing was done, because it is still getting ready."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะยังเตรียมพร้อมไม่เสร็จ"
 
-#: src/games.rs:608
-#: src/lib.rs:526
+#: src/games.rs:616
+#: src/lib.rs:537
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะคำสั่งไปถึงเครื่องลูกช้าเกินไป ลองอีกครั้ง"
 
-#: src/lib.rs:533
+#: src/lib.rs:544
 msgid "{name}: nothing was done, because it runs on the visitor's own credit. Add credit instead."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะเครื่องนี้ใช้เครดิตเวลาของลูกค้าเอง ให้เพิ่มเครดิตเวลาแทน"
 
-#: src/games.rs:609
-#: src/lib.rs:534
+#: src/games.rs:617
+#: src/lib.rs:545
 msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะ Pogue ของเครื่องเก่าเกินไปสำหรับสิ่งนี้ อัปเดตก่อน"
 
-#: src/lib.rs:530
+#: src/lib.rs:541
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะเครื่องลูกบันทึกไม่ได้ ดิสก์อาจเต็ม"
 
@@ -3525,10 +3730,15 @@ msgstr "{name}: ไม่ได้ทำอะไร เพราะเครื
 msgid "{name}: nothing was done, because time was given there a moment ago."
 msgstr "{name}: ไม่ได้ทำอะไร เพราะเพิ่งมีการให้เวลาที่นั่นเมื่อครู่นี้"
 
-#: src/games.rs:554
+#: src/games.rs:562
 msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}: ไม่ได้ติดตั้ง {n} เกม"
+
+#: src/pull.rs:808
+msgid "{n} can't be given"
+msgid_plural "{n} can't be given"
+msgstr[0] "ให้ไม่ได้ {n} รายการ"
 
 #: src/reports.rs:178
 msgid "{n} crash report"
@@ -3541,22 +3751,27 @@ msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "สมาชิก {n} คน เซฟใช้พื้นที่ {size} ดิสก์เหลือที่ว่าง {free}"
 
 #: src/credit.rs:29
-#: src/station.rs:727
+#: src/station.rs:731
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} วัน"
 
-#: src/shared.rs:756
+#: src/pull.rs:844
+msgid "{n} file couldn't be compared with the published lists."
+msgid_plural "{n} files couldn't be compared with the published lists."
+msgstr[0] "มี {n} ไฟล์ที่เปรียบเทียบกับรายการที่เผยแพร่ไว้ไม่ได้"
+
+#: src/shared.rs:810
 msgid "{n} file couldn't be downloaded"
 msgid_plural "{n} files couldn't be downloaded"
 msgstr[0] "ดาวน์โหลด {n} ไฟล์ไม่ได้"
 
-#: src/shared.rs:859
+#: src/shared.rs:913
 msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "ขาด {n} ไฟล์"
 
-#: src/station.rs:384
+#: src/station.rs:388
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} เกม"
@@ -3566,42 +3781,42 @@ msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "เตรียม {n} เกมให้พร้อมไม่ได้"
 
-#: src/games.rs:401
+#: src/games.rs:409
 msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "ยังไม่ได้ติดตั้ง {n} เกม"
 
-#: src/station.rs:415
+#: src/station.rs:419
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} เกมของเครื่องลูกนั้นไม่อยู่ในคอมพิวเตอร์นี้ จึงไม่ได้ส่ง"
 
-#: src/happened.rs:194
+#: src/happened.rs:199
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] "เตรียม {n} เกมให้พร้อมที่ {station} แล้ว"
 
-#: src/happened.rs:195
+#: src/happened.rs:200
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "เตรียม {n} เกมให้พร้อมที่ {station} แล้ว แต่เตรียม {names} ไม่ได้"
 
-#: src/station.rs:269
+#: src/station.rs:273
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "มีปัญหา {n} เครื่อง"
 
-#: src/station.rs:265
+#: src/station.rs:269
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "ยังไม่ได้รับเกม {n} เครื่อง"
 
-#: src/library.rs:415
+#: src/library.rs:428
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "ถัดไปอีก {n} เกม"
 
-#: src/station.rs:666
+#: src/station.rs:670
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "เครื่องลูกใหม่ {n} เครื่องกำลังรอ"
@@ -3616,109 +3831,119 @@ msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "มี {n} เครื่องที่ใช้เครดิตเวลา: เพิ่มเวลาที่นั่นได้ครั้งละหนึ่งเครื่อง"
 
-#: src/station.rs:263
+#: src/station.rs:267
 msgid "{n} of {all} connected"
 msgstr "เชื่อมต่ออยู่ {n} จาก {all}"
 
-#: src/customers.rs:947
+#: src/customers.rs:959
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] "เริ่ม {n} ครั้ง"
 
 #: src/sidebar.rs:104
-#: src/station.rs:775
+#: src/station.rs:779
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "เครื่องลูก {n} เครื่อง"
 
-#: src/happened.rs:245
+#: src/pull.rs:651
+msgid "{n} thing couldn't be taken"
+msgid_plural "{n} things couldn't be taken"
+msgstr[0] "นำมาไม่ได้ {n} รายการ"
+
+#: src/pull.rs:661
+msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
+msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
+msgstr[0] "ยังไม่ได้นำ {n} รายการเข้า Pogue ในคอมพิวเตอร์นี้ เพราะยังขาดสิ่งอื่นอยู่ หรือมีเกมกำลังรันอยู่"
+
+#: src/happened.rs:250
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] "ที่นี่ขาดเหตุการณ์ {n} รายการที่เกิดขึ้นที่ {station}"
 
-#: src/customers.rs:901
+#: src/customers.rs:913
 msgid "{n}, {time} each on average"
 msgstr "{n} ครั้ง เฉลี่ยครั้งละ {time}"
 
-#: src/happened.rs:160
+#: src/happened.rs:165
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr "{player} ตอบรับคำเชิญจาก {others} ให้เล่น {game}"
 
-#: src/happened.rs:165
+#: src/happened.rs:170
 msgid "{player} closed the lobby for {game}"
 msgstr "{player} ปิดล็อบบี้ของ {game}"
 
-#: src/happened.rs:171
+#: src/happened.rs:176
 msgid "{player} couldn't send {game} to {others}"
 msgstr "{player} ส่ง {game} ให้ {others} ไม่ได้"
 
-#: src/happened.rs:161
+#: src/happened.rs:166
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr "{player} ปฏิเสธคำเชิญจาก {others} ให้เล่น {game}"
 
-#: src/happened.rs:162
+#: src/happened.rs:167
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr "{player} ไม่ได้ตอบคำเชิญจาก {others} ให้เล่น {game}"
 
-#: src/happened.rs:159
+#: src/happened.rs:164
 msgid "{player} invited {others} to play {game}"
 msgstr "{player} เชิญ {others} ให้เล่น {game}"
 
-#: src/happened.rs:169
+#: src/happened.rs:174
 msgid "{player} is sending {game} to {others}"
 msgstr "{player} กำลังส่ง {game} ให้ {others}"
 
-#: src/happened.rs:166
+#: src/happened.rs:171
 msgid "{player} joined {others} to play {game}"
 msgstr "{player} เข้าร่วมกับ {others} เพื่อเล่น {game}"
 
-#: src/happened.rs:167
+#: src/happened.rs:172
 msgid "{player} left the {game} lobby of {others}"
 msgstr "{player} ออกจากล็อบบี้ของ {others} สำหรับ {game}"
 
-#: src/happened.rs:164
+#: src/happened.rs:169
 msgid "{player} opened a lobby for {game}"
 msgstr "{player} เปิดล็อบบี้สำหรับ {game}"
 
-#: src/happened.rs:168
+#: src/happened.rs:173
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr "{player} นำ {others} ออกจากล็อบบี้ของ {game}"
 
-#: src/happened.rs:170
+#: src/happened.rs:175
 msgid "{player} sent {game} to {others}"
 msgstr "{player} ส่ง {game} ให้ {others} แล้ว"
 
-#: src/happened.rs:154
+#: src/happened.rs:159
 msgid "{player} started {game}"
 msgstr "{player} เริ่ม {game}"
 
-#: src/happened.rs:155
+#: src/happened.rs:160
 msgid "{player} started {game} with {others}"
 msgstr "{player} เริ่ม {game} กับ {others}"
 
-#: src/happened.rs:156
+#: src/happened.rs:161
 msgid "{player} stopped playing {game} after {time}"
 msgstr "{player} หยุดเล่น {game} หลังจากเล่นไป {time}"
 
-#: src/happened.rs:163
+#: src/happened.rs:168
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr "{player} ถอนคำเชิญเล่น {game} ที่ส่งให้ {others}"
 
-#: src/lib.rs:709
+#: src/lib.rs:722
 #: src/web/api.rs:426
 msgid "{playing} playing, {free} free"
 msgstr "กำลังเล่น {playing} ว่าง {free}"
 
-#: src/shared.rs:803
+#: src/shared.rs:857
 msgid "{size} came from other stations"
 msgstr "ได้รับ {size} จากเครื่องลูกอื่น"
 
-#: src/shared.rs:774
-#: src/shared.rs:872
+#: src/shared.rs:828
+#: src/shared.rs:926
 msgid "{size} left"
 msgstr "เหลือ {size}"
 
-#: src/station.rs:376
+#: src/station.rs:380
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: จะส่งเกมเมื่อเครื่องกลับมา"
 
@@ -3726,60 +3951,60 @@ msgstr "{state}: จะส่งเกมเมื่อเครื่องก
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr "ติดต่อ {station} ไม่ได้ และ {name} อาจยังเล่นอยู่ที่นั่น หรือสิ่งที่บันทึกล่าสุดยังอยู่ที่นั่น"
 
-#: src/happened.rs:211
+#: src/happened.rs:216
 msgid "{station} could be reached again"
 msgstr "ติดต่อ {station} ได้อีกครั้งแล้ว"
 
-#: src/happened.rs:192
+#: src/happened.rs:197
 msgid "{station} couldn't be made ready: {why}"
 msgstr "เตรียม {station} ให้พร้อมไม่ได้: {why}"
 
-#: src/happened.rs:210
+#: src/happened.rs:215
 msgid "{station} couldn't be reached any more"
 msgstr "ติดต่อ {station} ไม่ได้แล้ว"
 
-#: src/happened.rs:186
+#: src/happened.rs:191
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station} ได้เวลาเพิ่ม {n} นาที"
 
-#: src/happened.rs:191
+#: src/happened.rs:196
 msgid "{station} is ready, and the time runs"
 msgstr "{station} พร้อมแล้ว และเริ่มนับเวลาแล้ว"
 
-#: src/happened.rs:244
+#: src/happened.rs:249
 msgid "{station} stopped in the middle of a session"
 msgstr "{station} หยุดทำงานระหว่างเซสชัน"
 
-#: src/happened.rs:208
+#: src/happened.rs:213
 msgid "{station} was added to the stations"
 msgstr "เพิ่ม {station} ในรายการเครื่องลูกแล้ว"
 
-#: src/happened.rs:218
+#: src/happened.rs:223
 msgid "{station} was given the name {to}"
 msgstr "ตั้งชื่อ {station} เป็น {to} แล้ว"
 
-#: src/happened.rs:189
+#: src/happened.rs:194
 msgid "{station} was locked"
 msgstr "ล็อก {station} แล้ว"
 
-#: src/happened.rs:230
+#: src/happened.rs:235
 msgid "{station} was logged off by itself, because nobody was there"
 msgstr "{station} ออกจากระบบเอง เพราะไม่มีใครอยู่ที่นั่น"
 
-#: src/happened.rs:209
+#: src/happened.rs:214
 msgid "{station} was taken off the list of stations"
 msgstr "นำ {station} ออกจากรายการเครื่องลูกแล้ว"
 
-#: src/happened.rs:190
+#: src/happened.rs:195
 msgid "{station} was unlocked"
 msgstr "ปลดล็อก {station} แล้ว"
 
-#: src/happened.rs:219
+#: src/happened.rs:224
 msgid "{station} was updated"
 msgstr "อัปเดต {station} แล้ว"
 
-#: src/happened.rs:243
+#: src/happened.rs:248
 msgid "{system} made an account for {name}"
 msgstr "{system} สร้างบัญชีให้ {name}"
 
@@ -3787,15 +4012,19 @@ msgstr "{system} สร้างบัญชีให้ {name}"
 msgid "{time} of it expires on {date}"
 msgstr "ในจำนวนนี้ {time} จะหมดอายุ {date}"
 
-#: src/library.rs:412
+#: src/pull.rs:629
+msgid "{title} is being packed there: {percent} %"
+msgstr "กำลังรวมไฟล์ {title} ที่เครื่องนั้น: {percent}%"
+
+#: src/library.rs:425
 msgid "{title} is being taken from Pogue"
 msgstr "กำลังนำ {title} มาจาก Pogue"
 
-#: src/library.rs:388
+#: src/library.rs:401
 msgid "{title} wasn't added: {error}"
 msgstr "ไม่ได้เพิ่ม {title}: {error}"
 
-#: src/station.rs:774
+#: src/station.rs:778
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "ใช้แล้ว {used} จาก {n} เครื่อง"

@@ -47,7 +47,7 @@ pub struct Item {
     changed: serde_json::Value,
 }
 impl Item {
-    fn origin(&self) -> Origin {
+    pub(crate) fn origin(&self) -> Origin {
         Origin { id: self.id.clone(), size: self.size, changed: self.changed.clone() }
     }
 }
@@ -57,13 +57,16 @@ pub enum Trouble {
     NoPogue,
     /// It doesn't know what it is asked for.
     TooOld,
+    /// It is in arcade mode.
+    Station,
     Other(String),
 }
 impl Trouble {
     pub fn text(&self) -> String {
         match self {
-            Trouble::NoPogue => t!("There is no Pogue in this account on this computer. Install it here first, or add .pogue files from another computer.").into(),
+            Trouble::NoPogue => t!("There is no Pogue in this account on this computer.").into(),
             Trouble::TooOld => t!("The Pogue on this computer is too old for this. Update it first.").into(),
+            Trouble::Station => t!("This computer is set up as a station, and its Pogue has to be in regular mode for this. Turn arcade mode off in Pogue's settings, or use another computer as the desk.").into(),
             Trouble::Other(error) => t!("Pogue couldn't do it: {error}", error),
         }
     }
@@ -76,7 +79,7 @@ fn installed() -> PathBuf {
 }
 
 /// Runs it, in English, with what it says a line at a time. `stop` ends it.
-fn run(pogue: &Path, args: &[&std::ffi::OsStr], stop: &AtomicBool, line: &mut dyn FnMut(&str)) -> Result<(), Trouble> {
+pub(crate) fn run(pogue: &Path, args: &[&std::ffi::OsStr], stop: &AtomicBool, line: &mut dyn FnMut(&str)) -> Result<(), Trouble> {
     let mut c = Command::new(pogue);
     c.args(args).env("LC_ALL", "C.UTF-8").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = c.spawn().map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { Trouble::NoPogue } else { Trouble::Other(e.to_string()) })?;
@@ -139,7 +142,8 @@ fn run(pogue: &Path, args: &[&std::ffi::OsStr], stop: &AtomicBool, line: &mut dy
     Err(Trouble::Other(if said.is_empty() { status.to_string() } else { pogue_arcade_protocol::clean(said, LONGEST_ERROR) }))
 }
 
-fn list(pogue: &Path, stop: &AtomicBool) -> Result<Vec<Item>, Trouble> {
+pub(crate) fn list(pogue: &Path, stop: &AtomicBool) -> Result<Vec<Item>, Trouble> {
+    crate::here::regular(pogue, stop)?;
     let mut all = String::new();
     run(pogue, &["--games-for-stations".as_ref()], stop, &mut |l| {
         all += l;
@@ -176,6 +180,7 @@ pub fn console_files(pogue: &Path) -> Result<Vec<(String, PathBuf)>, Trouble> {
         std::thread::sleep(Duration::from_secs(60));
         late.store(true, Ordering::SeqCst);
     });
+    crate::here::regular(pogue, &stop)?;
     run(pogue, &["--console-files".as_ref()], &stop, &mut |l| all += l)?;
     let from = all.find('[').unwrap_or(0);
     let l: Vec<Item> = serde_json::from_str(&all[from..]).map_err(|_| Trouble::TooOld)?;
@@ -183,10 +188,10 @@ pub fn console_files(pogue: &Path) -> Result<Vec<(String, PathBuf)>, Trouble> {
 }
 
 /// The name of a game's file: like the game, and another one for each.
-fn file_name(i: &Item) -> String {
-    let title: String = i.title.chars().map(|c| if c.is_alphanumeric() || " -_.!'".contains(c) { c } else { ' ' }).collect();
+pub(crate) fn file_name(id: &str, title: &str) -> String {
+    let title: String = title.chars().map(|c| if c.is_alphanumeric() || " -_.!'".contains(c) { c } else { ' ' }).collect();
     let title: String = title.split_whitespace().collect::<Vec<_>>().join(" ").trim_matches(['.', ' ']).chars().take(50).collect();
-    format!("{title} {}.pogue", &hex(&Sha256::digest(&i.id))[..8]).trim().into()
+    format!("{title} {}.pogue", &hex(&Sha256::digest(id))[..8]).trim().into()
 }
 
 #[derive(Default)]
@@ -238,7 +243,7 @@ impl Inner {
         if free(&self.dir) < i.size.saturating_add(SPARE) {
             return Err(Trouble::Other(t!("there isn't enough room on its disk").into()));
         }
-        let (part, file) = (making.join("game.pogue"), self.dir.join(file_name(i)));
+        let (part, file) = (making.join("game.pogue"), self.dir.join(file_name(&i.id, &i.title)));
         let r = run(&self.pogue, &["--bundle".as_ref(), "--for-stations".as_ref(), part.as_os_str(), i.id.as_ref()], &self.stop, &mut |l| {
             if let Some(p) = l.strip_prefix("progress ").and_then(|p| p.trim().parse::<f32>().ok()) {
                 if let Some(g) = &mut lock(&self.now).going {
@@ -279,6 +284,14 @@ impl Library {
                 r
             }), stop));
         }
+    }
+
+    /// The next time that it is needed it is asked again.
+    pub fn forget(&mut self) {
+        self.items = None;
+    }
+    pub fn dir(&self) -> PathBuf {
+        self.inner.dir.clone()
     }
 
     pub fn pogue(&self) -> PathBuf {
@@ -429,11 +442,25 @@ impl App {
         let items = match self.library.items.clone() {
             Some(Ok(items)) => items,
             Some(Err(e)) => {
-                para(ui, RichText::new(e.text()).color(theme::warn(ui)));
+                if !matches!(e, Trouble::NoPogue | Trouble::TooOld | Trouble::Station) {
+                    para(ui, RichText::new(e.text()).color(theme::warn(ui)));
+                }
                 vec![]
             }
             None => vec![],
         };
+        // it was installed, removed or set up otherwise since
+        let gone = matches!(self.library.items, Some(Err(Trouble::NoPogue)));
+        if self.library.items.is_some() && self.here.state().is_some_and(|s| gone != matches!(s, Err(Trouble::NoPogue))) && self.here.settled() {
+            self.here.look(&ctx);
+            self.library.forget();
+        }
+        // the Pogue here, or what is wrong with it
+        let old = self.library.items == Some(Err(Trouble::TooOld));
+        if self.pogue_here(ui, old, true) {
+            self.next = Some(crate::dialogs::Dialog::Pull(Default::default()));
+            return After::Close;
+        }
         if looking {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -480,6 +507,7 @@ impl App {
             }
             if ui.add_enabled(!looking && !self.library.going(), egui::Button::new(t!("Look again"))).clicked() {
                 self.library.look(&ctx);
+                self.here.look(&ctx);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(t!("Back to the games")).clicked() {
@@ -532,12 +560,11 @@ mod tests {
 
     #[test]
     fn names_of_files() {
-        let i = |id: &str, title: &str| Item { id: id.into(), title: title.into(), kind: String::new(), size: 0, cover: None, whole: None, why: None, changed: serde_json::Value::Null };
         for (title, start) in [("../../etc/passwd", "etc passwd "), ("...", ""), ("Tux: Racer / 2", "Tux Racer 2 "), ("美咲", "美咲 ")] {
-            let n = file_name(&i("win:x", title));
+            let n = file_name("win:x", title);
             assert!(n.starts_with(start) && n.ends_with(".pogue") && !n.contains('/') && !n.starts_with('.'), "{n}");
         }
-        assert_ne!(file_name(&i("win:x", "A")), file_name(&i("win:y", "A")));
-        assert!(file_name(&i("x", &"界".repeat(300))).len() < 200);
+        assert_ne!(file_name("win:x", "A"), file_name("win:y", "A"));
+        assert!(file_name("x", &"界".repeat(300)).len() < 200);
     }
 }

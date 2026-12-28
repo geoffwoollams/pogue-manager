@@ -8,6 +8,7 @@ mod dialogs;
 mod fonts;
 mod games;
 mod happened;
+mod here;
 mod log;
 mod mirror;
 mod reports;
@@ -22,6 +23,7 @@ mod order;
 mod library;
 mod own;
 mod payments;
+mod pull;
 mod shared;
 mod updates;
 mod itself;
@@ -165,6 +167,9 @@ pub struct App {
     games: games::Games,
     shared: shared::Shared,
     library: library::Library,
+    /// The Pogue of this computer.
+    here: here::Here,
+    pulls: pull::Pulls,
     own: own::OwnFiles,
     pub(crate) web: Arc<web::Web>,
     pub(crate) payments: Arc<payments::Payments>,
@@ -322,6 +327,7 @@ impl App {
         let local = if updates.is_none() { shared::local() } else { vec![] };
         let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, move || wake.request_repaint());
         console.pass_on(shared.passes_on());
+        let instead = updates.clone();
         let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
         let wake = ctx.clone();
         // and never replaces the program that runs it
@@ -329,6 +335,9 @@ impl App {
         let itself = itself::Itself::open(dir.join("itself.json"), updates.clone(), program, move || wake.request_repaint());
         let wake = ctx.clone();
         let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
+        let own = own::OwnFiles::open(dir.join("files/own"));
+        let here = here::Here::new(library.pogue(), dir.join("installing"), instead, updates.inner());
+        let pulls = pull::Pulls::open(dir.join("pulled"), library.dir(), dir.join("files/own"), updates.inner(), shared.inner(), &console);
         let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         i18n::set(settings.language.as_deref());
         theme::setup(ctx);
@@ -377,7 +386,9 @@ impl App {
             games: games::Games::open(dir),
             shared,
             library,
-            own: own::OwnFiles::open(dir.join("files/own")),
+            own,
+            here,
+            pulls,
             payments: payments::Payments::open(dir.join("payments"), till, web.clone()),
             web,
             links: None,
@@ -539,6 +550,8 @@ impl App {
         self.go_on_with_itself(ctx);
         self.go_on_with_files();
         self.go_on_with_library(ctx);
+        self.go_on_with_pogue(ctx);
+        self.go_on_with_pulls(ctx);
         self.go_on_with_games(ctx);
         self.go_on_with_links();
         self.asking = self.console.asking();

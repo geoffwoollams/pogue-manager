@@ -232,7 +232,7 @@ impl App {
         self.have_list(ui, &mut open.ticked, true);
         self.packing(ui);
         let mut leave = false;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.add_enabled(open.picking.is_none(), egui::Button::new(t!("Add games…"))).clicked() {
                 let ctx = ctx.clone();
                 open.picking = Some(crate::later(move || {
@@ -243,6 +243,10 @@ impl App {
             }
             if ui.button(t!("Add from Pogue on this computer…")).clicked() {
                 self.next = Some(Dialog::Library(Default::default()));
+                leave = true;
+            }
+            if ui.button(t!("Take from a station…")).on_hover_text(t!("Games, and everything they run on")).clicked() {
+                self.next = Some(Dialog::Pull(Default::default()));
                 leave = true;
             }
             if self.games.adding() > 0 {

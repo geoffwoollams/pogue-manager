@@ -21,11 +21,11 @@ const LARGEST: u64 = 1 << 30;
 const MOST: usize = 100;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-struct Own {
-    sha256: String,
-    size: u64,
-    console: String,
-    name: String,
+pub(crate) struct Own {
+    pub sha256: String,
+    pub size: u64,
+    pub console: String,
+    pub name: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -48,7 +48,7 @@ pub struct OwnFiles {
 }
 
 /// A name that a station takes: plain letters, and no path.
-fn plain(name: &str) -> String {
+pub(crate) fn plain(name: &str) -> String {
     let n: String = name.chars().map(|c| if (' '..='~').contains(&c) && !"/\\".contains(c) { c } else { '_' }).take(100).collect();
     if n.trim_matches(['.', ' ']).is_empty() { "file".into() } else { n }
 }
@@ -109,7 +109,10 @@ impl OwnFiles {
         }).collect()
     }
 
-    fn add(&mut self, new: Vec<Own>) {
+    pub(crate) fn add(&mut self, new: Vec<Own>) {
+        if new.is_empty() {
+            return;
+        }
         for f in new {
             self.kept.files.retain(|o| o.sha256 != f.sha256);
             self.kept.files.push(f);

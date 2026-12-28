@@ -11,10 +11,13 @@
 //! With a file FOLDER/customers it takes customers: a game's saves are the folder FOLDER/saves/SESSION/GAME. The order play GAME TEXT
 //! saves something, keep has it kept, and choose NAME TEXT is a choice of the customer's.
 //! With a file FOLDER/accounts visitors log in: the orders are login NAME PIN, redeem CODE, off, break and back PIN.
+//! With FOLDER/gives.json ([{"kind": "file", "name": "ps3/runtime", "version": "v1", "title": "", "file": "/a/file"}], kind file, own or
+//! game) a desk can fetch these; a game, named by its id, is "packed" in as many seconds as FOLDER/packing says.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
 use pogue_arcade_protocol::events::What;
+use pogue_arcade_protocol::pull::{Given, Gives, Giving};
 use pogue_arcade_protocol::files::{Files, Keeping, Look, Put};
 use pogue_arcade_protocol::{message::*, station::*};
 use std::path::{Path, PathBuf};
@@ -305,6 +308,54 @@ impl Updates for Parts {
     }
 }
 
+/// What a desk can fetch, from a list.
+struct Giver(PathBuf);
+#[derive(serde::Deserialize, Default)]
+#[serde(default)]
+struct Line {
+    kind: Option<GiveKind>,
+    name: String,
+    version: String,
+    title: String,
+    runs_on: String,
+    file: PathBuf,
+}
+impl Giver {
+    fn lines(&self) -> Vec<Line> {
+        std::fs::read(self.0.join("gives.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    }
+}
+impl Gives for Giver {
+    fn list(&self) -> Vec<Given> {
+        println!("a desk asks what is here");
+        self.lines().into_iter().filter_map(|l| {
+            let kind = l.kind?;
+            let sum = pogue_arcade_protocol::update::sha256(&l.file).ok();
+            let game = kind == GiveKind::Game;
+            let give = Give {
+                kind, name: l.name, version: l.version, title: l.title, runs_on: l.runs_on,
+                size: sum.as_ref().map_or(0, |s| s.1), sha256: sum.filter(|_| !game).map(|s| s.0).unwrap_or_default(),
+            };
+            let path = (!give.sha256.is_empty()).then_some(l.file);
+            Some(Given { give, path })
+        }).collect()
+    }
+    fn make(&self, name: &str, to: &Path, progress: &dyn Fn(u8), stop: &dyn Fn() -> bool) -> Result<(), Why> {
+        println!("packing {name}");
+        let secs: u64 = std::fs::read_to_string(self.0.join("packing")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(1);
+        for i in 0..secs * 10 {
+            if stop() {
+                println!("packing is given up");
+                return Err(Why::Busy);
+            }
+            progress((i * 10 / secs.max(1)) as u8);
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let l = self.lines().into_iter().find(|l| l.name == name).ok_or(Why::Gone)?;
+        std::fs::copy(l.file, to).map(|_| ()).map_err(|_| Why::Disk)
+    }
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let (Some(dir), Some(name)) = (a.first(), a.get(1)) else {
@@ -332,6 +383,9 @@ fn main() {
     }
     o.contents = Some(Holding { dir: dir.join("bundles"), with: Arc::new(Library(dir.clone())) });
     o.files = Some(Keeping { dir: dir.join("coming"), with: Arc::new(Stock(dir.join("files"))) });
+    if dir.join("gives.json").exists() {
+        o.gives = Some(Giving { dir: dir.join("gives"), with: Arc::new(Giver(dir.clone())) });
+    }
     let sc = screen.clone();
     o.has_code = Some(Arc::new(move || sc.has_code.load(std::sync::atomic::Ordering::SeqCst)));
     if dir.join("setup.json").exists() {
