@@ -96,7 +96,7 @@ pub fn setting(name: &str) -> Option<&'static str> {
         "allow.sharing" => t!("Share and broadcast"),
         "tile_web" => t!("Fetch tile updates from the web"),
         "tray_icon" => t!("Show an icon beside the clock"),
-        "ge_proton_by_default" => t!("Run Windows games on GE-Proton unless a game says otherwise"),
+        "ge_proton_by_default" => t!("Default win32 games to use GE-Proton runner"),
         "playstation_saves_power" => t!("Consoles' games use the graphics card that saves power"),
         "playstation_circle" => t!("PlayStation 3: circle confirms, and cross goes back"),
         "spread_instances" => t!("Spread several players over all screens"),
