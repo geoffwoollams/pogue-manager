@@ -18,8 +18,18 @@ struct Program {
     stopped: AtomicBool,
     covered: AtomicBool,
     name: Mutex<String>,
+    /// None: it can't say.
+    runs: Mutex<Option<Vec<Running>>>,
+    closed: Mutex<Vec<(String, String)>>,
 }
 impl Station for Program {
+    fn running(&self) -> Option<Vec<Running>> {
+        self.runs.lock().unwrap().clone()
+    }
+    fn close_game(&self, id: &str, by: &str) {
+        self.closed.lock().unwrap().push((id.into(), by.into()));
+        self.runs.lock().unwrap().iter_mut().for_each(|r| r.retain(|g| g.id != id));
+    }
     fn begin(&self, _: &str, _: bool) {}
     fn end(&self, _: &str) {}
     fn lock(&self, _: State) {
@@ -281,4 +291,32 @@ fn codes_and_new_accounts() {
     d.set_accounts(Settings { on: true, ..Settings::default() }).unwrap();
     until("told", || !b.a.logins().unwrap().0.join);
     assert_eq!(b.ask(join("carl", "4711")), Said::NotAllowed);
+}
+
+#[test]
+fn one_game_is_closed_alone() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    let key = pair(&a, &d);
+    let mia = customer(&d, "mia", "4711");
+    d.put_on(&mia, &HOUR, "", None).unwrap();
+    assert_eq!(a.log_in("mia", "4711"), Said::Done);
+    a.plays();
+    let close = |game: &str| Command::CloseGame { game: game.into(), by: "Sam".into() };
+    // a station that can't says so
+    d.give(&key, None, close("one"));
+    until("refused", || d.events().iter().any(|e| matches!(e, Event::Done { refused: Some(Refusal::Unknown), .. })));
+    let game = |id: &str| Running { id: id.into(), title: id.to_uppercase(), closing: false };
+    *a.p.runs.lock().unwrap() = Some(vec![game("one"), game("two")]);
+    let seen = || d.stations().iter().find(|s| s.key == key).and_then(|s| s.status.as_ref()?.running.clone()).unwrap_or_default().len();
+    until("the desk sees both", || seen() == 2);
+    // on a break too
+    a.a.pause().unwrap();
+    d.give(&key, None, close("one"));
+    until("the desk sees one", || seen() == 1);
+    assert_eq!(*a.p.closed.lock().unwrap(), [("one".to_string(), "Sam".to_string())]);
+    // and nothing else has ended
+    assert_eq!(a.a.resume("4711"), Resumed::Yes);
+    a.plays();
+    assert!(a.left() > 3500);
 }

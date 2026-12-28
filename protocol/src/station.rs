@@ -68,7 +68,6 @@ pub trait Station: Send + Sync + 'static {
     fn prepare(&self, _session: &str, _how: How) {}
     /// Begins to bring the games up to date that need it, and returns. What was tried and failed is tried again.
     fn get_games_ready(&self) {}
-    /// How that is getting on; None when this program doesn't do it. Asked for often, from other threads: it answers at once.
     /// The games that run now, locked or not. None: this program can't close one alone.
     fn running(&self) -> Option<Vec<Running>> {
         None
@@ -76,6 +75,7 @@ pub trait Station: Send + Sync + 'static {
     /// End this game, or all for an empty id: ask it, and use force after a few seconds. Returns at once, and `events::keep` hears
     /// how it went. Whatever window hangs, this has to work.
     fn close_game(&self, _id: &str, _by: &str) {}
+    /// How that is getting on; None when this program doesn't do it. Asked for often, from other threads: it answers at once.
     fn games_ready(&self) -> Option<GamesReady> {
         None
     }
