@@ -121,6 +121,8 @@ pub struct Options {
     pub contents: Option<Holding>,
     /// What takes the files that games run on from a desk; None: none are taken.
     pub files: Option<Keeping>,
+    /// What its desk can fetch from here; None: nothing.
+    pub gives: Option<crate::pull::Giving>,
     /// Whether the owner's menu has a code. Asked for often: it answers at once.
     pub has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// After how many minutes with its time over a session is closed, as the owner set it; 0: never. Asked for often: it answers at
@@ -130,7 +132,7 @@ pub struct Options {
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, has_code: None, close_after: None }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, gives: None, has_code: None, close_after: None }
     }
 }
 
@@ -223,6 +225,7 @@ struct Shared {
     updater: Option<Updater>,
     contents: Option<Holder>,
     files: Option<Keep>,
+    giver: Option<crate::pull::Giver>,
     near: Near,
     has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// What is being installed: nothing, an update, or games. Never two at once.
@@ -393,6 +396,7 @@ impl Arcade {
             Holder::open(h, tell, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
         });
         let files = o.files.and_then(|k| Keep::open(k).map_err(|e| crate::log(format_args!("no files are taken: {e}"))).ok());
+        let giver = o.gives.and_then(|g| crate::pull::Giver::open(g).map_err(|e| crate::log(format_args!("nothing is given: {e}"))).ok());
         let mut setup = setup::kept(&o.dir);
         if setup.as_ref().is_some_and(|s| !owners.is_empty() && !owners.iter().any(|o| o.key == s.desk)) {
             setup = None;
@@ -411,6 +415,7 @@ impl Arcade {
             updater,
             contents,
             files,
+            giver,
             near: Near::default(),
             has_code: o.has_code,
             installs: AtomicU8::new(NOTHING),
@@ -605,6 +610,16 @@ impl Arcade {
                 while let Some(k) = s.files.as_ref().filter(|_| !ends()) {
                     k.work(ends);
                     std::thread::sleep(Duration::from_millis(100));
+                }
+            }).map_err(|e| e.to_string())?;
+        }
+        if shared.giver.is_some() {
+            let s = shared.clone();
+            thread("arcade-give", move || {
+                let ends = || s.stop.load(Ordering::SeqCst);
+                while let Some(g) = s.giver.as_ref().filter(|_| !ends()) {
+                    g.work(&|| ends() || s.is_quiet(), &|| !s.update_waits() && s.claim(GAMES) && (s.is_free() || s.unclaim()), &|| { s.unclaim(); }, &|| s.is_free());
+                    std::thread::sleep(Duration::from_millis(200));
                 }
             }).map_err(|e| e.to_string())?;
         }
@@ -903,6 +918,11 @@ impl Shared {
         self.unclaim_if(GAMES)
     }
 
+    /// Somebody plays, or is about to: nothing is read from the disk or sent for the desk.
+    fn is_quiet(&self) -> bool {
+        matches!(lock(&self.keeper).state(), State::Playing | State::Preparing)
+    }
+
     /// Updates go first.
     fn update_waits(&self) -> bool {
         self.updater.as_ref().is_some_and(|u| matches!(u.status().step, Step::Checking | Step::Waiting | Step::Installing))
@@ -1028,7 +1048,7 @@ impl Shared {
         let player = player.filter(|_| status.session.is_some());
         let running = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.running())).ok().flatten().map(tame_running);
         let saves = self.cupboard.as_ref().map(|c| SavesStatus { version: crate::SAVES, wants: c.wants(), waiting: c.waiting() });
-        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, accounts, running, ..status }
+        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, accounts, running, gives: self.giver.as_ref().map(|g| g.status(self.is_quiet())), ..status }
     }
 
     fn near_status(&self) -> Option<NearStatus> {
@@ -1177,6 +1197,12 @@ impl Shared {
                     request = c.read_bytes(Instant::now() + IDLE)?;
                     continue;
                 }
+                None if matches!(request.first(), Some(&(GIVE_SUMS | GIVE_PIECE))) => {
+                    let quiet = self.is_quiet();
+                    c.send_bytes(&self.giver.as_ref().map_or_else(|| NOT_THERE.to_vec(), |g| g.answer(&request, quiet)))?;
+                    request = c.read_bytes(Instant::now() + IDLE)?;
+                    continue;
+                }
                 None => {
                     let _one = match self.may_take_long(&c.remote, &request) {
                         // the last one hangs: it is asked again later
@@ -1267,7 +1293,7 @@ impl Shared {
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
         let (mut games, mut settings, mut changed, mut events) = (None, None, None, None);
-        let (mut lacks, mut waiting, mut wish) = (None, None, None);
+        let (mut lacks, mut waiting, mut wish, mut gives) = (None, None, None, None);
         if let Some(l) = &self.logins {
             l.heard(from);
         }
@@ -1438,10 +1464,24 @@ impl Shared {
                 self.logins.as_ref().expect("there are some").answer(from, &id, said);
                 None
             }
+            Ok(Request::Gives { from: at, anew }) if self.giver.is_some() => {
+                gives = self.giver.as_ref().map(|g| g.page(at, anew));
+                None
+            }
+            Ok(Request::Make { name }) if self.giver.is_some() => {
+                if self.is_owner(from) {
+                    why = self.giver.as_ref().expect("there is one").make(from, &name).err();
+                }
+                None
+            }
+            Ok(Request::Made { name }) if self.giver.is_some() => {
+                self.giver.as_ref().expect("there is one").let_go(from, &name);
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, wish, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, wish, gives, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.

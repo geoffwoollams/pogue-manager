@@ -31,6 +31,7 @@ mod logins;
 pub mod owner;
 pub mod reports;
 pub mod saves;
+pub mod pull;
 mod sender;
 pub mod setup;
 pub mod station;
@@ -56,6 +57,8 @@ pub const FILES: u32 = 1;
 pub const SAVES: u32 = 1;
 /// The same for accounts and codes that visitors log in with.
 pub const ACCOUNTS: u32 = 1;
+/// The same for what a station has and its desk fetches.
+pub const GIVES: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

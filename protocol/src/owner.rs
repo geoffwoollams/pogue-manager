@@ -407,10 +407,11 @@ pub(crate) struct Inner {
     alone: AtomicBool,
     search: Search,
     pub wake: Arc<dyn Fn() + Send + Sync>,
+    pub puller: std::sync::OnceLock<Arc<crate::pull::Puller>>,
 }
 
 pub struct Console {
-    inner: Arc<Inner>,
+    pub(crate) inner: Arc<Inner>,
     _alone: std::fs::File,
 }
 
@@ -467,6 +468,7 @@ impl Console {
             events: Mutex::default(),
             search: Search::start(wake.clone()),
             wake,
+            puller: std::sync::OnceLock::new(),
         });
         for k in kept {
             inner.add(k)?;
@@ -831,6 +833,9 @@ fn tame(s: &mut Status) {
     if let Some(p) = &mut s.preparing {
         p.percent = p.percent.map(|n| n.min(100));
     }
+    if let Some(g) = &mut s.gives {
+        crate::pull::tame(g);
+    }
     s.closes_in = s.closes_in.map(|n| n.min(SECS));
     if let Some(x) = &mut s.saves {
         x.waiting.retain(|c| crate::cupboard::is_id(c));
@@ -974,6 +979,10 @@ impl Line {
         }
     }
 
+    pub fn name(&self) -> String {
+        lock(&self.now).kept.name.clone()
+    }
+
     /// Has it asked how it is without waiting for the next turn.
     pub fn ask_now(&self) {
         lock(&self.now).hurry = true;
@@ -1035,7 +1044,7 @@ impl Inner {
         Ok(())
     }
 
-    fn line(&self, key: &Public) -> Option<Arc<Line>> {
+    pub fn line(&self, key: &Public) -> Option<Arc<Line>> {
         lock(&self.lines).iter().find(|l| lock(&l.now).kept.key == *key).cloned()
     }
 

@@ -24,7 +24,7 @@ const MOST_GIVEN: u32 = 6;
 /// A station may not have taken a piece, but not again and again.
 const MOST_LOST: u32 = 2;
 /// Bytes a second: to all together, the same while anybody plays, and to a station where somebody does.
-const FAST: u64 = 60 << 20;
+pub(crate) const FAST: u64 = 60 << 20;
 const GENTLE: u64 = 4 << 20;
 /// While anybody plays it goes faster and slower between these: answers that take longer than they could are a network that is
 /// filling up, and the games feel that first.
@@ -189,7 +189,7 @@ impl Pace {
         out
     }
 
-    fn gentle(&self) -> u64 {
+    pub fn gentle(&self) -> u64 {
         lock(&self.gentle).rate
     }
     fn answered(&self, late: bool) {
@@ -212,7 +212,7 @@ impl Pace {
 }
 
 /// The SHA-256 of these digits.
-fn digits(hex: &str) -> [u8; 32] {
+pub(crate) fn digits(hex: &str) -> [u8; 32] {
     let mut sha = [0u8; 32];
     for (i, b) in sha.iter_mut().enumerate() {
         *b = hex.get(2 * i..2 * i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).unwrap_or(0);

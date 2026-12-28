@@ -235,7 +235,7 @@ mod tests {
 
     fn status(session: Option<(&str, u64, u64)>, previous: Option<(&str, u64, u64)>) -> Status {
         Status {
-            update: None, reports: 0, contents: None, accounts: None, running: None, player: None, events: None, files: None, near: None, preparing: None, close_after: None, closes_in: None, games_ready: None, saves: None,
+            update: None, reports: 0, contents: None, accounts: None, running: None, gives: None, player: None, events: None, files: None, near: None, preparing: None, close_after: None, closes_in: None, games_ready: None, saves: None,
             protocol: 1, name: "a".into(), version: "1".into(), state: State::Playing, left_secs: 1, unlimited: false, game: None,
             session: session.map(|(id, age_secs, given_secs)| SessionInfo { id: id.into(), age_secs, given_secs, idle_secs: 0, customer: None }),
             previous: previous.map(|(id, given_secs, ago_secs)| Ended { id: id.into(), given_secs, ago_secs }),

@@ -197,7 +197,7 @@ impl Value {
 }
 
 /// As many as fit in an answer.
-fn page<T: Serialize>(all: impl Iterator<Item = T>) -> Vec<T> {
+pub(crate) fn page<T: Serialize>(all: impl Iterator<Item = T>) -> Vec<T> {
     let mut size = 0;
     all.take_while(|x| {
         size += serde_json::to_vec(x).map(|b| b.len() + 1).unwrap_or(PAGE);

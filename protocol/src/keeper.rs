@@ -983,7 +983,7 @@ impl Keeper {
             close_after: self.close_after_ms.map(|ms| (ms / 60_000) as u32),
             closes_in: self.closes_in(now).map(|ms| ms.div_ceil(1000)),
             games_ready: None,
-            running: None,
+            running: None, gives: None,
             saves: None,
             accounts: None,
             now: Moment { start: self.start.clone(), ms: now },

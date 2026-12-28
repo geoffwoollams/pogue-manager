@@ -375,6 +375,9 @@ pub struct Status {
     /// The games that run there now. None: this station doesn't say, and closes none of them alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub running: Option<Vec<Running>>,
+    /// None: this station gives nothing of what it has to its desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gives: Option<GivesStatus>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -566,6 +569,72 @@ pub struct FilesStatus {
     /// The owner's own files that are there.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub own: Vec<OwnFile>,
+}
+
+/// Something a station has that its desk can fetch.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Give {
+    pub kind: GiveKind,
+    /// What it is, by the name it has in the lists of downloads ("ps2/runtime"); for a file of the owner's own the console, "/" and a
+    /// name. For a game its id at the station. Never a path.
+    pub name: String,
+    pub version: String,
+    /// What the owner reads, for a game or a file of the owner's own.
+    pub title: String,
+    /// What a game runs on: "windows", "ps2", ...
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub runs_on: String,
+    /// A game with 0 can't be packed there.
+    pub size: u64,
+    /// In small hexadecimal digits. Empty for a game, which is packed first; and for what is in its place there but wasn't kept as it
+    /// came, so that it can't be given.
+    pub sha256: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum GiveKind {
+    /// One that is published.
+    File,
+    /// One of the owner's own, for a console.
+    Own,
+    Game,
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
+/// A game that is packed for the desk.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Made {
+    pub name: String,
+    pub size: u64,
+    pub sha256: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct GivesStatus {
+    /// [`crate::GIVES`] of the station.
+    pub version: u32,
+    /// Another number with each new list of what there is; 0: nobody has asked yet.
+    pub rev: u32,
+    /// The list is being made.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub listing: bool,
+    /// Nothing is given now, because somebody plays.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub quiet: bool,
+    /// The game that is being packed or waits for that, and how far it is, of 100.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub making: Option<(String, u8)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub made: Option<Made>,
+    /// The last one that couldn't be packed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failed: Option<(String, Why)>,
 }
 
 /// What a station has of the large files that are being handed out, for the others.
@@ -845,6 +914,12 @@ pub(crate) enum Request {
     /// What a visitor asks.
     Wish,
     Said { id: String, said: Said },
+    /// What the station can give, from this number on; `anew`: it is to look again first.
+    Gives { from: u32, #[serde(default)] anew: bool },
+    /// This game is to be packed.
+    Make { name: String },
+    /// The desk has it, or doesn't want it any more.
+    Made { name: String },
 }
 
 /// A save that waits for the desk; with an empty `game` it is what the customer chose.
@@ -900,6 +975,15 @@ pub(crate) struct FileList {
     pub at: Moment,
 }
 
+/// Some of what a station can give.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub(crate) struct GivePage {
+    pub rev: u32,
+    pub from: u32,
+    pub of: u32,
+    pub list: Vec<Give>,
+}
+
 /// Some of a station's games.
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub(crate) struct Games {
@@ -932,6 +1016,15 @@ pub(crate) const SAVE_HEAD: usize = 1 + 32 + 8;
 /// Asks for some of a file of a save, which is the whole answer: this one, its SHA-256, where in it that begins, and the
 /// customer's id.
 pub(crate) const SAVE_OUT: u8 = 6;
+
+/// Asks for the checksums of the pieces of a file that the station gives: this one, the file's SHA-256 and the number of the first
+/// piece. The answer is a message as with [`SUMS`], or [`NOT_NOW`], or [`NOT_THERE`].
+pub(crate) const GIVE_SUMS: u8 = 7;
+/// Asks for some of a piece: this one, the file's SHA-256, the piece's number and where in it that begins. The answer is a message as
+/// with [`FILE`], or one of those two.
+pub(crate) const GIVE_PIECE: u8 = 8;
+pub(crate) const NOT_NOW: &[u8] = &[0];
+pub(crate) const NOT_THERE: &[u8] = &[0, 1];
 
 /// The answer to a piece.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -966,6 +1059,8 @@ pub(crate) struct Answer {
     pub waiting: Option<Vec<WaitingSave>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wish: Option<Asked>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gives: Option<GivePage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<Why>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

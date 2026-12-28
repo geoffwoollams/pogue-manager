@@ -199,7 +199,7 @@ pub(crate) fn is_sha(s: &str) -> bool {
 }
 
 /// Whether a name can be shown and compared. It is never a path.
-fn is_name(s: &str) -> bool {
+pub(crate) fn is_name(s: &str) -> bool {
     !s.is_empty() && s.len() <= LONGEST_NAME && s.bytes().all(|b| (b' '..=b'~').contains(&b) && b != b'\\') && !s.starts_with('/') && !s.split('/').any(|p| p == "..")
 }
 
@@ -849,6 +849,16 @@ impl Keep {
             h.list = None;
         }
         self.show(h);
+    }
+
+    /// Of each file of the list: whether it is through, and how.
+    pub fn through(&self) -> Vec<(String, Option<Result<(), Why>>)> {
+        let h = lock(&self.held);
+        h.list.iter().flat_map(|l| &l.all).map(|e| (e.file.sha256.clone(), match e.at {
+            At::In | At::NoUse => Some(Ok(())),
+            At::Failed(why) => Some(Err(why)),
+            _ => None,
+        })).collect()
     }
 
     /// Its SHA-256.
