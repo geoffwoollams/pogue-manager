@@ -96,6 +96,12 @@ struct Account {
     paused: bool,
     /// How long nobody was there: paused, or since the computer was started again.
     away_ms: u64,
+    /// There is time again after it was over, but whoever has the account may have left: they log in first.
+    #[serde(default)]
+    waits: bool,
+    /// What ran under passes, in milliseconds.
+    #[serde(default)]
+    passed_ms: u64,
 }
 
 /// A session of one that is over, until the desk has counted it.
@@ -107,6 +113,8 @@ struct Over {
     n: u64,
     limit_ms: u64,
     ended: i64,
+    #[serde(default)]
+    passed_ms: u64,
 }
 
 /// The longest that a desk can let a session run: ten years.
@@ -115,10 +123,12 @@ const LONGEST_LEASE_MS: u64 = 10 * 366 * 86_400_000;
 const MOST_OVER: usize = 5000;
 /// So long before a session ends because nobody is there, it is said.
 const IDLE_WARNING_MS: u64 = 60_000;
+/// Time that comes so soon after the end is still for whoever sits there.
+const STILL_THERE_MS: u64 = 10_000;
 
 impl Account {
     fn new(lease: &Lease, now: u64) -> Account {
-        let mut a = Account { lease: Lease::default(), pass_until: 0, used: 0, paused: false, away_ms: 0 };
+        let mut a = Account { lease: Lease::default(), pass_until: 0, used: 0, paused: false, away_ms: 0, waits: false, passed_ms: 0 };
         a.take(lease, now);
         a
     }
@@ -138,8 +148,12 @@ impl Account {
     }
     /// Uses what the time from one moment to another costs. When there wasn't enough: for how long.
     fn pay(&mut self, from: u64, to: u64) -> Option<u64> {
-        let from = (from as i64).max(self.pass_until).min(to as i64);
+        let began = from as i64;
+        let from = began.max(self.pass_until).min(to as i64);
         let ms = (to as i64 - from) as u64;
+        if !self.lease.unlimited {
+            self.passed_ms += (from - began).max(0) as u64;
+        }
         if self.lease.unlimited || ms == 0 {
             return None;
         }
@@ -323,6 +337,10 @@ impl Keeper {
         self.account().is_some_and(|a| a.paused)
     }
 
+    fn waits(&self) -> bool {
+        self.account().is_some_and(|a| a.waits)
+    }
+
     /// The time left of a session that runs on an account, from what it may use and has used.
     fn recount(&mut self, now: u64) {
         if let Some((left, unlimited)) = self.account().map(|a| (a.left_ms(now), a.lease.unlimited)) {
@@ -340,7 +358,7 @@ impl Keeper {
         }
         let Some(x) = self.s.session.as_mut() else { return false };
         let Some(a) = x.account.as_mut() else { return false };
-        if state == State::Restarted || a.paused {
+        if state == State::Restarted || a.paused || a.waits {
             a.away_ms += to - from;
         }
         let runs = state == State::Playing || state == State::Locked && a.paused;
@@ -410,7 +428,7 @@ impl Keeper {
         let since = now.saturating_sub(self.written);
         let every = match self.s.state {
             State::Playing => Some(SAVE_EVERY_MS),
-            State::Locked if self.paused() => Some(SAVE_EVERY_MS),
+            State::Locked if self.paused() || self.waits() => Some(SAVE_EVERY_MS),
             State::Restarted if self.account().is_some() => Some(SAVE_EVERY_MS),
             State::TimeUp if self.closes_in(now).is_some() => Some(SAVE_EVERY_MS),
             State::TimeUp => Some(SAVE_IDLE_EVERY_MS),
@@ -567,7 +585,7 @@ impl Keeper {
         }
         if let Some(x) = self.s.session.take() {
             if let Some(a) = &x.account {
-                self.s.over.push(Over { session: x.id.clone(), purse: a.lease.purse.clone(), used_ms: a.used_ms(), n: a.lease.n, limit_ms: a.lease.limit_ms, ended: self.s.at as i64 });
+                self.s.over.push(Over { session: x.id.clone(), purse: a.lease.purse.clone(), used_ms: a.used_ms(), n: a.lease.n, limit_ms: a.lease.limit_ms, ended: self.s.at as i64, passed_ms: a.passed_ms });
                 let more = self.s.over.len().saturating_sub(MOST_OVER);
                 if more > 0 {
                     crate::log("no desk counts what was used here: the oldest is forgotten");
@@ -611,8 +629,17 @@ impl Keeper {
                 self.s.state = State::Locked;
                 (self.s.over_ms, self.open_until) = (0, 0);
                 todo.push(Effect::Away);
-            } else {
+            } else if lease.opens || self.s.over_ms < STILL_THERE_MS {
                 self.uncover(&mut todo);
+            } else {
+                // it may have come from far away, and somebody else sits here
+                if let Some(a) = self.s.session.as_mut().and_then(|x| x.account.as_mut()) {
+                    (a.waits, a.away_ms) = (true, 0);
+                }
+                self.s.state = State::Locked;
+                (self.s.over_ms, self.open_until) = (0, 0);
+                self.tell(What::Locked);
+                todo.push(Effect::Lock(State::Locked));
             }
         }
         // not saved: it is tried again, and what was used isn't forgotten meanwhile
@@ -637,6 +664,9 @@ impl Keeper {
             limit_ms: a.lease.limit_ms,
             pass_ms: a.pass_left(now),
             paused: a.paused,
+            runs: self.s.state == State::Playing || self.s.state == State::Locked && a.paused,
+            waits: a.waits,
+            passed_ms: a.passed_ms,
             ago_secs: 0,
         });
         // the oldest first, and no more than fit into an answer
@@ -646,6 +676,7 @@ impl Keeper {
             used_ms: o.used_ms,
             n: o.n,
             limit_ms: o.limit_ms,
+            passed_ms: o.passed_ms,
             ago_secs: (now as i64 - o.ended).max(0) as u64 / 1000,
             ..Using::default()
         });
@@ -659,7 +690,7 @@ impl Keeper {
     /// Goes on, or is made ready first.
     fn uncover(&mut self, todo: &mut Vec<Effect>) {
         if let Some(a) = self.s.session.as_mut().and_then(|x| x.account.as_mut()) {
-            (a.paused, a.away_ms) = (false, 0);
+            (a.paused, a.waits, a.away_ms) = (false, false, 0);
         }
         self.touched = self.touched.map(|t| t.max(self.s.at));
         self.s.over_ms = 0;
@@ -710,6 +741,7 @@ impl Keeper {
                 self.end(&mut todo);
             }
             Command::Pause if self.s.state == State::Preparing => return Err(Refusal::Preparing),
+            Command::Pause if self.account().is_some_and(|a| a.lease.shown.no_break) => return Err(Refusal::Account),
             Command::Pause => {
                 if self.s.state == State::Playing {
                     self.stop(State::Locked, now);
@@ -1417,6 +1449,45 @@ mod tests {
         let now = b.clock.now();
         assert_eq!(b.k.lease("bbbbbbbb", &lease(2, 100), now), [Effect::Away]);
         assert_eq!(b.status().state, State::Locked);
+    }
+
+    #[test]
+    fn time_that_comes_after_the_end() {
+        let mut b = Bench::new("after-the-end");
+        log_in(&mut b, "bbbbbbbb", lease(1, 20));
+        assert!(b.wait(20).contains(&Effect::Lock(State::TimeUp)));
+        // at once: whoever plays is still there
+        b.wait(3);
+        assert_eq!(b.k.lease("bbbbbbbb", &lease(2, 30), b.clock.now()), [Effect::Unlock]);
+        // later, from elsewhere: it stays covered and costs nothing until they have logged in
+        b.wait(3600);
+        assert_eq!(b.status().state, State::TimeUp);
+        assert_eq!(b.k.lease("bbbbbbbb", &lease(3, 100), b.clock.now()), [Effect::Lock(State::Locked)]);
+        b.wait(60);
+        let u = b.k.accounts(b.clock.now()).0.unwrap();
+        assert!(u.waits && !u.runs && !u.paused && u.used_ms == 30_000);
+        assert_eq!((b.status().state, b.status().left_secs), (State::Locked, 70));
+        b.again();
+        assert_eq!(b.status().state, State::Locked);
+        assert_eq!(b.go(Command::Unlock), (None, vec![Effect::Unlock]));
+        assert!(!b.k.accounts(b.clock.now()).0.unwrap().waits);
+        // later, from somebody at the desk
+        b.wait(600);
+        assert_eq!(b.status().state, State::TimeUp);
+        assert_eq!(b.k.lease("bbbbbbbb", &Lease { opens: true, ..lease(4, 200) }, b.clock.now()), [Effect::Unlock]);
+        // nobody comes: the session ends by itself
+        b.wait(600);
+        b.k.lease("bbbbbbbb", &lease(5, 300), b.clock.now());
+        assert!(b.wait(3601).contains(&Effect::End { session: "bbbbbbbb".into() }));
+        assert_eq!(b.k.accounts(b.clock.now()).1[0].used_ms, 200_000);
+    }
+
+    #[test]
+    fn no_break_where_nobody_could_tell_who_comes_back() {
+        let mut b = Bench::new("no-break");
+        log_in(&mut b, "bbbbbbbb", Lease { shown: Shown { no_break: true, ..Shown::default() }, ..lease(1, 1000) });
+        assert_eq!(b.go(Command::Pause), (Some(Refusal::Account), vec![]));
+        assert_eq!(b.status().state, State::Playing);
     }
 
     #[test]

@@ -32,7 +32,11 @@ struct Counting {
     said: Option<(String, Said)>,
     joined: VecDeque<Instant>,
     told: Option<Instant>,
+    /// A session that this desk doesn't know, which was told to end.
+    ended: Option<(String, Instant)>,
 }
+/// It is told again after so long.
+const END_AGAIN: Duration = Duration::from_secs(10);
 
 impl Inner {
     /// For as long as a station is on the list.
@@ -58,9 +62,17 @@ impl Inner {
                 heard = Some(at);
                 (n.kept.key, n.kept.name.clone(), a, n.logs_in())
             };
-            self.accounts.heard(&key, &name, &a, starting);
+            let unknown = self.accounts.heard(&key, &name, &a, starting);
             self.accounts.tidy_now_and_then();
             let s = self.accounts.settings();
+            // it would play on for nothing; what the station says of its end is in the log
+            for session in unknown.into_iter().filter(|_| s.on) {
+                if mind.ended.as_ref().is_none_or(|e| e.0 != session || e.1.elapsed() > END_AGAIN) {
+                    log(format_args!("{name}: a session on an account that isn't known here is logged off"));
+                    self.give(&key, Some(&session), Command::LogOff);
+                    mind.ended = Some((session, Instant::now()));
+                }
+            }
             let mine = Rules { log_in: s.on, join: s.on && s.join };
             let rules = (a.rules.as_ref() != Some(&mine) && (mine.log_in || a.rules.is_some()) && mind.rules.is_none_or(|t| t.elapsed() > RULES_EVERY)).then_some(mine);
             let lease = a.using.as_ref().and_then(|u| self.accounts.news_for(&key, u));
@@ -125,7 +137,7 @@ impl Inner {
         }
         // they come back to what they left
         let back = |id: &str| -> Option<Said> {
-            let u = using.as_ref().filter(|u| (u.purse == id || self.accounts.get(&u.purse).is_some_and(|p| p.from == id)) && (u.paused || state == State::Restarted))?;
+            let u = using.as_ref().filter(|u| u.purse == id && (u.paused || u.waits || state == State::Restarted))?;
             Some(if self.give(key, Some(&u.session), Command::Unlock) { Said::Done } else { Said::Failed })
         };
         let said = match what {
@@ -143,14 +155,26 @@ impl Inner {
             },
             Wish::Code { code } if there.is_none() => match self.accounts.enter_code(&place, &code.0) {
                 Entry::Said(s) => s,
-                Entry::Purse(id) => self.log_in(key, station, &id),
+                Entry::Purse(id) => {
+                    let said = self.log_in(key, station, &id);
+                    if said != Said::Done {
+                        self.accounts.unused(&id);
+                    }
+                    said
+                }
             },
             Wish::Code { code } => match &using {
-                Some(u) if u.paused || state == State::Restarted => match self.accounts.code_id(&place, &code.0) {
+                Some(u) if u.paused || u.waits || state == State::Restarted => match self.accounts.code_id(&place, &code.0) {
                     Ok(id) => back(&id).unwrap_or(Said::Busy),
                     Err(s) => s,
                 },
-                Some(u) => self.redeem(&place, &code.0, &u.purse),
+                Some(u) => {
+                    let said = self.redeem(&place, &code.0, &u.purse);
+                    if matches!(said, Said::Added { .. }) {
+                        self.accounts.opens(&u.purse, key);
+                    }
+                    said
+                }
                 None => Said::Busy,
             },
             Wish::Join { name, login, pin, code } => self.join_up(key, station, &name, &login.0, &pin.0, code.map(|c| c.0), there.as_ref(), mind),

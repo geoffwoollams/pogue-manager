@@ -266,6 +266,14 @@ fn codes_and_new_accounts() {
     b.plays();
     b.a.log_off().unwrap();
 
+    // one that everybody may know: no break that somebody else could end
+    d.accounts().make_code(Code { text: "OPENDAY".into(), gives: Some(HOUR), ..Code::default() }, &[]).unwrap();
+    until("free", || b.state() == State::Free);
+    assert_eq!(b.code("openday"), Said::Done);
+    b.plays();
+    assert!(b.a.account().unwrap().0.no_break && b.a.pause().is_err());
+    b.a.log_off().unwrap();
+
     d.accounts().make_code(Code { text: "FREE1HR".into(), gives: Some(HOUR), needs_account: true, ..Code::default() }, &[]).unwrap();
     until("free", || a.state() == State::Free);
     assert_eq!(a.code("free1hr"), Said::NeedsAccount);
@@ -319,4 +327,23 @@ fn one_game_is_closed_alone() {
     assert_eq!(a.a.resume("4711"), Resumed::Yes);
     a.plays();
     assert!(a.left() > 3500);
+}
+
+#[test]
+fn more_time_from_elsewhere_is_for_whoever_logs_in() {
+    let dir = Dir::new();
+    let (a, d) = (Pc::new(&dir.0, "a"), desk(&dir.0));
+    pair(&a, &d);
+    let mia = customer(&d, "mia", "4711");
+    d.put_on(&mia, &Gift::Credit { secs: 12 }, "", None).unwrap();
+    assert_eq!(a.log_in("mia", "4711"), Said::Done);
+    until("it is over", || a.state() == State::TimeUp);
+    std::thread::sleep(Duration::from_secs(12));
+    d.put_on(&mia, &HOUR, "shop", Some("1")).unwrap();
+    until("it waits", || a.a.status().accounts.unwrap().using.is_some_and(|u| u.waits));
+    assert!(a.state() == State::Locked && a.p.stopped.load(SeqCst));
+    assert_eq!(a.log_in("mia", "4712"), Said::Wrong);
+    assert_eq!(a.log_in("mia", "4711"), Said::Done);
+    a.plays();
+    assert!(a.left() > 3500 && !a.p.stopped.load(SeqCst));
 }

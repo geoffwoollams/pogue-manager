@@ -27,6 +27,13 @@ const WRITE_EVERY: Duration = Duration::from_secs(30);
 const MISSING: Duration = Duration::from_secs(40);
 /// A pass is told again when the station is so far off.
 const PASS_OFF_MS: u64 = 10_000;
+/// Less than this isn't taken for time that somebody played under a pass while the desk was away.
+const PASS_SLACK: u64 = 15;
+/// The clock is looked at so often, and is behind when it is so far before the last time that was seen.
+const CLOCK_EVERY: Duration = Duration::from_secs(60);
+const CLOCK_BEHIND: u64 = 600;
+/// A clock that has been behind for so long was put right: the time before it was wrong.
+const CLOCK_SETTLED: u64 = 8 * 3600;
 pub const SHORTEST_PIN: usize = 4;
 pub const LONGEST_PIN: usize = 12;
 /// Without those that are taken for others.
@@ -66,6 +73,22 @@ pub struct Pass {
     /// When it was put here: it can't have begun before.
     #[serde(default)]
     since: u64,
+    /// When it ends by a clock that is behind the one it began with; 0: none was. It is over by either.
+    #[serde(default)]
+    other: u64,
+}
+impl Pass {
+    fn is_ahead(&self, now: u64) -> bool {
+        self.ends > now + self.secs
+    }
+    /// When it ends by the clock of now; 0: not begun.
+    fn end(&self, now: u64) -> u64 {
+        match self.is_ahead(now) {
+            true if self.other == 0 || self.other > now + self.secs => now + self.secs,
+            true => self.other,
+            false => self.ends,
+        }
+    }
 }
 
 /// A session that runs on it.
@@ -90,6 +113,14 @@ pub struct Open {
     has: u64,
     #[serde(default)]
     pub paused: bool,
+    /// When the station spoke of it last, and what had run there under passes.
+    #[serde(default)]
+    heard_at: u64,
+    #[serde(default)]
+    passed_ms: u64,
+    /// More was given by somebody who can see who sits there.
+    #[serde(default)]
+    opens: bool,
     #[serde(default)]
     told: Lease,
     #[serde(skip)]
@@ -227,7 +258,10 @@ impl Purse {
     }
     /// How long the pass goes on that runs now. A clock that was put back never makes it longer than it is.
     pub fn pass_left(&self, now: u64) -> u64 {
-        self.passes.iter().filter(|p| p.ends > now).map(|p| (p.ends - now).min(p.secs)).max().unwrap_or(0)
+        self.last_end(now).saturating_sub(now)
+    }
+    fn last_end(&self, now: u64) -> u64 {
+        self.passes.iter().map(|p| p.end(now)).max().unwrap_or(0)
     }
     /// Those that haven't begun.
     pub fn passes_waiting(&self) -> impl Iterator<Item = &Pass> {
@@ -257,7 +291,7 @@ impl Purse {
                 Some(l) => l.ms += secs * 1000,
                 None => self.lots.push(Lot { ms: secs * 1000, expires }),
             },
-            Gift::Pass { secs } => self.passes.push(Pass { secs: *secs, ends: 0, since: now }),
+            Gift::Pass { secs } => self.passes.push(Pass { secs: *secs, ends: 0, since: now, other: 0 }),
             Gift::Unlimited => self.unlimited = true,
         }
     }
@@ -269,21 +303,47 @@ impl Purse {
     }
 
     /// While somebody plays, one pass follows the other.
-    fn run_passes(&mut self, now: u64) -> bool {
-        let was = self.passes.clone();
-        if !self.unlimited && !self.open.is_empty() {
-            while self.pass_left(now) == 0 {
-                // the last one may have ended while somebody played and this desk was off: the next began then
-                let (last, came) = (self.passes.iter().map(|p| p.ends).max().unwrap_or(0), self.open.iter().map(|o| o.since).min().unwrap_or(now));
-                let from = if last != 0 && last >= came { last } else { now };
-                let Some(p) = self.passes.iter_mut().find(|p| p.ends == 0) else { break };
-                p.ends = from.max(p.since).min(now) + p.secs;
+    fn run_passes(&mut self, now: u64, plays: bool) -> bool {
+        let mut new = self.mind_clock(now);
+        if plays && !self.unlimited && self.pass_left(now) == 0 {
+            if let Some(p) = self.passes.iter_mut().find(|p| p.ends == 0) {
+                p.ends = now + p.secs;
+                new = true;
             }
         }
         // kept for a while, for a clock that was wrong
+        let many = self.passes.len();
         self.lots.retain(|l| l.expires == 0 || l.expires + 366 * 86_400 > now);
-        self.passes.retain(|p| p.ends == 0 || p.ends + 31 * 86_400 > now);
-        self.passes != was
+        self.passes.retain(|p| p.ends == 0 || p.end(now) + 31 * 86_400 > now);
+        new || self.passes.len() != many
+    }
+
+    /// While the desk was away somebody played on at a station for so many seconds, up to `end`, after the pass that it knew of.
+    fn played_on(&mut self, secs: u64, end: u64, now: u64) -> bool {
+        let mut from = end.saturating_sub(secs).max(self.last_end(now));
+        let mut new = false;
+        while from < end {
+            let Some(p) = self.passes.iter_mut().find(|p| p.ends == 0 && p.since < end) else { break };
+            p.ends = from.max(p.since) + p.secs;
+            from = p.ends;
+            new = true;
+        }
+        new
+    }
+
+    /// The clock was put back: from now on a pass that runs also ends by this one.
+    fn mind_clock(&mut self, now: u64) -> bool {
+        let mut new = false;
+        for p in self.passes.iter_mut().filter(|p| p.ends != 0) {
+            let other = if p.is_ahead(now) { p.end(now) } else { 0 };
+            new |= std::mem::replace(&mut p.other, other) != other;
+        }
+        new
+    }
+
+    /// What one visitor got from a code for many, and nobody has used: it can go back.
+    fn is_untouched(&self) -> bool {
+        !self.from.is_empty() && self.open.is_empty() && self.moving.is_empty() && self.changes.len() == 1 && self.over.iter().all(|o| o.used_ms == 0 && !o.done)
     }
 
     fn held_by_others(&self, but: usize) -> u64 {
@@ -310,18 +370,19 @@ impl Purse {
     fn lease(&mut self, i: usize, rules: &Settings, now: u64) -> bool {
         let limit = self.limit_for(i, now);
         let waiting: u64 = if self.unlimited { 0 } else { self.passes_waiting().map(|p| p.secs).sum() };
-        let pass = if self.pass_left(now) > 0 { (self.pass_left(now) + waiting) * 1000 } else { 0 };
+        let pass = if self.unlimited { 0 } else { (self.pass_left(now) + waiting) * 1000 };
         let shown = Shown {
             login: self.login.clone(),
             pass_ends: if self.pass_left(now) > 0 { now + self.pass_left(now) } else { 0 },
             expires: self.expires_next(now).map_or(0, |e| e.0),
             places: self.open.len() as u32,
+            no_break: !self.from.is_empty(),
         };
         let o = &mut self.open[i];
-        let want = Lease { purse: self.id.clone(), n: o.n, limit_ms: limit, unlimited: self.unlimited, pass_ms: pass, idle_secs: rules.idle_mins * 60, paused_secs: rules.pause_mins * 60, shown };
+        let want = Lease { purse: self.id.clone(), n: o.n, limit_ms: limit, unlimited: self.unlimited, pass_ms: pass, idle_secs: rules.idle_mins * 60, paused_secs: rules.pause_mins * 60, opens: o.opens, shown };
         let near = |a: u64, b: u64| a.abs_diff(b) <= 5;
-        let same = Lease { pass_ms: 0, shown: Shown { pass_ends: 0, ..want.shown.clone() }, ..want.clone() } == Lease { pass_ms: 0, shown: Shown { pass_ends: 0, ..o.told.shown.clone() }, ..o.told.clone() }
-            && near(want.shown.pass_ends, o.told.shown.pass_ends) && !o.pass_off;
+        let same = Lease { pass_ms: 0, opens: false, shown: Shown { pass_ends: 0, ..want.shown.clone() }, ..want.clone() } == Lease { pass_ms: 0, opens: false, shown: Shown { pass_ends: 0, ..o.told.shown.clone() }, ..o.told.clone() }
+            && near(want.shown.pass_ends, o.told.shown.pass_ends) && !o.pass_off && (!o.opens || o.told.opens);
         if same && o.n > 0 {
             return false;
         }
@@ -380,6 +441,15 @@ struct Held {
     written: HashMap<String, Instant>,
     /// What is new and isn't on the disk yet.
     dirty: HashSet<String>,
+    seen: Seen,
+}
+
+/// The last time that was seen on the clock, and for how long it has been before that.
+#[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq)]
+#[serde(default)]
+struct Seen {
+    at: u64,
+    behind: u64,
 }
 
 pub struct Accounts {
@@ -391,6 +461,7 @@ pub struct Accounts {
     /// What is compared when there is nobody of a name.
     nobody: std::sync::OnceLock<String>,
     tidied: Mutex<Option<Instant>>,
+    looked: Mutex<Option<Instant>>,
     rev: AtomicU64,
     clock: Arc<dyn Fn() -> u64 + Send + Sync>,
 }
@@ -568,15 +639,19 @@ impl Accounts {
             }
         }
         let settings = store::read_json(&dir.join("rules")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
-        let gone = store::read_large(&dir.join("gone"))?.unwrap_or_default();
+        let gone = store::read_large(&dir.join("gone")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         let tries = store::read_large(&dir.join("tries")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        // without that, the newest that the accounts say
+        let newest = || all.values().flat_map(|p: &Purse| p.changes.iter().map(|c| c.when).chain([p.made])).max().unwrap_or(0);
+        let seen = store::read_json(&dir.join("clock")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_else(|| Seen { at: newest(), behind: 0 });
         let a = Accounts {
             dir,
-            held: Mutex::new(Held { all, damaged, settings, gone, written: HashMap::new(), dirty: HashSet::new() }),
+            held: Mutex::new(Held { all, damaged, settings, gone, written: HashMap::new(), dirty: HashSet::new(), seen }),
             tries: Mutex::new(tries),
             hashing: Mutex::new(()),
             nobody: std::sync::OnceLock::new(),
             tidied: Mutex::new(None),
+            looked: Mutex::new(None),
             rev: AtomicU64::new(1),
             clock,
         };
@@ -738,6 +813,10 @@ impl Accounts {
             }
             p.put(gift, expiry(now, months), now);
             p.write_down(now, Changed::Added(*gift), by);
+            // whoever gives it at the desk sees who asks for it; nobody knows that of a payment from elsewhere
+            if by.is_empty() {
+                p.open.iter_mut().for_each(|o| o.opens = true);
+            }
             if let Some(m) = mark {
                 p.references.push(m);
                 let more = p.references.len().saturating_sub(MOST_REFERENCES);
@@ -825,6 +904,44 @@ impl Accounts {
         h.dirty.remove(id);
         self.changed();
         Ok(())
+    }
+
+    /// Somebody at this station put it there: it goes on with that.
+    pub(crate) fn opens(&self, id: &str, key: &Public) {
+        let r = self.change(&mut lock(&self.held), id, |p| {
+            p.open.iter_mut().filter(|o| o.key == *key).for_each(|o| o.opens = true);
+            Ok(())
+        });
+        if let Err(No::File(e)) = r {
+            crate::log(e);
+        }
+    }
+
+    /// The clock shows a time before one that was here already. Passes and credit go by it.
+    pub fn is_behind(&self) -> bool {
+        self.now() + CLOCK_BEHIND < lock(&self.held).seen.at
+    }
+    fn look_at_clock(&self) {
+        {
+            let mut t = lock(&self.looked);
+            if t.is_some_and(|t| t.elapsed() < CLOCK_EVERY) {
+                return;
+            }
+            *t = Some(Instant::now());
+        }
+        self.mind_clock(CLOCK_EVERY.as_secs());
+    }
+    /// `since`: the seconds since the last time.
+    fn mind_clock(&self, since: u64) {
+        let now = self.now();
+        let mut h = lock(&self.held);
+        let was = h.seen;
+        h.seen = if now + CLOCK_BEHIND < was.at && was.behind < CLOCK_SETTLED { Seen { behind: was.behind + since, ..was } } else { Seen { at: if now + CLOCK_BEHIND < was.at { now } else { now.max(was.at) }, behind: 0 } };
+        store::write_json(&self.dir.join("clock"), &h.seen).unwrap_or_else(crate::log);
+        let new: Vec<Purse> = h.all.values().filter_map(|p| { let mut p = p.clone(); p.mind_clock(now).then_some(p) }).collect();
+        for p in new {
+            self.write(&mut h, p).unwrap_or_else(crate::log);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------------------- the door
@@ -955,6 +1072,22 @@ impl Accounts {
         }
     }
 
+    /// A visitor's part of a code for many that nobody played on: the code has this use again.
+    pub(crate) fn unused(&self, id: &str) {
+        let Some(from) = lock(&self.held).all.get(id).filter(|p| p.is_untouched()).map(|p| p.from.clone()) else { return };
+        // gone first: a use may be lost when the power goes, and none is given twice
+        if let Err(e) = self.remove(id) {
+            return crate::log(e);
+        }
+        let r = self.change(&mut lock(&self.held), &from, |p| {
+            p.code.iter_mut().for_each(|c| c.uses = c.uses.saturating_sub(1));
+            Ok(())
+        });
+        if let Err(No::File(e)) = r {
+            crate::log(e);
+        }
+    }
+
     /// Puts what a code has on an account, or on the code somebody plays on.
     pub(crate) fn redeem(&self, place: &str, text: &str, to: &str) -> Said {
         let p = match self.which_code(place, text) {
@@ -1076,7 +1209,7 @@ impl Accounts {
                 return Err(No::LoginTaken);
             }
             let session = crate::hex(&crate::random::<16>());
-            p.open.push(Open { session: session.clone(), key: *key, station: station.into(), since: now, used_ms: 0, n: 0, limit_ms: 0, held_ms: 0, most_ms: 0, has: 0, paused: false, told: Lease::default(), missing: None, pass_off: false });
+            p.open.push(Open { session: session.clone(), key: *key, station: station.into(), since: now, used_ms: 0, n: 0, limit_ms: 0, held_ms: 0, most_ms: 0, has: 0, paused: false, heard_at: now, passed_ms: 0, opens: false, told: Lease::default(), missing: None, pass_off: false });
             Ok(session)
         });
         r.map_err(|e| match e {
@@ -1092,7 +1225,7 @@ impl Accounts {
         let (now, rules) = (self.now(), h.settings.clone());
         let mut p = h.all.get(id).cloned().ok_or("it is gone")?;
         let i = p.open.iter().position(|o| o.session == session).ok_or("it is over")?;
-        p.run_passes(now);
+        p.run_passes(now, true);
         let free = p.credit_ms(now).saturating_sub(p.held_by_others(i));
         let share = p.credit_ms(now) / p.open.len() as u64;
         if !p.unlimited && p.pass_left(now) == 0 && free < share.saturating_sub(5000).max(1) {
@@ -1111,39 +1244,51 @@ impl Accounts {
             let o = p.close(i, false);
             if o.has == 0 && p.open.is_empty() {
                 // nobody has played on it: a pass that began with this session hasn't
-                p.passes.iter_mut().filter(|x| x.ends != 0 && x.ends >= o.since + x.secs).for_each(|x| x.ends = 0);
+                p.passes.iter_mut().filter(|x| x.ends != 0 && x.ends >= o.since + x.secs).for_each(|x| (x.ends, x.other) = (0, 0));
             }
             Ok(())
         });
+        drop(h);
         if let Err(No::File(e)) = r {
             crate::log(e);
         }
+        self.unused(id);
     }
     /// The account or code of a session at a station.
     pub fn at(&self, key: &Public, session: &str) -> Option<String> {
         lock(&self.held).all.values().find(|p| p.open.iter().any(|o| o.key == *key && o.session == session)).map(|p| p.id.clone())
     }
 
-    /// What a station says of its sessions.
-    pub(crate) fn heard(&self, key: &Public, station: &str, a: &AccountsStatus, starting: bool) {
+    /// What a station says of its sessions. Those that go on there on an account of this desk, which knows nothing of them: as
+    /// after its files were put back to what they were before.
+    pub(crate) fn heard(&self, key: &Public, station: &str, a: &AccountsStatus, starting: bool) -> Vec<String> {
+        let mut unknown = vec![];
         let mut h = lock(&self.held);
         let now = self.now();
         let said: Vec<(&Using, bool)> = a.over.iter().map(|u| (u, true)).chain(a.using.iter().map(|u| (u, false))).collect();
         for (u, over) in &said {
+            if !*over && !starting && h.gone.contains(&u.purse) {
+                unknown.push(u.session.clone());
+            }
             let Some(p) = h.all.get_mut(&u.purse) else { continue };
             let mut now_write = false;
             let i = match p.open.iter().position(|o| o.session == u.session && o.key == *key) {
                 Some(i) => i,
                 None => {
                     // only what this desk began at this station, and gave up before the station said that it is over
-                    let Some(b) = p.over.iter().position(|o| o.session == u.session && o.key == *key && !o.done) else { continue };
+                    let Some(b) = p.over.iter().position(|o| o.session == u.session && o.key == *key && !o.done) else {
+                        if !*over && !starting {
+                            unknown.push(u.session.clone());
+                        }
+                        continue;
+                    };
                     if *over && p.over[b].used_ms >= u.used_ms.min(p.over[b].most_ms) {
                         continue;
                     }
                     let o = p.over.remove(b);
                     now_write = true;
                     let limit = u.limit_ms.min(o.most_ms);
-                    p.open.push(Open { session: o.session, key: *key, station: station.into(), since: o.since, used_ms: o.used_ms, n: o.n, limit_ms: limit, held_ms: limit, most_ms: o.most_ms, has: u.n.min(o.n), paused: false, told: Lease::default(), missing: None, pass_off: false });
+                    p.open.push(Open { session: o.session, key: *key, station: station.into(), since: o.since, used_ms: o.used_ms, n: o.n, limit_ms: limit, held_ms: limit, most_ms: o.most_ms, has: u.n.min(o.n), paused: false, heard_at: now, passed_ms: u.passed_ms, opens: false, told: Lease::default(), missing: None, pass_off: false });
                     p.open.len() - 1
                 }
             };
@@ -1152,10 +1297,18 @@ impl Accounts {
             if more > 0 {
                 p.take_off(more, since);
             }
+            // what ran under passes there since it was heard last, and isn't in the one that this desk knew of
+            let (heard_at, end) = (p.open[i].heard_at, now.saturating_sub(if *over { u.ago_secs } else { 0 }));
+            let known = p.last_end(now).min(end).saturating_sub(heard_at);
+            let on = (u.passed_ms.saturating_sub(p.open[i].passed_ms) / 1000).min(end.saturating_sub(heard_at)).saturating_sub(known);
+            if on > PASS_SLACK && !p.unlimited && p.played_on(on, end, now) {
+                now_write = true;
+            }
             // what the station has, by the desk's clock
             let pass = p.pass_left(now) * 1000;
             let waiting: u64 = p.passes_waiting().map(|x| x.secs * 1000).sum();
             let o = &mut p.open[i];
+            (o.heard_at, o.passed_ms) = (now, o.passed_ms.max(u.passed_ms));
             o.used_ms += more;
             o.missing = None;
             now_write |= o.paused != u.paused;
@@ -1163,7 +1316,10 @@ impl Accounts {
             if u.n >= o.n {
                 o.has = o.n;
                 o.held_ms = o.limit_ms;
-                o.pass_off = !p.unlimited && u.pass_ms.abs_diff(if pass > 0 { pass + waiting } else { 0 }) > PASS_OFF_MS;
+                // one that hasn't begun waits here, while the station's clock goes on: that needn't be exact
+                let want = pass + waiting;
+                o.pass_off = !p.unlimited && if pass > 0 || waiting == 0 { u.pass_ms.abs_diff(want) > PASS_OFF_MS } else { u.pass_ms < want / 2 || u.pass_ms > want + PASS_OFF_MS };
+                o.opens &= !o.told.opens;
             }
             if *over {
                 let o = p.close(i, true);
@@ -1193,6 +1349,7 @@ impl Accounts {
         for (id, session) in lost {
             self.give_up(&id, &session);
         }
+        unknown
     }
 
     /// Of the sessions that a station says are over, those that are counted and on the disk.
@@ -1214,7 +1371,7 @@ impl Accounts {
         let (now, rules) = (self.now(), h.settings.clone());
         let mut p = h.all.get(&using.purse).cloned()?;
         let i = p.open.iter().position(|o| o.key == *key && o.session == using.session)?;
-        let passes = p.run_passes(now);
+        let passes = p.run_passes(now, using.runs);
         if p.lease(i, &rules, now) || passes {
             // the station never goes by one that isn't on the disk
             self.write(&mut h, p.clone()).map_err(crate::log).ok()?;
@@ -1234,6 +1391,7 @@ impl Accounts {
     }
 
     pub(crate) fn tidy_now_and_then(&self) {
+        self.look_at_clock();
         let mut t = lock(&self.tidied);
         if t.is_none_or(|t| t.elapsed() > Duration::from_secs(3600)) {
             *t = Some(Instant::now());
@@ -1602,9 +1760,210 @@ mod tests {
         assert!(q.wait(6100).contains(&Effect::Lock(State::TimeUp)));
         q.talk(&d, false);
         assert_eq!(d.credit(KIM), 0);
+        // from home, by a payment: it stays locked until they log in, and costs nothing
+        d.a.add(KIM, &hours(1), "shop", Some("1")).unwrap();
+        q.talk(&d, false);
+        q.wait(60);
+        q.talk(&d, false);
+        assert_eq!((q.state(), d.credit(KIM)), (State::Locked, 3600));
+        assert_eq!(q.go(Command::Unlock), None);
+        // at the desk: it goes on by itself
+        q.wait(3700);
+        q.talk(&d, false);
+        assert_eq!((q.state(), d.credit(KIM)), (State::TimeUp, 0));
         d.a.add(KIM, &hours(1), "", None).unwrap();
         q.talk(&d, false);
         assert_eq!(q.state(), State::Playing);
+        // that was for this time alone
+        q.talk(&d, false);
+        assert!(!d.a.get(KIM).unwrap().open[0].opens);
+        q.wait(3700);
+        q.talk(&d, false);
+        d.a.add(KIM, &hours(1), "shop", Some("2")).unwrap();
+        q.talk(&d, false);
+        assert_eq!(q.state(), State::Locked);
+    }
+
+    #[test]
+    fn passes_wait_while_nobody_plays() {
+        let hour = Gift::Pass { secs: 3600 };
+        let waiting = |d: &Desk| d.a.get(KIM).unwrap().passes_waiting().count();
+        // the power goes, and comes back after half a day
+        let d = Desk::new();
+        d.a.account(KIM).unwrap();
+        (0..10).for_each(|_| { d.a.add(KIM, &hour, "", None).unwrap(); });
+        let mut p = Place::new(&d, 1);
+        p.log_in(&d, KIM).unwrap();
+        p.wait(60);
+        d.on(60);
+        p.talk(&d, false);
+        assert_eq!(waiting(&d), 9);
+        d.on(12 * 3600);
+        p.restart();
+        for _ in 0..5 {
+            p.talk(&d, false);
+            p.wait(300);
+            d.on(300);
+        }
+        assert_eq!((waiting(&d), p.state()), (9, State::Restarted));
+        // they come back: the next one begins now
+        assert_eq!(p.go(Command::Unlock), None);
+        p.talk(&d, false);
+        assert_eq!((waiting(&d), d.a.get(KIM).unwrap().pass_left(d.a.now())), (8, 3600));
+
+        // at two stations, and one of them is off for days
+        let d = Desk::new();
+        d.a.account(KIM).unwrap();
+        d.a.set_many(KIM, true).unwrap();
+        (0..5).for_each(|_| { d.a.add(KIM, &Gift::Pass { secs: DAY }, "", None).unwrap(); });
+        let (mut p, mut q) = (Place::new(&d, 1), Place::new(&d, 2));
+        p.log_in(&d, KIM).unwrap();
+        p.talk(&d, false);
+        q.log_in(&d, KIM).unwrap();
+        q.go(Command::LogOff);
+        q.talk(&d, false);
+        d.on(4 * DAY);
+        q.log_in(&d, KIM).unwrap();
+        q.talk(&d, false);
+        assert_eq!(waiting(&d), 3);
+        p.restart();
+        p.talk(&d, false);
+        assert_eq!(waiting(&d), 3);
+    }
+
+    #[test]
+    fn passes_go_by_while_somebody_plays_and_the_desk_is_off() {
+        for logs_off in [false, true] {
+            let mut d = Desk::new();
+            d.a.account(KIM).unwrap();
+            d.a.add(KIM, &hours(9), "", None).unwrap();
+            (0..5).for_each(|_| { d.a.add(KIM, &Gift::Pass { secs: 3600 }, "", None).unwrap(); });
+            let mut p = Place::new(&d, 1);
+            p.log_in(&d, KIM).unwrap();
+            p.wait(600);
+            d.on(600);
+            p.talk(&d, false);
+            // two hours and 40 minutes, with a break in between
+            p.wait(5000);
+            p.go(Command::Pause);
+            p.wait(600);
+            p.go(Command::Unlock);
+            p.wait(3400);
+            if logs_off {
+                p.go(Command::LogOff);
+            }
+            d.on(9000);
+            d.crash();
+            p.talk(&d, false);
+            p.talk(&d, false);
+            let k = d.a.get(KIM).unwrap();
+            assert_eq!((k.passes_waiting().count(), k.pass_left(d.a.now()), d.credit(KIM)), (2, 3 * 3600 - 9600, 9 * 3600), "{logs_off}");
+            // heard again, it counts once
+            p.talk(&d, false);
+            assert_eq!(d.a.get(KIM).unwrap().passes_waiting().count(), 2);
+        }
+    }
+
+    #[test]
+    fn a_pass_and_a_clock_that_was_wrong() {
+        let year = 365 * DAY;
+        // ahead when it began, and put right
+        let mut d = Desk::new();
+        d.a.account(KIM).unwrap();
+        d.a.add(KIM, &Gift::Pass { secs: DAY }, "", None).unwrap();
+        d.on(year);
+        let mut p = Place::new(&d, 1);
+        p.log_in(&d, KIM).unwrap();
+        p.go(Command::LogOff);
+        p.talk(&d, false);
+        d.now.fetch_sub(year, Ordering::SeqCst);
+        d.a.mind_clock(60);
+        d.crash();
+        d.on(DAY / 2);
+        assert_eq!(d.a.get(KIM).unwrap().pass_left(d.a.now()), DAY / 2);
+        d.a.mind_clock(60);
+        d.on(DAY / 2);
+        assert_eq!(d.a.get(KIM).unwrap().pass_left(d.a.now()), 0);
+        // behind for a while: what is left of it stays
+        d.a.account(BO).unwrap();
+        d.a.add(BO, &Gift::Pass { secs: 30 * DAY }, "", None).unwrap();
+        p.log_in(&d, BO).unwrap();
+        p.go(Command::LogOff);
+        p.talk(&d, false);
+        d.a.mind_clock(60);
+        assert!(!d.a.is_behind());
+        d.now.fetch_sub(20 * year, Ordering::SeqCst);
+        d.crash();
+        assert!(d.a.is_behind());
+        d.a.mind_clock(60);
+        assert!(d.a.is_behind() && d.a.get(BO).unwrap().pass_left(d.a.now()) == 30 * DAY);
+        d.on(20 * year + DAY);
+        d.a.mind_clock(60);
+        assert_eq!((d.a.is_behind(), d.a.get(BO).unwrap().pass_left(d.a.now())), (false, 29 * DAY));
+        // it was the time before that was wrong: that isn't said for ever
+        d.now.fetch_sub(year, Ordering::SeqCst);
+        d.a.mind_clock(CLOCK_SETTLED);
+        assert!(d.a.is_behind());
+        d.a.mind_clock(60);
+        assert!(!d.a.is_behind());
+        // without what was seen last, the accounts say it
+        std::fs::remove_file(d.dir.join("clock")).unwrap();
+        d.now.fetch_sub(20 * year, Ordering::SeqCst);
+        d.crash();
+        assert!(d.a.is_behind());
+    }
+
+    #[test]
+    fn a_use_of_a_code_comes_back() {
+        let mut d = Desk::new();
+        let id = d.a.make_code(Code { text: "OPENDAY".into(), gives: Some(hours(1)), most_uses: 1, ..Code::default() }, &[]).unwrap();
+        let enter = |d: &Desk| match d.a.enter_code("s", "openday") { Entry::Purse(p) => p, e => panic!("{e:?}") };
+        let one = enter(&d);
+        assert_eq!(d.a.enter_code("s", "openday"), Entry::Said(Said::Wrong));
+        // the station couldn't be reached
+        d.a.unused(&one);
+        assert!(d.a.get(&one).is_none());
+        d.crash();
+        assert_eq!(d.a.get(&id).unwrap().code.unwrap().uses, 0);
+        // it never heard of the session
+        let two = enter(&d);
+        let s = d.a.begin(&two, &[1; 32], "PC").unwrap();
+        d.a.first_lease(&two, &s).unwrap().unwrap();
+        d.a.give_up(&two, &s);
+        assert_eq!(d.a.get(&id).unwrap().code.unwrap().uses, 0);
+        // somebody played
+        let three = enter(&d);
+        let mut p = Place::new(&d, 1);
+        p.log_in(&d, &three).unwrap();
+        p.wait(5);
+        p.go(Command::LogOff);
+        p.talk(&d, false);
+        d.a.unused(&three);
+        assert_eq!((d.a.get(&id).unwrap().code.unwrap().uses, d.a.get(&three).is_some()), (1, true));
+    }
+
+    #[test]
+    fn sessions_from_after_a_backup() {
+        let mut d = Desk::new();
+        d.a.account(KIM).unwrap();
+        d.a.add(KIM, &hours(5), "", None).unwrap();
+        let before = std::fs::read(d.a.file(KIM)).unwrap();
+        let mut p = Place::new(&d, 1);
+        let session = p.log_in(&d, KIM).unwrap();
+        p.wait(600);
+        assert!(d.a.heard(&p.key, "PC", &p.status(), false).is_empty());
+        std::fs::write(d.a.file(KIM), before).unwrap();
+        d.crash();
+        // (not while one may be on its way)
+        assert!(d.a.heard(&p.key, "PC", &p.status(), true).is_empty());
+        assert_eq!(d.a.heard(&p.key, "PC", &p.status(), false), [session]);
+        p.go(Command::LogOff);
+        assert!(d.a.heard(&p.key, "PC", &p.status(), false).is_empty());
+        p.talk(&d, false);
+        assert!(p.status().over.is_empty());
+        // another desk's
+        let u = Using { purse: BO.into(), session: "0123456789abcdef0123456789abcdef".into(), ..Using::default() };
+        assert!(d.a.heard(&p.key, "PC", &AccountsStatus { version: 1, using: Some(u), ..AccountsStatus::default() }, false).is_empty());
     }
 
     #[test]
@@ -1785,6 +2144,10 @@ mod tests {
         assert_eq!((d.credit(BO), d.a.damaged()), (3600, vec![file.clone()]));
         assert!(d.a.get(KIM).is_none() && d.a.account(KIM).is_err() && d.a.set_login(KIM, Some("kim"), Some("4711")).is_err() && d.a.add(KIM, &hours(1), "", None).is_err());
         assert_eq!(std::fs::read(file).unwrap(), b"{ half of i");
+        // nor does the list of those that are gone keep all others from theirs
+        std::fs::write(d.dir.join("gone"), b"[ half").unwrap();
+        d.crash();
+        assert_eq!(d.credit(BO), 3600);
     }
 
     #[test]

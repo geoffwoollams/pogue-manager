@@ -72,6 +72,8 @@ pub struct Lease {
     /// The session ends after so long without anybody touching anything, and after a pause of so long; 0: never.
     pub idle_secs: u32,
     pub paused_secs: u32,
+    /// More was given by somebody at the desk, or typed in at this station: a station whose time was over goes on with it.
+    pub opens: bool,
     pub shown: Shown,
 }
 
@@ -86,6 +88,8 @@ pub struct Shown {
     pub expires: u64,
     /// At so many stations at once.
     pub places: u32,
+    /// It has no break: nobody could tell this visitor from others who know the same code.
+    pub no_break: bool,
 }
 
 /// What the desk lets visitors do by themselves at a station.
@@ -165,6 +169,12 @@ pub struct Using {
     /// What is left of its pass, by the station's clock.
     pub pass_ms: u64,
     pub paused: bool,
+    /// Its time runs: somebody plays, or is on a break.
+    pub runs: bool,
+    /// There is time again after it was over, and it stays locked until whoever has the account logs in once more.
+    pub waits: bool,
+    /// So much ran under passes so far, in milliseconds. It only goes up.
+    pub passed_ms: u64,
     /// How long it has been over; 0 for one that goes on.
     pub ago_secs: u64,
 }
