@@ -1,0 +1,348 @@
+//! Payment systems and websites that add credit: https on a port of its own, off until it is turned on. Every request is signed
+//! with a key that only the other side has. Nothing can be taken away here, and no PIN or save can be read.
+mod answer;
+mod dialog;
+mod keys;
+#[cfg(test)]
+mod tests;
+
+pub(crate) use dialog::Open;
+
+use crate::web::{http, write, Line, Lines, Web};
+use keys::Certificate;
+use pogue_arcade_protocol::owner::Till;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+pub const PORT: u16 = 5556;
+const MOST_SYSTEMS: usize = 50;
+const HOUR: u64 = 3600;
+/// The log of all requests is halved when it gets larger.
+const LARGEST_LOG: u64 = 2 * 1024 * 1024;
+
+/// A system that may ask for something.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct System {
+    pub id: String,
+    /// In the log, and in what customers' accounts say of a payment.
+    pub name: String,
+    /// The half of its key that only recognises signatures, in hex. The other half isn't kept here.
+    key: String,
+    pub add: bool,
+    pub passes: bool,
+    pub read: bool,
+    pub create: bool,
+    /// The addresses it may come from, as "203.0.113.7" or "203.0.113.0/24"; none: from anywhere.
+    pub from: Vec<String>,
+    /// Credit in one payment and in one day at most, in seconds.
+    pub most_once: u64,
+    pub most_a_day: u64,
+    /// Payments in a day and requests in a minute at most.
+    pub most_payments: u32,
+    pub most_a_minute: u32,
+    pub added: i64,
+    pub used: i64,
+    /// What came on which day, counted before it is given.
+    day: i64,
+    day_secs: u64,
+    day_payments: u32,
+}
+impl Default for System {
+    fn default() -> System {
+        System {
+            id: String::new(), name: String::new(), key: String::new(), add: true, passes: false, read: false, create: false, from: vec![],
+            most_once: 40 * HOUR, most_a_day: 400 * HOUR, most_payments: 200, most_a_minute: 60, added: 0, used: 0, day: 0, day_secs: 0, day_payments: 0,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, PartialEq)]
+#[serde(default)]
+struct Kept {
+    on: bool,
+    port: u16,
+    /// Files with the owner's own certificate and its key; empty: the one that this desk makes for itself.
+    certificate: String,
+    key: String,
+    systems: Vec<System>,
+}
+impl Default for Kept {
+    fn default() -> Kept {
+        Kept { on: false, port: PORT, certificate: String::new(), key: String::new(), systems: vec![] }
+    }
+}
+
+/// What one system did lately.
+#[derive(Default)]
+struct Lately {
+    /// Its one-time numbers, with the time each was signed at.
+    numbers: HashMap<String, i64>,
+    /// Nothing that was signed before this counts any more: its number may have been forgotten.
+    floor: i64,
+    asked: VecDeque<Instant>,
+}
+
+struct Running {
+    stop: Arc<AtomicBool>,
+    port: u16,
+}
+
+pub struct Payments {
+    dir: PathBuf,
+    kept: Mutex<Kept>,
+    till: Till,
+    web: Arc<Web>,
+    /// By the system's id.
+    lately: Mutex<BTreeMap<String, Lately>>,
+    /// Requests that weren't let in, by address.
+    refused: Mutex<HashMap<IpAddr, VecDeque<Instant>>>,
+    running: Mutex<Option<Running>>,
+    starting: Mutex<()>,
+    error: Mutex<Option<String>>,
+    lines: Arc<Lines>,
+    logging: Mutex<()>,
+    paying: Mutex<()>,
+    /// Nothing that was signed before this is taken: from before the last start nobody knows the one-time numbers.
+    since: i64,
+    /// By which clock requests are looked at, in seconds since 1970.
+    clock: fn() -> i64,
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    crate::lock(m)
+}
+
+/// Whether an address is in a list of addresses and networks; everybody is in an empty one.
+fn is_in(list: &[String], a: IpAddr) -> bool {
+    list.is_empty() || list.iter().filter_map(|n| network(n)).any(|(net, bits)| match (a.to_canonical(), net) {
+        (IpAddr::V4(a), IpAddr::V4(n)) => bits == 0 || (a.to_bits() ^ n.to_bits()) >> (32 - bits) == 0,
+        (IpAddr::V6(a), IpAddr::V6(n)) => bits == 0 || (a.to_bits() ^ n.to_bits()) >> (128 - bits) == 0,
+        _ => false,
+    })
+}
+/// An address with how much of it counts.
+fn network(text: &str) -> Option<(IpAddr, u32)> {
+    let (a, bits) = text.split_once('/').map_or((text, None), |(a, b)| (a, Some(b)));
+    let a: IpAddr = a.parse().ok()?;
+    let whole = if a.is_ipv4() { 32 } else { 128 };
+    let bits = bits.map_or(Some(whole), |b| b.parse().ok().filter(|b| *b <= whole))?;
+    Some((a, bits))
+}
+
+impl Payments {
+    pub fn open(dir: PathBuf, till: Till, web: Arc<Web>) -> Arc<Payments> {
+        let file = dir.join("payments.json");
+        let kept = match std::fs::read(&file) {
+            Ok(b) => serde_json::from_slice(&b).unwrap_or_else(|e| {
+                // it is put aside, as nobody but the other sides has the keys
+                eprintln!("pogue-manager: {}: {e}", file.display());
+                let _ = std::fs::rename(&file, file.with_extension("broken"));
+                Kept::default()
+            }),
+            Err(_) => Kept::default(),
+        };
+        Arc::new(Payments {
+            dir, kept: Mutex::new(kept), till, web, lately: Mutex::default(), refused: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), lines: Arc::default(),
+            logging: Mutex::default(), paying: Mutex::default(), since: crate::log::now(), clock: crate::log::now,
+        })
+    }
+
+    pub fn on(&self) -> bool {
+        lock(&self.kept).on
+    }
+    #[cfg(test)]
+    fn is_running(&self) -> bool {
+        lock(&self.running).is_some()
+    }
+    pub fn port(&self) -> u16 {
+        lock(&self.running).as_ref().map_or_else(|| lock(&self.kept).port, |r| r.port)
+    }
+    pub fn systems(&self) -> Vec<System> {
+        lock(&self.kept).systems.clone()
+    }
+
+    fn save(&self, k: &Kept) -> Result<(), String> {
+        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        write(&self.dir.join("payments.json"), &serde_json::to_vec_pretty(k).map_err(|e| e.to_string())?)
+    }
+    /// What can't be written isn't changed.
+    fn change<T>(&self, f: impl FnOnce(&mut Kept) -> T) -> Result<T, String> {
+        let mut k = lock(&self.kept);
+        let mut new = k.clone();
+        let r = f(&mut new);
+        if new != *k {
+            self.save(&new)?;
+            *k = new;
+        }
+        Ok(r)
+    }
+
+    pub fn turn(self: &Arc<Self>, on: bool) -> Result<(), String> {
+        self.change(|k| k.on = on)?;
+        self.again();
+        Ok(())
+    }
+    /// The port, and the files of an own certificate.
+    fn set(self: &Arc<Self>, port: u16, certificate: &str, key: &str) -> Result<(), String> {
+        self.change(|k| (k.port, k.certificate, k.key) = (port, certificate.trim().into(), key.trim().into()))?;
+        self.again();
+        Ok(())
+    }
+    fn again(self: &Arc<Self>) {
+        self.stop();
+        *lock(&self.error) = None;
+        self.start();
+    }
+
+    /// Lets a system in. What it has to sign with, which nobody can be told again.
+    fn add(&self, mut s: System) -> Result<String, String> {
+        let (secret, public) = keys::new()?;
+        s.name = pogue_arcade_protocol::clean_name(&s.name);
+        (s.id, s.key, s.added) = (pogue_arcade_protocol::hex(&pogue_arcade_protocol::random::<8>()), public, crate::log::now());
+        self.change(|k| {
+            // two of the same name couldn't be told apart in the log, and would share their payments' references
+            if s.name.is_empty() || k.systems.iter().any(|o| o.name.eq_ignore_ascii_case(&s.name)) {
+                return Err(t!("Another name, please.").to_string());
+            }
+            if k.systems.len() >= MOST_SYSTEMS {
+                return Err(t!("That can't be done.").to_string());
+            }
+            k.systems.push(s);
+            Ok(secret)
+        })?
+    }
+    /// Its rights, limits and addresses.
+    fn alter(&self, s: &System) -> Result<(), String> {
+        self.change(|k| {
+            if let Some(o) = k.systems.iter_mut().find(|o| o.id == s.id) {
+                (o.add, o.passes, o.read, o.create, o.from) = (s.add, s.passes, s.read, s.create, s.from.clone());
+                (o.most_once, o.most_a_day, o.most_payments, o.most_a_minute) = (s.most_once, s.most_a_day, s.most_payments, s.most_a_minute);
+            }
+        })
+    }
+    fn remove(&self, id: &str) -> Result<(), String> {
+        self.change(|k| k.systems.retain(|s| s.id != id))?;
+        lock(&self.lately).remove(id);
+        Ok(())
+    }
+
+    /// One line for each request: when, from where, whose, what, and what came of it. Never a PIN or a key.
+    fn note(&self, from: IpAddr, system: &str, what: &str, said: &str) {
+        use std::io::Write;
+        use std::os::unix::fs::OpenOptionsExt;
+        let _one = lock(&self.logging);
+        let file = self.dir.join("requests.log");
+        if file.metadata().is_ok_and(|m| m.len() > LARGEST_LOG) {
+            let old = std::fs::read(&file).unwrap_or_default();
+            let half = old.iter().skip(old.len() / 2).position(|b| *b == b'\n').map_or(old.len(), |n| old.len() / 2 + n + 1);
+            let _ = write(&file, &old[half..]);
+        }
+        let line = serde_json::json!([(self.clock)(), from.to_string(), system, what, said]).to_string() + "\n";
+        if let Err(e) = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(&file).and_then(|mut f| f.write_all(line.as_bytes())) {
+            eprintln!("pogue-manager: {}: {e}", file.display());
+        }
+    }
+    /// The last lines, the newest first.
+    fn noted(&self, most: usize) -> Vec<(i64, String, String, String, String)> {
+        let _one = lock(&self.logging);
+        let text = std::fs::read(self.dir.join("requests.log")).unwrap_or_default();
+        String::from_utf8_lossy(&text).lines().rev().take(most).filter_map(|l| serde_json::from_str(l).ok()).collect()
+    }
+
+    fn certificate(&self) -> Result<Certificate, String> {
+        let k = lock(&self.kept).clone();
+        if k.certificate.is_empty() && k.key.is_empty() {
+            return Ok(Certificate::Desk(self.web.certificate()?));
+        }
+        Certificate::own(Path::new(&k.certificate), Path::new(&k.key))
+    }
+
+    /// Answers from now on, if it is turned on.
+    pub fn start(self: &Arc<Self>) {
+        let me = self.clone();
+        std::thread::spawn(move || {
+            let one = lock(&me.starting);
+            if lock(&me.running).is_some() || !me.on() {
+                return;
+            }
+            let begin = || -> Result<_, String> {
+                let certificate = Arc::new(me.certificate()?);
+                let mut tls = rustls::ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider())).with_safe_default_protocol_versions().map_err(|e| e.to_string())?
+                    .with_no_client_auth().with_cert_resolver(certificate.clone());
+                tls.alpn_protocols = vec![b"http/1.1".to_vec()];
+                let port = lock(&me.kept).port;
+                let l = TcpListener::bind(("::", port)).or_else(|_| TcpListener::bind(("0.0.0.0", port))).map_err(|e| e.to_string())?;
+                let port = l.local_addr().map_err(|e| e.to_string())?.port();
+                Ok((l, port, Arc::new(tls), certificate))
+            };
+            let (l, port, tls, certificate) = match begin() {
+                Ok(b) => b,
+                Err(e) => {
+                    eprintln!("pogue-manager: payments: {e}");
+                    *lock(&me.error) = Some(e);
+                    return;
+                }
+            };
+            let stop = Arc::new(AtomicBool::new(false));
+            {
+                let mut running = lock(&me.running);
+                if !me.on() {
+                    return;
+                }
+                *running = Some(Running { stop: stop.clone(), port });
+            }
+            drop(one);
+            let (w, s) = (me.clone(), stop.clone());
+            std::thread::spawn(move || {
+                let mut looked = Instant::now();
+                while !s.load(Ordering::SeqCst) {
+                    std::thread::sleep(Duration::from_millis(500));
+                    if looked.elapsed() > Duration::from_secs(60) {
+                        looked = Instant::now();
+                        // another one is there, or it gets old
+                        if let Err(e) = certificate.again(&w.web) {
+                            eprintln!("pogue-manager: payments: {e}");
+                        }
+                    }
+                }
+            });
+            for c in l.incoming() {
+                if stop.load(Ordering::SeqCst) {
+                    break;
+                }
+                let Ok(c) = c else {
+                    std::thread::sleep(Duration::from_millis(200));
+                    continue;
+                };
+                let Ok(from) = c.peer_addr().map(|a| a.ip().to_canonical()) else { continue };
+                // whoever can't be one of them doesn't get as far as saying hello
+                if !lock(&me.kept).systems.iter().any(|s| is_in(&s.from, from)) {
+                    continue;
+                }
+                let Some(line) = Line::new(&me.lines, &c) else { continue };
+                let (tls, stop, me) = (tls.clone(), stop.clone(), me.clone());
+                let _ = std::thread::Builder::new().name("payments".into()).spawn(move || {
+                    http::serve(c, tls, &stop, false, |r| {
+                        let (a, known) = me.answer(r, from);
+                        line.is_known(known);
+                        (a, known)
+                    });
+                });
+            }
+        });
+    }
+
+    fn stop(&self) {
+        if let Some(r) = lock(&self.running).take() {
+            r.stop.store(true, Ordering::SeqCst);
+            // it waits for somebody to come
+            let _ = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], r.port)), Duration::from_secs(1));
+        }
+    }
+}

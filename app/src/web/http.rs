@@ -15,10 +15,14 @@ pub struct Request {
     pub method: String,
     pub path: String,
     pub host: String,
-    headers: Vec<(String, String)>,
+    pub(crate) headers: Vec<(String, String)>,
     pub body: Vec<u8>,
 }
 impl Request {
+    #[cfg(test)]
+    pub fn of(method: &str, path: &str, headers: &[(&'static str, String)], body: &[u8]) -> Request {
+        Request { method: method.into(), path: path.into(), host: "desk".into(), headers: headers.iter().map(|h| (h.0.to_ascii_lowercase(), h.1.clone())).collect(), body: body.to_vec() }
+    }
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find(|h| h.0 == name).map(|h| h.1.as_str())
     }
@@ -127,8 +131,8 @@ fn send(s: &mut impl Write, r: &Response, stay: bool) -> std::io::Result<()> {
     s.flush()
 }
 
-/// Answers one connection until it ends.
-pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: impl Fn(&Request) -> (Response, bool)) {
+/// Answers one connection until it ends. `sends_on`: whoever comes with http is told the way.
+pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, sends_on: bool, answer: impl Fn(&Request) -> (Response, bool)) {
     // somebody who isn't signed in has this long in all
     let all = Instant::now() + TIME;
     let mut s = Until { s, end: all };
@@ -139,7 +143,7 @@ pub fn serve(s: TcpStream, tls: Arc<ServerConfig>, stop: &AtomicBool, answer: im
     }
     if first[0] != 0x16 {
         // http says nothing but where the page is
-        if read(&mut s, &mut vec![]).is_some() {
+        if sends_on && read(&mut s, &mut vec![]).is_some() {
             if let Ok(a) = s.s.local_addr() {
                 let a = SocketAddr::new(a.ip().to_canonical(), a.port());
                 let _ = write!(s, "HTTP/1.1 302 Found\r\nLocation: https://{a}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");

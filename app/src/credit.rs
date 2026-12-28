@@ -320,6 +320,7 @@ enum Tab {
     #[default]
     Rules,
     Codes,
+    Payments,
 }
 
 /// A code that is being made.
@@ -348,6 +349,7 @@ pub struct Open {
     /// The one whose page is open.
     code: Option<(String, Editing)>,
     dropping: bool,
+    payments: crate::payments::Open,
 }
 
 /// A number that is one of some, or any other.
@@ -369,7 +371,7 @@ impl App {
     pub(crate) fn credit_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         ui.label(RichText::new(t!("Credit and codes")).title().size(21.0));
         ui.horizontal(|ui| {
-            for (tab, name) in [(Tab::Rules, t!("Logging in")), (Tab::Codes, t!("Guest codes"))] {
+            for (tab, name) in [(Tab::Rules, t!("Logging in")), (Tab::Codes, t!("Guest codes")), (Tab::Payments, t!("Payments and websites"))] {
                 if ui.add(egui::Button::new(name).selected(open.tab == tab).corner_radius(8.0)).clicked() {
                     (open.tab, open.code, open.said) = (tab, None, None);
                 }
@@ -382,6 +384,7 @@ impl App {
             match open.tab {
                 Tab::Rules => self.credit_rules(ui, open),
                 Tab::Codes => self.codes(ui, open),
+                Tab::Payments => self.payments_page(ui, &mut open.payments),
             }
         });
         ui.add_space(8.0);

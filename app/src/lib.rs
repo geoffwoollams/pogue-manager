@@ -21,6 +21,7 @@ mod net;
 mod order;
 mod library;
 mod own;
+mod payments;
 mod shared;
 mod updates;
 mod itself;
@@ -166,6 +167,7 @@ pub struct App {
     library: library::Library,
     own: own::OwnFiles,
     pub(crate) web: Arc<web::Web>,
+    pub(crate) payments: Arc<payments::Payments>,
     /// When the links on the stations' screens were looked at.
     links: Option<Instant>,
     /// Stations whose link another desk had made.
@@ -334,6 +336,7 @@ impl App {
         let code = Arc::new(code(dir));
         let logo = image::load_from_memory(include_bytes!("../icon.png")).map_err(|e| e.to_string())?.into_rgba8();
         let logo = image::imageops::resize(&logo, 80, 80, image::imageops::FilterType::Triangle);
+        let (till, web) = (console.till(), web::Web::open(dir.join("web")));
         Ok(App {
             went_on: Instant::now(),
             console,
@@ -375,7 +378,8 @@ impl App {
             shared,
             library,
             own: own::OwnFiles::open(dir.join("files/own")),
-            web: web::Web::open(dir.join("web")),
+            payments: payments::Payments::open(dir.join("payments"), till, web.clone()),
+            web,
             links: None,
             took_over: HashSet::new(),
             phone_pairs: vec![],
@@ -887,6 +891,7 @@ impl Window {
         let web = app.web.clone();
         let app = Arc::new(Mutex::new(app));
         web.serve(Arc::downgrade(&app), ctx.clone());
+        lock(&app).payments.start();
         let (weak, ctx) = (Arc::downgrade(&app), ctx.clone());
         std::thread::spawn(move || {
             while let Some(app) = weak.upgrade() {

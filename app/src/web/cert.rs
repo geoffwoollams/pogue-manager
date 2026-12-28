@@ -87,6 +87,19 @@ impl Authority {
     pub fn der(&self) -> &[u8] {
         &self.kept.cert
     }
+    /// The same as text, for programs that are to trust it.
+    pub fn pem(&self) -> String {
+        const LETTERS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let mut out = String::from("-----BEGIN CERTIFICATE-----\n");
+        for line in self.kept.cert.chunks(48) {
+            for c in line.chunks(3) {
+                let n = c.iter().fold(0, |n, b| n << 8 | u32::from(*b)) << (8 * (3 - c.len()));
+                out.extend((0..4).map(|i| if i > c.len() { '=' } else { LETTERS[(n >> (18 - 6 * i) & 63) as usize] as char }));
+            }
+            out.push('\n');
+        }
+        out + "-----END CERTIFICATE-----\n"
+    }
     /// As phones show it, to be compared.
     pub fn fingerprint(&self) -> String {
         Sha256::digest(&self.kept.cert).iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(":")

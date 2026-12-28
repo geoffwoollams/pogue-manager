@@ -3,7 +3,7 @@
 mod api;
 mod cert;
 mod dialog;
-mod http;
+pub(crate) mod http;
 #[cfg(test)]
 mod tests;
 
@@ -11,7 +11,7 @@ pub(crate) use api::pair_failed;
 pub use dialog::Open;
 
 use crate::App;
-use cert::Authority;
+pub(crate) use cert::Authority;
 use eframe::egui;
 use http::{Request, Response};
 use pogue_arcade_protocol::clock::SystemClock;
@@ -90,9 +90,10 @@ pub struct Web {
     starting: Mutex<()>,
     pub(crate) error: Mutex<Option<String>>,
     authority: Mutex<Option<Arc<Authority>>>,
+    /// When its certificate was made last.
+    signed: Mutex<i64>,
     addrs: Mutex<Vec<IpAddr>>,
-    lines: Mutex<Vec<Held>>,
-    count: AtomicU64,
+    lines: Arc<Lines>,
     app: OnceLock<(Weak<Mutex<App>>, egui::Context)>,
 }
 
@@ -103,6 +104,13 @@ impl Invited {
     fn good(&self, sum: &str) -> bool {
         same(&self.0, sum) && self.1.elapsed() < INVITED && (0..=INVITED.as_secs() as i64).contains(&(crate::log::now() - self.2))
     }
+}
+
+/// The connections that are open.
+#[derive(Default)]
+pub(crate) struct Lines {
+    all: Mutex<Vec<Held>>,
+    count: AtomicU64,
 }
 
 /// A connection that is open.
@@ -119,7 +127,7 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 }
 
 /// A file that only the owner reads, whole or not at all.
-fn write(file: &Path, data: &[u8]) -> Result<(), String> {
+pub(crate) fn write(file: &Path, data: &[u8]) -> Result<(), String> {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let new = file.with_extension("new");
@@ -133,7 +141,7 @@ fn write(file: &Path, data: &[u8]) -> Result<(), String> {
     go().map_err(|e| format!("{}: {e}", file.display()))
 }
 
-fn sum(s: &str) -> String {
+pub(crate) fn sum(s: &str) -> String {
     Sha256::digest(s).iter().map(|b| format!("{b:02x}")).collect()
 }
 fn secret() -> String {
@@ -152,7 +160,7 @@ fn towards(to: SocketAddr) -> Option<IpAddr> {
 }
 
 /// As it stands in a link.
-fn host(a: IpAddr) -> String {
+pub(crate) fn host(a: IpAddr) -> String {
     if let IpAddr::V6(a) = a { format!("[{a}]") } else { a.to_string() }
 }
 
@@ -161,8 +169,8 @@ impl Web {
         let kept = std::fs::read(dir.join("web.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let code = Code::new(dir.join("code"), Arc::new(SystemClock::default()));
         Arc::new(Web {
-            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), wrong: Mutex::default(), saved: AtomicI64::new(0), unsaved: Mutex::default(), count: AtomicU64::new(0), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(),
-            addrs: Mutex::default(), lines: Mutex::default(), app: OnceLock::new(),
+            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), wrong: Mutex::default(), saved: AtomicI64::new(0), unsaved: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(), signed: Mutex::new(i64::MIN / 2),
+            addrs: Mutex::default(), lines: Arc::default(), app: OnceLock::new(),
         })
     }
 
@@ -240,7 +248,9 @@ impl Web {
 
     /// Where phones find it, the likeliest first.
     pub fn addresses(&self) -> Vec<String> {
-        let port = self.port();
+        self.addresses_at(self.port())
+    }
+    pub(crate) fn addresses_at(&self, port: u16) -> Vec<String> {
         lock(&self.addrs).iter().map(|a| format!("https://{}:{port}", host(*a))).collect()
     }
 
@@ -296,17 +306,27 @@ impl Web {
         all
     }
 
-    fn begin(&self) -> Result<(TcpListener, u16, Arc<Authority>), String> {
+    /// The certificate for the addresses of now, made anew when these are others or it gets old.
+    pub(crate) fn certificate(&self) -> Result<Arc<Authority>, String> {
+        let mut signed = lock(&self.signed);
         std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
-        let a = lock(&self.authority).clone();
-        let a = match a {
+        let known = lock(&self.authority).clone();
+        let a = match known {
             Some(a) => a,
             None => Arc::new(Authority::open(&self.dir, &crate::host_name())?),
         };
         *lock(&self.authority) = Some(a.clone());
-        let addrs = self.find_addrs();
-        a.sign(&addrs)?;
-        *lock(&self.addrs) = addrs;
+        let (addrs, now) = (self.find_addrs(), crate::log::now());
+        if *lock(&self.addrs) != addrs || !(-3600..RENEW).contains(&(now - *signed)) {
+            a.sign(&addrs)?;
+            (*lock(&self.addrs), *signed) = (addrs, now);
+        }
+        Ok(a)
+    }
+
+    fn begin(&self) -> Result<(TcpListener, u16, Arc<Authority>), String> {
+        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        let a = self.certificate()?;
         let port = lock(&self.kept).port;
         let l = TcpListener::bind(("::", port)).or_else(|_| TcpListener::bind(("0.0.0.0", port))).map_err(|e| e.to_string())?;
         let port = l.local_addr().map_err(|e| e.to_string())?.port();
@@ -347,7 +367,7 @@ impl Web {
             });
             let Ok(tls) = tls else { return };
             let (w, s) = (me.clone(), stop.clone());
-            std::thread::spawn(move || w.watch(&authority, &s));
+            std::thread::spawn(move || w.watch(&s));
             for c in l.incoming() {
                 if stop.load(Ordering::SeqCst) {
                     break;
@@ -357,30 +377,30 @@ impl Web {
                     std::thread::sleep(Duration::from_millis(200));
                     continue;
                 };
-                let Some(line) = Line::new(&me, &c) else { continue };
-                let (tls, stop) = (tls.clone(), stop.clone());
+                let Some(line) = Line::new(&me.lines, &c) else { continue };
+                let (tls, stop, me) = (tls.clone(), stop.clone(), me.clone());
                 let _ = std::thread::Builder::new().name("page".into()).spawn(move || {
-                    http::serve(c, tls, &stop, |r| line.answer(r));
+                    http::serve(c, tls, &stop, true, |r| {
+                        let a = me.answer(r);
+                        // (it may have been let in, or left, just now)
+                        let known = me.known(r) != Known::No;
+                        line.is_known(known);
+                        (a, known)
+                    });
                 });
             }
         });
     }
 
-    /// Makes a new certificate when this computer has other addresses, or the one there is gets old.
-    fn watch(&self, authority: &Authority, stop: &AtomicBool) {
-        // by the clock that goes on while the computer sleeps
-        let (mut signed, mut looked) = (crate::log::now(), Instant::now());
+    /// Looks after the certificate.
+    fn watch(&self, stop: &AtomicBool) {
+        let mut looked = Instant::now();
         while !stop.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_millis(500));
-            if looked.elapsed() < LOOK {
-                continue;
-            }
-            looked = Instant::now();
-            let now = self.find_addrs();
-            if *lock(&self.addrs) != now || !(-3600..RENEW).contains(&(crate::log::now() - signed)) {
-                match authority.sign(&now) {
-                    Ok(()) => (*lock(&self.addrs), signed) = (now, crate::log::now()),
-                    Err(e) => eprintln!("pogue-manager: {e}"),
+            if looked.elapsed() >= LOOK {
+                looked = Instant::now();
+                if let Err(e) = self.certificate() {
+                    eprintln!("pogue-manager: {e}");
                 }
             }
         }
@@ -396,16 +416,16 @@ impl Web {
 }
 
 /// One connection, counted while it lasts.
-struct Line(Arc<Web>, u64);
+pub(crate) struct Line(Arc<Lines>, u64);
 impl Line {
-    fn new(w: &Arc<Web>, c: &TcpStream) -> Option<Line> {
+    pub(crate) fn new(w: &Arc<Lines>, c: &TcpStream) -> Option<Line> {
         // everybody has a whole network of IPv6 addresses
         let from = match c.peer_addr().ok()?.ip().to_canonical() {
             IpAddr::V6(a) => IpAddr::V6(Ipv6Addr::from_bits(a.to_bits() >> 64 << 64)),
             a => a,
         };
         let s = c.try_clone().ok()?;
-        let mut l = lock(&w.lines);
+        let mut l = lock(&w.all);
         let strangers = |l: &[Held], a: IpAddr| l.iter().filter(|h| h.from == a && !h.known).count();
         if l.len() >= MOST_LINES || strangers(&l, from) >= MOST_FROM_ONE {
             // the first one of whoever has the most without being signed in makes room: a phone that has come only now isn't that
@@ -420,19 +440,16 @@ impl Line {
         Some(Line(w.clone(), id))
     }
 
-    /// The answer, and whether it goes to a phone that was added.
-    fn answer(&self, r: &Request) -> (Response, bool) {
-        let a = self.0.answer(r);
-        let known = self.0.known(r) != Known::No;
-        if let Some(h) = lock(&self.0.lines).iter_mut().find(|h| h.id == self.1) {
+    /// Whoever is there belongs here, and isn't the one who makes room for others.
+    pub(crate) fn is_known(&self, known: bool) {
+        if let Some(h) = lock(&self.0.all).iter_mut().find(|h| h.id == self.1) {
             h.known = known;
         }
-        (a, known)
     }
 }
 impl Drop for Line {
     fn drop(&mut self) {
-        lock(&self.0.lines).retain(|h| h.id != self.1);
+        lock(&self.0.all).retain(|h| h.id != self.1);
     }
 }
 

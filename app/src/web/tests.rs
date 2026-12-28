@@ -106,7 +106,7 @@ fn strangers_dont_shut_a_phone_out() {
         let _ = s.write_all(b"GET /x HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
         held.push(s);
     }
-    assert!(lock(&r.web.lines).len() <= MOST_FROM_ONE + 1);
+    assert!(lock(&r.web.lines.all).len() <= MOST_FROM_ONE + 1);
     // the one that is signed in keeps its connection, and gets another
     r.put(&mut own, "look", &json!({}), &c);
     assert!(Rig::take(&mut own).is_ok());
@@ -223,6 +223,8 @@ fn a_certificate_for_what_it_can_be_for() {
     std::fs::create_dir_all(&d).unwrap();
     let old = Authority::open_at(&d, "desk", 1000).unwrap().der().to_vec();
     let new = Authority::open(&d, "desk").unwrap().der().to_vec();
+    use rustls::pki_types::{pem::PemObject, CertificateDer};
+    assert_eq!(CertificateDer::from_pem_slice(Authority::open(&d, "desk").unwrap().pem().as_bytes()).unwrap().as_ref(), new);
     assert!(old != new && Authority::open(&d, "desk").unwrap().der() == new);
     assert!(Authority::open_at(&d, "desk", 5_000_000_000).unwrap().der() != new);
 }

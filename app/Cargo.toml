@@ -24,6 +24,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 # the page for phones: the versions the updates' downloads use anyway
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+ring = "0.17"
 qrcodegen = "1.8"
 time = { version = "0.3", default-features = false }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
