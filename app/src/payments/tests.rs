@@ -64,13 +64,16 @@ impl Rig {
         let number = pogue_arcade_protocol::hex(&pogue_arcade_protocol::random::<16>());
         sign(t, "POST", path, (self.p.clock)(), &number, body)
     }
-    fn send(&self, method: &str, path: &str, headers: &[(&str, String)], body: &str) -> (u16, Value) {
+    fn connect(&self) -> rustls::StreamOwned<rustls::ClientConnection, TcpStream> {
         let c = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider())).with_safe_default_protocol_versions().unwrap();
         let mut roots = rustls::RootCertStore::empty();
         roots.add(self.p.web.certificate().unwrap().der().to_vec().into()).unwrap();
         let s = TcpStream::connect(("127.0.0.1", self.p.port())).unwrap();
         s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
-        let mut s = rustls::StreamOwned::new(rustls::ClientConnection::new(Arc::new(c.with_root_certificates(roots).with_no_client_auth()), "127.0.0.1".try_into().unwrap()).unwrap(), s);
+        rustls::StreamOwned::new(rustls::ClientConnection::new(Arc::new(c.with_root_certificates(roots).with_no_client_auth()), "127.0.0.1".try_into().unwrap()).unwrap(), s)
+    }
+    fn send(&self, method: &str, path: &str, headers: &[(&str, String)], body: &str) -> (u16, Value) {
+        let mut s = self.connect();
         let more: String = headers.iter().map(|h| format!("{}: {}\r\n", h.0, h.1)).collect();
         if write!(s, "{method} {path} HTTP/1.1\r\nHost: desk\r\nConnection: close\r\n{more}Content-Length: {}\r\n\r\n{body}", body.len()).and_then(|()| s.flush()).is_err() {
             return (0, Value::Null);
@@ -252,6 +255,8 @@ fn limits() {
     let pass = |mins: u64, reference: &str| error(&r.ask(&p, "/v1/add", json!({ "account": "kim@example.com", "pass_minutes": mins, "reference": reference }))).0;
     assert_eq!([pass(1441, "a"), pass(1440, "b"), pass(1440, "b"), pass(60, "c"), pass(60, "d"), pass(60, "c")], [429, 200, 200, 200, 429, 200]);
     let new = |login: &str| r.ask(&p, "/v1/create", json!({ "account": login, "name": "New", "pin": "86420" })).0;
+    // (those that nobody was made for don't count)
+    assert_eq!([new("kim@example.com"), new("a b"), new("kim@example.com")], [409, 400, 409]);
     assert_eq!([new("one@example.com"), new("two@example.com")], [200, 429]);
     // only from where it may come from
     assert_eq!(r.ask(&far, "/v1/hello", json!({})).0, 403);
@@ -263,6 +268,37 @@ fn limits() {
     let mut c = TcpStream::connect(("127.0.0.1", r.p.port())).unwrap();
     c.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
     assert!(matches!(c.read(&mut [0; 1]), Ok(0) | Err(_)));
+}
+
+#[test]
+fn one_system_leaves_room_for_the_others() {
+    let r = Rig::new("room");
+    let greedy = r.system(System { add: false, most_a_minute: 5, ..called("Greedy") });
+    let keen = r.system(System { most_a_minute: 100, ..called("Keen") });
+    let shop = r.system(called("Shop"));
+    r.begin();
+    // each stays open after its answer
+    let mut held = vec![];
+    let mut many = |of: &Theirs, n: usize, good: usize| {
+        for i in 0..n {
+            let (mut s, h) = (r.connect(), r.right(of, "/v1/hello", "{}"));
+            let more: String = h.iter().map(|h| format!("{}: {}\r\n", h.0, h.1)).collect();
+            let _ = write!(s, "POST /v1/hello HTTP/1.1\r\nHost: desk\r\n{more}Content-Length: 2\r\n\r\n{{}}").and_then(|()| s.flush());
+            let mut b = [0; 4096];
+            let got = s.read(&mut b).unwrap_or(0);
+            let said = if i < good { "200" } else { "429" };
+            assert!(String::from_utf8_lossy(&b[..got]).split(' ').nth(1) == Some(said), "{i}");
+            held.push(s);
+        }
+        r.p.lines.known()
+    };
+    // one that asks too often is kept like a stranger
+    let known = many(&greedy, 70, 5);
+    assert!((1..=5).contains(&known), "{known}");
+    // and one that may ask has a few
+    let known = many(&keen, 30, 30) - known;
+    assert!((1..=8).contains(&known), "{known}");
+    assert_eq!(r.pay(&shop, 60, "a").0, 200);
 }
 
 #[test]

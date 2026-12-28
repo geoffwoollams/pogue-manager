@@ -720,11 +720,15 @@ impl App {
 
     fn show_notices(&mut self, ctx: &egui::Context) {
         let (error, trouble) = (self.log.error(), self.console.log().trouble());
-        if error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() {
+        let behind = self.console.accounts().settings().on && self.console.accounts().is_behind();
+        if !behind && error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() {
             return;
         }
         egui::TopBottomPanel::bottom("notices").show(ctx, |ui| {
             self.itself_line(ui, true);
+            if behind {
+                ui.colored_label(theme::red(ui), credit::clock_is_behind());
+            }
             if let Some(error) = trouble {
                 // not translated: the next line is
                 ui.colored_label(theme::red(ui), format!("{}: {}", t!("Log"), t!("It couldn't be saved: {error}", error)));

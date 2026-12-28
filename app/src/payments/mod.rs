@@ -339,7 +339,7 @@ impl Payments {
                 let _ = std::thread::Builder::new().name("payments".into()).spawn(move || {
                     http::serve(c, tls, &stop, false, |r| {
                         let (a, known) = me.answer(r, from);
-                        line.is_known(known);
+                        line.is_system(Some(r.header("pogue-system").unwrap_or_default().to_string()).filter(|_| known));
                         (a, known)
                     });
                 });

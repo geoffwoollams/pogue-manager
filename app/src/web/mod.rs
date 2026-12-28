@@ -35,6 +35,8 @@ const ASLEEP: i64 = 12 * 3600;
 const FORGOTTEN: i64 = 60 * 86400;
 const MOST_LINES: usize = 64;
 const MOST_FROM_ONE: usize = 12;
+/// So many connections of one payment system are kept while others wait.
+const MOST_OF_ONE: usize = 8;
 /// The addresses of this computer are looked at again.
 const LOOK: Duration = Duration::from_secs(15);
 /// A certificate is replaced long before it ends.
@@ -113,6 +115,13 @@ pub(crate) struct Lines {
     count: AtomicU64,
 }
 
+#[cfg(test)]
+impl Lines {
+    pub(crate) fn known(&self) -> usize {
+        lock(&self.all).iter().filter(|h| h.known).count()
+    }
+}
+
 /// A connection that is open.
 struct Held {
     id: u64,
@@ -120,6 +129,8 @@ struct Held {
     s: TcpStream,
     /// Its phone is signed in.
     known: bool,
+    /// Which payment system it is.
+    who: String,
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -306,16 +317,23 @@ impl Web {
         all
     }
 
-    /// The certificate for the addresses of now, made anew when these are others or it gets old.
+    /// What signs the certificates here, made when there is none yet. Whoever has the app can ask for it.
+    pub(crate) fn authority(&self) -> Result<Arc<Authority>, String> {
+        let mut known = lock(&self.authority);
+        if let Some(a) = &*known {
+            return Ok(a.clone());
+        }
+        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        let a = Arc::new(Authority::open(&self.dir, &crate::host_name())?);
+        *known = Some(a.clone());
+        Ok(a)
+    }
+
+    /// The certificate for the addresses of now, made anew when these are others or it gets old. It waits for the app: never to be
+    /// asked for by whoever has that.
     pub(crate) fn certificate(&self) -> Result<Arc<Authority>, String> {
         let mut signed = lock(&self.signed);
-        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
-        let known = lock(&self.authority).clone();
-        let a = match known {
-            Some(a) => a,
-            None => Arc::new(Authority::open(&self.dir, &crate::host_name())?),
-        };
-        *lock(&self.authority) = Some(a.clone());
+        let a = self.authority()?;
         let (addrs, now) = (self.find_addrs(), crate::log::now());
         if *lock(&self.addrs) != addrs || !(-3600..RENEW).contains(&(now - *signed)) {
             a.sign(&addrs)?;
@@ -436,7 +454,7 @@ impl Line {
             let _ = l.remove(n).s.shutdown(Shutdown::Both);
         }
         let id = w.count.fetch_add(1, Ordering::SeqCst);
-        l.push(Held { id, from, s, known: false });
+        l.push(Held { id, from, s, known: false, who: String::new() });
         Some(Line(w.clone(), id))
     }
 
@@ -444,6 +462,14 @@ impl Line {
     pub(crate) fn is_known(&self, known: bool) {
         if let Some(h) = lock(&self.0.all).iter_mut().find(|h| h.id == self.1) {
             h.known = known;
+        }
+    }
+    /// The same for a payment system. One alone never takes the places of all others.
+    pub(crate) fn is_system(&self, who: Option<String>) {
+        let mut l = lock(&self.0.all);
+        let known = who.as_ref().is_some_and(|w| l.iter().filter(|h| h.known && h.who == *w && h.id != self.1).count() < MOST_OF_ONE);
+        if let Some(h) = l.iter_mut().find(|h| h.id == self.1) {
+            (h.known, h.who) = (known, who.unwrap_or_default());
         }
     }
 }

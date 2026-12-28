@@ -156,7 +156,7 @@ impl Payments {
             if asked.len() >= s.most_a_minute as usize {
                 drop(all);
                 self.note(from, &s.name, &path, "too many requests");
-                return (no(429, "wait"), true);
+                return (no(429, "wait"), false);
             }
             asked.push_back(Instant::now());
         }
@@ -207,7 +207,12 @@ impl Payments {
                 }
                 match self.till.make_account(text("name"), text("account"), text("pin"), &s.name) {
                     Ok(_) => (say(200, json!({ "ok": true })), what),
-                    Err(e) => (why(&e), what),
+                    Err(e) => {
+                        // nobody was made: it doesn't count
+                        let back = self.change(|k| k.systems.iter_mut().filter(|o| o.id == s.id && o.day == today).for_each(|o| o.day_new = o.day_new.saturating_sub(1)));
+                        back.unwrap_or_else(|e| eprintln!("pogue-manager: payments: {e}"));
+                        (why(&e), what)
+                    }
                 }
             }
             "/v1/add" => {

@@ -124,7 +124,7 @@ impl App {
             });
             ui.horizontal(|ui| {
                 if now.1.is_empty() && ui.button(t!("Copy the certificate")).on_hover_text(t!("For the systems to know this computer by. It isn't secret.")).clicked() {
-                    match self.web.certificate() {
+                    match self.web.authority() {
                         Ok(c) => ui.ctx().copy_text(c.pem()),
                         Err(error) => open.said = Some(t!("It didn't work: {error}", error)),
                     }

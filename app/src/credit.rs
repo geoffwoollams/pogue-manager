@@ -156,6 +156,10 @@ pub struct Editing {
     taking: bool,
 }
 
+pub(crate) fn clock_is_behind() -> &'static str {
+    t!("This computer's clock is behind. Put it right: passes and credit go by it.")
+}
+
 impl App {
     fn on_credit(&self, ui: &Ui, r: Result<(), No>) -> Option<String> {
         ui.ctx().request_repaint();
@@ -383,6 +387,9 @@ impl App {
         let height = (ui.ctx().screen_rect().height() - 230.0).max(160.0);
         egui::ScrollArea::vertical().id_salt("credit").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 10.0);
+            if self.console.accounts().is_behind() {
+                para(ui, RichText::new(clock_is_behind()).color(theme::red(ui)));
+            }
             for f in self.console.accounts().damaged() {
                 para(ui, RichText::new(t!("An account can't be read, and nothing is changed in it: {file}", file = f.display())).color(theme::red(ui)));
             }

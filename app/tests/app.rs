@@ -1532,3 +1532,31 @@ fn credit_and_codes() {
     let a = Accounts::open(d.0.join("app/accounts")).unwrap();
     assert!(a.codes()[0].credit_ms(a.now()) > 44 * 60_000);
 }
+
+/// As the program has it: whoever draws the window holds the app.
+#[test]
+fn the_certificate_is_copied() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let d = dir("certificate");
+        std::fs::create_dir_all(d.0.join("app/payments")).unwrap();
+        std::fs::write(d.0.join("app/payments/payments.json"), r#"{"on":true,"port":0}"#).unwrap();
+        let (folder, from) = (d.0.join("app"), d.0.join("net").display().to_string());
+        let mut w: Option<pogue_manager::Window> = None;
+        let mut h = Harness::builder().with_size(egui::vec2(1180.0, 900.0)).build(move |ctx| match &w {
+            Some(w) => w.app().show(ctx),
+            None => w = Some(pogue_manager::Window::new(pogue_manager::App::with(ctx, &folder, Some(from.clone()), Some(from.clone())).unwrap(), ctx)),
+        });
+        click(&mut h, "Credit");
+        click(&mut h, "Payments and websites");
+        click(&mut h, "Address and certificate");
+        until(&mut h, "the button", |h| h.query_by_label("Copy the certificate").is_some());
+        h.get_by_label("Copy the certificate").click();
+        let copied = (0..5).any(|_| {
+            h.step();
+            h.output().platform_output.commands.iter().any(|c| matches!(c, egui::OutputCommand::CopyText(t) if t.contains("BEGIN CERTIFICATE")))
+        });
+        let _ = tx.send(copied);
+    });
+    assert_eq!(rx.recv_timeout(Duration::from_secs(90)), Ok(true), "the window hangs");
+}
