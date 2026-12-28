@@ -9,7 +9,9 @@ image=pogue-manager-build
 for a in "$@"; do
     case "$a" in x86_64|aarch64) ;; *) echo "usage: $0 [x86_64] [aarch64]" >&2; exit 1 ;; esac
 done
-docker image inspect "$image" >/dev/null 2>&1 || docker build -t "$image" "$repo/docker"
+# (an image with another Rust is built again)
+rust="$(sed -n 's/^ARG RUST_VERSION=//p' "$repo/docker/Dockerfile")"
+[ "$(docker image inspect -f '{{index .Config.Labels "pogue.rust"}}' "$image" 2>/dev/null)" = "$rust" ] || docker build -t "$image" "$repo/docker"
 cache="$repo/target/release-build"
 mkdir -p "$cache" "$repo/dist"
 run() {

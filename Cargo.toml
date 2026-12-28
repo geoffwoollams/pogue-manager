@@ -10,7 +10,7 @@ epaint = { path = "vendor/epaint" }
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.89"
 repository = "https://github.com/geoffwoollams/pogue-manager"
 
 # unoptimised encryption is so slow on a busy computer that tests run into their time limits
