@@ -41,10 +41,150 @@ pub enum Command {
     KeepOpen { secs: u64 },
     /// Brings the games up to date that need it before they start well, as after an update.
     GetGamesReady,
+    /// Ends a game that hangs, by force if it doesn't end by itself, and nothing else: the session goes on. `game`: its id in
+    /// `Status::running`; empty: all of them. `by`: who had it done, for the log; empty: somebody at the desk itself.
+    CloseGame { game: String, #[serde(default)] by: String },
     /// As `NewSessionFor`, for a customer: what the desk has of them comes before the time begins to run.
     NewSessionOf { secs: u64, customer: Who, name: String, #[serde(default)] fixed: bool },
     /// The visitor who is here is a customer from now on: what this session has saved is kept.
     KeepAs { customer: Who },
+    /// Begins a session at a free station that runs on an account or a code, under the name `session` that the desk gave it.
+    LogIn { session: String, #[serde(default, skip_serializing_if = "Option::is_none")] customer: Option<Who>, name: String, #[serde(default)] fixed: bool, lease: Lease },
+    /// Ends such a session: its visitor is done, and nothing more of the account is used.
+    LogOff,
+    /// Its visitor is away for a while: locked, the games go on, and little is used.
+    Pause,
+}
+
+/// What a session may use of an account or a code. The desk has the balance; the station counts what is used by its own clock.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Lease {
+    /// The account or code, by its id at the desk.
+    pub purse: String,
+    /// Goes up with each one of a session: an older one that comes late doesn't count.
+    pub n: u64,
+    /// So much may be used in this session in all, in milliseconds, with what was used before.
+    pub limit_ms: u64,
+    pub unlimited: bool,
+    /// For so long from now nothing is used: a pass.
+    pub pass_ms: u64,
+    /// The session ends after so long without anybody touching anything, and after a pause of so long; 0: never.
+    pub idle_secs: u32,
+    pub paused_secs: u32,
+    pub shown: Shown,
+}
+
+/// What the visitor sees of their account.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Shown {
+    /// What they log in with; empty for a code.
+    pub login: String,
+    /// When the pass ends that runs now, and when the next of the credit expires, in seconds since 1970; 0: never, or none.
+    pub pass_ends: u64,
+    pub expires: u64,
+    /// At so many stations at once.
+    pub places: u32,
+}
+
+/// What the desk lets visitors do by themselves at a station.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Rules {
+    /// Log in with an account or a code.
+    pub log_in: bool,
+    /// Make an account.
+    pub join: bool,
+}
+
+/// Something a visitor asks of the desk.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "wish", rename_all = "snake_case")]
+pub enum Wish {
+    /// `code`: one for people with an account, used first.
+    LogIn { login: Secret, pin: Secret, #[serde(default, skip_serializing_if = "Option::is_none")] code: Option<Secret> },
+    /// At a free station, or for the account that is logged in.
+    Code { code: Secret },
+    Join { name: String, login: Secret, pin: Secret, #[serde(default, skip_serializing_if = "Option::is_none")] code: Option<Secret> },
+    #[serde(other)]
+    Unknown,
+}
+
+/// What came of it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "said", rename_all = "snake_case")]
+pub enum Said {
+    /// It is done: a session begins or goes on, or there is an account now.
+    Done,
+    /// The name and the PIN, or the code, aren't right: never which of them.
+    Wrong,
+    /// Too many tries.
+    Wait { secs: u64 },
+    /// There is nothing left on it.
+    NoCredit,
+    /// It is in use at another station.
+    IsAt { station: String },
+    /// Another station has what they saved last, or their time, and can't be reached.
+    Elsewhere,
+    /// This code is for people with an account.
+    NeedsAccount,
+    /// They had it before.
+    UsedBefore,
+    /// So much time was added; 0: something else than time.
+    Added { secs: u64 },
+    /// That can't be a name to log in with, or somebody has it.
+    BadLogin,
+    BadPin,
+    NotAllowed,
+    /// The station isn't free any more, or can't take them now.
+    Busy,
+    #[serde(other)]
+    Failed,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub(crate) struct Asked {
+    pub id: String,
+    pub what: Wish,
+    /// The session it was asked in; "" for none.
+    pub session: String,
+}
+
+/// A session that runs on an account or a code.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Using {
+    pub session: String,
+    pub purse: String,
+    /// So much was used of the credit so far, in milliseconds. It only goes up.
+    pub used_ms: u64,
+    /// The last lease that counts, and its limit.
+    pub n: u64,
+    pub limit_ms: u64,
+    /// What is left of its pass, by the station's clock.
+    pub pass_ms: u64,
+    pub paused: bool,
+    /// How long it has been over; 0 for one that goes on.
+    pub ago_secs: u64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct AccountsStatus {
+    /// [`crate::ACCOUNTS`] of the station.
+    pub version: u32,
+    /// As a desk gave them; None since it was started.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rules: Option<Rules>,
+    /// A visitor asked for something.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub asks: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub using: Option<Using>,
+    /// Sessions that are over, until the desk has counted them.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub over: Vec<Using>,
 }
 
 /// A customer, as a station knows them.
@@ -219,6 +359,22 @@ pub struct Status {
     /// None: this station knows no customers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saves: Option<SavesStatus>,
+    /// None: this station knows no accounts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accounts: Option<AccountsStatus>,
+    /// The games that run there now. None: this station doesn't say, and closes none of them alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub running: Option<Vec<Running>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Running {
+    pub id: String,
+    pub title: String,
+    /// It is being closed for the desk.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub closing: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -517,6 +673,8 @@ pub enum Refusal {
     Updating,
     /// The session isn't ready yet.
     Preparing,
+    /// It runs on an account: its time is changed at the desk that has it.
+    Account,
     /// The station doesn't know this command.
     #[serde(other)]
     Unknown,
@@ -665,6 +823,18 @@ pub(crate) enum Request {
     GotSaves { ids: Vec<String> },
     /// These aren't customers any more.
     Forget { customers: Vec<String> },
+    /// What is new for accounts: the rules, a lease for a session, and the sessions that are over and counted.
+    Accounts {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rules: Option<Rules>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lease: Option<(String, Lease)>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        counted: Vec<String>,
+    },
+    /// What a visitor asks.
+    Wish,
+    Said { id: String, said: Said },
 }
 
 /// A save that waits for the desk; with an empty `game` it is what the customer chose.
@@ -784,6 +954,8 @@ pub(crate) struct Answer {
     pub lacks: Option<Vec<(crate::saves::Blob, u64)>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub waiting: Option<Vec<WaitingSave>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wish: Option<Asked>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<Why>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -9,6 +9,8 @@ use crate::contents::{Holder, Holding};
 use crate::cupboard::Cupboard;
 pub use crate::cupboard::{Came, CameFile, Here, KeptNow, NotKept, Saved};
 use crate::files::{Asked, Keep, Keeping};
+use crate::logins::Logins;
+pub use crate::logins::Resumed;
 use crate::near::{self, Near};
 use crate::reports::Shelf;
 use crate::setup::{self, Given, Setup};
@@ -67,6 +69,13 @@ pub trait Station: Send + Sync + 'static {
     /// Begins to bring the games up to date that need it, and returns. What was tried and failed is tried again.
     fn get_games_ready(&self) {}
     /// How that is getting on; None when this program doesn't do it. Asked for often, from other threads: it answers at once.
+    /// The games that run now, locked or not. None: this program can't close one alone.
+    fn running(&self) -> Option<Vec<Running>> {
+        None
+    }
+    /// End this game, or all for an empty id: ask it, and use force after a few seconds. Returns at once, and `events::keep` hears
+    /// how it went. Whatever window hangs, this has to work.
+    fn close_game(&self, _id: &str, _by: &str) {}
     fn games_ready(&self) -> Option<GamesReady> {
         None
     }
@@ -78,6 +87,21 @@ pub trait Station: Send + Sync + 'static {
     /// The visitor of this session has become a customer: keep what there is of their saves and of what they chose, with
     /// [`Arcade::keep_saves`] and [`Arcade::keep_settings`].
     fn collect(&self, _session: &str) {}
+    /// Whoever plays is away for a while: cover everything until `unlock`, and let the games go on.
+    fn away(&self) {
+        self.lock(State::Locked);
+    }
+    /// Whether this program lets visitors log in with an account or a code: [`Arcade::logins`]. It needs `customers` too.
+    fn accounts(&self) -> bool {
+        false
+    }
+    /// How long ago somebody last touched a controller, the keyboard, the mouse or the screen. None: this program doesn't know, and
+    /// no session ends because nobody is there. Asked for often, from other threads: it answers at once.
+    fn untouched(&self) -> Option<Duration> {
+        None
+    }
+    /// Nobody has touched anything for long: the session ends in so many seconds, unless somebody does. 0: somebody has.
+    fn idle(&self, _secs: u64) {}
 }
 
 pub struct Options {
@@ -209,6 +233,7 @@ struct Shared {
     announced: Mutex<Option<crate::discover::Announced>>,
     reports: Shelf,
     cupboard: Option<Cupboard>,
+    logins: Option<Logins>,
     events: Events,
     notes: Mutex<mpsc::Sender<Note>>,
     /// Held while the reports are read: a disk that hangs keeps one connection waiting, and no more.
@@ -393,6 +418,7 @@ impl Arcade {
             announce: o.announce,
             announced: Mutex::new(None),
             reports: Shelf::new(&o.dir),
+            logins: (cupboard.is_some() && station.accounts()).then(Logins::default),
             cupboard,
             events,
             notes: Mutex::new(notes),
@@ -480,9 +506,12 @@ impl Arcade {
                     }
                     Effect::Lock(why) => station.lock(why),
                     Effect::Unlock => station.unlock(),
+                    Effect::Away => station.away(),
+                    Effect::Idle(secs) => station.idle(secs),
                     Effect::Warn(m) => station.warn(m),
                     Effect::Message(t) => station.message(&t),
                     Effect::GetGamesReady => station.get_games_ready(),
+                    Effect::CloseGame { game, by } => station.close_game(&game, &by),
                     Effect::Customer { session, who, new } => if let Some(s) = me.upgrade() {
                         let r = s.cupboard.as_ref().map_or(Err("no customers are taken".into()), |c| c.begin(&session, &who, new));
                         if let Err(e) = r {
@@ -521,9 +550,14 @@ impl Arcade {
                     // with a fault in it, what it said last
                     guarded(|| after = Some(u64::from(f().min(MOST_CLOSE_AFTER)) * 60_000));
                 }
+                let mut untouched = None;
+                if s.logins.is_some() {
+                    guarded(|| untouched = s.station.untouched().map(|t| t.as_millis() as u64));
+                }
                 {
                     let mut k = lock(&s.keeper);
                     k.close_after_ms = after;
+                    k.untouched(untouched, s.clock.now());
                     let todo = k.tick(s.clock.now());
                     s.todo(&mut k, todo);
                 }
@@ -674,6 +708,51 @@ impl Arcade {
     /// The same with everything that the customer chose: whether it changed.
     pub fn keep_settings(&self, session: &str, settings: &std::collections::BTreeMap<String, Value>) -> Result<bool, NotKept> {
         self.shared.cupboard.as_ref().map_or(Err(NotKept::Visitor), |c| c.keep_settings(session, settings))
+    }
+
+    /// What visitors can do by themselves, and whether the desk that says so is there; None when no desk has said anything yet.
+    pub fn logins(&self) -> Option<(Rules, bool)> {
+        self.shared.logins.as_ref()?.now()
+    }
+    /// Asks the desk for something, instead of what was asked before: [`Arcade::said`] has its answer. For a session that begins
+    /// `begin` and the rest come as for any other.
+    pub fn ask_desk(&self, what: Wish) -> Option<String> {
+        let l = self.shared.logins.as_ref()?;
+        let session = lock(&self.shared.keeper).session().unwrap_or_default();
+        Some(l.ask(what, session))
+    }
+    /// What the desk says to that; None while there is no answer. It comes in the end, whatever happens.
+    pub fn said(&self, id: &str) -> Option<Said> {
+        self.shared.logins.as_ref().map_or(Some(Said::Failed), |l| l.said(id))
+    }
+    /// The visitor doesn't wait for it any more.
+    pub fn ask_no_more(&self) {
+        self.shared.logins.iter().for_each(|l| l.drop_wish());
+    }
+    /// The account or code that the session runs on, as its visitor is to see it, and how its time is used; None for any other.
+    pub fn account(&self) -> Option<(crate::message::Shown, Using)> {
+        let k = lock(&self.shared.keeper);
+        k.shown().zip(k.accounts(self.shared.clock.now()).0)
+    }
+    /// The visitor is done.
+    pub fn log_off(&self) -> Result<(), Refusal> {
+        self.command(&Command::LogOff)
+    }
+    /// The visitor is away for a while.
+    pub fn pause(&self) -> Result<(), Refusal> {
+        self.command(&Command::Pause)
+    }
+    /// They are back, and typed their PIN or code. Takes a moment.
+    pub fn resume(&self, typed: &str) -> Resumed {
+        let Some(l) = &self.shared.logins else { return Resumed::LogIn };
+        if self.account().is_none_or(|a| !a.1.paused) {
+            return Resumed::LogIn;
+        }
+        match l.is_theirs(typed) {
+            Resumed::Yes if self.command(&Command::Unlock).is_ok() => Resumed::Yes,
+            Resumed::Yes => Resumed::LogIn,
+            no => no,
+        }
     }
 
     pub fn name(&self) -> String {
@@ -886,6 +965,9 @@ impl Shared {
         if let Some(c) = &self.cupboard {
             c.unpaired(&crate::hex(key));
         }
+        if let Some(l) = &self.logins {
+            l.forget(key);
+        }
         self.near.forget(key);
     }
 
@@ -905,6 +987,9 @@ impl Shared {
         // whoever sees that a session is over sees too that something may come of it
         if let Some(c) = &self.cupboard {
             todo.iter().for_each(|e| if let Effect::End { session } = e { c.ends(session) });
+        }
+        if let Some(l) = self.logins.as_ref().filter(|_| todo.iter().any(|e| matches!(e, Effect::End { .. }))) {
+            l.ended();
         }
         let tx = lock(&self.todo);
         for e in todo {
@@ -930,6 +1015,10 @@ impl Shared {
         self.todo(&mut k, todo);
         let update = self.updater.as_ref().map(|u| u.status());
         let status = k.status(now, &name, &self.version, game);
+        let accounts = self.logins.as_ref().map(|l| {
+            let ((rules, asks), (using, over)) = (l.status(), k.accounts(now));
+            AccountsStatus { version: crate::ACCOUNTS, rules, asks, using, over }
+        });
         drop(k);
         let games_ready = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.games_ready())).ok().flatten().map(|mut g| {
             g.failed.truncate(20);
@@ -937,8 +1026,9 @@ impl Shared {
             g
         });
         let player = player.filter(|_| status.session.is_some());
+        let running = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.running())).ok().flatten().map(tame_running);
         let saves = self.cupboard.as_ref().map(|c| SavesStatus { version: crate::SAVES, wants: c.wants(), waiting: c.waiting() });
-        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, ..status }
+        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, accounts, running, ..status }
     }
 
     fn near_status(&self) -> Option<NearStatus> {
@@ -1105,7 +1195,7 @@ impl Shared {
 
     /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
     fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
-        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Events { .. } | Request::Bring { .. } | Request::GotSaves { .. } | Request::Forget { .. }));
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Said { .. } | Request::Events { .. } | Request::Bring { .. } | Request::GotSaves { .. } | Request::Forget { .. }));
         long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
@@ -1177,11 +1267,16 @@ impl Shared {
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
         let (mut games, mut settings, mut changed, mut events) = (None, None, None, None);
-        let (mut lacks, mut waiting) = (None, None);
+        let (mut lacks, mut waiting, mut wish) = (None, None, None);
+        if let Some(l) = &self.logins {
+            l.heard(from);
+        }
         let refused = match serde_json::from_slice(request) {
             Ok(Request::Status) => None,
+            Ok(Request::Do { what: Command::LogIn { .. }, .. }) if self.logins.is_none() => Some(Refusal::Unknown),
+            Ok(Request::Do { what: Command::CloseGame { .. }, .. }) if self.station.running().is_none() => Some(Refusal::Unknown),
             Ok(Request::Do { id, by, session, mut what }) => {
-                if let Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } = &mut what {
+                if let Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } | Command::LogIn { customer: Some(customer), .. } = &mut what {
                     *customer = Who { id: customer.id.clone(), name: crate::clean(&customer.name, 100), most: customer.most.min(crate::saves::MOST_EVER), desk: crate::hex(from) };
                 }
                 let mut k = lock(&self.keeper);
@@ -1321,10 +1416,32 @@ impl Shared {
                 c.forget(&crate::hex(from), &theirs);
                 None
             }
+            Ok(Request::Accounts { rules, lease, counted }) if self.logins.is_some() => {
+                if self.is_owner(from) {
+                    if let Some(r) = rules {
+                        self.logins.as_ref().expect("there are some").rules(from, r);
+                    }
+                    let (mut k, now) = (lock(&self.keeper), self.clock.now());
+                    if let Some((session, l)) = lease {
+                        let todo = k.lease(&session, &l, now);
+                        self.todo(&mut k, todo);
+                    }
+                    k.counted(&counted, now);
+                }
+                None
+            }
+            Ok(Request::Wish) if self.logins.is_some() => {
+                wish = self.logins.as_ref().filter(|_| self.is_owner(from)).and_then(|l| l.wish(from));
+                None
+            }
+            Ok(Request::Said { id, said }) if self.logins.is_some() => {
+                self.logins.as_ref().expect("there are some").answer(from, &id, said);
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, wish, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.
@@ -1398,6 +1515,14 @@ impl Shared {
         }
         c.send(&Paired { protocol: crate::PROTOCOL, name })
     }
+}
+
+/// As many as there can be, by names that can be shown.
+pub(crate) fn tame_running(mut all: Vec<Running>) -> Vec<Running> {
+    all.retain(|r| !r.id.is_empty() && r.id.len() <= 300 && !r.id.chars().any(char::is_control));
+    all.truncate(20);
+    all.iter_mut().for_each(|r| r.title = crate::clean(&r.title, 120));
+    all
 }
 
 #[cfg(test)]

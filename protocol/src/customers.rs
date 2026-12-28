@@ -671,10 +671,10 @@ impl Customers {
         lock(&self.held).placed.iter().find(|p| p.key == *key && p.session.as_deref() == Some(session)).map(|p| p.customer.clone())
     }
 
-    /// They are about to be put there. On the disk before the order goes out, so that it is known whatever happens then.
-    pub(crate) fn place(&self, id: &str, key: &Public, station: &str) -> Result<(), String> {
+    /// They are about to be put there; `also`: and stay where they are. On the disk before the order goes out, so that it is known whatever happens then.
+    pub(crate) fn place(&self, id: &str, key: &Public, station: &str, also: bool) -> Result<(), String> {
         let mut h = lock(&self.held);
-        let (mut new, old): (Vec<Placed>, Vec<Placed>) = h.placed.iter().cloned().partition(|p| if p.key == *key { p.session.is_some() } else { p.customer != id });
+        let (mut new, old): (Vec<Placed>, Vec<Placed>) = h.placed.iter().cloned().partition(|p| if p.key == *key { p.session.is_some() } else { also || p.customer != id });
         // an order that nothing was heard of may have been carried out
         self.may_have_been(&mut h, old.into_iter().filter(|p| p.session.is_none()).collect());
         new.push(Placed { key: *key, station: station.into(), customer: id.into(), session: None, ordered: true });

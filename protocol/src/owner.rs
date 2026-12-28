@@ -1,5 +1,6 @@
 //! The owner's side: every station that was paired, each with a thread of its own that stays connected to it.
 use crate::contents::MOST_GAMES;
+use crate::accounts::{Accounts, Gift, No};
 use crate::customers::{Customers, NotGiven};
 use crate::discover::Search;
 use crate::events::What;
@@ -85,7 +86,7 @@ impl Order {
     /// The customer it is about.
     fn whose(&self) -> Option<&str> {
         match &self.what {
-            Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } => Some(&customer.id),
+            Command::NewSessionOf { customer, .. } | Command::KeepAs { customer } | Command::LogIn { customer: Some(customer), .. } => Some(&customer.id),
             _ => None,
         }
     }
@@ -202,6 +203,10 @@ impl View {
     /// Whether it takes games and settings the way this app gives them.
     pub fn takes_games(&self) -> bool {
         self.status.as_ref().and_then(|s| s.contents.as_ref()).is_some_and(|c| c.version == crate::CONTENTS)
+    }
+    /// Whether visitors can log in there with an account or a code.
+    pub fn takes_accounts(&self) -> bool {
+        self.status.as_ref().and_then(|s| s.accounts.as_ref()).is_some_and(|a| a.version == crate::ACCOUNTS)
     }
     /// Whether it takes updates the way this app gives them.
     pub fn updates(&self) -> bool {
@@ -388,6 +393,7 @@ pub(crate) struct Inner {
     events: Mutex<VecDeque<Event>>,
     pub log: Arc<Journal>,
     pub customers: Arc<Customers>,
+    pub accounts: Arc<Accounts>,
     stats: Stats,
     shelf: Shelf,
     received: Mutex<Vec<Received>>,
@@ -408,7 +414,27 @@ pub struct Console {
     _alone: std::fs::File,
 }
 
+/// The accounts for whoever adds to them from outside, on any thread; good as long as the console is there.
+#[derive(Clone)]
+pub struct Till(std::sync::Weak<Inner>);
+impl Till {
+    pub fn accounts(&self) -> Option<Arc<Accounts>> {
+        self.0.upgrade().map(|i| i.accounts.clone())
+    }
+    /// As [`Console::put_on`].
+    pub fn put_on(&self, id: &str, gift: &Gift, by: &str, reference: &str) -> Result<bool, No> {
+        self.0.upgrade().ok_or(No::Unknown)?.put_on(id, gift, by, Some(reference))
+    }
+    /// A customer with an account: their id.
+    pub fn make_account(&self, name: &str, login: &str, pin: &str, by: &str) -> Result<String, No> {
+        self.0.upgrade().ok_or(No::Unknown)?.make_account(name, login, pin, by)
+    }
+}
+
 impl Console {
+    pub fn till(&self) -> Till {
+        Till(Arc::downgrade(&self.inner))
+    }
     /// `name` is how stations list this app; `wake` is called, from any thread, when there is something new to show.
     pub fn open(dir: &Path, name: &str, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Console, String> {
         store::folder(dir)?;
@@ -421,6 +447,7 @@ impl Console {
         let inner = Arc::new(Inner {
             log: Journal::open(dir, wake.clone())?,
             stats: Stats::open(dir.join("stats"), &customers)?,
+            accounts: Arc::new(Accounts::open(dir.join("accounts"))?),
             customers,
             shelf,
             received: Mutex::new(received),
@@ -467,16 +494,43 @@ impl Console {
     /// Gives a station a command. `session` is the one it is meant for ("" for none); None when it doesn't matter.
     /// False when it isn't connected: nothing is kept for later.
     pub fn give(&self, key: &Public, session: Option<&str>, what: Command) -> bool {
-        let Some(line) = self.inner.line(key) else { return false };
-        let mut n = lock(&line.now);
-        let Some((s, heard)) = &n.status else { return false };
-        if n.link != Link::Connected || n.orders.len() >= MOST_WAITING {
-            return false;
-        }
-        let by = Moment { start: s.now.start.clone(), ms: s.now.ms + heard.elapsed().as_millis() as u64 + GOOD_FOR_MS };
-        n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what });
-        line.bell.notify_all();
-        true
+        self.inner.give(key, session, what)
+    }
+
+    /// Accounts and codes that visitors log in with.
+    pub fn accounts(&self) -> &Arc<Accounts> {
+        &self.inner.accounts
+    }
+    /// Puts something on an account or a code, and writes it into the log; `by` and `reference` for a payment system: false when it
+    /// had been counted before.
+    pub fn put_on(&self, id: &str, gift: &Gift, by: &str, reference: Option<&str>) -> Result<bool, No> {
+        self.inner.put_on(id, gift, by, reference)
+    }
+    /// Takes something off again.
+    pub fn take_off(&self, id: &str, gift: &Gift) -> Result<(), No> {
+        self.inner.accounts.take(id, gift)?;
+        let who = self.inner.called(id);
+        self.inner.desk_note(match gift {
+            Gift::Credit { secs } | Gift::Pass { secs } => What::CreditTaken { who, secs: *secs },
+            Gift::Unlimited => What::CreditTaken { who, secs: 0 },
+        });
+        self.inner.ring();
+        Ok(())
+    }
+    /// Ends the sessions of an account or a code. Those at stations that can't be reached stay as they are: their names.
+    pub fn log_off(&self, id: &str) -> Vec<String> {
+        self.inner.log_off(id)
+    }
+    /// The rules changed: the stations are told at once.
+    pub fn set_accounts(&self, s: crate::accounts::Settings) -> Result<(), String> {
+        self.inner.accounts.set(s)?;
+        self.inner.ring();
+        Ok(())
+    }
+    /// Deletes a code.
+    pub fn drop_code(&self, id: &str) -> Result<(), String> {
+        self.inner.log_off(id);
+        self.inner.accounts.remove(id)
     }
 
     /// The customers, and what is kept of them.
@@ -500,37 +554,11 @@ impl Console {
 
     /// Whether a customer can be put at this station now; `anyway`: also when they may still be at one that can't be reached.
     pub fn may_give(&self, key: &Public, customer: &str, anyway: bool) -> Result<(), NotGiven> {
-        let here = |l: &Arc<Line>| { let n = lock(&l.now); (n.link == Link::Connected, n.kept.name.clone(), n.kept.key, n.status.as_ref().and_then(|s| s.0.saves.clone())) };
-        let there = self.inner.line(key).map(|l| here(&l)).filter(|l| l.0 && l.3.as_ref().is_some_and(|s| s.version == crate::SAVES));
-        if there.is_none() {
-            return Err(NotGiven::NotThere);
-        }
-        if self.inner.customers.get(customer).is_none() {
-            return Err(NotGiven::Unknown);
-        }
-        let at = self.inner.customers.is_at(customer).filter(|a| a.0 != *key);
-        if let Some((k, name)) = at {
-            match self.inner.line(&k).map(|l| here(&l)) {
-                Some(l) if l.0 => return Err(NotGiven::IsAt(l.1)),
-                _ if !anyway => return Err(NotGiven::MayBeAt(name)),
-                _ => {}
-            }
-        }
-        let last = self.inner.lines().iter().map(here).find(|l| l.2 != *key && !l.0 && l.3.as_ref().is_some_and(|s| s.waiting.iter().any(|w| w == customer)));
-        match last {
-            Some(l) if !anyway => Err(NotGiven::MayBeAt(l.1)),
-            _ => Ok(()),
-        }
+        self.inner.may_give(key, customer, anyway, false)
     }
 
     fn give_theirs(&self, key: &Public, session: &str, customer: &str, what: Command) -> Result<(), NotGiven> {
-        let name = self.inner.line(key).map(|l| lock(&l.now).kept.name.clone()).ok_or(NotGiven::NotThere)?;
-        self.inner.customers.place(customer, key, &name).map_err(NotGiven::Failed)?;
-        if !self.give(key, Some(session), what) {
-            self.inner.customers.not_placed(key, customer);
-            return Err(NotGiven::NotThere);
-        }
-        Ok(())
+        self.inner.give_theirs(key, session, customer, what, false)
     }
 
     /// Ends the session there is (`session`, "" for none) and begins one for a customer, whose saves are brought there first.
@@ -808,6 +836,17 @@ fn tame(s: &mut Status) {
         x.waiting.retain(|c| crate::cupboard::is_id(c));
         x.waiting.truncate(200);
     }
+    if let Some(a) = &mut s.accounts {
+        const MS: u64 = SECS * 1000;
+        let right = |u: &Using| crate::cupboard::is_id(&u.session) && crate::cupboard::is_id(&u.purse);
+        a.using = a.using.take().filter(right);
+        a.over.retain(right);
+        a.over.truncate(50);
+        for u in a.over.iter_mut().chain(&mut a.using) {
+            (u.used_ms, u.limit_ms, u.pass_ms, u.ago_secs) = (u.used_ms.min(MS), u.limit_ms.min(MS), u.pass_ms.min(MS), u.ago_secs.min(SECS));
+        }
+    }
+    s.running = s.running.take().map(crate::station::tame_running);
     if let Some(g) = &mut s.games_ready {
         g.done = g.done.min(g.of);
         g.failed.truncate(20);
@@ -818,6 +857,7 @@ fn tame(s: &mut Status) {
 impl Drop for Console {
     fn drop(&mut self) {
         self.inner.closed.store(true, Ordering::SeqCst);
+        self.inner.accounts.flush();
         for l in lock(&self.inner.lines).iter() {
             l.end();
         }
@@ -829,6 +869,13 @@ impl Now {
     fn asks_parts(&self) -> bool {
         let Some((s, u)) = self.status.as_ref().and_then(|s| Some((&s.0, s.0.update.as_ref()?))) else { return false };
         u.version == crate::UPDATES && self.parts.as_ref().is_none_or(|p| p.0 != s.now.start || p.1 != u.rev)
+    }
+}
+
+impl Now {
+    /// A visitor is about to be logged in here.
+    pub fn logs_in(&self) -> bool {
+        self.orders.iter().any(|o| matches!(o.what, Command::LogIn { .. }))
     }
 }
 
@@ -939,6 +986,55 @@ impl Line {
 }
 
 impl Inner {
+    /// [`Console::give`].
+    pub fn give(&self, key: &Public, session: Option<&str>, what: Command) -> bool {
+        let Some(line) = self.line(key) else { return false };
+        let mut n = lock(&line.now);
+        let Some((s, heard)) = &n.status else { return false };
+        if n.link != Link::Connected || n.orders.len() >= MOST_WAITING {
+            return false;
+        }
+        let by = Moment { start: s.now.start.clone(), ms: s.now.ms + heard.elapsed().as_millis() as u64 + GOOD_FOR_MS };
+        n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what });
+        line.bell.notify_all();
+        true
+    }
+
+    /// `also`: when they are at another station, they are at both.
+    pub fn may_give(&self, key: &Public, customer: &str, anyway: bool, also: bool) -> Result<(), NotGiven> {
+        let here = |l: &Arc<Line>| { let n = lock(&l.now); (n.link == Link::Connected, n.kept.name.clone(), n.kept.key, n.status.as_ref().and_then(|s| s.0.saves.clone())) };
+        let there = self.line(key).map(|l| here(&l)).filter(|l| l.0 && l.3.as_ref().is_some_and(|s| s.version == crate::SAVES));
+        if there.is_none() {
+            return Err(NotGiven::NotThere);
+        }
+        if self.customers.get(customer).is_none() {
+            return Err(NotGiven::Unknown);
+        }
+        let at = self.customers.is_at(customer).filter(|a| a.0 != *key && !also);
+        if let Some((k, name)) = at {
+            match self.line(&k).map(|l| here(&l)) {
+                Some(l) if l.0 => return Err(NotGiven::IsAt(l.1)),
+                _ if !anyway => return Err(NotGiven::MayBeAt(name)),
+                _ => {}
+            }
+        }
+        let last = self.lines().iter().map(here).find(|l| l.2 != *key && !l.0 && l.3.as_ref().is_some_and(|s| s.waiting.iter().any(|w| w == customer)));
+        match last {
+            Some(l) if !anyway => Err(NotGiven::MayBeAt(l.1)),
+            _ => Ok(()),
+        }
+    }
+
+    pub fn give_theirs(&self, key: &Public, session: &str, customer: &str, what: Command, also: bool) -> Result<(), NotGiven> {
+        let name = self.line(key).map(|l| lock(&l.now).kept.name.clone()).ok_or(NotGiven::NotThere)?;
+        self.customers.place(customer, key, &name, also).map_err(NotGiven::Failed)?;
+        if !self.give(key, Some(session), what) {
+            self.customers.not_placed(key, customer);
+            return Err(NotGiven::NotThere);
+        }
+        Ok(())
+    }
+
     fn line(&self, key: &Public) -> Option<Arc<Line>> {
         lock(&self.lines).iter().find(|l| lock(&l.now).kept.key == *key).cloned()
     }
@@ -976,6 +1072,11 @@ impl Inner {
         std::thread::Builder::new().name("arcade-station".into()).spawn(move || me.keep_up(l)).map_err(|e| e.to_string())?;
         let (me, l) = (self.clone(), line.clone());
         std::thread::Builder::new().name("arcade-ask".into()).spawn(move || me.keep_asking(&l)).map_err(|e| {
+            line.end();
+            e.to_string()
+        })?;
+        let (me, l) = (self.clone(), line.clone());
+        std::thread::Builder::new().name("arcade-count".into()).spawn(move || me.keep_counting(&l)).map_err(|e| {
             line.end();
             e.to_string()
         })?;
@@ -1375,6 +1476,8 @@ impl Inner {
             let names = self.log.forget(&before, called.clone())?;
             self.stats.forget_names(&names, &self.customers);
         }
+        self.log_off(id);
+        self.accounts.remove(id)?;
         let visits = self.customers.remove(id, stations)?;
         self.stats.forget(id);
         // one that began meanwhile
@@ -1563,6 +1666,9 @@ impl Inner {
             let theirs = order.as_ref().and_then(|o| o.whose());
             if let Some(id) = theirs.filter(|_| a.refused.is_some()) {
                 self.customers.not_placed(&c.remote, id);
+            }
+            if let Some(Order { what: Command::LogIn { session, lease, .. }, .. }) = order.as_ref().filter(|_| a.refused.is_some()) {
+                self.accounts.give_up(&lease.purse, session);
             }
             if self.customers.seen(&c.remote, &name, session.as_ref().map(|s| (s.id.as_str(), s.customer.as_deref())), theirs) {
                 let what = if order.as_ref().is_some_and(|o| matches!(o.what, Command::KeepAs { .. })) { What::KeptAsCustomer } else { What::CustomerCame };

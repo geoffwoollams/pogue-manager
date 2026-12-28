@@ -485,7 +485,7 @@ mod tests {
             Bench { dir, c, s, n: 0 }
         }
         fn visit(&self, id: &str, key: &Public, session: &str) {
-            self.c.place(id, key, "PC").unwrap();
+            self.c.place(id, key, "PC", false).unwrap();
             assert!(self.c.seen(key, "PC", Some((session, Some(id))), Some(id)));
         }
         /// Minutes after T, and what happened then.

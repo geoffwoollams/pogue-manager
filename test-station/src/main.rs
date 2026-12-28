@@ -10,6 +10,7 @@
 //! can't the first time. The setting session.close_after is taken. FOLDER/games.json's games are "made ready", one each second.
 //! With a file FOLDER/customers it takes customers: a game's saves are the folder FOLDER/saves/SESSION/GAME. The order play GAME TEXT
 //! saves something, keep has it kept, and choose NAME TEXT is a choice of the customer's.
+//! With a file FOLDER/accounts visitors log in: the orders are login NAME PIN, redeem CODE, off, break and back PIN.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
@@ -77,6 +78,24 @@ impl Station for Screen {
     }
     fn customers(&self) -> bool {
         self.root.join("customers").exists()
+    }
+    fn accounts(&self) -> bool {
+        self.root.join("accounts").exists()
+    }
+    fn away(&self) {
+        println!("a break");
+    }
+    fn idle(&self, secs: u64) {
+        println!("is anybody there? {secs} s");
+    }
+    fn running(&self) -> Option<Vec<Running>> {
+        self.root.join("accounts").exists().then(|| self.game().map(|g| Running { id: g.to_lowercase(), title: g, closing: false }).into_iter().collect())
+    }
+    fn close_game(&self, id: &str, by: &str) {
+        println!("closing {id:?}");
+        if let Some(game) = self.now.lock().unwrap().1.take() {
+            let _ = pogue_arcade_protocol::events::keep(&self.dir, What::GameClosed { game, how: pogue_arcade_protocol::events::Closed::Force, by: by.into() });
+        }
     }
     fn collect(&self, session: &str) {
         self.keep(session);
@@ -356,6 +375,28 @@ fn main() {
                 let from = screen.player().map(|p| p.name).unwrap_or_default();
                 screen.is(Some(Player { name: rest.into(), asks: false, fixed: false }));
                 let _ = pogue_arcade_protocol::events::keep(&dir.join("arcade"), What::Renamed { from, to: rest.into(), by_desk: false });
+                continue;
+            }
+            "login" | "redeem" => {
+                let (login, pin) = rest.split_once(' ').unwrap_or((rest, ""));
+                let wish = if word == "login" { Wish::LogIn { login: Secret(login.into()), pin: Secret(pin.into()), code: None } } else { Wish::Code { code: Secret(rest.into()) } };
+                let id = s.ask_desk(wish);
+                while let Some(None) = id.as_ref().map(|id| s.said(id)) {
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                println!("{:?}", id.and_then(|id| s.said(&id)));
+                continue;
+            }
+            "off" => {
+                println!("{:?}", s.log_off());
+                continue;
+            }
+            "break" => {
+                println!("{:?}", s.pause());
+                continue;
+            }
+            "back" => {
+                println!("{:?}", s.resume(rest));
                 continue;
             }
             "want" => {

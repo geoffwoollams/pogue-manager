@@ -11,6 +11,7 @@
 //! The station only ever answers: one answer to each request.
 #![forbid(unsafe_code)]
 
+pub mod accounts;
 pub mod clock;
 pub mod code;
 pub mod contents;
@@ -25,6 +26,8 @@ pub mod journal;
 pub mod keys;
 pub mod message;
 mod near;
+mod counter;
+mod logins;
 pub mod owner;
 pub mod reports;
 pub mod saves;
@@ -51,6 +54,8 @@ pub const CONTENTS: u32 = 1;
 pub const FILES: u32 = 1;
 /// The same for customers and their saves.
 pub const SAVES: u32 = 1;
+/// The same for accounts and codes that visitors log in with.
+pub const ACCOUNTS: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {
@@ -79,7 +84,12 @@ pub fn random<const N: usize>() -> [u8; N] {
     b
 }
 
-pub(crate) fn hex(b: &[u8]) -> String {
+pub(crate) fn sha256_hex(b: &[u8]) -> String {
+    use sha2::Digest;
+    hex(&sha2::Sha256::digest(b))
+}
+
+pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 

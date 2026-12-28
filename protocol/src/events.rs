@@ -39,6 +39,17 @@ const AFTERWARDS_MS: u64 = 10_000;
 const PAGE: usize = 45_000;
 
 /// What happened. Names are those that visitors see.
+/// How a game was closed for the desk.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Closed {
+    /// It ended when it was asked to.
+    Itself,
+    Force,
+    /// It runs on.
+    Not,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "what", rename_all = "snake_case")]
 pub enum What {
@@ -85,12 +96,20 @@ pub enum What {
     SessionNotReady { why: NotReady },
     /// Its time had been over for long enough.
     ClosedByItself,
+    /// Somebody logged in with an account or a code, and off again; `idle`: that happened by itself.
+    LoggedIn,
+    LoggedOff { #[serde(default)] idle: bool },
+    /// They are away for a while, and back.
+    OnBreak,
+    BackFromBreak,
     /// The computer went off then, or the station's program ended, without a word: known only afterwards.
     CutOff,
     /// So many games were brought up to date, and these not.
     GamesReady { count: u64, #[serde(default)] failed: Vec<String> },
     GameInstalled { game: String },
     GameRemoved { game: String },
+    /// The desk had a game closed that hung. `by`: a phone's name, or empty for the desk itself.
+    GameClosed { game: String, how: Closed, #[serde(default)] by: String },
 
     // written at the desk only
     StationAdded,
@@ -110,6 +129,14 @@ pub enum What {
     /// They were changed in two places, and the owner has to choose.
     SavesTwice { game: String },
     SavesNotKept { game: String, why: String },
+    /// Credit or a pass of an account or a code, given or taken away; `by`: a payment system's name, empty for the desk.
+    CreditAdded { who: String, secs: u64, #[serde(default)] by: String },
+    CreditTaken { who: String, secs: u64 },
+    PassAdded { who: String, secs: u64, #[serde(default)] by: String },
+    UnlimitedAdded { who: String, #[serde(default)] by: String },
+    /// Too many wrong tries to log in.
+    TooManyTries,
+    AccountMade { who: String, #[serde(default)] by: String },
     /// So many things happened there that aren't known any more.
     Lost { count: u64 },
 
@@ -186,7 +213,7 @@ impl What {
     /// Written at the desk only: a station can't say it.
     pub(crate) fn is_desks(&self) -> bool {
         use What::*;
-        matches!(self, StationAdded | StationRemoved | WentAway | CameBack | MessageSent | SettingsChanged { .. } | CodeChanged | NameChanged { .. } | Updated | Lost { .. } | CustomerCame | KeptAsCustomer | SavesSent { .. } | SavesKept { .. } | SavesTwice { .. } | SavesNotKept { .. })
+        matches!(self, StationAdded | StationRemoved | WentAway | CameBack | MessageSent | SettingsChanged { .. } | CodeChanged | NameChanged { .. } | Updated | Lost { .. } | CustomerCame | KeptAsCustomer | SavesSent { .. } | SavesKept { .. } | SavesTwice { .. } | SavesNotKept { .. } | CreditAdded { .. } | CreditTaken { .. } | PassAdded { .. } | UnlimitedAdded { .. } | TooManyTries | AccountMade { .. })
     }
 
     /// Something that a session's end brings with it.
