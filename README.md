@@ -11,10 +11,15 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **All stations at a glance**: free, playing, running out of time, time up, locked or not reachable, with the game and the time left.
 - **Give time** to one station or to several at once: 15, 30 or 60 minutes, or any other number.
 - **Unlimited**: unlock a station without a timer. It goes on until you lock it, end the session or set a time.
+- **Customers log in by themselves**, if you allow it: give them credit at the desk, and they play at any station with their email address or username and a PIN. When they log off, the time they haven't used stays theirs.
+- **Passes** for an hour, a day, a week or 30 days: they begin at the first login and then run by the calendar, and the customer can log in as often as they like.
+- **Guest codes** for people without an account. A code can be for one place at a time, or for many people, each of whom gets the whole amount.
 - **In your order**: sort the stations by name, time left, state, player or game, on the phone page too.
 - **Add time** when the same visitor goes on: their game and everything they saved stay.
 - **New session** for the next visitor: it closes the games and destroys what the last visitor saved. It asks first, and it can't be undone.
 - **Lock, unlock, send a message** to a station's screen, or end a session.
+- **Force close a game** that hangs, from the desk. What wasn't saved in the game is lost; the session and its time go on.
+- **Each station's games and settings** can be changed from the desk, for one station or for all of them.
 - **A sound and a mark** when a station's time is up.
 - **Sessions close by themselves** three minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
 - **The paid time begins when everything is ready**, and not a second before.
@@ -31,6 +36,22 @@ It is in 21 languages, the same as Pogue: English, Māori, Simplified and Tradit
 3. In Pogue Manager choose **Add a station**, pick the station from the list and type the code. A station on another network isn't in the list: type its address instead.
 
 The desk and the stations have to be on the same network, or able to reach each other. A station listens on TCP port 47640, and is found through mDNS (UDP port 5353): if a firewall runs on the station, open these two, and on the desk's computer the second.
+
+## Accounts and credit
+
+Choose **Credit**, then **Logging in**, and tick **Customers can log in at the stations by themselves**. The stations' lock screen then offers **Log in** and **I have a code**.
+
+- **An account**: open the customer's page under **Customers**, choose **Credit**, and type an email address or username and a PIN of 4 to 12 digits. Customers can also create accounts themselves at a station, if you allow it.
+- **Credit and passes** are added on the same page. A pass is used before credit. Credit can expire after a number of months, if you want that.
+- **Guest codes** are made under **Credit**, **Guest codes**. A code can be good for a number of days. One for many people can also have a limit to how often it is used, and can be kept to people with an account, once each.
+- **Breaks**: a customer who takes a break locks the station while the games go on, and comes back with the PIN or code. A break uses a tenth of the time, and ends with a log-off after an hour. Whoever plays on a code for many people can't take one.
+- **Logging off when idle**: a customer who logged in is logged off when nobody has touched anything for 15 minutes. The screen says so a minute before.
+
+Both times can be changed, or set to **Never**. The desk's computer has to be on for customers to log in.
+
+### Payments and websites
+
+A till or a website that takes payments can add credit and passes to your customers' accounts. This is off until you turn it on under **Credit**, **Payments and websites**. Each system gets its own key and can do only what you allow it; none of them can take credit away or see a PIN. The connection is encrypted and uses TCP port 5556, which you can change. If a firewall runs on the desk's computer, open that port. How a system talks to it is in the [wiki](https://github.com/geoffwoollams/pogue-manager/wiki/Payment-systems-and-websites).
 
 ## More about it
 
