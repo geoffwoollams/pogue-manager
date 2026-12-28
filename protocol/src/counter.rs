@@ -64,7 +64,7 @@ impl Inner {
             let mine = Rules { log_in: s.on, join: s.on && s.join };
             let rules = (a.rules.as_ref() != Some(&mine) && (mine.log_in || a.rules.is_some()) && mind.rules.is_none_or(|t| t.elapsed() > RULES_EVERY)).then_some(mine);
             let lease = a.using.as_ref().and_then(|u| self.accounts.news_for(&key, u));
-            let counted = self.accounts.counted(&a.over);
+            let counted = self.accounts.counted(&key, &a.over);
             let some = rules.is_some() || lease.is_some() || !counted.is_empty();
             let asks = a.asks && s.on;
             if !some && !asks {
@@ -125,7 +125,7 @@ impl Inner {
         }
         // they come back to what they left
         let back = |id: &str| -> Option<Said> {
-            let u = using.as_ref().filter(|u| u.purse == id && (u.paused || state == State::Restarted))?;
+            let u = using.as_ref().filter(|u| (u.purse == id || self.accounts.get(&u.purse).is_some_and(|p| p.from == id)) && (u.paused || state == State::Restarted))?;
             Some(if self.give(key, Some(&u.session), Command::Unlock) { Said::Done } else { Said::Failed })
         };
         let said = match what {
@@ -278,7 +278,6 @@ impl Inner {
         }
     }
 
-    /// What an account or a code is called in the log.
     /// A customer who can log in, all of it or nothing.
     fn new_customer(&self, name: &str, login: &str, pin: &str) -> std::result::Result<crate::customers::Customer, No> {
         if !is_pin(pin) {
@@ -307,8 +306,9 @@ impl Inner {
         Ok(c.id)
     }
 
+    /// What an account or a code is called in the log.
     pub fn called(&self, id: &str) -> String {
-        self.customers.get(id).map(|c| c.name).or_else(|| self.accounts.get(id).and_then(|p| p.code).map(|c| c.text)).unwrap_or_default()
+        self.customers.get(id).map(|c| c.name).or_else(|| self.accounts.get(id).and_then(|p| p.code).map(|c| crate::accounts::shown_code(&c.text))).unwrap_or_default()
     }
     /// Something that happened at the desk, and at no station.
     pub fn desk_note(&self, what: What) {

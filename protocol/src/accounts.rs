@@ -82,6 +82,9 @@ pub struct Open {
     limit_ms: u64,
     /// The highest limit that the station may go by.
     held_ms: u64,
+    /// The highest it ever had: no station can have used more.
+    #[serde(default)]
+    most_ms: u64,
     /// The last that the station has said it goes by.
     #[serde(default)]
     has: u64,
@@ -93,6 +96,25 @@ pub struct Open {
     missing: Option<Instant>,
     #[serde(skip)]
     pass_off: bool,
+}
+
+/// A session that the desk has done with. Its station may still say something of it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+struct Over {
+    session: String,
+    #[serde(with = "as_hex")]
+    key: Public,
+    since: u64,
+    used_ms: u64,
+    most_ms: u64,
+    n: u64,
+    /// The station has said that it is over.
+    done: bool,
+}
+impl Over {
+    fn of(o: Open, done: bool) -> Over {
+        Over { session: o.session, key: o.key, since: o.since, used_ms: o.used_ms, most_ms: o.most_ms, n: o.n, done }
+    }
 }
 
 /// A line of an account's history.
@@ -114,7 +136,7 @@ pub enum Changed {
 }
 
 /// What a code is.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Default)]
 #[serde(default)]
 pub struct Code {
     pub text: String,
@@ -129,6 +151,12 @@ pub struct Code {
     pub needs_account: bool,
 }
 
+impl std::fmt::Debug for Code {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Code({}, gives {:?}, {} of {} uses, expires {})", shown_code(&self.text), self.gives, self.uses, self.most_uses, self.expires)
+    }
+}
+
 /// What is on its way from a code to an account: written there first, and then taken from here.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 struct Moving {
@@ -141,7 +169,7 @@ struct Moving {
 }
 
 /// An account, a code, or what one visitor got from a code.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[derive(Serialize, Deserialize, Clone, PartialEq, Default)]
 #[serde(default)]
 pub struct Purse {
     pub id: String,
@@ -149,6 +177,9 @@ pub struct Purse {
     pin: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub code: Option<Code>,
+    /// The code for many that this visitor's part came from.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub(crate) from: String,
     pub made: u64,
     pub lots: Vec<Lot>,
     pub passes: Vec<Pass>,
@@ -159,7 +190,7 @@ pub struct Purse {
     pub closed_off: bool,
     pub open: Vec<Open>,
     /// Sessions that are over, and what they used.
-    over: Vec<(String, u64)>,
+    over: Vec<Over>,
     /// Of payments: each counts once.
     references: Vec<String>,
     /// Of what came from codes: the same.
@@ -168,7 +199,21 @@ pub struct Purse {
     moving: Vec<Moving>,
 }
 
+/// Without the PIN's hash and the names of payments.
+impl std::fmt::Debug for Purse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Purse({}, {:?}, {:?}, {:?}, unlimited {}, open {:?})", self.id, self.code, self.lots, self.passes, self.unlimited, self.open)
+    }
+}
+
 impl Purse {
+    fn close(&mut self, i: usize, done: bool) -> Open {
+        let o = self.open.remove(i);
+        self.over.push(Over::of(o.clone(), done));
+        let more = self.over.len().saturating_sub(MOST_CLOSED);
+        self.over.drain(..more);
+        o
+    }
     pub fn has_pin(&self) -> bool {
         !self.pin.is_empty()
     }
@@ -228,8 +273,9 @@ impl Purse {
         let was = self.passes.clone();
         if !self.unlimited && !self.open.is_empty() {
             while self.pass_left(now) == 0 {
-                // the last one may have ended while this desk was off: the next began then
-                let from = self.passes.iter().map(|p| p.ends).max().unwrap_or(0).max(self.open.iter().map(|o| o.since).min().unwrap_or(now)).min(now);
+                // the last one may have ended while somebody played and this desk was off: the next began then
+                let (last, came) = (self.passes.iter().map(|p| p.ends).max().unwrap_or(0), self.open.iter().map(|o| o.since).min().unwrap_or(now));
+                let from = if last != 0 && last >= came { last } else { now };
                 let Some(p) = self.passes.iter_mut().find(|p| p.ends == 0) else { break };
                 p.ends = from.max(p.since).min(now) + p.secs;
             }
@@ -283,6 +329,7 @@ impl Purse {
         o.n += 1;
         o.limit_ms = limit;
         o.held_ms = o.held_ms.max(limit);
+        o.most_ms = o.most_ms.max(limit);
         o.told = Lease { n: o.n, ..want };
         true
     }
@@ -325,6 +372,8 @@ pub enum No {
 
 struct Held {
     all: HashMap<String, Purse>,
+    /// Those whose files can't be read. They stay as they are.
+    damaged: HashSet<String>,
     settings: Settings,
     /// Those whose sessions may still be heard of.
     gone: Vec<String>,
@@ -352,7 +401,9 @@ pub fn login_key(login: &str) -> String {
 }
 pub fn is_login(login: &str) -> bool {
     let l = login.trim();
-    (3..=100).contains(&l.chars().count()) && !l.chars().any(|c| c.is_control() || c.is_whitespace())
+    // nor with something in it that nobody sees, or it looks like another's
+    (3..=100).contains(&l.chars().count()) && !l.chars().any(|c| c.is_control() || c.is_whitespace()) && crate::clean(l, 100) == l
+        && !l.chars().any(|c| matches!(c, '\u{ad}' | '\u{34f}' | '\u{61c}' | '\u{115f}' | '\u{1160}' | '\u{180b}'..='\u{180e}' | '\u{3164}' | '\u{fe00}'..='\u{fe0f}' | '\u{ffa0}' | '\u{e0000}'..='\u{e0fff}'))
 }
 pub fn is_pin(pin: &str) -> bool {
     (SHORTEST_PIN..=LONGEST_PIN).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit())
@@ -360,6 +411,11 @@ pub fn is_pin(pin: &str) -> bool {
 /// A code without what people add to read it: spaces, hyphens, small letters.
 pub fn code_key(text: &str) -> String {
     text.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_uppercase).take(65).collect()
+}
+/// A code as the log has it, which is no use to whoever reads that.
+pub(crate) fn shown_code(text: &str) -> String {
+    let n = text.chars().count();
+    if n == 0 { String::new() } else { format!("…{}", text.chars().skip(n - n.min(2)).collect::<String>()) }
 }
 fn is_code(key: &str) -> bool {
     (4..=40).contains(&key.chars().count())
@@ -420,6 +476,9 @@ pub(crate) fn is_hash_of(pin: &str, hash: &str) -> bool {
 #[derive(Serialize, Deserialize, Default)]
 struct Tries {
     all: HashMap<String, Tried>,
+    /// Where a name was right lately, and when: wrong tries elsewhere don't keep them out there.
+    #[serde(default)]
+    known: HashMap<String, u64>,
 }
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Tried {
@@ -431,7 +490,8 @@ const MOST_TRIED: usize = 20_000;
 /// Free tries, the first wait in seconds, the longest, and after how long all is forgotten.
 type Limit = (u32, u64, u64, u64);
 const NAME_HERE: Limit = (4, 30, 3600, 24 * 3600);
-const NAME: Limit = (10, 60, 3600, 24 * 3600);
+const NAME: Limit = (10, 60, 900, 24 * 3600);
+const KNOWN_MS: u64 = 30 * 86_400_000;
 const PLACE: Limit = (15, 30, 900, 3600);
 
 impl Tries {
@@ -443,7 +503,6 @@ impl Tries {
 }
 impl Tried {
     fn wait(&self, l: &Limit, now: u64) -> u64 {
-        // a clock that was put back doesn't make it longer
         let ago = now.saturating_sub(self.last) / 1000;
         if self.wrong < l.0 {
             return 0;
@@ -494,20 +553,26 @@ impl Accounts {
     /// With another clock, in seconds since 1970.
     pub fn with(dir: PathBuf, clock: Arc<dyn Fn() -> u64 + Send + Sync>) -> Result<Accounts, String> {
         store::folder(&dir)?;
-        let mut all = HashMap::new();
+        let (mut all, mut damaged) = (HashMap::new(), HashSet::new());
         for d in std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?.flatten() {
             let name = d.file_name().to_string_lossy().into_owned();
             let Some(id) = name.strip_suffix(".json").filter(|id| crate::cupboard::is_id(id)) else { continue };
             // one that can't be read isn't taken for one that has nothing: the program says so and leaves it alone
-            let p = store::read_large::<Purse>(&d.path())?.ok_or_else(|| format!("{} is gone", d.path().display()))?;
-            all.insert(id.to_string(), Purse { id: id.into(), ..p });
+            match store::read_large::<Purse>(&d.path()) {
+                Ok(Some(p)) => { all.insert(id.to_string(), Purse { id: id.into(), ..p }); }
+                Ok(None) => {}
+                Err(e) => {
+                    crate::log(e);
+                    damaged.insert(id.to_string());
+                }
+            }
         }
         let settings = store::read_json(&dir.join("rules")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         let gone = store::read_large(&dir.join("gone"))?.unwrap_or_default();
         let tries = store::read_large(&dir.join("tries")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         let a = Accounts {
             dir,
-            held: Mutex::new(Held { all, settings, gone, written: HashMap::new(), dirty: HashSet::new() }),
+            held: Mutex::new(Held { all, damaged, settings, gone, written: HashMap::new(), dirty: HashSet::new() }),
             tries: Mutex::new(tries),
             hashing: Mutex::new(()),
             nobody: std::sync::OnceLock::new(),
@@ -544,6 +609,10 @@ impl Accounts {
 
     pub fn get(&self, id: &str) -> Option<Purse> {
         lock(&self.held).all.get(id).cloned()
+    }
+    /// The files of accounts that can't be read.
+    pub fn damaged(&self) -> Vec<PathBuf> {
+        lock(&self.held).damaged.iter().map(|id| self.file(id)).collect()
     }
     /// What somebody logs in with; empty for nothing.
     pub fn login_of(&self, id: &str) -> String {
@@ -588,6 +657,9 @@ impl Accounts {
         }
         if !crate::cupboard::is_id(id) {
             return Err(No::Unknown);
+        }
+        if h.damaged.contains(id) {
+            return Err(No::File(format!("{} can't be read", self.file(id).display())));
         }
         let p = Purse { id: id.into(), made: self.now(), ..Purse::default() };
         self.write(&mut h, p.clone()).map_err(No::File)?;
@@ -697,7 +769,11 @@ impl Accounts {
                     let i = p.passes.iter().position(|x| x.secs == *secs && x.ends == 0).or(p.passes.iter().position(|x| x.secs == *secs && x.ends > now)).ok_or(No::Unknown)?;
                     p.passes.remove(i);
                 }
-                Gift::Unlimited => p.unlimited = false,
+                Gift::Unlimited => {
+                    p.unlimited = false;
+                    // what was played without a limit used none of these
+                    p.passes.iter_mut().filter(|x| x.ends == 0).for_each(|x| x.since = now);
+                }
             }
             p.write_down(now, Changed::Taken(*gift), "");
             Ok(())
@@ -757,6 +833,12 @@ impl Accounts {
     fn try_door(&self, doors: Vec<(String, Limit)>) -> Result<(), Said> {
         let now = now_ms();
         let mut t = lock(&self.tries);
+        // a clock that was put back makes nobody wait longer
+        for (k, _) in &doors {
+            if let Some(x) = t.all.get_mut(k) {
+                x.last = x.last.min(now);
+            }
+        }
         let wait = doors.iter().filter_map(|(k, l)| t.all.get(k).map(|x| x.wait(l, now))).max().unwrap_or(0);
         if wait > 0 {
             return Err(Said::Wait { secs: wait });
@@ -777,6 +859,13 @@ impl Accounts {
     /// It was right: that try doesn't count. What else was tried at the same place still does; of this name it is forgotten.
     fn was_right(&self, doors: Vec<(String, Limit)>, name: &str) {
         let mut t = lock(&self.tries);
+        if let (Some((here, _)), false) = (doors.first(), name.is_empty()) {
+            let now = now_ms();
+            if t.known.len() >= MOST_TRIED {
+                t.known.retain(|_, w| now.saturating_sub(*w) < KNOWN_MS);
+            }
+            t.known.insert(here.clone(), now);
+        }
         for (k, _) in doors {
             if let Some(x) = t.all.get_mut(&k) {
                 x.wrong = x.wrong.saturating_sub(1);
@@ -791,7 +880,11 @@ impl Accounts {
     /// Whose name and PIN these are. It takes as long and says the same when there is nobody of that name.
     pub(crate) fn who_is(&self, place: &str, login: &str, pin: &str) -> Entry {
         let key = login_key(login);
-        if let Err(s) = self.try_door(doors(place, &key)) {
+        let mut ways = doors(place, &key);
+        if lock(&self.tries).known.get(&ways[0].0).is_some_and(|w| now_ms().saturating_sub(*w) < KNOWN_MS) {
+            ways.remove(1);
+        }
+        if let Err(s) = self.try_door(ways.clone()) {
             return Entry::Said(s);
         }
         let found = { lock(&self.held).all.values().find(|p| !p.login.is_empty() && !p.pin.is_empty() && login_key(&p.login) == key).map(|p| (p.id.clone(), p.pin.clone(), p.closed_off)) };
@@ -803,7 +896,7 @@ impl Accounts {
         };
         match found.filter(|f| right && !f.2) {
             Some((id, ..)) => {
-                self.was_right(doors(place, &key), &key);
+                self.was_right(ways, &key);
                 Entry::Purse(id)
             }
             None => Entry::Said(Said::Wrong),
@@ -852,7 +945,7 @@ impl Accounts {
             Err(No::File(e)) => { crate::log(e); return Entry::Said(Said::Failed) }
             Err(_) => return Entry::Said(Said::Wrong),
         }
-        let mut one = Purse { id: crate::hex(&crate::random::<16>()), made: now, code: Some(Code { expires: code.expires, ..Code::default() }), ..Purse::default() };
+        let mut one = Purse { id: crate::hex(&crate::random::<16>()), made: now, code: Some(Code { expires: code.expires, ..Code::default() }), from: p.id.clone(), ..Purse::default() };
         one.put(&gives, 0, now);
         one.write_down(now, Changed::Added(gives), &code.text);
         let id = one.id.clone();
@@ -974,8 +1067,7 @@ impl Accounts {
         let r = self.change(&mut h, id, |p| {
             // one that was never heard of at this station is over
             while let Some(i) = p.open.iter().position(|o| o.key == *key) {
-                let o = p.open.remove(i);
-                p.over.push((o.session, o.used_ms));
+                p.close(i, false);
             }
             if p.closed_off || p.expired(now) || !p.has_some(now) {
                 return Err(No::BadAmount);
@@ -984,7 +1076,7 @@ impl Accounts {
                 return Err(No::LoginTaken);
             }
             let session = crate::hex(&crate::random::<16>());
-            p.open.push(Open { session: session.clone(), key: *key, station: station.into(), since: now, used_ms: 0, n: 0, limit_ms: 0, held_ms: 0, has: 0, paused: false, told: Lease::default(), missing: None, pass_off: false });
+            p.open.push(Open { session: session.clone(), key: *key, station: station.into(), since: now, used_ms: 0, n: 0, limit_ms: 0, held_ms: 0, most_ms: 0, has: 0, paused: false, told: Lease::default(), missing: None, pass_off: false });
             Ok(session)
         });
         r.map_err(|e| match e {
@@ -1016,12 +1108,11 @@ impl Accounts {
         let mut h = lock(&self.held);
         let r = self.change(&mut h, id, |p| {
             let Some(i) = p.open.iter().position(|o| o.session == session) else { return Err(No::Unknown) };
-            let o = p.open.remove(i);
+            let o = p.close(i, false);
             if o.has == 0 && p.open.is_empty() {
                 // nobody has played on it: a pass that began with this session hasn't
                 p.passes.iter_mut().filter(|x| x.ends != 0 && x.ends >= o.since + x.secs).for_each(|x| x.ends = 0);
             }
-            p.over.push((o.session, o.used_ms));
             Ok(())
         });
         if let Err(No::File(e)) = r {
@@ -1044,19 +1135,20 @@ impl Accounts {
             let i = match p.open.iter().position(|o| o.session == u.session && o.key == *key) {
                 Some(i) => i,
                 None => {
-                    let before = p.over.iter().position(|o| o.0 == u.session);
-                    if *over && before.is_some_and(|b| p.over[b].1 >= u.used_ms) {
+                    // only what this desk began at this station, and gave up before the station said that it is over
+                    let Some(b) = p.over.iter().position(|o| o.session == u.session && o.key == *key && !o.done) else { continue };
+                    if *over && p.over[b].used_ms >= u.used_ms.min(p.over[b].most_ms) {
                         continue;
                     }
-                    // given up here, or from before this file was
-                    let used_ms = before.map_or(0, |b| p.over.remove(b).1);
+                    let o = p.over.remove(b);
                     now_write = true;
-                    p.open.push(Open { session: u.session.clone(), key: *key, station: station.into(), since: now.saturating_sub(u.ago_secs), used_ms, n: u.n, limit_ms: u.limit_ms, held_ms: u.limit_ms, has: u.n, paused: false, told: Lease::default(), missing: None, pass_off: false });
+                    let limit = u.limit_ms.min(o.most_ms);
+                    p.open.push(Open { session: o.session, key: *key, station: station.into(), since: o.since, used_ms: o.used_ms, n: o.n, limit_ms: limit, held_ms: limit, most_ms: o.most_ms, has: u.n.min(o.n), paused: false, told: Lease::default(), missing: None, pass_off: false });
                     p.open.len() - 1
                 }
             };
             let since = p.open[i].since;
-            let more = u.used_ms.saturating_sub(p.open[i].used_ms);
+            let more = u.used_ms.min(p.open[i].most_ms).saturating_sub(p.open[i].used_ms);
             if more > 0 {
                 p.take_off(more, since);
             }
@@ -1069,15 +1161,12 @@ impl Accounts {
             now_write |= o.paused != u.paused;
             o.paused = u.paused;
             if u.n >= o.n {
-                o.has = u.n;
+                o.has = o.n;
                 o.held_ms = o.limit_ms;
                 o.pass_off = !p.unlimited && u.pass_ms.abs_diff(if pass > 0 { pass + waiting } else { 0 }) > PASS_OFF_MS;
             }
             if *over {
-                let o = p.open.remove(i);
-                p.over.push((o.session, o.used_ms));
-                let more = p.over.len().saturating_sub(MOST_CLOSED);
-                p.over.drain(..more);
+                let o = p.close(i, true);
                 p.write_down(now, Changed::Used { station: o.station, ms: o.used_ms }, "");
                 now_write = true;
             }
@@ -1107,10 +1196,14 @@ impl Accounts {
     }
 
     /// Of the sessions that a station says are over, those that are counted and on the disk.
-    pub(crate) fn counted(&self, over: &[Using]) -> Vec<String> {
+    /// One that never began here is nothing to say again either.
+    pub(crate) fn counted(&self, key: &Public, over: &[Using]) -> Vec<String> {
         let h = lock(&self.held);
         over.iter().filter(|u| match h.all.get(&u.purse) {
-            Some(p) => !h.dirty.contains(&u.purse) && p.over.iter().any(|o| o.0 == u.session && o.1 >= u.used_ms),
+            Some(p) => !h.dirty.contains(&u.purse) && match p.over.iter().find(|o| o.session == u.session && o.key == *key) {
+                Some(o) => o.used_ms >= u.used_ms.min(o.most_ms),
+                None => !p.open.iter().any(|o| o.session == u.session && o.key == *key),
+            },
             None => h.gone.contains(&u.purse),
         }).map(|u| u.session.clone()).collect()
     }
@@ -1354,6 +1447,9 @@ mod tests {
         d.a.make_code(Code { text: "OPENDAY".into(), needs_account: false, expires: 0, most_uses: 2, ..many }, &[]).unwrap();
         let (a, b) = (d.a.enter_code("s", "openday"), d.a.enter_code("s", "openday"));
         let (Entry::Purse(a), Entry::Purse(b)) = (a, b) else { panic!("no code") };
+        // whoever comes back with it is known by it
+        assert_eq!(Ok(d.a.get(&a).unwrap().from), d.a.code_id("s", "openday"));
+        assert!(!format!("{:?}", d.a.codes()).contains("OPENDAY"));
         assert!(a != b && d.credit(&a) == 3600 && d.credit(&b) == 3600);
         assert_eq!(d.a.enter_code("s", "openday"), Entry::Said(Said::Wrong));
         assert_eq!(d.a.codes().len(), 3);
@@ -1451,7 +1547,7 @@ mod tests {
             let s = self.status();
             d.a.heard(&self.key, "PC", &s, false);
             let lease = s.using.as_ref().and_then(|u| d.a.news_for(&self.key, u));
-            let counted = d.a.counted(&s.over);
+            let counted = d.a.counted(&self.key, &s.over);
             if !lost {
                 let now = self.clock.now();
                 if let Some((session, l)) = lease {
@@ -1582,6 +1678,113 @@ mod tests {
         assert_eq!(d.a.get(KIM).unwrap().pass_left(d.a.now()), 3600);
         d.a.give_up(KIM, &s);
         assert_eq!(d.a.get(KIM).unwrap().passes_waiting().count(), 1);
+    }
+
+    /// A station that says what isn't so: it can't take more than it was given, nor from anybody who isn't there.
+    #[test]
+    fn a_station_that_lies() {
+        let mut d = Desk::new();
+        for id in [KIM, BO] {
+            d.a.account(id).unwrap();
+            d.a.set_many(id, true).unwrap();
+            d.a.add(id, &hours(10), "", None).unwrap();
+        }
+        let bad = [9; 32];
+        let using = |purse: &str, session: &str, used_ms: u64| Using { purse: purse.into(), session: session.into(), used_ms, n: u64::MAX, limit_ms: u64::MAX / 4, ..Using::default() };
+        let using_now = |u: Using| AccountsStatus { version: 1, using: Some(u), ..AccountsStatus::default() };
+        let over = |u: Using| AccountsStatus { version: 1, over: vec![u], ..AccountsStatus::default() };
+        // sessions that never were
+        let made_up = using(BO, "0123456789abcdef0123456789abcdef", 36_000_000);
+        d.a.heard(&bad, "PC", &using_now(made_up.clone()), false);
+        d.a.heard(&bad, "PC", &over(made_up.clone()), false);
+        assert_eq!((d.credit(BO), d.a.get(BO).unwrap().open.len()), (36_000, 0));
+        assert_eq!(d.a.counted(&bad, std::slice::from_ref(&made_up)).len(), 1);
+        // another station's
+        let mut p = Place::new(&d, 1);
+        let theirs = p.log_in(&d, BO).unwrap();
+        d.a.heard(&bad, "PC", &over(using(BO, &theirs, 36_000_000)), false);
+        assert_eq!((d.credit(BO), d.a.get(BO).unwrap().open.len()), (36_000, 1));
+        // more than its part
+        let (mut p, mut q) = (Place::new(&d, 2), Place::new(&d, 3));
+        p.log_in(&d, KIM).unwrap();
+        let session = d.a.begin(KIM, &q.key, "PC").unwrap();
+        while d.a.first_lease(KIM, &session).unwrap().is_none() {
+            p.talk(&d, false);
+        }
+        d.a.heard(&q.key, "PC", &using_now(using(KIM, &session, 36_000_000)), false);
+        assert_eq!(d.credit(KIM), 18_000);
+        let end = using(KIM, &session, 36_000_000);
+        d.a.heard(&q.key, "PC", &over(end.clone()), false);
+        d.a.add(KIM, &hours(5), "", None).unwrap();
+        // what is over stays over, also after another start
+        d.crash();
+        d.a.heard(&q.key, "PC", &over(end.clone()), false);
+        d.a.heard(&q.key, "PC", &using_now(end.clone()), false);
+        assert_eq!(d.credit(KIM), 36_000);
+        assert_eq!(d.a.counted(&q.key, &[end]).len(), 1);
+        q.look();
+    }
+
+    #[test]
+    fn passes_arent_used_by_what_was_no_pass() {
+        let d = Desk::new();
+        d.a.account(KIM).unwrap();
+        d.a.set_many(KIM, true).unwrap();
+        d.a.add(KIM, &Gift::Unlimited, "", None).unwrap();
+        d.a.add(KIM, &Gift::Pass { secs: 3600 }, "", None).unwrap();
+        let mut p = Place::new(&d, 1);
+        p.log_in(&d, KIM).unwrap();
+        p.wait(7200);
+        d.on(7200);
+        p.talk(&d, false);
+        d.a.take(KIM, &Gift::Unlimited).unwrap();
+        p.talk(&d, false);
+        assert_eq!(d.a.get(KIM).unwrap().pass_left(d.a.now()), 3600);
+        // at a station that has been off for days, and one that they come to now
+        d.a.account(BO).unwrap();
+        d.a.set_many(BO, true).unwrap();
+        d.a.add(BO, &hours(1), "", None).unwrap();
+        Place::new(&d, 2).log_in(&d, BO).unwrap();
+        d.a.add(BO, &Gift::Pass { secs: DAY }, "", None).unwrap();
+        d.on(2 * DAY);
+        Place::new(&d, 3).log_in(&d, BO).unwrap();
+        assert_eq!(d.a.get(BO).unwrap().pass_left(d.a.now()), DAY);
+    }
+
+    #[test]
+    fn nobody_is_kept_out_by_others() {
+        let mut d = Desk::new();
+        d.a.set_login(KIM, Some("kim"), Some("4711")).unwrap();
+        assert_eq!(d.a.who_is("s1", "kim", "4711"), Entry::Purse(KIM.into()));
+        for i in 0..20 {
+            d.a.who_is(&format!("t{i}"), "kim", "0000");
+        }
+        assert!(matches!(d.a.who_is("s2", "kim", "4711"), Entry::Said(Said::Wait { .. })));
+        d.crash();
+        // where they are known, only wrong tries there count
+        assert_eq!(d.a.who_is("s1", "kim", "4711"), Entry::Purse(KIM.into()));
+        let n = (0..20).filter(|_| d.a.who_is("s1", "kim", "0000") == Entry::Said(Said::Wrong)).count();
+        assert_eq!(n, 4);
+        // tried while the clock was a year ahead
+        lock(&d.a.tries).all.values_mut().for_each(|t| (t.last, t.wrong) = (now_ms() + 366 * 86_400_000, 4));
+        let Entry::Said(Said::Wait { secs }) = d.a.who_is("s1", "kim", "4711") else { panic!("no wait") };
+        assert!(secs <= 30);
+        assert!(lock(&d.a.tries).all.values().any(|t| t.last <= now_ms()));
+    }
+
+    #[test]
+    fn one_file_that_is_damaged() {
+        let mut d = Desk::new();
+        for id in [KIM, BO] {
+            d.a.account(id).unwrap();
+            d.a.add(id, &hours(1), "", None).unwrap();
+        }
+        let file = d.a.file(KIM);
+        std::fs::write(&file, b"{ half of i").unwrap();
+        d.crash();
+        assert_eq!((d.credit(BO), d.a.damaged()), (3600, vec![file.clone()]));
+        assert!(d.a.get(KIM).is_none() && d.a.account(KIM).is_err() && d.a.set_login(KIM, Some("kim"), Some("4711")).is_err() && d.a.add(KIM, &hours(1), "", None).is_err());
+        assert_eq!(std::fs::read(file).unwrap(), b"{ half of i");
     }
 
     #[test]

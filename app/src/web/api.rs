@@ -375,7 +375,8 @@ impl App {
                     // one of them, or it wouldn't be plain whose credit it is
                     let (true, Some(u)) = (paid.len() == 1 && timed.is_empty(), crate::credit::using(&paid[0])) else { return Err(t!("They play on their own credit: add time there one at a time.").into()) };
                     let g = if secs == UNLIMITED { Gift::Unlimited } else { Gift::Credit { secs } };
-                    self.console.put_on(&u.purse, &g, "", None).map_err(|e| crate::credit::why_no(&e))?;
+                    let purse = self.console.accounts().at(&paid[0].key, &u.session).unwrap_or_default();
+                    self.console.put_on(&purse, &g, "", None).map_err(|e| crate::credit::why_no(&e))?;
                     return self.done();
                 }
                 (timed, Command::AddTime { secs })

@@ -285,10 +285,12 @@ impl App {
     pub(crate) fn credit_side(&mut self, ui: &mut Ui, v: &View, secs: Option<u64>, label: &str) {
         let Some(u) = using(v) else { return };
         let wide = egui::vec2(ui.available_width(), 42.0);
-        let there = self.console.accounts().get(&u.purse).is_some();
+        // as this desk knows it, whatever the station says
+        let purse = self.console.accounts().at(&v.key, &u.session);
+        let there = purse.is_some();
         if theme::colored(ui, there, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
             let g = secs.map_or(Gift::Unlimited, |secs| Gift::Credit { secs });
-            if let Err(e) = self.console.put_on(&u.purse, &g, "", None) {
+            if let Err(e) = self.console.put_on(&purse.unwrap_or_default(), &g, "", None) {
                 self.notice(&ui.ctx().clone(), true, why_no(&e));
             }
         }
@@ -381,6 +383,9 @@ impl App {
         let height = (ui.ctx().screen_rect().height() - 230.0).max(160.0);
         egui::ScrollArea::vertical().id_salt("credit").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 10.0);
+            for f in self.console.accounts().damaged() {
+                para(ui, RichText::new(t!("An account can't be read, and nothing is changed in it: {file}", file = f.display())).color(theme::red(ui)));
+            }
             match open.tab {
                 Tab::Rules => self.credit_rules(ui, open),
                 Tab::Codes => self.codes(ui, open),
