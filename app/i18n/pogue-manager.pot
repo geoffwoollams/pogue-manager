@@ -79,7 +79,7 @@ msgid "A pass runs by the calendar from the first time they log in, as often as 
 msgstr ""
 
 #: src/credit.rs:174
-#: src/credit.rs:570
+#: src/credit.rs:575
 msgid "A pass runs until {time}"
 msgstr ""
 
@@ -157,7 +157,7 @@ msgstr ""
 msgid "Add games…"
 msgstr ""
 
-#: src/payments/dialog.rs:196
+#: src/payments/dialog.rs:204
 msgid "Add it and show its key"
 msgstr ""
 
@@ -194,7 +194,7 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
-#: src/credit.rs:556
+#: src/credit.rs:561
 msgid "Added: {what}"
 msgstr ""
 
@@ -220,7 +220,7 @@ msgstr ""
 msgid "Again"
 msgstr ""
 
-#: src/credit.rs:431
+#: src/credit.rs:436
 msgid "All codes"
 msgstr ""
 
@@ -261,12 +261,16 @@ msgstr ""
 msgid "All {n} games"
 msgstr ""
 
-#: src/credit.rs:400
+#: src/credit.rs:405
 msgid "Allow customers to create their own accounts"
 msgstr ""
 
 #: src/payments/dialog.rs:114
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
+msgstr ""
+
+#: src/credit.rs:387
+msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr ""
 
 #: src/credit.rs:67
@@ -277,7 +281,7 @@ msgstr ""
 msgid "Another desk is updating this station."
 msgstr ""
 
-#: src/payments/mod.rs:211
+#: src/payments/mod.rs:219
 msgid "Another name, please."
 msgstr ""
 
@@ -316,7 +320,7 @@ msgstr ""
 #: src/dialogs.rs:669
 #: src/station.rs:646
 #: src/web/api.rs:38
-#: src/web/api.rs:482
+#: src/web/api.rs:483
 msgid "At least four characters, please."
 msgstr ""
 
@@ -480,7 +484,7 @@ msgstr ""
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr ""
 
-#: src/credit.rs:391
+#: src/credit.rs:396
 #: src/customers.rs:606
 #: src/customers.rs:691
 #: src/customers.rs:888
@@ -514,7 +518,7 @@ msgstr ""
 msgid "Closing the game…"
 msgstr ""
 
-#: src/credit.rs:482
+#: src/credit.rs:487
 #: src/dialogs.rs:322
 #: src/web/api.rs:35
 msgid "Code"
@@ -524,7 +528,7 @@ msgstr ""
 msgid "Code for this app"
 msgstr ""
 
-#: src/credit.rs:529
+#: src/credit.rs:534
 msgid "Codes"
 msgstr ""
 
@@ -544,7 +548,7 @@ msgstr ""
 msgid "Consoles' games use the graphics card that saves power"
 msgstr ""
 
-#: src/credit.rs:404
+#: src/credit.rs:409
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr ""
 
@@ -552,8 +556,8 @@ msgstr ""
 msgid "Controllers, sound and more"
 msgstr ""
 
-#: src/credit.rs:434
-#: src/credit.rs:518
+#: src/credit.rs:439
+#: src/credit.rs:523
 #: src/payments/dialog.rs:63
 #: src/station.rs:757
 msgid "Copy"
@@ -563,7 +567,7 @@ msgstr ""
 msgid "Copy the certificate"
 msgstr ""
 
-#: src/credit.rs:410
+#: src/credit.rs:415
 msgid "Counts for credit that is given from now on."
 msgstr ""
 
@@ -593,7 +597,7 @@ msgstr ""
 msgid "Credit"
 msgstr ""
 
-#: src/credit.rs:372
+#: src/credit.rs:374
 msgid "Credit and codes"
 msgstr ""
 
@@ -601,7 +605,7 @@ msgstr ""
 msgid "Credit and codes…"
 msgstr ""
 
-#: src/credit.rs:409
+#: src/credit.rs:414
 msgid "Credit expires, after months"
 msgstr ""
 
@@ -632,7 +636,7 @@ msgstr ""
 msgid "Customers and their saves"
 msgstr ""
 
-#: src/credit.rs:397
+#: src/credit.rs:402
 msgid "Customers can log in at the stations by themselves"
 msgstr ""
 
@@ -652,7 +656,11 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/credit.rs:451
+#: src/payments/dialog.rs:171
+msgid "Days of the longest pass"
+msgstr ""
+
+#: src/credit.rs:456
 #: src/customers.rs:774
 #: src/customers.rs:860
 #: src/reports.rs:282
@@ -672,7 +680,7 @@ msgstr ""
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr ""
 
-#: src/credit.rs:450
+#: src/credit.rs:455
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr ""
 
@@ -680,7 +688,7 @@ msgstr ""
 msgid "Delete them"
 msgstr ""
 
-#: src/credit.rs:462
+#: src/credit.rs:467
 #: src/web/api.rs:54
 msgid "Delete this code…"
 msgstr ""
@@ -808,11 +816,11 @@ msgstr ""
 msgid "Every week"
 msgstr ""
 
-#: src/credit.rs:479
+#: src/credit.rs:484
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr ""
 
-#: src/credit.rs:443
+#: src/credit.rs:448
 msgid "Everybody who uses it gets: {what}"
 msgstr ""
 
@@ -875,12 +883,12 @@ msgstr ""
 msgid "For all stations"
 msgstr ""
 
-#: src/credit.rs:473
+#: src/credit.rs:478
 #: src/web/api.rs:53
 msgid "For many people"
 msgstr ""
 
-#: src/credit.rs:473
+#: src/credit.rs:478
 #: src/web/api.rs:53
 msgid "For one place at a time"
 msgstr ""
@@ -1080,7 +1088,7 @@ msgstr ""
 msgid "Good for"
 msgstr ""
 
-#: src/credit.rs:486
+#: src/credit.rs:491
 #: src/web/api.rs:53
 msgid "Good for days (0: for ever)"
 msgstr ""
@@ -1089,11 +1097,11 @@ msgstr ""
 msgid "Good for {time}"
 msgstr ""
 
-#: src/credit.rs:439
+#: src/credit.rs:444
 msgid "Good until {date}"
 msgstr ""
 
-#: src/credit.rs:374
+#: src/credit.rs:376
 #: src/web/api.rs:52
 msgid "Guest codes"
 msgstr ""
@@ -1124,11 +1132,11 @@ msgid "Hours"
 msgstr ""
 
 #: src/payments/dialog.rs:169
-msgid "Hours in a day"
+msgid "Hours of credit in a day"
 msgstr ""
 
 #: src/payments/dialog.rs:168
-msgid "Hours in one payment"
+msgid "Hours of credit in one payment"
 msgstr ""
 
 #: src/station.rs:131
@@ -1178,13 +1186,13 @@ msgid "It couldn't be made ready"
 msgstr ""
 
 #: src/credit.rs:74
-#: src/credit.rs:413
+#: src/credit.rs:418
 #: src/customers.rs:815
 #: src/lib.rs:552
 #: src/lib.rs:730
 #: src/payments/dialog.rs:81
 #: src/payments/dialog.rs:133
-#: src/payments/dialog.rs:188
+#: src/payments/dialog.rs:196
 #: src/station.rs:808
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
@@ -1200,8 +1208,8 @@ msgstr ""
 msgid "It didn't start"
 msgstr ""
 
-#: src/credit.rs:456
-#: src/credit.rs:620
+#: src/credit.rs:461
+#: src/credit.rs:625
 #: src/customers.rs:184
 #: src/customers.rs:517
 #: src/customers.rs:671
@@ -1220,8 +1228,8 @@ msgstr ""
 #: src/station.rs:777
 #: src/web/api.rs:189
 #: src/web/api.rs:198
-#: src/web/api.rs:509
-#: src/web/api.rs:525
+#: src/web/api.rs:510
+#: src/web/api.rs:526
 #: src/web/dialog.rs:142
 #: src/web/mod.rs:519
 msgid "It didn't work: {error}"
@@ -1307,7 +1315,7 @@ msgid "Language"
 msgstr ""
 
 #: src/dialogs.rs:366
-#: src/web/api.rs:507
+#: src/web/api.rs:508
 msgid "Last looked: {time}"
 msgstr ""
 
@@ -1318,7 +1326,7 @@ msgstr ""
 msgid "Last visit"
 msgstr ""
 
-#: src/payments/dialog.rs:176
+#: src/payments/dialog.rs:184
 msgid "Leave it empty for any address."
 msgstr ""
 
@@ -1370,30 +1378,30 @@ msgid "Log"
 msgstr ""
 
 #: src/credit.rs:190
-#: src/credit.rs:302
+#: src/credit.rs:304
 #: src/sidebar.rs:234
 #: src/web/api.rs:51
 msgid "Log off"
 msgstr ""
 
-#: src/credit.rs:406
+#: src/credit.rs:411
 msgid "Log off when a break lasts, after minutes"
 msgstr ""
 
-#: src/credit.rs:403
+#: src/credit.rs:408
 msgid "Log off when nobody touches anything, after minutes"
 msgstr ""
 
-#: src/credit.rs:299
+#: src/credit.rs:301
 msgid "Log them off all the same?"
 msgstr ""
 
 #: src/credit.rs:187
-#: src/credit.rs:573
+#: src/credit.rs:578
 msgid "Logged in at {station}"
 msgstr ""
 
-#: src/credit.rs:374
+#: src/credit.rs:376
 msgid "Logging in"
 msgstr ""
 
@@ -1431,12 +1439,12 @@ msgstr ""
 msgid "Looking what this computer has already…"
 msgstr ""
 
-#: src/credit.rs:483
+#: src/credit.rs:488
 #: src/web/api.rs:52
 msgid "Made up for you"
 msgstr ""
 
-#: src/credit.rs:500
+#: src/credit.rs:505
 #: src/web/api.rs:52
 msgid "Make the code"
 msgstr ""
@@ -1481,7 +1489,7 @@ msgstr ""
 msgid "More"
 msgstr ""
 
-#: src/credit.rs:491
+#: src/credit.rs:496
 msgid "Most uses (0: any number)"
 msgstr ""
 
@@ -1508,9 +1516,9 @@ msgstr ""
 msgid "Name to log in with"
 msgstr ""
 
-#: src/credit.rs:403
-#: src/credit.rs:406
-#: src/credit.rs:409
+#: src/credit.rs:408
+#: src/credit.rs:411
+#: src/credit.rs:414
 msgid "Never"
 msgstr ""
 
@@ -1518,7 +1526,11 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/credit.rs:471
+#: src/payments/dialog.rs:178
+msgid "New accounts in a day"
+msgstr ""
+
+#: src/credit.rs:476
 #: src/dialogs.rs:660
 #: src/station.rs:624
 #: src/web/api.rs:37
@@ -1561,7 +1573,7 @@ msgstr ""
 msgid "Nintendo and Sega"
 msgstr ""
 
-#: src/credit.rs:526
+#: src/credit.rs:531
 #: src/web/api.rs:52
 msgid "No codes yet"
 msgstr ""
@@ -1616,7 +1628,7 @@ msgid "None yet"
 msgstr ""
 
 #: src/credit.rs:179
-#: src/credit.rs:572
+#: src/credit.rs:577
 msgid "Not begun yet: {pass}"
 msgstr ""
 
@@ -1634,7 +1646,7 @@ msgstr ""
 
 #: src/lib.rs:451
 #: src/station.rs:507
-#: src/web/api.rs:488
+#: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr ""
 
@@ -1650,7 +1662,7 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: src/web/api.rs:522
+#: src/web/api.rs:523
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr ""
 
@@ -1704,7 +1716,7 @@ msgstr ""
 msgid "Only for those I tick"
 msgstr ""
 
-#: src/payments/dialog.rs:174
+#: src/payments/dialog.rs:182
 msgid "Only from these addresses"
 msgstr ""
 
@@ -1724,7 +1736,7 @@ msgstr ""
 msgid "Only when I ask"
 msgstr ""
 
-#: src/credit.rs:494
+#: src/credit.rs:499
 #: src/web/api.rs:53
 msgid "Only with an account, and once for each"
 msgstr ""
@@ -1763,6 +1775,10 @@ msgstr ""
 msgid "Pass for {time}"
 msgstr ""
 
+#: src/payments/dialog.rs:177
+msgid "Passes in a day"
+msgstr ""
+
 #: src/web/api.rs:25
 #: src/web/dialog.rs:122
 msgid "Password"
@@ -1776,7 +1792,7 @@ msgstr ""
 msgid "Payment systems and websites can add credit"
 msgstr ""
 
-#: src/credit.rs:374
+#: src/credit.rs:376
 msgid "Payments and websites"
 msgstr ""
 
@@ -1919,7 +1935,7 @@ msgstr ""
 msgid "Rename the player…"
 msgstr ""
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:179
 msgid "Requests in a minute"
 msgstr ""
 
@@ -1947,7 +1963,7 @@ msgstr ""
 #: src/credit.rs:262
 #: src/customers.rs:812
 #: src/payments/dialog.rs:132
-#: src/payments/dialog.rs:196
+#: src/payments/dialog.rs:204
 #: src/station.rs:549
 #: src/web/api.rs:52
 msgid "Save"
@@ -2191,7 +2207,7 @@ msgstr ""
 msgid "Somebody logged off at {station}"
 msgstr ""
 
-#: src/credit.rs:301
+#: src/credit.rs:303
 msgid "Somebody may go on playing there until the credit they were given is used. It is taken off as soon as the station can be reached again."
 msgstr ""
 
@@ -2341,11 +2357,11 @@ msgstr ""
 msgid "Take it off this list. The file stays."
 msgstr ""
 
-#: src/payments/dialog.rs:183
+#: src/payments/dialog.rs:191
 msgid "Take it out"
 msgstr ""
 
-#: src/payments/dialog.rs:217
+#: src/payments/dialog.rs:225
 msgid "Take it out…"
 msgstr ""
 
@@ -2366,11 +2382,11 @@ msgstr ""
 msgid "Take {name} off the list?"
 msgstr ""
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:190
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr ""
 
-#: src/credit.rs:557
+#: src/credit.rs:562
 msgid "Taken away: {what}"
 msgstr ""
 
@@ -2379,7 +2395,7 @@ msgid "Taking a break"
 msgstr ""
 
 #: src/credit.rs:187
-#: src/credit.rs:573
+#: src/credit.rs:578
 msgid "Taking a break at {station}"
 msgstr ""
 
@@ -2395,8 +2411,8 @@ msgstr ""
 msgid "That amount can't be given or taken."
 msgstr ""
 
-#: src/credit.rs:591
-#: src/payments/mod.rs:214
+#: src/credit.rs:596
+#: src/payments/mod.rs:222
 #: src/web/api.rs:83
 msgid "That can't be done."
 msgstr ""
@@ -2409,7 +2425,7 @@ msgstr ""
 msgid "That game doesn't run there any more."
 msgstr ""
 
-#: src/web/api.rs:524
+#: src/web/api.rs:525
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr ""
 
@@ -2426,7 +2442,7 @@ msgstr ""
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr ""
 
-#: src/credit.rs:421
+#: src/credit.rs:426
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr ""
 
@@ -2615,7 +2631,7 @@ msgstr ""
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr ""
 
-#: src/web/api.rs:523
+#: src/web/api.rs:524
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr ""
 
@@ -2740,8 +2756,8 @@ msgstr ""
 msgid "There isn't enough room on the station's disk."
 msgstr ""
 
-#: src/credit.rs:300
-#: src/credit.rs:604
+#: src/credit.rs:302
+#: src/credit.rs:609
 msgid "These stations can't be reached: {names}"
 msgstr ""
 
@@ -2749,11 +2765,11 @@ msgstr ""
 msgid "They also get the updates that were downloaded here."
 msgstr ""
 
-#: src/credit.rs:295
+#: src/credit.rs:297
 msgid "They logged in with credit that another computer has."
 msgstr ""
 
-#: src/credit.rs:295
+#: src/credit.rs:297
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr ""
 
@@ -3018,12 +3034,12 @@ msgstr ""
 msgid "Use for new stations"
 msgstr ""
 
-#: src/credit.rs:558
+#: src/credit.rs:563
 msgid "Used at {station}: {time}"
 msgstr ""
 
 #: src/credit.rs:58
-#: src/credit.rs:444
+#: src/credit.rs:449
 msgid "Used so far: {n}"
 msgstr ""
 
@@ -3031,7 +3047,7 @@ msgstr ""
 msgid "Used up"
 msgstr ""
 
-#: src/credit.rs:444
+#: src/credit.rs:449
 msgid "Used {n} times of {most}"
 msgstr ""
 
@@ -3180,7 +3196,7 @@ msgstr ""
 msgid "When the time is over"
 msgstr ""
 
-#: src/credit.rs:479
+#: src/credit.rs:484
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr ""
 
@@ -3188,7 +3204,7 @@ msgstr ""
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr ""
 
-#: src/credit.rs:407
+#: src/credit.rs:412
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr ""
 
@@ -3201,11 +3217,11 @@ msgstr ""
 msgid "Windows games"
 msgstr ""
 
-#: src/credit.rs:398
+#: src/credit.rs:403
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr ""
 
-#: src/credit.rs:496
+#: src/credit.rs:501
 msgid "Without an account, the same person can use it again and again."
 msgstr ""
 
@@ -3302,7 +3318,7 @@ msgid "this isn't a copy of a customer's saves"
 msgstr ""
 
 #: src/station.rs:774
-#: src/web/api.rs:429
+#: src/web/api.rs:430
 msgid "until {time}"
 msgstr ""
 
@@ -3310,7 +3326,7 @@ msgstr ""
 msgid "will be asked at the station"
 msgstr ""
 
-#: src/payments/dialog.rs:198
+#: src/payments/dialog.rs:206
 msgid "{address} isn't an address."
 msgstr ""
 
@@ -3471,7 +3487,7 @@ msgid "{name}: nothing was done, because an update is being installed there. Try
 msgstr ""
 
 #: src/lib.rs:527
-#: src/web/api.rs:397
+#: src/web/api.rs:398
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr ""
 
@@ -3702,7 +3718,7 @@ msgid "{player} took back the invitation to play {game} from {others}"
 msgstr ""
 
 #: src/lib.rs:709
-#: src/web/api.rs:425
+#: src/web/api.rs:426
 msgid "{playing} playing, {free} free"
 msgstr ""
 

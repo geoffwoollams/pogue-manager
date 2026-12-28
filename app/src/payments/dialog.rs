@@ -165,9 +165,17 @@ impl App {
         ui.add_space(6.0);
         ui.label(RichText::new(t!("At most")).bold());
         egui::Grid::new("most").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            amount(ui, t!("Hours in one payment"), &mut at.s.most_once);
-            amount(ui, t!("Hours in a day"), &mut at.s.most_a_day);
+            amount(ui, t!("Hours of credit in one payment"), &mut at.s.most_once);
+            amount(ui, t!("Hours of credit in a day"), &mut at.s.most_a_day);
             count(ui, t!("Payments in a day"), &mut at.s.most_payments);
+            let l = ui.label(t!("Days of the longest pass"));
+            let mut days = (at.s.longest_pass / (24 * HOUR)).max(1);
+            if ui.add(egui::DragValue::new(&mut days).range(1..=3660)).labelled_by(l.id).changed() {
+                at.s.longest_pass = days * 24 * HOUR;
+            }
+            ui.end_row();
+            count(ui, t!("Passes in a day"), &mut at.s.most_passes);
+            count(ui, t!("New accounts in a day"), &mut at.s.most_new);
             count(ui, t!("Requests in a minute"), &mut at.s.most_a_minute);
         });
         ui.add_space(6.0);

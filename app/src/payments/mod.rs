@@ -46,18 +46,26 @@ pub struct System {
     /// Payments in a day and requests in a minute at most.
     pub most_payments: u32,
     pub most_a_minute: u32,
+    /// The longest pass in seconds, and passes and new accounts in a day at most.
+    pub longest_pass: u64,
+    pub most_passes: u32,
+    pub most_new: u32,
     pub added: i64,
     pub used: i64,
     /// What came on which day, counted before it is given.
     day: i64,
     day_secs: u64,
     day_payments: u32,
+    day_passes: u32,
+    day_new: u32,
+    /// Nothing that was signed up to then counts any more after a start: nobody knows the one-time numbers then.
+    signed_to: i64,
 }
 impl Default for System {
     fn default() -> System {
         System {
             id: String::new(), name: String::new(), key: String::new(), add: true, passes: false, read: false, create: false, from: vec![],
-            most_once: 40 * HOUR, most_a_day: 400 * HOUR, most_payments: 200, most_a_minute: 60, added: 0, used: 0, day: 0, day_secs: 0, day_payments: 0,
+            most_once: 40 * HOUR, most_a_day: 400 * HOUR, most_payments: 200, most_a_minute: 60, longest_pass: 31 * 24 * HOUR, most_passes: 50, most_new: 50, added: 0, used: 0, day: 0, day_secs: 0, day_payments: 0, day_passes: 0, day_new: 0, signed_to: 0,
         }
     }
 }
@@ -85,6 +93,8 @@ struct Lately {
     numbers: HashMap<String, i64>,
     /// Nothing that was signed before this counts any more: its number may have been forgotten.
     floor: i64,
+    /// As it is written down.
+    signed_to: i64,
     asked: VecDeque<Instant>,
 }
 
@@ -108,8 +118,6 @@ pub struct Payments {
     lines: Arc<Lines>,
     logging: Mutex<()>,
     paying: Mutex<()>,
-    /// Nothing that was signed before this is taken: from before the last start nobody knows the one-time numbers.
-    since: i64,
     /// By which clock requests are looked at, in seconds since 1970.
     clock: fn() -> i64,
 }
@@ -149,7 +157,7 @@ impl Payments {
         };
         Arc::new(Payments {
             dir, kept: Mutex::new(kept), till, web, lately: Mutex::default(), refused: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), lines: Arc::default(),
-            logging: Mutex::default(), paying: Mutex::default(), since: crate::log::now(), clock: crate::log::now,
+            logging: Mutex::default(), paying: Mutex::default(), clock: crate::log::now,
         })
     }
 
@@ -223,6 +231,7 @@ impl Payments {
             if let Some(o) = k.systems.iter_mut().find(|o| o.id == s.id) {
                 (o.add, o.passes, o.read, o.create, o.from) = (s.add, s.passes, s.read, s.create, s.from.clone());
                 (o.most_once, o.most_a_day, o.most_payments, o.most_a_minute) = (s.most_once, s.most_a_day, s.most_payments, s.most_a_minute);
+                (o.longest_pass, o.most_passes, o.most_new) = (s.longest_pass, s.most_passes, s.most_new);
             }
         })
     }

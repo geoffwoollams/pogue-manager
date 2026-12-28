@@ -90,8 +90,7 @@ impl Rig {
 }
 fn open(dir: &Path, d: &Console, clock: fn() -> i64) -> Arc<Payments> {
     let mut p = Payments::open(dir.join("payments"), d.till(), Web::open(dir.join("web")));
-    let new = Arc::get_mut(&mut p).unwrap();
-    (new.clock, new.since) = (clock, clock() - 60);
+    Arc::get_mut(&mut p).unwrap().clock = clock;
     p
 }
 fn sign(t: &Theirs, method: &str, path: &str, time: i64, number: &str, body: &str) -> Vec<(&'static str, String)> {
@@ -178,7 +177,9 @@ fn nobody_else_is_let_in() {
     for _ in 0..25 {
         r.send("POST", "/v1/hello", &[], "{}");
     }
-    assert_eq!(error(&r.ask(&shop, "/v1/hello", json!({}))), (429, "wait"));
+    assert_eq!(error(&r.send("POST", "/v1/hello", &[], "{}")), (429, "wait"));
+    // but no system is kept out by a neighbour
+    assert_eq!(r.ask(&shop, "/v1/hello", json!({})).0, 200);
     lock(&r.p.refused).clear();
     // not encrypted: nothing
     let mut s = TcpStream::connect(("127.0.0.1", r.p.port())).unwrap();
@@ -223,7 +224,7 @@ fn each_does_only_what_it_may() {
     assert_eq!(r.ask(&all, "/v1/balance", to(json!({}))).1["passes_waiting"], json!([{ "seconds": 86400 }]));
     assert_eq!(r.ask(&all, "/v1/create", json!({ "account": "new@example.com", "name": "New", "pin": "86420" })), (200, json!({ "ok": true })));
     assert!(r.d.accounts().by_login("NEW@example.com").is_some());
-    for (login, pin, why) in [("new@example.com", "86420", "login_taken"), ("other@example.com", "1", "bad_pin"), ("a b\u{7}", "86420", "bad_login")] {
+    for (login, pin, why) in [("new@example.com", "86420", "login_taken"), ("other@example.com", "1", "bad_pin"), ("a b\u{7}", "86420", "bad_login"), ("kim@exa\u{200b}mple.com", "86420", "bad_login")] {
         assert_eq!(r.ask(&all, "/v1/create", json!({ "account": login, "name": "New", "pin": pin })).1["error"], why, "{login}");
     }
     let mut n = 0;
@@ -246,6 +247,12 @@ fn limits() {
     assert_eq!((r.pay(&s, 30, "d").0, r.pay(&s, 30, "e").0), (200, 200));
     assert_eq!(error(&r.pay(&s, 1, "f")), (429, "over_the_limit"));
     assert_eq!(r.credit(), 5 * HOUR);
+    // passes and new accounts have limits of their own
+    let p = r.system(System { passes: true, create: true, longest_pass: 24 * HOUR, most_passes: 2, most_new: 1, ..called("Passes") });
+    let pass = |mins: u64, reference: &str| error(&r.ask(&p, "/v1/add", json!({ "account": "kim@example.com", "pass_minutes": mins, "reference": reference }))).0;
+    assert_eq!([pass(1441, "a"), pass(1440, "b"), pass(1440, "b"), pass(60, "c"), pass(60, "d"), pass(60, "c")], [429, 200, 200, 200, 429, 200]);
+    let new = |login: &str| r.ask(&p, "/v1/create", json!({ "account": login, "name": "New", "pin": "86420" })).0;
+    assert_eq!([new("one@example.com"), new("two@example.com")], [200, 429]);
     // only from where it may come from
     assert_eq!(r.ask(&far, "/v1/hello", json!({})).0, 403);
     // so many requests in a minute
@@ -268,6 +275,13 @@ fn numbers_and_the_clock() {
         r.p.change(|k| k.on = true).unwrap();
         r.p.answer(&r2, "127.0.0.1".parse().unwrap()).0.status
     };
+    // signed ahead, as with a clock that is wrong over there: another start doesn't make it good a second time
+    let early = sign(&s, "POST", "/v1/hello", shifted() + 200, "0123456789abcdeffedcba", "{}");
+    assert_eq!((ask(&early), ask(&early)), (200, 403));
+    {
+        let p = open(&r.dir, &r.d, shifted);
+        assert_eq!(p.answer(&http::Request::of("POST", "/v1/hello", &early, b"{}"), "127.0.0.1".parse().unwrap()).0.status, 403);
+    }
     let first = r.right(&s, "/v1/hello", "{}");
     assert_eq!(ask(&first), 200);
     // its number is forgotten once it is too old; a clock that is put back doesn't make it good again
