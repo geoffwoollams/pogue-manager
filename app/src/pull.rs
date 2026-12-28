@@ -29,6 +29,8 @@ use std::time::{Duration, Instant};
 const PUBLISHED: &str = include_str!("published.txt");
 /// The longest list that is read.
 const LONGEST: u64 = 32 << 20;
+/// How a station calls a whole Windows with all that is in it, among what its games run on.
+pub(crate) const WHOLE: &str = "system";
 /// What is here is looked up again after this.
 const AGAIN: Duration = Duration::from_secs(20);
 
@@ -164,6 +166,19 @@ impl Places {
         }
         [&self.came, &self.shared.dir, &self.updates.dir, &self.own].into_iter().map(|d| d.join(sha)).find(|f| f.is_file())
     }
+    /// This very file is among what is handed out or was brought by the owner: that was looked at, or agreed to, before.
+    /// Its version, where that is known.
+    fn accepted(&self, g: &Give) -> Option<String> {
+        if !updates::is_sum(&g.sha256) {
+            return None;
+        }
+        match g.kind {
+            GiveKind::Own => self.own.join(&g.sha256).is_file().then(String::new),
+            GiveKind::File => part(&g.name).and_then(|p| self.updates.has(p)).filter(|f| f.sha256 == g.sha256).map(|f| f.version)
+                .or_else(|| self.shared.names_here().get(&g.name).is_some_and(|s| *s == g.sha256).then(String::new)),
+            _ => None,
+        }
+    }
     fn game(&self, id: &str) -> PathBuf {
         self.came.join(format!("{}.pogue", hex(&Sha256::digest(id))))
     }
@@ -191,6 +206,22 @@ impl Places {
         }
         l
     }
+}
+
+/// Why a file couldn't be read or written, for the owner.
+pub(crate) fn unsaved(e: &std::io::Error) -> String {
+    eprintln!("pogue-manager: {e}");
+    if e.kind() == std::io::ErrorKind::StorageFull { t!("there isn't enough room on this computer's disk") } else { t!("this computer couldn't save it") }.into()
+}
+
+/// What the Pogue here says of a file or game it didn't take. Its own words are for the log.
+fn refused(of: &str, how: &str, why: &str) -> String {
+    eprintln!("pogue-manager: {of}: {}", pogue_arcade_protocol::clean(why, 300));
+    match how {
+        "noroom" => t!("there isn't enough room on this computer's disk"),
+        "damaged" => t!("it arrived damaged"),
+        _ => t!("Pogue on this computer can't use it"),
+    }.into()
 }
 
 fn read(f: &Path) -> Option<String> {
@@ -296,13 +327,20 @@ fn sort(p: &Places, picked: &[Give], agreed: &BTreeSet<String>) -> Sorted {
                 let to = p.games.join(library::file_name(&g.name, &g.title));
                 match std::fs::create_dir_all(&p.games).and_then(|()| std::fs::rename(&came, &to)) {
                     Ok(()) => out.games.push((g.clone(), to)),
-                    Err(e) => out.failed.push((label(g), e.to_string())),
+                    Err(e) => out.failed.push((label(g), unsaved(&e))),
                 }
             }
             continue;
         }
         let Some(file) = p.find(&g.sha256) else { continue };
         let is = known.get(g).cloned();
+        // which version it is, the list knows better than the station
+        let version = |v: &str| if v.is_empty() { g.version.clone() } else { v.to_string() };
+        if let Some(v) = p.accepted(g) {
+            out.put.push(Give { version: version(is.as_ref().map_or(v.as_str(), |k| k.version.as_str())), ..g.clone() });
+            let _ = std::fs::remove_file(p.came.join(&g.sha256));
+            continue;
+        }
         if is.is_none() && !agreed.contains(&g.sha256) {
             out.failed.push((label(g), t!("it isn't the file that was published").into()));
             let _ = std::fs::remove_file(p.came.join(&g.sha256));
@@ -332,8 +370,8 @@ fn sort(p: &Places, picked: &[Give], agreed: &BTreeSet<String>) -> Sorted {
             }
         }
         match r {
-            Ok(()) => out.put.push(Give { version: if g.version.is_empty() { is.version } else { g.version.clone() }, ..g.clone() }),
-            Err(e) => out.failed.push((label(g), e.to_string())),
+            Ok(()) => out.put.push(Give { version: version(&is.version), ..g.clone() }),
+            Err(e) => out.failed.push((label(g), unsaved(&e))),
         }
         // (it is in its place, or nowhere)
         if out.put.last().is_some_and(|l| l.sha256 == g.sha256) && [&p.own, &p.updates.dir, &p.shared.dir].iter().any(|d| d.join(&g.sha256).is_file()) {
@@ -359,10 +397,10 @@ fn give(pogue: &Path, dir: &Path, p: &Places, all: &[Give], games: &HashMap<Stri
                 list.push(serde_json::json!({ "sha256": g.sha256, "size": g.size, "name": g.name, "version": g.version, "own": g.kind == GiveKind::Own }));
                 left.insert(&g.sha256, g);
             }
-            Err(e) => out.failed.push((label(g), e.to_string())),
+            Err(e) => out.failed.push((label(g), unsaved(&e))),
         }
     }
-    let text = |t: Trouble| if let Trouble::Other(e) = t { e } else { "Pogue on this computer couldn't do it".into() }; // not translated: beside the names of files
+    let text = |t: Trouble| if let Trouble::Other(e) = t { e } else { t.text() };
     if !list.is_empty() {
         #[derive(Deserialize, Default)]
         #[serde(default)]
@@ -371,7 +409,7 @@ fn give(pogue: &Path, dir: &Path, p: &Places, all: &[Give], games: &HashMap<Stri
             how: String,
             why: String,
         }
-        let r = std::fs::write(dir.join("files.json"), serde_json::to_vec(&list).unwrap_or_default()).map_err(|e| e.to_string());
+        let r = std::fs::write(dir.join("files.json"), serde_json::to_vec(&list).unwrap_or_default()).map_err(|e| unsaved(&e));
         let r = r.and_then(|()| library::run(pogue, &["--take-files".as_ref(), dir.as_os_str()], stop, &mut |l| {
             if let Some(f) = l.strip_prefix("progress ").and_then(|f| f.trim().parse::<f32>().ok()) {
                 *lock(far) = f.clamp(0.0, 1.0) / steps;
@@ -381,7 +419,7 @@ fn give(pogue: &Path, dir: &Path, p: &Places, all: &[Give], games: &HashMap<Stri
                 match s.how.as_str() {
                     "done" | "here" => {}
                     "later" => out.later.push(g.clone()),
-                    _ => out.failed.push((label(g), pogue_arcade_protocol::clean(&s.why, 300))),
+                    how => out.failed.push((label(g), refused(&g.name, how, &s.why))),
                 }
             }
         }).map_err(text));
@@ -389,7 +427,8 @@ fn give(pogue: &Path, dir: &Path, p: &Places, all: &[Give], games: &HashMap<Stri
         out.later.extend(left.into_values().cloned());
         if let Err(e) = r {
             if !e.is_empty() {
-                out.failed.push(("Pogue".into(), e));
+                eprintln!("pogue-manager: Pogue on this computer: {e}");
+                out.failed.push(("Pogue".into(), t!("it stopped before everything was in place").into()));
             }
         }
     }
@@ -421,8 +460,8 @@ fn give(pogue: &Path, dir: &Path, p: &Places, all: &[Give], games: &HashMap<Stri
                 here.get_or_insert_with(Vec::new).extend(said.ids.first().map(|i| (g.name.clone(), i.clone())));
             }
             (_, "later") => out.later.push((*g).clone()),
-            (Err(e), "") => out.failed.push((label(g), text(e))),
-            _ => out.failed.push((label(g), pogue_arcade_protocol::clean(&said.why, 300))),
+            (Err(e), "") => out.failed.push((label(g), refused(&g.name, "", &text(e)))),
+            (_, how) => out.failed.push((label(g), refused(&g.name, how, &said.why))),
         }
     }
     // what they are there from now on, so that they don't count as changed
@@ -482,7 +521,26 @@ pub struct Open {
     /// The kinds, and the games by their ids, that aren't wanted.
     off: HashSet<&'static str>,
     games_off: HashSet<String>,
+    /// The whole installations that were left out by themselves, once.
+    left_out: HashSet<String>,
     agreed: bool,
+}
+
+fn whole(g: &Give) -> bool {
+    g.kind == GiveKind::Game && g.runs_on == WHOLE
+}
+
+impl Open {
+    /// A whole Windows only comes when the owner ticks it: more is in it than a game.
+    fn settle(&mut self) {
+        let new: HashSet<&str> = self.rows.iter().filter(|r| r.is == Is::New).map(|r| r.give.name.as_str()).collect();
+        self.games_off.retain(|n| new.contains(n.as_str()));
+        for r in self.rows.iter().filter(|r| r.is == Is::New && whole(&r.give)) {
+            if self.left_out.insert(r.give.name.clone()) {
+                self.games_off.insert(r.give.name.clone());
+            }
+        }
+    }
 }
 
 fn rows(p: &Places, list: &[Give], has: &HashSet<String>) -> Vec<Row> {
@@ -490,19 +548,22 @@ fn rows(p: &Places, list: &[Give], has: &HashSet<String>) -> Vec<Row> {
     let lists = p.lists();
     let known: HashSet<&str> = list.iter().filter(|g| (g.name.starts_with("list/") || g.name == "knownapps") && lists.get(g).is_some()).map(|g| g.name.as_str()).collect();
     list.iter().filter(|g| g.kind != GiveKind::Unknown).map(|g| {
+        let version = lists.get(g).map(|k| k.version.as_str()).filter(|v| !v.is_empty()).unwrap_or(&g.version);
         let other = || match part(&g.name) {
-            Some(part) => p.updates.has(part).is_some_and(|f| f.sha256 != g.sha256 && !newer(&g.version, &f.version)),
+            Some(part) => p.updates.has(part).is_some_and(|f| f.sha256 != g.sha256 && !newer(version, &f.version)),
             None => others.get(&g.name).is_some_and(|s| *s != g.sha256),
         };
+        let listed = || list_of(&g.name).is_some_and(|l| known.contains(l.as_str()));
+        let sure = g.kind == GiveKind::File && (lists.get(g).is_some() || listed());
         let is = match g.kind {
             GiveKind::Game if has.contains(&g.name) => Is::Here,
             GiveKind::Game => if g.size > 0 { Is::New } else { Is::Not },
             _ if g.sha256.is_empty() => Is::Not,
-            _ if p.find(&g.sha256).is_some() || g.kind == GiveKind::File && other() => Is::Here,
+            // (what an earlier pull left lying, nobody has agreed to yet)
+            _ if p.accepted(g).is_some() || sure && p.find(&g.sha256).is_some() || g.kind == GiveKind::File && other() => Is::Here,
             _ => Is::New,
         };
-        let listed = || list_of(&g.name).is_some_and(|l| known.contains(l.as_str()));
-        Row { kind: kind(g), is, known: g.kind == GiveKind::File && (lists.get(g).is_some() || listed()), give: g.clone() }
+        Row { kind: kind(g), is, known: sure, give: g.clone() }
     }).collect()
 }
 
@@ -580,7 +641,7 @@ impl App {
     pub(crate) fn pull_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         let ctx = ui.ctx().clone();
         ui.label(RichText::new(t!("Take from a station")).title().size(21.0));
-        para(ui, RichText::new(t!("Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along.")).color(theme::dim(ui)));
+        para(ui, RichText::new(t!("Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         if self.here.state().is_none() {
             self.here.look(&ctx);
@@ -641,6 +702,7 @@ impl App {
             Why::NoRoom => t!("there isn't enough room on its disk"),
             Why::Gone => t!("the station doesn't have it any more"),
             Why::WrongFile => t!("it arrived damaged"),
+            Why::TooLarge => t!("it is much larger than the station said"),
             _ => t!("the station couldn't give it"),
         };
         let mut failed: Vec<String> = p.failed.iter().map(|(g, w)| format!("{}: {}", label(g), why(w))).collect();
@@ -767,6 +829,7 @@ impl App {
         }
         if let Some(r) = open.looking.as_ref().and_then(|l| l.try_recv().ok()) {
             (open.rows, open.looking) = (r, None);
+            open.settle();
         }
         if open.rows.is_empty() && open.looking.is_some() {
             ui.spinner();
@@ -835,6 +898,9 @@ impl App {
         });
         // (a file that is here goes along: the Pogue here may lack it all the same)
         let wanted: Vec<&Row> = open.rows.iter().filter(|r| !open.off.contains(r.kind) && !(r.kind == "games" && open.games_off.contains(&r.give.name))).filter(|r| r.is == Is::New || r.is == Is::Here && !r.give.sha256.is_empty() && self.pulls.places.find(&r.give.sha256).is_some()).collect();
+        if wanted.iter().any(|r| r.is == Is::New && whole(&r.give)) {
+            para(ui, RichText::new(t!("A whole Windows installation is taken as it is, with everything saved in it and its product key.")).color(theme::warn(ui)));
+        }
         let unknown: Vec<&Row> = wanted.iter().copied().filter(|r| r.is == Is::New && !r.known).collect();
         ui.add_space(4.0);
         if !unknown.is_empty() {
@@ -846,7 +912,7 @@ impl App {
             if !games.is_empty() {
                 says.push(t!("Games are in no list, so they can't be compared.").to_string());
             }
-            says.push(t!("If somebody has tampered with this station, they could bring that to the others.").to_string());
+            says.push(t!("If somebody has tampered with this station, that could get onto this computer and the other stations.").to_string());
             let names: Vec<String> = files.iter().take(40).map(|r| label(&r.give)).collect();
             let r = ui.add(egui::Label::new(RichText::new(says.join(" ")).color(theme::warn(ui))).wrap());
             if !names.is_empty() {
@@ -961,6 +1027,60 @@ mod tests {
             p.shared.look(&["ps3".to_string()].into());
         }
         let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// What is here already goes along to the Pogue here without a question, by its very checksum and place; what only lies there from
+    /// an earlier pull doesn't.
+    #[test]
+    fn what_is_here_already() {
+        let (d, p, _u, _s) = places("here");
+        let own = file(&p, GiveKind::Own, "ps2/one", "", b"brought by the owner");
+        std::fs::create_dir_all(&p.own).unwrap();
+        std::fs::rename(p.came.join(&own.sha256), p.own.join(&own.sha256)).unwrap();
+        let font = file(&p, GiveKind::File, "framework/Made.Up/x64", "1", b"made up");
+        let runner = file(&p, GiveKind::File, "ps3/runtime", "v2", b"made up too");
+        assert_eq!(sort(&p, &[font.clone(), runner.clone()], &[font.sha256.clone(), runner.sha256.clone()].into()).put.len(), 2);
+        let all = [own.clone(), font.clone(), runner.clone()];
+        assert_eq!(rows(&p, &all, &HashSet::new()).iter().map(|r| r.is).collect::<Vec<_>>(), [Is::Here; 3]);
+        // the station says another version
+        let said = [own.clone(), font.clone(), Give { version: "v9".into(), ..runner.clone() }];
+        let s = sort(&p, &said, &BTreeSet::new());
+        assert_eq!((s.failed, s.put.iter().map(|g| (g.name.as_str(), g.version.as_str())).collect::<Vec<_>>()), (vec![], vec![("ps2/one", ""), ("framework/Made.Up/x64", "1"), ("ps3/runtime", "v2")]));
+        // the same file as something else, and one that nobody agreed to
+        let swapped = Give { name: "psx/runtime".into(), ..runner };
+        let left = file(&p, GiveKind::Own, "ps2/two", "", b"left lying");
+        let r = rows(&p, &[swapped.clone(), left.clone()], &HashSet::new());
+        assert!(r.iter().all(|r| r.is == Is::New && !r.known));
+        let s = sort(&p, &[swapped, left], &BTreeSet::new());
+        assert_eq!((s.put.len(), s.failed.len()), (0, 2));
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// The version that a list says is the one that counts.
+    #[test]
+    fn a_station_that_lies_about_the_version() {
+        let (d, p, _u, _s) = places("version");
+        let good = file(&p, GiveKind::File, "ps3/runtime", "v99", b"the runner");
+        let list = format!("runtime v2 {} 0.9.0 https://example.org/a\n", good.sha256);
+        let l = file(&p, GiveKind::File, "list/downloads_ps3.txt", "", list.as_bytes());
+        let s = sort(&p, &[l.clone(), good.clone()], &[l.sha256.clone(), good.sha256.clone()].into());
+        assert_eq!(s.put[1].version, "v2");
+        p.shared.published(&l.sha256);
+        let older = Give { sha256: "b".repeat(64), version: "v1".into(), ..good.clone() };
+        assert_eq!(rows(&p, &[good, older], &HashSet::new()).iter().map(|r| r.is).collect::<Vec<_>>(), [Is::Here; 2]);
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_whole_windows_only_when_ticked() {
+        let row = |name: &str, on: &str| Row { give: Give { kind: GiveKind::Game, name: name.into(), runs_on: on.into(), size: 1, ..Give::default() }, kind: "games", is: Is::New, known: false };
+        let mut o = Open { rows: vec![row("a", "dos"), row("b", WHOLE)], ..Open::default() };
+        o.settle();
+        assert_eq!(o.games_off, ["b".to_string()].into());
+        // ticked: it stays so when the station is looked at again
+        o.games_off.clear();
+        o.settle();
+        assert!(o.games_off.is_empty());
     }
 
     #[test]

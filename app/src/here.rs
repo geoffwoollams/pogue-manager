@@ -106,8 +106,8 @@ impl Inner {
     fn release(&self, to: &Path) -> Result<(), String> {
         let kept = self.updates.has("pogue");
         let copy = |sha: &str| -> Result<(), String> {
-            std::fs::copy(self.updates.dir.join(sha), to).map_err(|e| e.to_string())?;
-            if sha256(to).is_ok_and(|s| s.0 == sha) { Ok(()) } else { Err("the copy here is damaged".into()) }
+            std::fs::copy(self.updates.dir.join(sha), to).map_err(|e| crate::pull::unsaved(&e))?;
+            if sha256(to).is_ok_and(|s| s.0 == sha) { Ok(()) } else { Err(t!("the copy on this computer is damaged").into()) }
         };
         match crate::updates::release(&self.net, "pogue", &["pogue-x86_64"]) {
             Ok((_, sum, _)) if kept.as_ref().is_some_and(|k| k.sha256 == sum) => copy(&sum),
@@ -115,10 +115,10 @@ impl Inner {
                 let part = self.dir.join(format!("{sum}.part"));
                 self.net.download(&url, &part, LARGEST, &mut |have, size| self.step(Step::Fetching(have, size)))?;
                 if sha256(&part).is_ok_and(|s| s.0 == sum) {
-                    std::fs::rename(&part, to).map_err(|e| e.to_string())
+                    std::fs::rename(&part, to).map_err(|e| crate::pull::unsaved(&e))
                 } else {
                     let _ = std::fs::remove_file(&part);
-                    Err("what came isn't the file that was published".into())
+                    Err(t!("it isn't the file that was published").into())
                 }
             }
             Err(_) if kept.is_some() => copy(&kept.map(|k| k.sha256).unwrap_or_default()),
@@ -128,7 +128,7 @@ impl Inner {
 
     fn install(&self, from: From) -> Result<(), String> {
         let fresh = !self.pogue.is_file();
-        let io = |e: std::io::Error| e.to_string();
+        let io = |e: std::io::Error| crate::pull::unsaved(&e);
         std::fs::create_dir_all(&self.dir).map_err(io)?;
         let program = self.dir.join("pogue");
         let _ = std::fs::remove_file(&program);
@@ -220,7 +220,7 @@ impl Here {
         self.inner.stop.store(false, Ordering::SeqCst);
         let (i, ctx) = (self.inner.clone(), ctx.clone());
         std::thread::spawn(move || {
-            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| i.install(from))).unwrap_or_else(|_| Err("it stopped".into()));
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| i.install(from))).unwrap_or_else(|_| Err(t!("it couldn't be installed").into()));
             let mut n = lock(&i.now);
             n.installed |= r.is_ok();
             n.error = r.err().filter(|_| !i.stop.load(Ordering::SeqCst));

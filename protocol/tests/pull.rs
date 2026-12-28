@@ -20,11 +20,25 @@ struct Pogue {
     /// Packing goes on until this is set.
     slow: AtomicBool,
     fails: AtomicBool,
+    /// The list takes until it is to stop.
+    long: AtomicBool,
+    given_up: AtomicU32,
+    busy: AtomicBool,
 }
 impl Gives for Pogue {
-    fn list(&self) -> Vec<Given> {
+    fn list(&self, stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
         self.listed.fetch_add(1, SeqCst);
-        self.list.lock().unwrap().clone()
+        while self.long.load(SeqCst) {
+            if stop() {
+                self.given_up.fetch_add(1, SeqCst);
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        Some(self.list.lock().unwrap().clone())
+    }
+    fn busy(&self) -> bool {
+        self.busy.load(SeqCst)
     }
     fn make(&self, name: &str, to: &Path, progress: &dyn Fn(u8), stop: &dyn Fn() -> bool) -> Result<(), Why> {
         progress(40);
@@ -106,7 +120,7 @@ impl Bench {
         for x in ["has", "got"] {
             std::fs::create_dir_all(dir.0.join(x)).unwrap();
         }
-        let p = Arc::new(Pogue { dir: dir.0.join("has"), list: Mutex::default(), listed: AtomicU32::new(0), packed: AtomicU32::new(0), slow: AtomicBool::new(false), fails: AtomicBool::new(false) });
+        let p = Arc::new(Pogue { dir: dir.0.join("has"), list: Mutex::default(), listed: AtomicU32::new(0), packed: AtomicU32::new(0), slow: AtomicBool::new(false), fails: AtomicBool::new(false), long: AtomicBool::new(false), given_up: AtomicU32::new(0), busy: AtomicBool::new(false) });
         let d = Arc::new(Desk { dir: dir.0.join("got"), ..Desk::default() });
         let mut b = Bench { c: None, d, p, s: None, port: 0, dir };
         b.desk();
@@ -296,6 +310,87 @@ fn stopped_by_the_owner() {
     assert!(b.c().pulling().is_none());
     until("nothing is left of it", || b.left("pull/coming") == 0);
     assert!(b.got().is_empty() && !b.dir.0.join("pull/pull.json").exists());
+}
+
+/// A game that is stopped on its way isn't kept at the station, and another can be taken at once.
+#[test]
+fn a_game_is_stopped_and_another_taken() {
+    let mut b = Bench::new(true);
+    let large = b.has(GiveKind::Game, "large", 200 << 20);
+    let small = b.has(GiveKind::Game, "small", 1000);
+    let other = b.has(GiveKind::Game, "other", 2000);
+    b.list();
+    b.pull(vec![large.clone()]);
+    until("some is there", || b.c().pulling().unwrap().have > 0);
+    b.c().stop_pull();
+    until("the station lets go of it", || b.left("gives") == 0);
+    b.pull(vec![small]);
+    assert!(b.done().failed.is_empty());
+    assert_eq!(b.got(), ["small"]);
+    b.c().stop_pull();
+    // stopped while the station can't be reached: it still has the one before
+    b.pull(vec![large]);
+    until("some is there", || b.c().pulling().unwrap().have > 0);
+    b.s = None;
+    until("away", || b.doing() == Doing::Away);
+    b.c().stop_pull();
+    b.start(true);
+    until("connected", || b.v().link == Link::Connected);
+    b.pull(vec![other]);
+    assert!(b.done().failed.is_empty());
+    assert_eq!(b.got(), ["small", "other"]);
+    until("nothing stays there", || b.left("gives") == 0);
+}
+
+/// The owner is at the station, without a session: no game is packed, and one that is being packed is begun again.
+#[test]
+fn not_while_the_station_is_used() {
+    let b = Bench::new(true);
+    b.has(GiveKind::Game, "a-game", 1000);
+    let l = b.list();
+    b.p.busy.store(true, SeqCst);
+    b.pull(l);
+    until("it waits", || b.doing() == Doing::Quiet);
+    std::thread::sleep(Duration::from_millis(600));
+    assert_eq!(b.p.packed.load(SeqCst), 0);
+    b.p.slow.store(true, SeqCst);
+    b.p.busy.store(false, SeqCst);
+    until("it is packed", || matches!(b.doing(), Doing::Packing(40)));
+    b.p.busy.store(true, SeqCst);
+    until("it waits again", || b.doing() == Doing::Quiet);
+    b.p.slow.store(false, SeqCst);
+    b.p.busy.store(false, SeqCst);
+    assert!(b.done().failed.is_empty());
+    assert_eq!((b.got(), b.p.packed.load(SeqCst)), (vec!["a-game".to_string()], 1));
+}
+
+/// A session that begins isn't kept waiting by a long look at what is there.
+#[test]
+fn a_session_ends_the_look() {
+    let b = Bench::new(true);
+    b.has(GiveKind::File, "one", 1000);
+    b.p.long.store(true, SeqCst);
+    b.c().ask_gives(&b.v().key);
+    until("it looks", || b.p.listed.load(SeqCst) > 0);
+    b.plays(true);
+    until("given up", || b.p.given_up.load(SeqCst) == 1);
+    b.p.long.store(false, SeqCst);
+    b.plays(false);
+    until("a list", || matches!(b.c().given_by(&b.v().key), Some(Listing::There(_))));
+}
+
+/// A station that packs far more than it said fills no disk at the desk.
+#[test]
+fn a_game_far_larger_than_it_said() {
+    let b = Bench::new(true);
+    b.has(GiveKind::Game, "a-game", 70 << 20);
+    b.p.list.lock().unwrap()[0].give.size = 1000;
+    let l = b.list();
+    b.pull(l);
+    let f = b.done().failed;
+    assert_eq!(f.iter().map(|f| f.1.clone()).collect::<Vec<_>>(), [Why::TooLarge]);
+    assert!(b.got().is_empty());
+    until("nothing stays there", || b.left("gives") == 0);
 }
 
 #[test]

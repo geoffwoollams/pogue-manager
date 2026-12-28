@@ -140,7 +140,7 @@ pub fn sha256(file: &Path) -> std::io::Result<(String, u64)> {
 }
 
 /// The same, given up with [`std::io::ErrorKind::Interrupted`] once `stop` says so.
-pub(crate) fn sha256_unless(file: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<(String, u64)> {
+pub fn sha256_unless(file: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<(String, u64)> {
     let mut f = File::open(file)?;
     let (mut h, mut n, mut buf) = (Sha256::new(), 0, vec![0; 1 << 17]);
     loop {

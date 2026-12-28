@@ -41,8 +41,8 @@ msgid "A code to open this app"
 msgstr "Mã để mở ứng dụng này"
 
 #: src/library.rs:435
-msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
-msgstr "Một bản sao của mỗi game được tạo cho các máy trạm. Bản lưu, tên và thời gian chơi của bạn không nằm trong đó."
+msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Một bản sao của mỗi game được tạo cho các máy trạm. Bản lưu, tên và thời gian chơi của bạn không nằm trong đó, trừ các bản lưu mà game giữ trong thư mục của chính nó, như nhiều game DOS và Windows 3.x vẫn làm."
 
 #: src/customers.rs:717
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
@@ -73,7 +73,7 @@ msgstr "Đã gửi tin nhắn đến {station}"
 msgid "A name for this phone"
 msgstr "Tên cho điện thoại này"
 
-#: src/station.rs:728
+#: src/station.rs:729
 msgid "A new setup file"
 msgstr "Tệp thiết lập mới"
 
@@ -111,6 +111,10 @@ msgstr "Phát âm thanh khi một máy trạm hết giờ"
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Ví dụ máy tính tiền hoặc trang web nhận thanh toán rồi thêm giờ vào tài khoản của hội viên ở đây. Mỗi hệ thống có khóa riêng, và chỉ làm được những gì bạn cho phép. Không hệ thống nào có thể thu hồi giờ đã nạp hay xem PIN."
 
+#: src/pull.rs:902
+msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
+msgstr "Bản cài đặt Windows hoàn chỉnh được lấy nguyên trạng, cùng mọi thứ đã lưu trong đó và khóa sản phẩm của nó."
+
 #: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr "Có người nhập sai mã tại {station}"
@@ -120,7 +124,7 @@ msgid "About keeping saves"
 msgstr "Về việc giữ bản lưu"
 
 #: src/dialogs.rs:340
-#: src/station.rs:690
+#: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -142,7 +146,7 @@ msgstr "Thêm điện thoại"
 msgid "Add a station"
 msgstr "Thêm máy trạm"
 
-#: src/pull.rs:697
+#: src/pull.rs:759
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "Trước hết hãy thêm một máy trạm: máy có game và những thứ game cần để chạy."
 
@@ -158,12 +162,12 @@ msgstr "Nạp giờ"
 msgid "Add friends"
 msgstr "Thêm bạn bè"
 
-#: src/station.rs:244
+#: src/station.rs:245
 msgid "Add from Pogue on this computer…"
 msgstr "Thêm từ Pogue trên máy tính này…"
 
-#: src/station.rs:236
-#: src/station.rs:722
+#: src/station.rs:237
+#: src/station.rs:723
 msgid "Add games…"
 msgstr "Thêm game…"
 
@@ -222,7 +226,7 @@ msgid "After a restart"
 msgstr "Sau khi khởi động lại"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
@@ -245,7 +249,7 @@ msgstr "Tất cả game"
 msgid "All of them"
 msgstr "Tất cả"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Tất cả các thiết lập này, trừ tên và gamertag. Máy trạm đang tắt sẽ nhận khi hoạt động trở lại."
 
@@ -257,7 +261,7 @@ msgstr "Tất cả người chơi"
 msgid "All stations"
 msgstr "Tất cả máy trạm"
 
-#: src/station.rs:572
+#: src/station.rs:573
 msgid "All stations get these settings."
 msgstr "Tất cả máy trạm nhận các thiết lập này."
 
@@ -309,7 +313,7 @@ msgstr "Muốn chơi, hãy hỏi tại quầy."
 msgid "Ask each visitor for a name"
 msgstr "Hỏi tên từng khách"
 
-#: src/station.rs:742
+#: src/station.rs:743
 msgid "Ask me before each station is added"
 msgstr "Hỏi tôi trước khi thêm mỗi máy trạm"
 
@@ -317,7 +321,7 @@ msgstr "Hỏi tôi trước khi thêm mỗi máy trạm"
 msgid "Asking Pogue for its games…"
 msgstr "Đang hỏi Pogue về các game…"
 
-#: src/pull.rs:748
+#: src/pull.rs:810
 msgid "Asking the station what it has…"
 msgstr "Đang hỏi máy trạm có những gì…"
 
@@ -326,7 +330,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Phải nhập mã để mở lại. Các máy trạm vẫn tiếp tục."
 
 #: src/dialogs.rs:672
-#: src/station.rs:654
+#: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -355,7 +359,7 @@ msgid "Automatic"
 msgstr "Tự động"
 
 #: src/library.rs:513
-#: src/pull.rs:602
+#: src/pull.rs:663
 msgid "Back to the games"
 msgstr "Quay lại danh sách game"
 
@@ -404,7 +408,7 @@ msgstr "Tạm thời không được đăng nhập"
 #: src/dialogs.rs:588
 #: src/happened.rs:576
 #: src/reports.rs:295
-#: src/station.rs:500
+#: src/station.rs:501
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Hủy"
@@ -433,11 +437,11 @@ msgstr "Trò chuyện với người chơi khác"
 msgid "Checking the update"
 msgstr "Đang kiểm tra bản cập nhật"
 
-#: src/pull.rs:688
+#: src/pull.rs:750
 msgid "Checking what came…"
 msgstr "Đang kiểm tra những gì đã nhận…"
 
-#: src/pull.rs:43
+#: src/pull.rs:45
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "Chữ Trung, Nhật và Hàn"
@@ -510,13 +514,13 @@ msgstr "Nhấp vào một máy trạm để cho giờ. Đánh dấu các ô đ�
 #: src/dialogs.rs:707
 #: src/happened.rs:583
 #: src/own.rs:247
-#: src/pull.rs:599
+#: src/pull.rs:660
 #: src/reports.rs:301
 #: src/shared.rs:885
-#: src/station.rs:331
-#: src/station.rs:401
-#: src/station.rs:442
-#: src/station.rs:794
+#: src/station.rs:332
+#: src/station.rs:402
+#: src/station.rs:443
+#: src/station.rs:795
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -555,7 +559,7 @@ msgid "Connecting…"
 msgstr "Đang kết nối…"
 
 #: src/own.rs:155
-#: src/pull.rs:42
+#: src/pull.rs:44
 msgid "Console files"
 msgstr "Tệp của máy console"
 
@@ -582,7 +586,7 @@ msgstr "Tay cầm, âm thanh và những thứ khác"
 #: src/credit.rs:446
 #: src/credit.rs:530
 #: src/payments/dialog.rs:63
-#: src/station.rs:765
+#: src/station.rs:766
 msgid "Copy"
 msgstr "Sao chép"
 
@@ -752,7 +756,7 @@ msgstr "Vẫn làm"
 msgid "Do it all the same?"
 msgstr "Vẫn làm?"
 
-#: src/station.rs:691
+#: src/station.rs:692
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Không thêm"
@@ -811,7 +815,7 @@ msgid "End"
 msgstr "Kết thúc"
 
 #: src/dialogs.rs:192
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -827,7 +831,7 @@ msgstr "Kết thúc phiên chơi…"
 msgid "End the session?"
 msgstr "Kết thúc phiên chơi?"
 
-#: src/station.rs:782
+#: src/station.rs:783
 msgid "Ended"
 msgstr "Đã kết thúc"
 
@@ -850,7 +854,7 @@ msgstr "Mỗi người dùng mã này nhận được: {what}"
 #: src/happened.rs:475
 #: src/happened.rs:505
 #: src/happened.rs:506
-#: src/pull.rs:781
+#: src/pull.rs:844
 #: src/shared.rs:778
 msgid "Everything"
 msgstr "Tất cả"
@@ -859,7 +863,7 @@ msgstr "Tất cả"
 msgid "Everything that happened at the stations"
 msgstr "Mọi việc đã xảy ra tại các máy trạm"
 
-#: src/pull.rs:649
+#: src/pull.rs:711
 msgid "Everything you chose is here."
 msgstr "Mọi thứ bạn chọn đều đã có ở đây."
 
@@ -1002,7 +1006,7 @@ msgstr "Từ danh sách"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:176
+#: src/station.rs:177
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -1020,11 +1024,11 @@ msgstr "Gamertag"
 
 #: src/lib.rs:679
 #: src/lib.rs:704
-#: src/pull.rs:41
+#: src/pull.rs:43
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:223
-#: src/station.rs:404
+#: src/station.rs:224
+#: src/station.rs:405
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Game"
@@ -1034,9 +1038,9 @@ msgstr "Game"
 msgid "Games and settings…"
 msgstr "Game và thiết lập…"
 
-#: src/pull.rs:583
-msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along."
-msgstr "Game và những thứ game cần để chạy, cho Pogue trên máy tính này và cho các máy trạm khác. Không cần internet. Bản lưu, tên và thời gian chơi của mọi người không đi theo."
+#: src/pull.rs:644
+msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Game và những thứ game cần để chạy, cho Pogue trên máy tính này và cho các máy trạm khác. Không cần internet. Tên người chơi, thời gian chơi và bản lưu không đi theo, trừ các bản lưu mà game giữ trong thư mục của chính nó, như nhiều game DOS và Windows 3.x vẫn làm."
 
 #: src/games.rs:408
 msgid "Games are being installed"
@@ -1046,11 +1050,11 @@ msgstr "Đang cài đặt game"
 msgid "Games are coming: {percent} %"
 msgstr "Đang nhận game: {percent}%"
 
-#: src/pull.rs:847
+#: src/pull.rs:913
 msgid "Games are in no list, so they can't be compared."
 msgstr "Game không có trong danh sách nào, nên không thể đối chiếu."
 
-#: src/station.rs:206
+#: src/station.rs:207
 msgid "Games are made ready once it is free"
 msgstr "Game sẽ được chuẩn bị khi máy trống"
 
@@ -1070,7 +1074,7 @@ msgstr "Game trên máy tính này, để gửi đến các máy trạm"
 msgid "Games played"
 msgstr "Game đã chơi"
 
-#: src/station.rs:324
+#: src/station.rs:325
 msgid "Games that are installed already stay."
 msgstr "Các game đã cài đặt vẫn còn."
 
@@ -1086,11 +1090,11 @@ msgstr "Game đang chờ những thứ cần để chạy"
 msgid "Games wait until it is free"
 msgstr "Game chờ đến khi máy trống"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Games, and everything they run on"
 msgstr "Game và mọi thứ game cần để chạy"
 
-#: src/station.rs:713
+#: src/station.rs:714
 msgid "Games:"
 msgstr "Game:"
 
@@ -1111,7 +1115,7 @@ msgstr "Đang chuẩn bị: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Đang chuẩn bị: {percent}%, còn {time}"
 
-#: src/station.rs:207
+#: src/station.rs:208
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Đang chuẩn bị game: {done} trên {all}"
 
@@ -1141,11 +1145,11 @@ msgstr "Tiếp tục không giới hạn thời gian"
 msgid "Goes on with the time that is left."
 msgstr "Tiếp tục với thời gian còn lại."
 
-#: src/pull.rs:683
+#: src/pull.rs:745
 msgid "Going into Pogue on this computer…"
 msgstr "Đang đưa vào Pogue trên máy tính này…"
 
-#: src/station.rs:730
+#: src/station.rs:731
 msgid "Good for"
 msgstr "Có hiệu lực trong"
 
@@ -1183,7 +1187,7 @@ msgstr "Có những gì đang có ở đây"
 msgid "Heading"
 msgstr "Tiêu đề"
 
-#: src/pull.rs:803
+#: src/pull.rs:866
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "Here"
@@ -1214,9 +1218,9 @@ msgstr "Cách chạy game"
 msgid "I have copied it"
 msgstr "Tôi đã sao chép"
 
-#: src/pull.rs:849
-msgid "If somebody has tampered with this station, they could bring that to the others."
-msgstr "Nếu ai đó đã can thiệp trái phép vào máy trạm này, những gì họ sửa đổi có thể lan sang các máy trạm khác."
+#: src/pull.rs:915
+msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
+msgstr "Nếu ai đó đã can thiệp trái phép vào máy trạm này, những gì họ sửa đổi có thể lan sang máy tính này và các máy trạm khác."
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
@@ -1276,7 +1280,7 @@ msgstr "Không thể chuẩn bị xong"
 #: src/payments/dialog.rs:83
 #: src/payments/dialog.rs:135
 #: src/payments/dialog.rs:199
-#: src/station.rs:816
+#: src/station.rs:817
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Không thể lưu: {error}"
@@ -1309,8 +1313,8 @@ msgstr "Không khởi động được"
 #: src/payments/dialog.rs:131
 #: src/shared.rs:813
 #: src/shared.rs:925
-#: src/station.rs:693
-#: src/station.rs:785
+#: src/station.rs:694
+#: src/station.rs:786
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
@@ -1324,15 +1328,15 @@ msgstr "Không thành công: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Máy trạm không nhận ra {file}"
 
-#: src/station.rs:417
+#: src/station.rs:418
 msgid "It gets the settings, games and files that {name} has."
 msgstr "Máy này nhận các thiết lập, game và tệp mà {name} có."
 
-#: src/pull.rs:667
+#: src/pull.rs:729
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "Sẽ được đưa vào Pogue trên máy tính này ngay khi Pogue sẵn sàng."
 
-#: src/pull.rs:628
+#: src/pull.rs:689
 msgid "It goes on once nobody plays there."
 msgstr "Sẽ tiếp tục khi không còn ai chơi ở đó."
 
@@ -1340,7 +1344,7 @@ msgstr "Sẽ tiếp tục khi không còn ai chơi ở đó."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Mã được hỏi mỗi lần ứng dụng mở, và sau khi bạn khóa ứng dụng."
 
-#: src/station.rs:494
+#: src/station.rs:495
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Game sẽ được gỡ khi không còn ai chơi ở đó."
@@ -1361,7 +1365,7 @@ msgstr "Máy đã bị khóa từ quầy."
 msgid "It was used, or its time is over."
 msgstr "Mã đã được dùng hoặc đã hết hạn."
 
-#: src/station.rs:382
+#: src/station.rs:383
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Pogue ở đó quá cũ để làm việc này. Hãy cập nhật trước."
 
@@ -1402,7 +1406,7 @@ msgstr "Chỉ được giữ trên máy tính này."
 msgid "Key"
 msgstr "Khóa"
 
-#: src/pull.rs:44
+#: src/pull.rs:46
 msgid "Known games: the list and the pictures"
 msgstr "Game đã biết: danh sách và ảnh"
 
@@ -1427,7 +1431,7 @@ msgstr "Lần đến gần nhất"
 msgid "Leave it empty for any address."
 msgstr "Để trống nếu cho phép mọi địa chỉ."
 
-#: src/station.rs:541
+#: src/station.rs:542
 msgid "Leave one empty for Pogue's own text."
 msgstr "Để trống nếu muốn dùng câu chữ có sẵn của Pogue."
 
@@ -1504,7 +1508,7 @@ msgstr "Nhật ký…"
 
 #: src/here.rs:338
 #: src/library.rs:508
-#: src/pull.rs:715
+#: src/pull.rs:777
 msgid "Look again"
 msgstr "Tìm lại"
 
@@ -1607,7 +1611,7 @@ msgstr "Số lần dùng tối đa (0: không giới hạn)"
 #: src/dialogs.rs:514
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
-#: src/station.rs:530
+#: src/station.rs:531
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1641,7 +1645,7 @@ msgid "New accounts in a day"
 msgstr "Tài khoản mới trong một ngày"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
 msgstr "Mã mới"
@@ -1668,7 +1672,7 @@ msgstr[0] "Phiên chơi mới: {n} phút…"
 msgid "New session…"
 msgstr "Phiên chơi mới…"
 
-#: src/station.rs:577
+#: src/station.rs:578
 msgid "New stations get these settings."
 msgstr "Các máy trạm mới nhận những thiết lập này."
 
@@ -1700,7 +1704,7 @@ msgstr "Không có hội viên nào có tên đó"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Chưa có hội viên nào. Hãy thêm ở đây, hoặc chọn “Giữ làm hội viên…” khi có khách đang chơi."
 
-#: src/station.rs:344
+#: src/station.rs:345
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Chưa có game nào ở đây"
@@ -1735,7 +1739,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Sẽ không ai dùng được mã này nữa, và phần còn lại trong mã sẽ mất."
 
 #: src/dialogs.rs:465
-#: src/station.rs:290
+#: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Không ai đang chơi bị gián đoạn: máy trạm có khách sẽ nhận tệp chậm hơn và cài đặt khi phiên chơi đã kết thúc."
 
@@ -1761,7 +1765,7 @@ msgid "Not reachable"
 msgstr "Không kết nối được"
 
 #: src/lib.rs:462
-#: src/station.rs:515
+#: src/station.rs:516
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Không kết nối được, nên chưa làm gì ở đó: {names}"
@@ -1786,7 +1790,7 @@ msgstr "Không có gì trả lời tại địa chỉ này. Máy trạm đã m�
 msgid "Nothing has happened yet"
 msgstr "Chưa có gì xảy ra"
 
-#: src/station.rs:783
+#: src/station.rs:784
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Không thêm được máy nào bằng tệp này nữa. Các máy trạm đã thêm vẫn còn."
 
@@ -1820,11 +1824,11 @@ msgstr "Cũ hơn"
 msgid "On"
 msgstr "Bật"
 
-#: src/station.rs:759
+#: src/station.rs:760
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Trên mỗi máy tính mới, chép Pogue và tệp này vào rồi chạy lệnh này một lần, trong tài khoản mà khách dùng. Bạn tự chọn tên; nếu bỏ trống, tên của máy tính sẽ được dùng."
 
-#: src/station.rs:739
+#: src/station.rs:740
 msgid "Only for this many stations:"
 msgstr "Chỉ cho số máy trạm này:"
 
@@ -2000,6 +2004,10 @@ msgstr "Đang cài đặt Pogue…"
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Đã cài đặt Pogue. Hãy mở Pogue để thêm và chơi thử game, rồi gửi chúng từ đây đến các máy trạm."
 
+#: src/pull.rs:223
+msgid "Pogue on this computer can't use it"
+msgstr "Pogue trên máy tính này không dùng được tệp này"
+
 #: src/own.rs:130
 msgid "Pogue on this computer has none."
 msgstr "Pogue trên máy tính này không có tệp nào."
@@ -2008,7 +2016,7 @@ msgstr "Pogue trên máy tính này không có tệp nào."
 msgid "Pogue started at {station}"
 msgstr "Pogue đã khởi động tại {station}"
 
-#: src/pull.rs:813
+#: src/pull.rs:876
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "Pogue ở đó chỉ có những thứ này ở dạng đã giải nén, hoặc có game không thể đóng gói. Những gì Pogue ở đó tải xuống từ giờ thì có thể cung cấp được."
 
@@ -2016,7 +2024,7 @@ msgstr "Pogue ở đó chỉ có những thứ này ở dạng đã giải nén,
 msgid "Pogue was closed at {station}"
 msgstr "Pogue đã đóng tại {station}"
 
-#: src/station.rs:708
+#: src/station.rs:709
 msgid "Pogue's own settings instead"
 msgstr "Dùng thiết lập của chính Pogue"
 
@@ -2025,7 +2033,7 @@ msgstr "Dùng thiết lập của chính Pogue"
 msgid "Port"
 msgstr "Cổng"
 
-#: src/station.rs:254
+#: src/station.rs:255
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Đang đọc {n} tệp…"
@@ -2042,16 +2050,16 @@ msgstr "Giảm chuyển động"
 msgid "Remove"
 msgstr "Bỏ hệ thống"
 
-#: src/station.rs:496
+#: src/station.rs:497
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Gỡ"
 
-#: src/station.rs:493
+#: src/station.rs:494
 msgid "Remove {title} from this station?"
 msgstr "Gỡ {title} khỏi máy trạm này?"
 
-#: src/station.rs:485
+#: src/station.rs:486
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Gỡ…"
@@ -2099,7 +2107,7 @@ msgstr "Dung lượng bản lưu (MB)"
 #: src/customers.rs:829
 #: src/payments/dialog.rs:134
 #: src/payments/dialog.rs:207
-#: src/station.rs:557
+#: src/station.rs:558
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Lưu"
@@ -2108,7 +2116,7 @@ msgstr "Lưu"
 msgid "Save a copy to a file…"
 msgstr "Lưu một bản sao vào tệp…"
 
-#: src/station.rs:682
+#: src/station.rs:683
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Lưu một tệp thiết lập và đưa vào từng máy tính mới, chẳng hạn bằng script. Các máy tính đó tự thêm mình vào đây mà không cần mã, và nhận mọi thứ chúng cần từ máy này."
 
@@ -2118,12 +2126,12 @@ msgstr "Lưu một tệp thiết lập và đưa vào từng máy tính mới, c
 msgid "Save as CSV…"
 msgstr "Lưu thành CSV…"
 
-#: src/station.rs:744
+#: src/station.rs:745
 msgid "Save the setup file…"
 msgstr "Lưu tệp thiết lập…"
 
 #: src/lib.rs:564
-#: src/station.rs:758
+#: src/station.rs:759
 msgid "Saved as {file}"
 msgstr "Đã lưu thành {file}"
 
@@ -2164,7 +2172,7 @@ msgid "Send"
 msgstr "Gửi"
 
 #: src/sidebar.rs:275
-#: src/station.rs:506
+#: src/station.rs:507
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Gửi game…"
@@ -2174,12 +2182,12 @@ msgstr "Gửi game…"
 msgid "Send the message"
 msgstr "Gửi tin nhắn"
 
-#: src/station.rs:298
+#: src/station.rs:299
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Gửi lúc"
 
-#: src/station.rs:295
+#: src/station.rs:296
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Gửi ngay"
@@ -2189,7 +2197,7 @@ msgstr "Gửi ngay"
 msgid "Send to Pogue's developer"
 msgstr "Gửi cho nhà phát triển Pogue"
 
-#: src/station.rs:313
+#: src/station.rs:314
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Gửi đến {n} máy trạm"
@@ -2206,7 +2214,7 @@ msgstr "Phiên chơi"
 msgid "Sessions and time"
 msgstr "Phiên chơi và thời gian"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "Set all stations like this"
 msgstr "Đặt tất cả máy trạm giống thế này"
 
@@ -2214,18 +2222,18 @@ msgstr "Đặt tất cả máy trạm giống thế này"
 msgid "Set it at all stations"
 msgstr "Đặt cho tất cả máy trạm"
 
-#: src/station.rs:646
+#: src/station.rs:647
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Đặt cho {n} máy trạm đang kết nối"
 
-#: src/station.rs:412
+#: src/station.rs:413
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Thiết lập giống như…"
 
 #: src/dialogs.rs:670
-#: src/station.rs:643
+#: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Đặt mã"
@@ -2240,7 +2248,7 @@ msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Đặt thời gian còn lại là {n} phút"
 
-#: src/station.rs:681
+#: src/station.rs:682
 msgid "Set up many at once"
 msgstr "Thiết lập nhiều máy cùng lúc"
 
@@ -2252,7 +2260,7 @@ msgstr "Thiết lập nhiều máy cùng lúc…"
 #: src/dialogs.rs:604
 #: src/lib.rs:679
 #: src/lib.rs:692
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Thiết lập"
@@ -2261,15 +2269,15 @@ msgstr "Thiết lập"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Đã thay đổi thiết lập của {station}: {names}"
 
-#: src/station.rs:704
+#: src/station.rs:705
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Thiết lập: của chính Pogue. Để chọn khác, hãy thiết lập một máy trạm, mở phần thiết lập của máy đó ở đây rồi nhấp “Dùng cho máy trạm mới”."
 
-#: src/station.rs:707
+#: src/station.rs:708
 msgid "Settings: as at {name}"
 msgstr "Thiết lập: giống như ở {name}"
 
-#: src/station.rs:773
+#: src/station.rs:774
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "Tệp thiết lập"
@@ -2348,7 +2356,7 @@ msgstr "Có thể có người vẫn chơi tiếp ở đó cho đến khi dùng 
 msgid "Somebody new"
 msgstr "Người mới"
 
-#: src/pull.rs:738
+#: src/pull.rs:800
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "Đang có người chơi ở đó. Có thể hỏi máy trạm khi máy trống."
 
@@ -2418,14 +2426,14 @@ msgstr "Trạng thái"
 #: src/dialogs.rs:557
 #: src/happened.rs:450
 #: src/log.rs:200
-#: src/pull.rs:706
+#: src/pull.rs:768
 #: src/reports.rs:234
 msgid "Station"
 msgstr "Máy trạm"
 
 #: src/dialogs.rs:445
 #: src/shared.rs:866
-#: src/station.rs:266
+#: src/station.rs:267
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "Máy trạm"
@@ -2434,7 +2442,7 @@ msgstr "Máy trạm"
 msgid "Stations pass large files on to each other"
 msgstr "Các máy trạm chuyển tệp lớn cho nhau"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Các máy trạm được thêm bằng tệp thiết lập nhận những thiết lập này."
 
@@ -2442,13 +2450,13 @@ msgstr "Các máy trạm được thêm bằng tệp thiết lập nhận nhữn
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
-#: src/pull.rs:621
+#: src/pull.rs:682
 #: src/shared.rs:829
 #: src/web/api.rs:43
 msgid "Stop"
 msgstr "Dừng"
 
-#: src/station.rs:324
+#: src/station.rs:325
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Dừng gửi"
@@ -2467,15 +2475,15 @@ msgstr "Ứng dụng Store"
 msgid "Take away…"
 msgstr "Thu hồi…"
 
-#: src/pull.rs:582
+#: src/pull.rs:643
 msgid "Take from a station"
 msgstr "Lấy từ máy trạm"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Take from a station…"
 msgstr "Lấy từ máy trạm…"
 
-#: src/station.rs:224
+#: src/station.rs:225
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Lấy game từ Pogue trên máy tính này, hoặc thêm các tệp .pogue: trong Pogue trên bất kỳ máy tính nào, mở menu của một game và chọn “Xuất thành gói .pogue…”. Các tệp đó vẫn ở nguyên chỗ cũ."
 
@@ -2490,12 +2498,12 @@ msgid "Take it away"
 msgstr "Thu hồi"
 
 #: src/dialogs.rs:227
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Bỏ khỏi danh sách"
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Bỏ khỏi danh sách này và xóa bản sao này. Game trong Pogue vẫn còn."
 
@@ -2503,7 +2511,7 @@ msgstr "Bỏ khỏi danh sách này và xóa bản sao này. Game trong Pogue v�
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Bỏ khỏi danh sách này. Các máy trạm đã có tệp vẫn giữ."
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list. The file stays."
 msgstr "Bỏ khỏi danh sách này. Tệp vẫn còn."
 
@@ -2511,11 +2519,11 @@ msgstr "Bỏ khỏi danh sách này. Tệp vẫn còn."
 msgid "Take it out…"
 msgstr "Bỏ hệ thống…"
 
-#: src/pull.rs:672
+#: src/pull.rs:734
 msgid "Take more"
 msgstr "Lấy thêm"
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take them"
 msgstr "Lấy về"
 
@@ -2523,7 +2531,7 @@ msgstr "Lấy về"
 msgid "Take them from Pogue on this computer"
 msgstr "Lấy từ Pogue trên máy tính này"
 
-#: src/pull.rs:855
+#: src/pull.rs:921
 msgid "Take these too: I trust this station"
 msgstr "Lấy cả những thứ này: tôi tin tưởng máy trạm này"
 
@@ -2544,7 +2552,7 @@ msgstr "Bỏ {name} khỏi danh sách?"
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Bỏ {name}? Từ đó khóa của hệ thống này không dùng được nữa. Những gì nó đã thêm vẫn còn."
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take {size}"
 msgstr "Lấy {size}"
 
@@ -2628,7 +2636,7 @@ msgstr "Chứng chỉ của trang này"
 msgid "The code is set."
 msgstr "Đã đặt mã."
 
-#: src/station.rs:625
+#: src/station.rs:626
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Mã này mở menu của chủ quán tại máy trạm. Chỉ gửi đến những máy tính mà bạn đã thấy tận mắt là của mình: bất kỳ ai có tệp thiết lập đều có thể đã thêm một máy khác."
 
@@ -2708,7 +2716,7 @@ msgstr "Khách tiếp theo bắt đầu lại từ đầu, không giới hạn t
 msgid "The other way round"
 msgstr "Đảo ngược thứ tự"
 
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Mã của chủ quán"
@@ -2778,12 +2786,12 @@ msgstr "Phiên chơi tại {station} tự đóng vì đã hết giờ được m
 msgid "The settings couldn't be saved: {error}"
 msgstr "Không thể lưu thiết lập: {error}"
 
-#: src/pull.rs:725
-#: src/pull.rs:742
+#: src/pull.rs:787
+#: src/pull.rs:804
 msgid "The station can't be reached."
 msgstr "Không kết nối được với máy trạm."
 
-#: src/pull.rs:627
+#: src/pull.rs:688
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "Không kết nối được với máy trạm. Việc này tự tiếp tục khi kết nối lại được."
 
@@ -2807,7 +2815,7 @@ msgstr "Máy trạm vẫn tự đếm giờ, và khóa khi hết giờ."
 msgid "The station has a newer version, or had this one before."
 msgstr "Máy trạm có phiên bản mới hơn, hoặc đã từng có phiên bản này."
 
-#: src/pull.rs:776
+#: src/pull.rs:839
 msgid "The station has nothing to give."
 msgstr "Máy trạm không có gì để cung cấp."
 
@@ -2838,7 +2846,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Thời gian ngừng tính và được giữ cho đến khi bạn mở khóa."
 
 #: src/dialogs.rs:674
-#: src/station.rs:656
+#: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2886,7 +2894,7 @@ msgstr "Bản lưu và thiết lập của họ chỉ được giữ trên máy 
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Bản lưu, thiết lập và số liệu của người này bị xóa ở đây và tại các máy trạm, và tên của họ được bỏ khỏi nhật ký. Không thể hoàn tác việc này. Nếu đang chơi, họ chơi tiếp với tư cách khách."
 
-#: src/station.rs:466
+#: src/station.rs:467
 msgid "There are no games at this station yet."
 msgstr "Máy trạm này chưa có game nào."
 
@@ -2924,7 +2932,7 @@ msgstr "Ổ đĩa của máy trạm không đủ dung lượng trống."
 msgid "These stations can't be reached: {names}"
 msgstr "Không kết nối được với các máy trạm này: {names}"
 
-#: src/station.rs:725
+#: src/station.rs:726
 msgid "They also get the updates that were downloaded here."
 msgstr "Máy mới cũng nhận các bản cập nhật đã tải về đây."
 
@@ -2941,7 +2949,7 @@ msgid "They play on their own credit: add time to one station at a time."
 msgstr "Họ chơi bằng giờ đã nạp của mình: hãy thêm giờ cho từng máy trạm một."
 
 #: src/library.rs:494
-#: src/pull.rs:864
+#: src/pull.rs:930
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Các game này chiếm tối đa {size} trên máy tính này. Còn trống {room}."
 
@@ -2949,7 +2957,7 @@ msgstr "Các game này chiếm tối đa {size} trên máy tính này. Còn tr�
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Ứng dụng này không thể tự thay tệp của mình ở đây. Hãy tải phiên bản mới từ trang của ứng dụng, và từ nay mở phiên bản đó."
 
-#: src/station.rs:307
+#: src/station.rs:308
 msgid "This app has to be open then."
 msgstr "Lúc đó ứng dụng này phải đang mở."
 
@@ -3006,11 +3014,11 @@ msgstr "Điện thoại này chưa được thêm. Trong ứng dụng tại qu�
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Điện thoại này đã lâu không được dùng. Hãy nhập mật khẩu cho điện thoại để tiếp tục."
 
-#: src/station.rs:628
+#: src/station.rs:629
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "Máy trạm này không có mã, nên menu của chủ quán luôn đóng."
 
-#: src/station.rs:627
+#: src/station.rs:628
 msgid "This station has one."
 msgstr "Máy trạm này đã có mã."
 
@@ -3078,7 +3086,7 @@ msgstr "Đến ngày"
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Để lại cho giờ từ đây, bạn phải thêm lại máy bằng mã mới. Phiên chơi đang chạy ở đó vẫn tiếp tục cho đến khi hết giờ."
 
-#: src/pull.rs:670
+#: src/pull.rs:732
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "Để đưa đến các máy trạm: game ở mục “Game”, phiên bản mới ở mục “Cập nhật”, và phần còn lại ở mục “Cập nhật”, “Tệp cho các máy trạm”."
 
@@ -3095,7 +3103,7 @@ msgstr[0] "Nhập sai mã quá nhiều lần: hãy đợi {n} giây."
 msgid "Top games"
 msgstr "Game chơi nhiều nhất"
 
-#: src/pull.rs:662
+#: src/pull.rs:724
 #: src/sidebar.rs:113
 #: src/web/api.rs:33
 msgid "Try again"
@@ -3165,7 +3173,7 @@ msgid "Update Pogue there by hand first"
 msgstr "Cần tự cập nhật Pogue ở đó trước"
 
 #: src/own.rs:140
-#: src/pull.rs:729
+#: src/pull.rs:791
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Trước hết hãy cập nhật Pogue ở đó"
@@ -3211,7 +3219,7 @@ msgstr "Bản cập nhật chờ khách chơi xong"
 msgid "Update…"
 msgstr "Cập nhật…"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Use for new stations"
 msgstr "Dùng cho máy trạm mới"
 
@@ -3248,7 +3256,7 @@ msgstr "Khách có thể thấy, mời và tham gia cùng nhau"
 msgid "Visitors see the games that are ticked."
 msgstr "Khách thấy các game được đánh dấu."
 
-#: src/station.rs:451
+#: src/station.rs:452
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Khách thấy các game được đánh dấu. Game gửi từ quầy có thể gỡ từ đây; các game khác gỡ tại chính máy trạm."
 
@@ -3259,11 +3267,11 @@ msgstr "Khách thấy các game được đánh dấu. Game gửi từ quầy c�
 msgid "Visits"
 msgstr "Số lần đến"
 
-#: src/station.rs:386
+#: src/station.rs:387
 msgid "Waiting for its turn"
 msgstr "Đang chờ đến lượt"
 
-#: src/station.rs:685
+#: src/station.rs:686
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Đang chờ bạn trả lời"
@@ -3284,7 +3292,7 @@ msgstr "Tuần {date}: {time}"
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "Những gì Pogue trên máy tính này đã có sẽ được lấy từ đó."
 
-#: src/pull.rs:45
+#: src/pull.rs:47
 msgid "What Windows games run on"
 msgstr "Phần mềm chạy game Windows"
 
@@ -3313,7 +3321,7 @@ msgstr "Sự việc"
 msgid "What is being installed already is finished."
 msgstr "Những gì đang cài đặt sẽ được làm cho xong."
 
-#: src/pull.rs:621
+#: src/pull.rs:682
 msgid "What is here by then stays."
 msgstr "Những gì đã về đến đây vẫn được giữ lại."
 
@@ -3325,7 +3333,7 @@ msgstr "Có gì mới"
 msgid "What it was sent can't be used."
 msgstr "Không dùng được những gì đã gửi đến máy."
 
-#: src/station.rs:701
+#: src/station.rs:702
 msgid "What new stations get"
 msgstr "Máy trạm mới nhận được gì"
 
@@ -3380,7 +3388,7 @@ msgstr "Khi hết giờ"
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Ai có mã này thì chơi bằng mã, mỗi lúc tại một máy trạm, cho đến khi dùng hết."
 
-#: src/station.rs:743
+#: src/station.rs:744
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Ai có tệp này đều có thể thêm máy tính vào đây và nhận game cùng thiết lập cho máy đó. Hãy cất ở nơi khách không đọc được."
 
@@ -3417,7 +3425,7 @@ msgstr "Để không còn cảnh báo"
 msgid "Yes, update"
 msgstr "Có, cập nhật"
 
-#: src/pull.rs:633
+#: src/pull.rs:694
 msgid "You can close this window meanwhile."
 msgstr "Trong lúc đó bạn có thể đóng cửa sổ này."
 
@@ -3438,14 +3446,20 @@ msgid "goes on"
 msgstr "đang tiếp tục"
 
 #: src/games.rs:190
-#: src/pull.rs:643
+#: src/pull.rs:222
+#: src/pull.rs:704
 msgid "it arrived damaged"
 msgstr "bị hỏng khi truyền đến"
 
 #: src/games.rs:191
 #: src/here.rs:167
+#: src/here.rs:223
 msgid "it couldn't be installed"
 msgstr "không thể cài đặt"
+
+#: src/pull.rs:705
+msgid "it is much larger than the station said"
+msgstr "lớn hơn nhiều so với kích thước máy trạm đã báo"
 
 #: src/games.rs:179
 msgid "it is still being written"
@@ -3459,9 +3473,14 @@ msgstr "đây không phải gói .pogue"
 msgid "it isn't such a file"
 msgstr "đây không phải tệp loại đó"
 
-#: src/pull.rs:307
+#: src/here.rs:121
+#: src/pull.rs:345
 msgid "it isn't the file that was published"
 msgstr "đây không phải là tệp đã được công bố"
+
+#: src/pull.rs:431
+msgid "it stopped before everything was in place"
+msgstr "đã dừng trước khi mọi thứ vào đúng chỗ"
 
 #: src/games.rs:167
 msgid "it was made by a newer Pogue"
@@ -3488,6 +3507,10 @@ msgstr "đã xảy ra lỗi"
 msgid "the Pogue on this computer is newer"
 msgstr "Pogue trên máy tính này mới hơn"
 
+#: src/here.rs:110
+msgid "the copy on this computer is damaged"
+msgstr "bản sao trên máy tính này bị hỏng"
+
 #: src/here.rs:147
 #: src/here.rs:158
 msgid "the file is neither Pogue nor its offline installer"
@@ -3501,34 +3524,44 @@ msgstr "không có tệp này"
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "bản lưu của {game} lớn hơn dung lượng dành cho hội viên này"
 
-#: src/pull.rs:644
+#: src/pull.rs:706
 msgid "the station couldn't give it"
 msgstr "máy trạm không thể cung cấp"
 
-#: src/pull.rs:642
+#: src/pull.rs:703
 msgid "the station doesn't have it any more"
 msgstr "máy trạm không còn thứ này nữa"
 
 #: src/games.rs:187
 #: src/library.rs:244
 #: src/own.rs:64
-#: src/pull.rs:641
+#: src/pull.rs:702
 msgid "there isn't enough room on its disk"
 msgstr "ổ đĩa ở đó không đủ dung lượng trống"
 
 #: src/customers.rs:1133
 #: src/happened.rs:231
+#: src/pull.rs:214
+#: src/pull.rs:221
 msgid "there isn't enough room on this computer's disk"
 msgstr "ổ đĩa của máy tính này không đủ dung lượng trống"
+
+#: src/pull.rs:214
+msgid "this computer couldn't save it"
+msgstr "không lưu được trên máy tính này"
 
 #: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr "đây không phải bản sao các bản lưu của một hội viên"
 
-#: src/station.rs:782
+#: src/station.rs:783
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "đến {time}"
+
+#: src/station.rs:175
+msgid "whole Windows installation"
+msgstr "bản cài đặt Windows hoàn chỉnh"
 
 #: src/dialogs.rs:502
 msgid "will be asked at the station"
@@ -3542,7 +3575,7 @@ msgstr "{address} không phải là địa chỉ."
 msgid "{app} {version} is available."
 msgstr "Đã có {app} {version}."
 
-#: src/pull.rs:620
+#: src/pull.rs:681
 msgid "{done} of {all}"
 msgstr "{done} trên {all}"
 
@@ -3586,7 +3619,7 @@ msgstr "Đã cài đặt {game} tại {station}"
 msgid "{game} was removed from {station}"
 msgstr "Đã gỡ {game} khỏi {station}"
 
-#: src/pull.rs:805
+#: src/pull.rs:868
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "{here} of {files} are here"
@@ -3735,7 +3768,7 @@ msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}: chưa cài đặt được {n} game."
 
-#: src/pull.rs:808
+#: src/pull.rs:871
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} mục không thể cung cấp"
@@ -3751,12 +3784,12 @@ msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} hội viên, bản lưu chiếm {size}. Ổ đĩa còn trống {free}."
 
 #: src/credit.rs:29
-#: src/station.rs:731
+#: src/station.rs:732
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} ngày"
 
-#: src/pull.rs:844
+#: src/pull.rs:910
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "Không thể đối chiếu {n} tệp với các danh sách đã công bố."
@@ -3771,12 +3804,12 @@ msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "Thiếu {n} tệp"
 
-#: src/station.rs:388
+#: src/station.rs:389
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} game"
 
-#: src/station.rs:208
+#: src/station.rs:209
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "Không thể chuẩn bị {n} game"
@@ -3786,7 +3819,7 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "Chưa cài đặt {n} game"
 
-#: src/station.rs:419
+#: src/station.rs:420
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} game của máy trạm đó không có trên máy tính này nên không được gửi."
@@ -3801,12 +3834,12 @@ msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "Đã chuẩn bị {n} game tại {station}, nhưng không chuẩn bị được {names}"
 
-#: src/station.rs:273
+#: src/station.rs:274
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} máy gặp trục trặc"
 
-#: src/station.rs:269
+#: src/station.rs:270
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} máy chưa nhận xong game"
@@ -3816,7 +3849,7 @@ msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "Còn {n} game nữa sau đó"
 
-#: src/station.rs:670
+#: src/station.rs:671
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} máy trạm mới đang chờ"
@@ -3831,7 +3864,7 @@ msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "{n} máy trong số đó chạy bằng giờ đã nạp: hãy thêm giờ ở đó cho từng máy một."
 
-#: src/station.rs:267
+#: src/station.rs:268
 msgid "{n} of {all} connected"
 msgstr "{n} trên {all} máy đang kết nối"
 
@@ -3841,17 +3874,17 @@ msgid_plural "{n} starts"
 msgstr[0] "{n} lần mở"
 
 #: src/sidebar.rs:104
-#: src/station.rs:779
+#: src/station.rs:780
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} máy trạm"
 
-#: src/pull.rs:651
+#: src/pull.rs:713
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "Không thể lấy {n} mục"
 
-#: src/pull.rs:661
+#: src/pull.rs:723
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "{n} mục chưa có trong Pogue trên máy tính này, vì ở đó còn thiếu thứ khác hoặc có game đang chạy."
@@ -3943,7 +3976,7 @@ msgstr "{size} đến từ các máy trạm khác"
 msgid "{size} left"
 msgstr "Còn {size}"
 
-#: src/station.rs:380
+#: src/station.rs:381
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: game sẽ được gửi khi máy hoạt động trở lại"
 
@@ -4012,7 +4045,7 @@ msgstr "{system} đã tạo tài khoản cho {name}"
 msgid "{time} of it expires on {date}"
 msgstr "Trong đó {time} hết hạn ngày {date}"
 
-#: src/pull.rs:629
+#: src/pull.rs:690
 msgid "{title} is being packed there: {percent} %"
 msgstr "Đang đóng gói {title} ở đó: {percent}%"
 
@@ -4024,7 +4057,7 @@ msgstr "Đang lấy {title} từ Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "Chưa thêm được {title}: {error}"
 
-#: src/station.rs:778
+#: src/station.rs:779
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "Đã dùng {used} trên {n} máy trạm"

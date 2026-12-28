@@ -172,6 +172,7 @@ pub(crate) fn kind(k: &str) -> &str {
         "windows" | "store" => "Windows", // not translated: a name
         "win3x" => "Windows 3.x", // not translated: a name
         "dos" => "DOS", // not translated: a name
+        crate::pull::WHOLE => t!("whole Windows installation"),
         "xbox360" | "xbox" | "psx" | "ps2" | "ps3" | "gamecube" | "psp" | "dreamcast" | "nds" | "cartridge" | "adventure" | "flash" | "linux" => updates::title(k),
         _ => t!("Game"),
     }

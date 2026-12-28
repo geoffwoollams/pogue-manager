@@ -41,8 +41,8 @@ msgid "A code to open this app"
 msgstr "यह ऐप खोलने के लिए कोड"
 
 #: src/library.rs:435
-msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
-msgstr "हर गेम की एक कॉपी स्टेशनों के लिए बनाई जाती है. आपकी सेव फ़ाइलें, नाम और खेलने का समय उसमें नहीं जाते."
+msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "हर गेम की एक कॉपी स्टेशनों के लिए बनाई जाती है. आपकी सेव फ़ाइलें, नाम और खेलने का समय उसमें नहीं जाते, सिवाय उन सेव फ़ाइलों के जिन्हें गेम अपने ही फ़ोल्डर में रखता है, जैसा DOS और Windows 3.x के कई गेम करते हैं."
 
 #: src/customers.rs:717
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
@@ -73,7 +73,7 @@ msgstr "{station} को संदेश भेजा गया"
 msgid "A name for this phone"
 msgstr "इस फ़ोन का नाम"
 
-#: src/station.rs:728
+#: src/station.rs:729
 msgid "A new setup file"
 msgstr "नई सेटअप फ़ाइल"
 
@@ -112,6 +112,10 @@ msgstr "स्टेशन का समय खत्म होने पर आ
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "जैसे कोई बिलिंग मशीन या वेबसाइट, जो पेमेंट लेती है और यहाँ ग्राहक के खाते में समय जोड़ती है. हर सिस्टम को अपनी अलग कुंजी मिलती है और वह सिर्फ़ वही कर सकता है जिसकी आप अनुमति दें. कोई भी सिस्टम बैलेंस वापस नहीं ले सकता और न ही PIN देख सकता है."
 
+#: src/pull.rs:902
+msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
+msgstr "पूरा Windows इंस्टॉलेशन जैसा है वैसा ही लिया जाता है, उसमें सेव की गई हर चीज़ और उसकी प्रॉडक्ट की के साथ."
+
 #: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr "{station} पर गलत कोड डाला गया"
@@ -121,7 +125,7 @@ msgid "About keeping saves"
 msgstr "सेव फ़ाइलें रखने के बारे में"
 
 #: src/dialogs.rs:340
-#: src/station.rs:690
+#: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -143,7 +147,7 @@ msgstr "फ़ोन जोड़ें"
 msgid "Add a station"
 msgstr "स्टेशन जोड़ें"
 
-#: src/pull.rs:697
+#: src/pull.rs:759
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "पहले कोई स्टेशन जोड़ें: ऐसा, जिसमें गेम हों और वह सब भी जिस पर वे चलते हैं."
 
@@ -159,12 +163,12 @@ msgstr "बैलेंस जोड़ना"
 msgid "Add friends"
 msgstr "दोस्त जोड़ना"
 
-#: src/station.rs:244
+#: src/station.rs:245
 msgid "Add from Pogue on this computer…"
 msgstr "इस कंप्यूटर के Pogue से जोड़ें…"
 
-#: src/station.rs:236
-#: src/station.rs:722
+#: src/station.rs:237
+#: src/station.rs:723
 msgid "Add games…"
 msgstr "गेम जोड़ें…"
 
@@ -225,7 +229,7 @@ msgid "After a restart"
 msgstr "रीस्टार्ट के बाद"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
@@ -248,7 +252,7 @@ msgstr "सभी गेम"
 msgid "All of them"
 msgstr "सभी"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "नाम और गेमरटैग को छोड़कर ये सभी सेटिंग. जो स्टेशन बंद है, उसे ये वापस चालू होने पर मिलेंगी."
 
@@ -260,7 +264,7 @@ msgstr "सभी खिलाड़ी"
 msgid "All stations"
 msgstr "सभी स्टेशन"
 
-#: src/station.rs:572
+#: src/station.rs:573
 msgid "All stations get these settings."
 msgstr "सभी स्टेशनों को ये सेटिंग मिलती हैं."
 
@@ -312,7 +316,7 @@ msgstr "खेलने के लिए काउंटर पर पूछे�
 msgid "Ask each visitor for a name"
 msgstr "हर मेहमान से नाम पूछें"
 
-#: src/station.rs:742
+#: src/station.rs:743
 msgid "Ask me before each station is added"
 msgstr "हर स्टेशन जोड़ने से पहले मुझसे पूछें"
 
@@ -320,7 +324,7 @@ msgstr "हर स्टेशन जोड़ने से पहले मु�
 msgid "Asking Pogue for its games…"
 msgstr "Pogue से उसके गेम पूछे जा रहे हैं…"
 
-#: src/pull.rs:748
+#: src/pull.rs:810
 msgid "Asking the station what it has…"
 msgstr "स्टेशन से पूछा जा रहा है कि उसके पास क्या है…"
 
@@ -329,7 +333,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "इसे दोबारा खोलने के लिए कोड माँगता है. स्टेशन चलते रहते हैं."
 
 #: src/dialogs.rs:672
-#: src/station.rs:654
+#: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -359,7 +363,7 @@ msgid "Automatic"
 msgstr "ऑटोमैटिक"
 
 #: src/library.rs:513
-#: src/pull.rs:602
+#: src/pull.rs:663
 msgid "Back to the games"
 msgstr "वापस गेमों पर"
 
@@ -408,7 +412,7 @@ msgstr "फ़िलहाल लॉग इन बंद"
 #: src/dialogs.rs:588
 #: src/happened.rs:576
 #: src/reports.rs:295
-#: src/station.rs:500
+#: src/station.rs:501
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "रद्द करें"
@@ -437,11 +441,11 @@ msgstr "दूसरे खिलाड़ियों से चैट कर�
 msgid "Checking the update"
 msgstr "अपडेट की जाँच हो रही है"
 
-#: src/pull.rs:688
+#: src/pull.rs:750
 msgid "Checking what came…"
 msgstr "जो आया है, उसकी जाँच हो रही है…"
 
-#: src/pull.rs:43
+#: src/pull.rs:45
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "चीनी, जापानी और कोरियाई टेक्स्ट"
@@ -514,13 +518,13 @@ msgstr "किसी स्टेशन को समय देने के ल
 #: src/dialogs.rs:707
 #: src/happened.rs:583
 #: src/own.rs:247
-#: src/pull.rs:599
+#: src/pull.rs:660
 #: src/reports.rs:301
 #: src/shared.rs:885
-#: src/station.rs:331
-#: src/station.rs:401
-#: src/station.rs:442
-#: src/station.rs:794
+#: src/station.rs:332
+#: src/station.rs:402
+#: src/station.rs:443
+#: src/station.rs:795
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -559,7 +563,7 @@ msgid "Connecting…"
 msgstr "कनेक्ट हो रहा है…"
 
 #: src/own.rs:155
-#: src/pull.rs:42
+#: src/pull.rs:44
 msgid "Console files"
 msgstr "कंसोल की फ़ाइलें"
 
@@ -586,7 +590,7 @@ msgstr "कंट्रोलर, आवाज़ और बाकी"
 #: src/credit.rs:446
 #: src/credit.rs:530
 #: src/payments/dialog.rs:63
-#: src/station.rs:765
+#: src/station.rs:766
 msgid "Copy"
 msgstr "कॉपी करें"
 
@@ -756,7 +760,7 @@ msgstr "फिर भी करें"
 msgid "Do it all the same?"
 msgstr "फिर भी करें?"
 
-#: src/station.rs:691
+#: src/station.rs:692
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "न जोड़ें"
@@ -815,7 +819,7 @@ msgid "End"
 msgstr "खत्म"
 
 #: src/dialogs.rs:192
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -831,7 +835,7 @@ msgstr "सेशन खत्म करें…"
 msgid "End the session?"
 msgstr "सेशन खत्म करें?"
 
-#: src/station.rs:782
+#: src/station.rs:783
 msgid "Ended"
 msgstr "खत्म हो गई"
 
@@ -854,7 +858,7 @@ msgstr "इसे इस्तेमाल करने वाले हर व�
 #: src/happened.rs:475
 #: src/happened.rs:505
 #: src/happened.rs:506
-#: src/pull.rs:781
+#: src/pull.rs:844
 #: src/shared.rs:778
 msgid "Everything"
 msgstr "सब कुछ"
@@ -863,7 +867,7 @@ msgstr "सब कुछ"
 msgid "Everything that happened at the stations"
 msgstr "स्टेशनों पर जो कुछ हुआ"
 
-#: src/pull.rs:649
+#: src/pull.rs:711
 msgid "Everything you chose is here."
 msgstr "आपने जो चुना, वह सब यहाँ आ गया है."
 
@@ -1006,7 +1010,7 @@ msgstr "सूची से"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:176
+#: src/station.rs:177
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -1024,11 +1028,11 @@ msgstr "गेमरटैग"
 
 #: src/lib.rs:679
 #: src/lib.rs:704
-#: src/pull.rs:41
+#: src/pull.rs:43
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:223
-#: src/station.rs:404
+#: src/station.rs:224
+#: src/station.rs:405
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "गेम"
@@ -1038,9 +1042,9 @@ msgstr "गेम"
 msgid "Games and settings…"
 msgstr "गेम और सेटिंग…"
 
-#: src/pull.rs:583
-msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along."
-msgstr "गेम और वह सब जिस पर वे चलते हैं, इस कंप्यूटर के Pogue और बाकी स्टेशनों के लिए. इंटरनेट की ज़रूरत नहीं है. किसी की भी सेव फ़ाइलें, नाम या खेलने का समय साथ नहीं आता."
+#: src/pull.rs:644
+msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "गेम और वह सब जिस पर वे चलते हैं, इस कंप्यूटर के Pogue और बाकी स्टेशनों के लिए. इंटरनेट की ज़रूरत नहीं है. खिलाड़ियों के नाम, खेलने का समय और सेव फ़ाइलें साथ नहीं आतीं, सिवाय उन सेव फ़ाइलों के जिन्हें गेम अपने ही फ़ोल्डर में रखता है, जैसा DOS और Windows 3.x के कई गेम करते हैं."
 
 #: src/games.rs:408
 msgid "Games are being installed"
@@ -1050,11 +1054,11 @@ msgstr "गेम इंस्टॉल हो रहे हैं"
 msgid "Games are coming: {percent} %"
 msgstr "गेम आ रहे हैं: {percent}%"
 
-#: src/pull.rs:847
+#: src/pull.rs:913
 msgid "Games are in no list, so they can't be compared."
 msgstr "गेम किसी सूची में नहीं होते, इसलिए उनका मिलान नहीं हो सकता."
 
-#: src/station.rs:206
+#: src/station.rs:207
 msgid "Games are made ready once it is free"
 msgstr "स्टेशन खाली होते ही गेम तैयार किए जाएँगे"
 
@@ -1074,7 +1078,7 @@ msgstr "इस कंप्यूटर के गेम, जो स्टेश
 msgid "Games played"
 msgstr "खेले गए गेम"
 
-#: src/station.rs:324
+#: src/station.rs:325
 msgid "Games that are installed already stay."
 msgstr "जो गेम पहले से इंस्टॉल हैं, वे बने रहते हैं."
 
@@ -1090,11 +1094,11 @@ msgstr "गेम जिस पर चलते हैं, उसका इं�
 msgid "Games wait until it is free"
 msgstr "स्टेशन खाली होने तक गेम इंतज़ार करेंगे"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Games, and everything they run on"
 msgstr "गेम और वह सब कुछ जिस पर वे चलते हैं"
 
-#: src/station.rs:713
+#: src/station.rs:714
 msgid "Games:"
 msgstr "गेम:"
 
@@ -1115,7 +1119,7 @@ msgstr "तैयार हो रहा है: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "तैयार हो रहा है: {percent}%, {time} बाकी"
 
-#: src/station.rs:207
+#: src/station.rs:208
 msgid "Getting the games ready: {done} of {all}"
 msgstr "गेम तैयार हो रहे हैं: {all} में से {done}"
 
@@ -1145,11 +1149,11 @@ msgstr "बिना समय-सीमा के जारी रखें"
 msgid "Goes on with the time that is left."
 msgstr "बचे हुए समय के साथ जारी रहता है."
 
-#: src/pull.rs:683
+#: src/pull.rs:745
 msgid "Going into Pogue on this computer…"
 msgstr "इस कंप्यूटर के Pogue में डाला जा रहा है…"
 
-#: src/station.rs:730
+#: src/station.rs:731
 msgid "Good for"
 msgstr "कब तक मान्य"
 
@@ -1187,7 +1191,7 @@ msgstr "यहाँ अब तक जो है, वह सब मौजूद 
 msgid "Heading"
 msgstr "शीर्षक"
 
-#: src/pull.rs:803
+#: src/pull.rs:866
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "Here"
@@ -1218,9 +1222,9 @@ msgstr "गेम कैसे चलते हैं"
 msgid "I have copied it"
 msgstr "मैंने इसे कॉपी कर लिया है"
 
-#: src/pull.rs:849
-msgid "If somebody has tampered with this station, they could bring that to the others."
-msgstr "अगर किसी ने इस स्टेशन से छेड़छाड़ की है, तो उसका असर इस तरह बाकी स्टेशनों तक पहुँच सकता है."
+#: src/pull.rs:915
+msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
+msgstr "अगर किसी ने इस स्टेशन से छेड़छाड़ की है, तो उसका असर इस कंप्यूटर और बाकी स्टेशनों तक पहुँच सकता है."
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
@@ -1280,7 +1284,7 @@ msgstr "यह तैयार नहीं हो सका"
 #: src/payments/dialog.rs:83
 #: src/payments/dialog.rs:135
 #: src/payments/dialog.rs:199
-#: src/station.rs:816
+#: src/station.rs:817
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "यह सेव नहीं हो सका: {error}"
@@ -1313,8 +1317,8 @@ msgstr "शुरू नहीं हुआ"
 #: src/payments/dialog.rs:131
 #: src/shared.rs:813
 #: src/shared.rs:925
-#: src/station.rs:693
-#: src/station.rs:785
+#: src/station.rs:694
+#: src/station.rs:786
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
@@ -1328,15 +1332,15 @@ msgstr "यह नहीं हो सका: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "इसने {file} को नहीं पहचाना"
 
-#: src/station.rs:417
+#: src/station.rs:418
 msgid "It gets the settings, games and files that {name} has."
 msgstr "इसे वही सेटिंग, गेम और फ़ाइलें मिलेंगी जो {name} के पास हैं."
 
-#: src/pull.rs:667
+#: src/pull.rs:729
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "इस कंप्यूटर का Pogue तैयार होते ही यह उसमें डाल दिया जाएगा."
 
-#: src/pull.rs:628
+#: src/pull.rs:689
 msgid "It goes on once nobody plays there."
 msgstr "जब वहाँ कोई नहीं खेल रहा होगा, तब यह आगे बढ़ेगा."
 
@@ -1344,7 +1348,7 @@ msgstr "जब वहाँ कोई नहीं खेल रहा होग
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "यह हर बार ऐप शुरू होने पर और आपके इसे लॉक करने के बाद माँगा जाता है."
 
-#: src/station.rs:494
+#: src/station.rs:495
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "जब वहाँ कोई नहीं खेल रहा होगा, तब इसे हटा दिया जाएगा."
@@ -1365,7 +1369,7 @@ msgstr "इसे काउंटर से लॉक किया गया."
 msgid "It was used, or its time is over."
 msgstr "यह इस्तेमाल हो चुका है या इसका समय खत्म हो गया है."
 
-#: src/station.rs:382
+#: src/station.rs:383
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "इसका Pogue इसके लिए बहुत पुराना है. पहले उसे अपडेट करें."
 
@@ -1406,7 +1410,7 @@ msgstr "सिर्फ़ इस कंप्यूटर पर रखा ज�
 msgid "Key"
 msgstr "कुंजी"
 
-#: src/pull.rs:44
+#: src/pull.rs:46
 msgid "Known games: the list and the pictures"
 msgstr "जाने-पहचाने गेम: सूची और तस्वीरें"
 
@@ -1431,7 +1435,7 @@ msgstr "पिछली बार आए"
 msgid "Leave it empty for any address."
 msgstr "किसी भी पते के लिए इसे खाली छोड़ें."
 
-#: src/station.rs:541
+#: src/station.rs:542
 msgid "Leave one empty for Pogue's own text."
 msgstr "Pogue का अपना टेक्स्ट रखने के लिए खाली छोड़ दें."
 
@@ -1508,7 +1512,7 @@ msgstr "लॉग…"
 
 #: src/here.rs:338
 #: src/library.rs:508
-#: src/pull.rs:715
+#: src/pull.rs:777
 msgid "Look again"
 msgstr "फिर से देखें"
 
@@ -1612,7 +1616,7 @@ msgstr "ज़्यादा से ज़्यादा कितनी ब�
 #: src/dialogs.rs:514
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
-#: src/station.rs:530
+#: src/station.rs:531
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1646,7 +1650,7 @@ msgid "New accounts in a day"
 msgstr "एक दिन में नए खाते"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
 msgstr "नया कोड"
@@ -1674,7 +1678,7 @@ msgstr[1] "नया सेशन: {n} मिनट…"
 msgid "New session…"
 msgstr "नया सेशन…"
 
-#: src/station.rs:577
+#: src/station.rs:578
 msgid "New stations get these settings."
 msgstr "नए स्टेशनों को ये सेटिंग मिलती हैं."
 
@@ -1706,7 +1710,7 @@ msgstr "इस नाम का कोई ग्राहक नहीं है
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "अभी कोई ग्राहक नहीं है. यहाँ जोड़ें या मेहमान के खेलते समय “ग्राहक के रूप में रखें…” चुनें."
 
-#: src/station.rs:344
+#: src/station.rs:345
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "यहाँ अभी कोई गेम नहीं है"
@@ -1741,7 +1745,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "इसके बाद कोई इसे इस्तेमाल नहीं कर सकेगा और इसमें जो बचा है, वह चला जाएगा."
 
 #: src/dialogs.rs:465
-#: src/station.rs:290
+#: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "किसी का गेम नहीं रुकता: जिस स्टेशन पर मेहमान हो, वह फ़ाइलें धीरे-धीरे लेता है और सेशन खत्म होने पर उन्हें इंस्टॉल करता है."
 
@@ -1767,7 +1771,7 @@ msgid "Not reachable"
 msgstr "पहुँच से बाहर"
 
 #: src/lib.rs:462
-#: src/station.rs:515
+#: src/station.rs:516
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "पहुँच से बाहर, इसलिए वहाँ कुछ नहीं किया गया: {names}"
@@ -1792,7 +1796,7 @@ msgstr "इस पते से कोई जवाब नहीं मिला
 msgid "Nothing has happened yet"
 msgstr "अभी तक कुछ नहीं हुआ"
 
-#: src/station.rs:783
+#: src/station.rs:784
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "इससे अब और कुछ नहीं जुड़ेगा. जो स्टेशन जुड़ चुके हैं, वे बने रहेंगे."
 
@@ -1826,11 +1830,11 @@ msgstr "इससे पुराने"
 msgid "On"
 msgstr "चालू"
 
-#: src/station.rs:759
+#: src/station.rs:760
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "हर नए कंप्यूटर पर Pogue और यह फ़ाइल रखें और मेहमानों वाले खाते में यह कमांड एक बार चलाएँ. नाम आप अपनी पसंद का रख सकते हैं; न रखने पर कंप्यूटर का अपना नाम लिया जाता है."
 
-#: src/station.rs:739
+#: src/station.rs:740
 msgid "Only for this many stations:"
 msgstr "सिर्फ़ इतने स्टेशनों के लिए:"
 
@@ -2006,6 +2010,10 @@ msgstr "Pogue इंस्टॉल हो रहा है…"
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Pogue इंस्टॉल हो गया है. गेम जोड़ने और आज़माने के लिए उसे शुरू करें, फिर उन्हें यहाँ से स्टेशनों को भेजें."
 
+#: src/pull.rs:223
+msgid "Pogue on this computer can't use it"
+msgstr "इस कंप्यूटर का Pogue इसका इस्तेमाल नहीं कर सकता"
+
 #: src/own.rs:130
 msgid "Pogue on this computer has none."
 msgstr "इस कंप्यूटर के Pogue में कोई नहीं है."
@@ -2014,7 +2022,7 @@ msgstr "इस कंप्यूटर के Pogue में कोई नह�
 msgid "Pogue started at {station}"
 msgstr "{station} पर Pogue शुरू हुआ"
 
-#: src/pull.rs:813
+#: src/pull.rs:876
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "वहाँ के Pogue के पास ये सिर्फ़ अनपैक किए हुए हैं या कोई गेम पैक नहीं हो सकता. अब से वह जो डाउनलोड करेगा, उसे दे सकेगा."
 
@@ -2022,7 +2030,7 @@ msgstr "वहाँ के Pogue के पास ये सिर्फ़ अ
 msgid "Pogue was closed at {station}"
 msgstr "{station} पर Pogue बंद किया गया"
 
-#: src/station.rs:708
+#: src/station.rs:709
 msgid "Pogue's own settings instead"
 msgstr "इसके बदले Pogue की अपनी सेटिंग"
 
@@ -2031,7 +2039,7 @@ msgstr "इसके बदले Pogue की अपनी सेटिंग"
 msgid "Port"
 msgstr "पोर्ट"
 
-#: src/station.rs:254
+#: src/station.rs:255
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "{n} फ़ाइल पढ़ी जा रही है…"
@@ -2049,16 +2057,16 @@ msgstr "एनिमेशन कम करें"
 msgid "Remove"
 msgstr "हटाएँ"
 
-#: src/station.rs:496
+#: src/station.rs:497
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "हटाएँ"
 
-#: src/station.rs:493
+#: src/station.rs:494
 msgid "Remove {title} from this station?"
 msgstr "{title} को इस स्टेशन से हटाएँ?"
 
-#: src/station.rs:485
+#: src/station.rs:486
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "हटाएँ…"
@@ -2106,7 +2114,7 @@ msgstr "सेव फ़ाइलों की जगह, MB में"
 #: src/customers.rs:829
 #: src/payments/dialog.rs:134
 #: src/payments/dialog.rs:207
-#: src/station.rs:557
+#: src/station.rs:558
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "सेव करें"
@@ -2115,7 +2123,7 @@ msgstr "सेव करें"
 msgid "Save a copy to a file…"
 msgstr "फ़ाइल में कॉपी सेव करें…"
 
-#: src/station.rs:682
+#: src/station.rs:683
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "एक सेटअप फ़ाइल सेव करें और हर नए कंप्यूटर को दें, जैसे किसी स्क्रिप्ट से. इसके बाद कंप्यूटर बिना कोड के खुद को यहाँ जोड़ लेते हैं और जो कुछ चाहिए, इसी कंप्यूटर से ले लेते हैं."
 
@@ -2125,12 +2133,12 @@ msgstr "एक सेटअप फ़ाइल सेव करें और ह
 msgid "Save as CSV…"
 msgstr "CSV में सेव करें…"
 
-#: src/station.rs:744
+#: src/station.rs:745
 msgid "Save the setup file…"
 msgstr "सेटअप फ़ाइल सेव करें…"
 
 #: src/lib.rs:564
-#: src/station.rs:758
+#: src/station.rs:759
 msgid "Saved as {file}"
 msgstr "{file} के रूप में सेव हुआ"
 
@@ -2171,7 +2179,7 @@ msgid "Send"
 msgstr "भेजें"
 
 #: src/sidebar.rs:275
-#: src/station.rs:506
+#: src/station.rs:507
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "गेम भेजें…"
@@ -2181,12 +2189,12 @@ msgstr "गेम भेजें…"
 msgid "Send the message"
 msgstr "संदेश भेजें"
 
-#: src/station.rs:298
+#: src/station.rs:299
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "इस समय भेजें"
 
-#: src/station.rs:295
+#: src/station.rs:296
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "अभी भेजें"
@@ -2196,7 +2204,7 @@ msgstr "अभी भेजें"
 msgid "Send to Pogue's developer"
 msgstr "Pogue के डेवलपर को भेजें"
 
-#: src/station.rs:313
+#: src/station.rs:314
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "{n} स्टेशन को भेजें"
@@ -2214,7 +2222,7 @@ msgstr "सेशन"
 msgid "Sessions and time"
 msgstr "सेशन और समय"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "Set all stations like this"
 msgstr "सभी स्टेशनों को ऐसा ही सेट करें"
 
@@ -2222,19 +2230,19 @@ msgstr "सभी स्टेशनों को ऐसा ही सेट क
 msgid "Set it at all stations"
 msgstr "इसे सभी स्टेशनों पर सेट करें"
 
-#: src/station.rs:646
+#: src/station.rs:647
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "इसे कनेक्ट हुए {n} स्टेशन पर सेट करें"
 msgstr[1] "इसे कनेक्ट हुए सभी {n} स्टेशनों पर सेट करें"
 
-#: src/station.rs:412
+#: src/station.rs:413
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "किसके जैसा सेट अप करें…"
 
 #: src/dialogs.rs:670
-#: src/station.rs:643
+#: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "कोड सेट करें"
@@ -2250,7 +2258,7 @@ msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "बचा हुआ समय {n} मिनट कर दें"
 msgstr[1] "बचा हुआ समय {n} मिनट कर दें"
 
-#: src/station.rs:681
+#: src/station.rs:682
 msgid "Set up many at once"
 msgstr "एक साथ कई सेट अप करें"
 
@@ -2262,7 +2270,7 @@ msgstr "एक साथ कई सेट अप करें…"
 #: src/dialogs.rs:604
 #: src/lib.rs:679
 #: src/lib.rs:692
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "सेटिंग"
@@ -2271,15 +2279,15 @@ msgstr "सेटिंग"
 msgid "Settings of {station} were changed: {names}"
 msgstr "{station} की ये सेटिंग बदली गईं: {names}"
 
-#: src/station.rs:704
+#: src/station.rs:705
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "सेटिंग: Pogue की अपनी. दूसरी चुनने के लिए एक स्टेशन सेट अप करें, यहाँ उसकी सेटिंग खोलें और \"नए स्टेशनों के लिए इस्तेमाल करें\" पर क्लिक करें."
 
-#: src/station.rs:707
+#: src/station.rs:708
 msgid "Settings: as at {name}"
 msgstr "सेटिंग: {name} जैसी"
 
-#: src/station.rs:773
+#: src/station.rs:774
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "सेटअप फ़ाइलें"
@@ -2358,7 +2366,7 @@ msgstr "हो सकता है कि वहाँ कोई तब तक �
 msgid "Somebody new"
 msgstr "कोई नया"
 
-#: src/pull.rs:738
+#: src/pull.rs:800
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "वहाँ कोई खेल रहा है. स्टेशन खाली होने पर उससे पूछा जा सकता है."
 
@@ -2429,14 +2437,14 @@ msgstr "स्थिति"
 #: src/dialogs.rs:557
 #: src/happened.rs:450
 #: src/log.rs:200
-#: src/pull.rs:706
+#: src/pull.rs:768
 #: src/reports.rs:234
 msgid "Station"
 msgstr "स्टेशन"
 
 #: src/dialogs.rs:445
 #: src/shared.rs:866
-#: src/station.rs:266
+#: src/station.rs:267
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "स्टेशन"
@@ -2445,7 +2453,7 @@ msgstr "स्टेशन"
 msgid "Stations pass large files on to each other"
 msgstr "स्टेशन बड़ी फ़ाइलें एक-दूसरे को देते हैं"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Stations that are added with a setup file get these settings."
 msgstr "सेटअप फ़ाइल से जोड़े गए स्टेशनों को ये सेटिंग मिलती हैं."
 
@@ -2453,13 +2461,13 @@ msgstr "सेटअप फ़ाइल से जोड़े गए स्ट�
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
-#: src/pull.rs:621
+#: src/pull.rs:682
 #: src/shared.rs:829
 #: src/web/api.rs:43
 msgid "Stop"
 msgstr "रोकें"
 
-#: src/station.rs:324
+#: src/station.rs:325
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "भेजना रोकें"
@@ -2478,15 +2486,15 @@ msgstr "Store के ऐप"
 msgid "Take away…"
 msgstr "वापस लें…"
 
-#: src/pull.rs:582
+#: src/pull.rs:643
 msgid "Take from a station"
 msgstr "स्टेशन से लें"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Take from a station…"
 msgstr "स्टेशन से लें…"
 
-#: src/station.rs:224
+#: src/station.rs:225
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "इस कंप्यूटर के Pogue से गेम लें या .pogue फ़ाइलें जोड़ें: किसी भी कंप्यूटर के Pogue में गेम का मेन्यू खोलें और \".pogue बंडल के रूप में एक्सपोर्ट करें…\" चुनें. वे फ़ाइलें जहाँ हैं, वहीं रहती हैं."
 
@@ -2501,12 +2509,12 @@ msgid "Take it away"
 msgstr "वापस लें"
 
 #: src/dialogs.rs:227
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "हटाएँ"
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "इसे इस सूची से हटाएँ और यह कॉपी मिटाएँ. Pogue में गेम बना रहता है."
 
@@ -2514,7 +2522,7 @@ msgstr "इसे इस सूची से हटाएँ और यह क�
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "इसे इस सूची से हटाएँ. जिन स्टेशनों पर यह है, वहाँ बना रहता है."
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list. The file stays."
 msgstr "इसे इस सूची से हटाएँ. फ़ाइल बनी रहती है."
 
@@ -2522,11 +2530,11 @@ msgstr "इसे इस सूची से हटाएँ. फ़ाइल �
 msgid "Take it out…"
 msgstr "हटाएँ…"
 
-#: src/pull.rs:672
+#: src/pull.rs:734
 msgid "Take more"
 msgstr "और लें"
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take them"
 msgstr "इन्हें लें"
 
@@ -2534,7 +2542,7 @@ msgstr "इन्हें लें"
 msgid "Take them from Pogue on this computer"
 msgstr "इन्हें इस कंप्यूटर के Pogue से लें"
 
-#: src/pull.rs:855
+#: src/pull.rs:921
 msgid "Take these too: I trust this station"
 msgstr "इन्हें भी लें: मुझे इस स्टेशन पर भरोसा है"
 
@@ -2555,7 +2563,7 @@ msgstr "{name} को सूची से हटाएँ?"
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "{name} को हटाएँ? इसके बाद उसकी कुंजी किसी काम की नहीं रहेगी. उसने जो जोड़ा है, वह बना रहेगा."
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take {size}"
 msgstr "{size} लें"
 
@@ -2639,7 +2647,7 @@ msgstr "इस पेज का सर्टिफ़िकेट"
 msgid "The code is set."
 msgstr "कोड सेट हो गया."
 
-#: src/station.rs:625
+#: src/station.rs:626
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "इस कोड से स्टेशन पर मालिक का मेन्यू खुलता है. इसे सिर्फ़ उन्हीं कंप्यूटरों को भेजें जिन्हें देखकर आपने पक्का किया हो कि वे आपके हैं: जिसके पास भी सेटअप फ़ाइल है, हो सकता है उसने कोई दूसरा कंप्यूटर जोड़ दिया हो."
 
@@ -2721,7 +2729,7 @@ msgstr "अगला मेहमान बिना समय-सीमा क�
 msgid "The other way round"
 msgstr "उल्टा क्रम"
 
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "मालिक का कोड"
@@ -2792,12 +2800,12 @@ msgstr "{station} पर सेशन अपने-आप बंद हो ग�
 msgid "The settings couldn't be saved: {error}"
 msgstr "सेटिंग सेव नहीं हो सकीं: {error}"
 
-#: src/pull.rs:725
-#: src/pull.rs:742
+#: src/pull.rs:787
+#: src/pull.rs:804
 msgid "The station can't be reached."
 msgstr "स्टेशन तक पहुँचा नहीं जा सकता."
 
-#: src/pull.rs:627
+#: src/pull.rs:688
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "स्टेशन तक पहुँचा नहीं जा सकता. संपर्क होते ही यह अपने-आप आगे बढ़ेगा."
 
@@ -2821,7 +2829,7 @@ msgstr "स्टेशन खुद समय गिनता रहता ह�
 msgid "The station has a newer version, or had this one before."
 msgstr "स्टेशन के पास इससे नया वर्शन है या यह वर्शन उसके पास पहले रह चुका है."
 
-#: src/pull.rs:776
+#: src/pull.rs:839
 msgid "The station has nothing to give."
 msgstr "स्टेशन के पास देने के लिए कुछ नहीं है."
 
@@ -2853,7 +2861,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "समय रुक जाता है और आपके अनलॉक करने तक बचा रहता है."
 
 #: src/dialogs.rs:674
-#: src/station.rs:656
+#: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2901,7 +2909,7 @@ msgstr "इनकी सेव फ़ाइलें और सेटिंग �
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "इनकी सेव फ़ाइलें, सेटिंग और आँकड़े यहाँ और स्टेशनों पर मिटा दिए जाते हैं और इनका नाम लॉग से हटा दिया जाता है. इसे वापस नहीं लाया जा सकता. अगर ये अभी खेल रहे हैं, तो मेहमान के रूप में खेलते रहेंगे."
 
-#: src/station.rs:466
+#: src/station.rs:467
 msgid "There are no games at this station yet."
 msgstr "इस स्टेशन पर अभी कोई गेम नहीं है."
 
@@ -2939,7 +2947,7 @@ msgstr "स्टेशन की डिस्क पर पर्याप्�
 msgid "These stations can't be reached: {names}"
 msgstr "इन स्टेशनों से संपर्क नहीं हो सकता: {names}"
 
-#: src/station.rs:725
+#: src/station.rs:726
 msgid "They also get the updates that were downloaded here."
 msgstr "यहाँ डाउनलोड किए गए अपडेट भी इन्हें मिलते हैं."
 
@@ -2956,7 +2964,7 @@ msgid "They play on their own credit: add time to one station at a time."
 msgstr "वे अपने बैलेंस से खेल रहे हैं: एक बार में एक ही स्टेशन पर समय जोड़ें."
 
 #: src/library.rs:494
-#: src/pull.rs:864
+#: src/pull.rs:930
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "ये इस कंप्यूटर पर {size} तक जगह लेते हैं. {room} खाली है."
 
@@ -2964,7 +2972,7 @@ msgstr "ये इस कंप्यूटर पर {size} तक जगह �
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "यह ऐप यहाँ अपनी फ़ाइल खुद नहीं बदल सकता. इसके पेज से नया वर्शन डाउनलोड करें और अब से उसी को शुरू करें."
 
-#: src/station.rs:307
+#: src/station.rs:308
 msgid "This app has to be open then."
 msgstr "उस समय यह ऐप खुला होना चाहिए."
 
@@ -3021,11 +3029,11 @@ msgstr "यह फ़ोन जोड़ा नहीं गया है. क�
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "यह फ़ोन कुछ समय से इस्तेमाल नहीं हुआ. आगे बढ़ने के लिए फ़ोन वाला पासवर्ड डालें."
 
-#: src/station.rs:628
+#: src/station.rs:629
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "इस स्टेशन का कोई कोड नहीं है, इसलिए इसके मालिक का मेन्यू बंद रहता है."
 
-#: src/station.rs:627
+#: src/station.rs:628
 msgid "This station has one."
 msgstr "इस स्टेशन का कोड सेट है."
 
@@ -3093,7 +3101,7 @@ msgstr "तारीख तक"
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "इसे यहाँ से फिर समय देने के लिए नए कोड से जोड़ना होगा. वहाँ जो सेशन चल रहा है, वह अपना समय खत्म होने तक चलता है."
 
-#: src/pull.rs:670
+#: src/pull.rs:732
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "इसे स्टेशनों को देने के लिए: गेम “गेम” में, नए वर्शन “अपडेट” में और बाकी सब “अपडेट” के “स्टेशनों के लिए फ़ाइलें” में."
 
@@ -3111,7 +3119,7 @@ msgstr[1] "बहुत बार गलत कोड डाला गया: {n
 msgid "Top games"
 msgstr "टॉप गेम"
 
-#: src/pull.rs:662
+#: src/pull.rs:724
 #: src/sidebar.rs:113
 #: src/web/api.rs:33
 msgid "Try again"
@@ -3181,7 +3189,7 @@ msgid "Update Pogue there by hand first"
 msgstr "पहले वहाँ जाकर Pogue को खुद अपडेट करें"
 
 #: src/own.rs:140
-#: src/pull.rs:729
+#: src/pull.rs:791
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "पहले वहाँ Pogue अपडेट करें"
@@ -3227,7 +3235,7 @@ msgstr "मेहमान का सेशन खत्म होने पर 
 msgid "Update…"
 msgstr "अपडेट करें…"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Use for new stations"
 msgstr "नए स्टेशनों के लिए इस्तेमाल करें"
 
@@ -3264,7 +3272,7 @@ msgstr "मेहमान एक-दूसरे को देख सकते 
 msgid "Visitors see the games that are ticked."
 msgstr "मेहमानों को वही गेम दिखते हैं जिन पर निशान लगा है."
 
-#: src/station.rs:451
+#: src/station.rs:452
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "मेहमानों को वही गेम दिखते हैं जिन पर निशान लगा है. काउंटर से भेजे गए गेम यहाँ से हटाए जा सकते हैं; बाकी स्टेशन पर ही."
 
@@ -3275,11 +3283,11 @@ msgstr "मेहमानों को वही गेम दिखते ह�
 msgid "Visits"
 msgstr "कितनी बार आए"
 
-#: src/station.rs:386
+#: src/station.rs:387
 msgid "Waiting for its turn"
 msgstr "अपनी बारी का इंतज़ार है"
 
-#: src/station.rs:685
+#: src/station.rs:686
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "आपके जवाब का इंतज़ार है"
@@ -3300,7 +3308,7 @@ msgstr "{date} वाला हफ़्ता: {time}"
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "जो इस कंप्यूटर के Pogue के पास पहले से है, वह वहीं से लिया जाता है."
 
-#: src/pull.rs:45
+#: src/pull.rs:47
 msgid "What Windows games run on"
 msgstr "जिस पर Windows के गेम चलते हैं"
 
@@ -3329,7 +3337,7 @@ msgstr "क्या हुआ"
 msgid "What is being installed already is finished."
 msgstr "जो इंस्टॉल होना शुरू हो चुका है, वह पूरा किया जाता है."
 
-#: src/pull.rs:621
+#: src/pull.rs:682
 msgid "What is here by then stays."
 msgstr "तब तक जो यहाँ आ चुका है, वह बना रहता है."
 
@@ -3341,7 +3349,7 @@ msgstr "नया क्या है"
 msgid "What it was sent can't be used."
 msgstr "इसे जो भेजा गया, वह इस्तेमाल नहीं हो सकता."
 
-#: src/station.rs:701
+#: src/station.rs:702
 msgid "What new stations get"
 msgstr "नए स्टेशनों को क्या मिले"
 
@@ -3396,7 +3404,7 @@ msgstr "जब समय खत्म हो जाए"
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "यह जिसके पास हो, वह इससे एक समय में एक ही स्टेशन पर खेल सकता है, जब तक यह पूरा खर्च न हो जाए."
 
-#: src/station.rs:743
+#: src/station.rs:744
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "जिसके पास यह फ़ाइल है, वह यहाँ कंप्यूटर जोड़ सकता है और उसके लिए गेम और सेटिंग पा सकता है. इसे ऐसी जगह रखें जहाँ मेहमान इसे पढ़ न सकें."
 
@@ -3433,7 +3441,7 @@ msgstr "चेतावनी के बिना"
 msgid "Yes, update"
 msgstr "हाँ, अपडेट करें"
 
-#: src/pull.rs:633
+#: src/pull.rs:694
 msgid "You can close this window meanwhile."
 msgstr "इस बीच आप यह विंडो बंद कर सकते हैं."
 
@@ -3454,14 +3462,20 @@ msgid "goes on"
 msgstr "जारी है"
 
 #: src/games.rs:190
-#: src/pull.rs:643
+#: src/pull.rs:222
+#: src/pull.rs:704
 msgid "it arrived damaged"
 msgstr "यह खराब होकर पहुँचा"
 
 #: src/games.rs:191
 #: src/here.rs:167
+#: src/here.rs:223
 msgid "it couldn't be installed"
 msgstr "यह इंस्टॉल नहीं हो सका"
+
+#: src/pull.rs:705
+msgid "it is much larger than the station said"
+msgstr "यह स्टेशन के बताए साइज़ से बहुत बड़ा है"
 
 #: src/games.rs:179
 msgid "it is still being written"
@@ -3475,9 +3489,14 @@ msgstr "यह .pogue बंडल नहीं है"
 msgid "it isn't such a file"
 msgstr "यह वैसी फ़ाइल नहीं है"
 
-#: src/pull.rs:307
+#: src/here.rs:121
+#: src/pull.rs:345
 msgid "it isn't the file that was published"
 msgstr "यह वह फ़ाइल नहीं है जो प्रकाशित की गई थी"
+
+#: src/pull.rs:431
+msgid "it stopped before everything was in place"
+msgstr "सब कुछ अपनी जगह पर पहुँचने से पहले ही यह रुक गया"
 
 #: src/games.rs:167
 msgid "it was made by a newer Pogue"
@@ -3504,6 +3523,10 @@ msgstr "कुछ गड़बड़ी हुई"
 msgid "the Pogue on this computer is newer"
 msgstr "इस कंप्यूटर का Pogue ज़्यादा नया है"
 
+#: src/here.rs:110
+msgid "the copy on this computer is damaged"
+msgstr "इस कंप्यूटर पर मौजूद कॉपी खराब है"
+
 #: src/here.rs:147
 #: src/here.rs:158
 msgid "the file is neither Pogue nor its offline installer"
@@ -3517,34 +3540,44 @@ msgstr "फ़ाइल मौजूद नहीं है"
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "{game} की सेव फ़ाइलें इस ग्राहक की जगह से बड़ी हैं"
 
-#: src/pull.rs:644
+#: src/pull.rs:706
 msgid "the station couldn't give it"
 msgstr "स्टेशन इसे नहीं दे सका"
 
-#: src/pull.rs:642
+#: src/pull.rs:703
 msgid "the station doesn't have it any more"
 msgstr "यह अब स्टेशन के पास नहीं है"
 
 #: src/games.rs:187
 #: src/library.rs:244
 #: src/own.rs:64
-#: src/pull.rs:641
+#: src/pull.rs:702
 msgid "there isn't enough room on its disk"
 msgstr "उसकी डिस्क पर पर्याप्त जगह नहीं है"
 
 #: src/customers.rs:1133
 #: src/happened.rs:231
+#: src/pull.rs:214
+#: src/pull.rs:221
 msgid "there isn't enough room on this computer's disk"
 msgstr "इस कंप्यूटर की डिस्क पर पर्याप्त जगह नहीं है"
+
+#: src/pull.rs:214
+msgid "this computer couldn't save it"
+msgstr "इसे इस कंप्यूटर पर सेव नहीं किया जा सका"
 
 #: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr "यह किसी ग्राहक की सेव फ़ाइलों की कॉपी नहीं है"
 
-#: src/station.rs:782
+#: src/station.rs:783
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "{time} तक"
+
+#: src/station.rs:175
+msgid "whole Windows installation"
+msgstr "पूरा Windows इंस्टॉलेशन"
 
 #: src/dialogs.rs:502
 msgid "will be asked at the station"
@@ -3558,7 +3591,7 @@ msgstr "{address} कोई पता नहीं है."
 msgid "{app} {version} is available."
 msgstr "{app} {version} उपलब्ध है."
 
-#: src/pull.rs:620
+#: src/pull.rs:681
 msgid "{done} of {all}"
 msgstr "{all} में से {done}"
 
@@ -3602,7 +3635,7 @@ msgstr "{station} पर {game} इंस्टॉल हुआ"
 msgid "{game} was removed from {station}"
 msgstr "{station} से {game} हटाया गया"
 
-#: src/pull.rs:805
+#: src/pull.rs:868
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "{here} of {files} are here"
@@ -3752,7 +3785,7 @@ msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}: {n} गेम इंस्टॉल नहीं हुआ."
 msgstr[1] "{name}: {n} गेम इंस्टॉल नहीं हुए."
 
-#: src/pull.rs:808
+#: src/pull.rs:871
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} नहीं दिया जा सकता"
@@ -3771,13 +3804,13 @@ msgstr[0] "{n} ग्राहक, जिनकी सेव फ़ाइले�
 msgstr[1] "{n} ग्राहक, जिनकी सेव फ़ाइलें {size} लेती हैं. डिस्क पर {free} बाकी है."
 
 #: src/credit.rs:29
-#: src/station.rs:731
+#: src/station.rs:732
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} दिन"
 msgstr[1] "{n} दिन"
 
-#: src/pull.rs:844
+#: src/pull.rs:910
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "{n} फ़ाइल का मिलान प्रकाशित सूचियों से नहीं हो सका."
@@ -3795,13 +3828,13 @@ msgid_plural "{n} files are missing"
 msgstr[0] "{n} फ़ाइल नहीं है"
 msgstr[1] "{n} फ़ाइलें नहीं हैं"
 
-#: src/station.rs:388
+#: src/station.rs:389
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} गेम"
 msgstr[1] "{n} गेम"
 
-#: src/station.rs:208
+#: src/station.rs:209
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} गेम तैयार नहीं हो सका"
@@ -3813,7 +3846,7 @@ msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} गेम इंस्टॉल नहीं है"
 msgstr[1] "{n} गेम इंस्टॉल नहीं हैं"
 
-#: src/station.rs:419
+#: src/station.rs:420
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "उस स्टेशन का {n} गेम इस कंप्यूटर पर नहीं है, इसलिए नहीं भेजा जाएगा."
@@ -3831,13 +3864,13 @@ msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{station} पर {n} गेम तैयार किया गया, पर ये नहीं: {names}"
 msgstr[1] "{station} पर {n} गेम तैयार किए गए, पर ये नहीं: {names}"
 
-#: src/station.rs:273
+#: src/station.rs:274
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} में समस्या आई"
 msgstr[1] "{n} में समस्या आई"
 
-#: src/station.rs:269
+#: src/station.rs:270
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} को गेम मिलने बाकी हैं"
@@ -3849,7 +3882,7 @@ msgid_plural "{n} more games after it"
 msgstr[0] "इसके बाद {n} और गेम"
 msgstr[1] "इसके बाद {n} और गेम"
 
-#: src/station.rs:670
+#: src/station.rs:671
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} नया स्टेशन इंतज़ार में है"
@@ -3867,7 +3900,7 @@ msgid_plural "{n} of them run on credit: add time there to one station at a time
 msgstr[0] "इनमें से {n} बैलेंस से चल रहा है: वहाँ एक बार में एक ही स्टेशन पर समय जोड़ें."
 msgstr[1] "इनमें से {n} बैलेंस से चल रहे हैं: वहाँ एक बार में एक ही स्टेशन पर समय जोड़ें."
 
-#: src/station.rs:267
+#: src/station.rs:268
 msgid "{n} of {all} connected"
 msgstr "{all} में से {n} कनेक्ट हैं"
 
@@ -3878,19 +3911,19 @@ msgstr[0] "{n} बार शुरू हुआ"
 msgstr[1] "{n} बार शुरू हुआ"
 
 #: src/sidebar.rs:104
-#: src/station.rs:779
+#: src/station.rs:780
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} स्टेशन"
 msgstr[1] "{n} स्टेशन"
 
-#: src/pull.rs:651
+#: src/pull.rs:713
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "{n} चीज़ नहीं ली जा सकी"
 msgstr[1] "{n} चीज़ें नहीं ली जा सकीं"
 
-#: src/pull.rs:661
+#: src/pull.rs:723
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "{n} चीज़ अभी इस कंप्यूटर के Pogue में नहीं है, क्योंकि वहाँ कुछ और कम है या कोई गेम चल रहा है."
@@ -3984,7 +4017,7 @@ msgstr "{size} दूसरे स्टेशनों से आया"
 msgid "{size} left"
 msgstr "{size} बाकी"
 
-#: src/station.rs:380
+#: src/station.rs:381
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: स्टेशन के वापस आने पर गेम भेजे जाएँगे"
 
@@ -4054,7 +4087,7 @@ msgstr "{system} ने {name} के लिए खाता बनाया"
 msgid "{time} of it expires on {date}"
 msgstr "इसमें से {time} की मान्यता {date} को खत्म होगी"
 
-#: src/pull.rs:629
+#: src/pull.rs:690
 msgid "{title} is being packed there: {percent} %"
 msgstr "{title} वहाँ पैक हो रहा है: {percent}%"
 
@@ -4066,7 +4099,7 @@ msgstr "Pogue से {title} लिया जा रहा है"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} नहीं जोड़ा गया: {error}"
 
-#: src/station.rs:778
+#: src/station.rs:779
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{n} स्टेशन में से {used} इस्तेमाल हुआ"

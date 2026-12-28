@@ -29,10 +29,14 @@ pub struct Given {
 
 /// What the program at a station does for this. Called from one thread, one after another.
 pub trait Gives: Send + Sync + 'static {
-    /// What there is. Never anything of a customer's or a player's.
-    fn list(&self) -> Vec<Given>;
+    /// What there is. Never anything of a customer's or a player's. None: given up, because `stop` said so.
+    fn list(&self, stop: &dyn Fn() -> bool) -> Option<Vec<Given>>;
     /// Packs a game into a new file, without anybody's saves. Given up once `stop` says so.
     fn make(&self, name: &str, to: &Path, progress: &dyn Fn(u8), stop: &dyn Fn() -> bool) -> std::result::Result<(), Why>;
+    /// Somebody uses the program without a session (its owner, say), or it changes games itself: none is packed meanwhile.
+    fn busy(&self) -> bool {
+        false
+    }
 }
 
 pub struct Giving {
@@ -60,6 +64,8 @@ struct Has {
     wanted: bool,
     listing: bool,
     make: Option<(Public, String)>,
+    /// It waits until the program isn't busy.
+    waits: bool,
     percent: u8,
     made: Option<Packed>,
     failed: Option<(String, Why)>,
@@ -111,7 +117,7 @@ impl Giver {
     pub fn status(&self, quiet: bool) -> GivesStatus {
         let h = lock(&self.has);
         GivesStatus {
-            version: crate::GIVES, rev: h.rev, listing: h.listing || h.wanted, quiet,
+            version: crate::GIVES, rev: h.rev, listing: h.listing || h.wanted, quiet: quiet || h.make.is_some() && h.waits,
             making: h.make.as_ref().map(|m| (m.1.clone(), h.percent)), made: h.made.as_ref().map(|p| p.made.clone()), failed: h.failed.clone(),
         }
     }
@@ -128,7 +134,7 @@ impl Giver {
         if h.made.as_ref().is_some_and(|p| p.made.name == name && p.by == crate::hex(by)) || h.make.as_ref().is_some_and(|m| m.0 == *by && m.1 == name) {
             return Ok(());
         }
-        if h.make.is_some() || h.made.is_some() {
+        if h.make.as_ref().is_some_and(|m| m.0 != *by) || h.made.as_ref().is_some_and(|p| p.by != crate::hex(by)) {
             return Err(Why::Busy);
         }
         if !h.list.iter().any(|g| g.kind == GiveKind::Game && g.name == name) {
@@ -139,6 +145,8 @@ impl Giver {
             }
             return Err(Why::Gone);
         }
+        // a desk fetches one after another: it has no use for the one before any more
+        self.unpack(&mut h);
         (h.make, h.percent, h.failed) = (Some((*by, name.into())), 0, None);
         Ok(())
     }
@@ -223,8 +231,12 @@ impl Giver {
         }
         if std::mem::take(&mut lock(&self.has).wanted) {
             lock(&self.has).listing = true;
-            let all = catch_unwind(AssertUnwindSafe(|| self.with.list())).unwrap_or_default();
+            let all = catch_unwind(AssertUnwindSafe(|| self.with.list(stop))).unwrap_or_else(|_| Some(vec![]));
             let mut h = lock(&self.has);
+            let Some(all) = all else {
+                (h.wanted, h.listing) = (true, false);
+                return;
+            };
             let paths = all.iter().filter_map(|g| Some((g.give.sha256.clone(), (g.path.clone()?, g.give.size)))).collect();
             let list = tame_list(all.into_iter().map(|g| g.give).collect());
             (h.list, h.paths, h.listing) = (Arc::new(list), paths, false);
@@ -255,8 +267,16 @@ impl Giver {
     }
 
     fn pack(&self, stop: &dyn Fn() -> bool, claim: &dyn Fn() -> bool, unclaim: &dyn Fn(), free: &dyn Fn() -> bool) {
-        let Some((by, name)) = lock(&self.has).make.clone().filter(|_| claim()) else { return };
-        let ends = || stop() || !free() || !lock(&self.has).make.as_ref().is_some_and(|m| m.0 == by && m.1 == name);
+        let Some((by, name)) = lock(&self.has).make.clone() else { return };
+        let busy = || {
+            let b = self.with.busy();
+            lock(&self.has).waits = b;
+            b
+        };
+        if busy() || !claim() {
+            return;
+        }
+        let ends = || stop() || !free() || busy() || !lock(&self.has).make.as_ref().is_some_and(|m| m.0 == by && m.1 == name);
         let new = self.new();
         let _ = std::fs::remove_file(&new);
         let progress = |p: u8| lock(&self.has).percent = p.min(100);
@@ -440,6 +460,8 @@ const AHEAD: usize = 8;
 /// So often a file may come wrong.
 const MOST_WRONG: u32 = 5;
 const MOST_FAILED: u32 = 5;
+/// A packed game may be twice as large as was said, and this much more.
+const ROOM_MORE: u64 = 64 << 20;
 
 /// How a piece came.
 enum Came {
@@ -567,12 +589,20 @@ impl Puller {
             }
             // also when it was busy with another, or was started again
             asks = !mine;
-            let free = a.status.state != State::Playing && a.status.session.is_none();
+            let free = !s.quiet && a.status.state != State::Playing && a.status.session.is_none();
             self.show(inner, if free { Doing::Packing(s.making.map_or(0, |m| m.1)) } else { Doing::Quiet }, Some(g));
             std::thread::sleep(TICK);
         };
+        // the size that the owner was shown is only about right, but never so wrong
+        if made.size > g.size.saturating_mul(2).saturating_add(ROOM_MORE) {
+            return Ok(Some(Err(Why::TooLarge)));
+        }
         let one = Give { sha256: made.sha256.clone(), size: made.size, ..g.clone() };
         let out = self.fetch(inner, line, c, job, &format!("g{n}"), &[one])?;
+        // (closed, it goes on later with what is packed)
+        if out.is_none() && !inner.closed() {
+            ask(c, &Request::Made { name: g.name.clone() })?;
+        }
         Ok(out.map(|o| o.into_iter().next().map_or(Err(Why::Gone), |o| o.1)))
     }
 

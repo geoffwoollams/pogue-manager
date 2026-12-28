@@ -326,11 +326,11 @@ impl Giver {
     }
 }
 impl Gives for Giver {
-    fn list(&self) -> Vec<Given> {
+    fn list(&self, stop: &dyn Fn() -> bool) -> Option<Vec<Given>> {
         println!("a desk asks what is here");
-        self.lines().into_iter().filter_map(|l| {
+        let all = self.lines().into_iter().filter_map(|l| {
             let kind = l.kind?;
-            let sum = pogue_arcade_protocol::update::sha256(&l.file).ok();
+            let sum = pogue_arcade_protocol::update::sha256_unless(&l.file, stop).ok();
             let game = kind == GiveKind::Game;
             let give = Give {
                 kind, name: l.name, version: l.version, title: l.title, runs_on: l.runs_on,
@@ -338,7 +338,8 @@ impl Gives for Giver {
             };
             let path = (!give.sha256.is_empty()).then_some(l.file);
             Some(Given { give, path })
-        }).collect()
+        }).collect();
+        (!stop()).then_some(all)
     }
     fn make(&self, name: &str, to: &Path, progress: &dyn Fn(u8), stop: &dyn Fn() -> bool) -> Result<(), Why> {
         println!("packing {name}");

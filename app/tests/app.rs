@@ -1567,8 +1567,8 @@ struct Full {
     bundle: Vec<u8>,
 }
 impl pogue_arcade_protocol::pull::Gives for Full {
-    fn list(&self) -> Vec<pogue_arcade_protocol::pull::Given> {
-        self.all.clone()
+    fn list(&self, _: &dyn Fn() -> bool) -> Option<Vec<pogue_arcade_protocol::pull::Given>> {
+        Some(self.all.clone())
     }
     fn make(&self, name: &str, to: &std::path::Path, progress: &dyn Fn(u8), _: &dyn Fn() -> bool) -> Result<(), Why> {
         assert_eq!(name, "win:one");

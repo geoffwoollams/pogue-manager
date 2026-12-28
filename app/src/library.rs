@@ -432,7 +432,7 @@ impl App {
     pub(crate) fn library_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         let ctx = ui.ctx().clone();
         ui.label(RichText::new(t!("Games from Pogue on this computer")).title().size(21.0));
-        para(ui, RichText::new(t!("A copy of each game is made for the stations. Your saves, names and play time stay out of it.")).color(theme::dim(ui)));
+        para(ui, RichText::new(t!("A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         if self.library.items.is_none() {
             self.library.look(&ctx);

@@ -41,8 +41,8 @@ msgid "A code to open this app"
 msgstr "Kod do otwierania tej aplikacji"
 
 #: src/library.rs:435
-msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
-msgstr "Dla stanowisk powstaje kopia każdej gry. Twoje zapisy, nazwy i czas gry do niej nie trafiają."
+msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Dla stanowisk powstaje kopia każdej gry. Twoje zapisy, imiona i czas gry do niej nie trafiają, z wyjątkiem zapisów, które gra trzyma we własnym folderze, jak wiele gier DOS i Windows 3.x."
 
 #: src/customers.rs:717
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
@@ -73,7 +73,7 @@ msgstr "Wysłano wiadomość do {station}"
 msgid "A name for this phone"
 msgstr "Nazwa tego telefonu"
 
-#: src/station.rs:728
+#: src/station.rs:729
 msgid "A new setup file"
 msgstr "Nowy plik konfiguracyjny"
 
@@ -113,6 +113,10 @@ msgstr "Dźwięk, gdy na stanowisku skończy się czas"
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Na przykład kasa lub witryna, która przyjmuje płatność i dodaje czas do konta klienta tutaj. Każdy system dostaje własny klucz i może tylko to, na co mu pozwolisz. Żaden z nich nie może odebrać opłaconego czasu ani zobaczyć PIN-u."
 
+#: src/pull.rs:902
+msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
+msgstr "Cała instalacja Windows jest brana taka, jaka jest, ze wszystkim, co w niej zapisano, i z jej kluczem produktu."
+
 #: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr "Na {station} wpisano błędny kod"
@@ -122,7 +126,7 @@ msgid "About keeping saves"
 msgstr "O zachowaniu zapisów"
 
 #: src/dialogs.rs:340
-#: src/station.rs:690
+#: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -144,7 +148,7 @@ msgstr "Dodaj telefon"
 msgid "Add a station"
 msgstr "Dodaj stanowisko"
 
-#: src/pull.rs:697
+#: src/pull.rs:759
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "Najpierw dodaj stanowisko, które ma gry i to, czego potrzebują do działania."
 
@@ -160,12 +164,12 @@ msgstr "Dodawać opłacony czas"
 msgid "Add friends"
 msgstr "Dodawaj znajomych"
 
-#: src/station.rs:244
+#: src/station.rs:245
 msgid "Add from Pogue on this computer…"
 msgstr "Dodaj z Pogue na tym komputerze…"
 
-#: src/station.rs:236
-#: src/station.rs:722
+#: src/station.rs:237
+#: src/station.rs:723
 msgid "Add games…"
 msgstr "Dodaj gry…"
 
@@ -228,7 +232,7 @@ msgid "After a restart"
 msgstr "Po ponownym uruchomieniu"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
@@ -251,7 +255,7 @@ msgstr "Wszystkie gry"
 msgid "All of them"
 msgstr "Wszystkie"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Wszystkie te ustawienia oprócz nazwy i gamertagu. Wyłączone stanowisko otrzyma je, gdy znów będzie dostępne."
 
@@ -263,7 +267,7 @@ msgstr "Wszyscy gracze"
 msgid "All stations"
 msgstr "Wszystkie stanowiska"
 
-#: src/station.rs:572
+#: src/station.rs:573
 msgid "All stations get these settings."
 msgstr "Wszystkie stanowiska otrzymają te ustawienia."
 
@@ -315,7 +319,7 @@ msgstr "Aby zagrać, zgłoś się do obsługi."
 msgid "Ask each visitor for a name"
 msgstr "Pytaj każdego gościa o imię"
 
-#: src/station.rs:742
+#: src/station.rs:743
 msgid "Ask me before each station is added"
 msgstr "Pytaj mnie przed dodaniem każdego stanowiska"
 
@@ -323,7 +327,7 @@ msgstr "Pytaj mnie przed dodaniem każdego stanowiska"
 msgid "Asking Pogue for its games…"
 msgstr "Pobieranie listy gier z Pogue…"
 
-#: src/pull.rs:748
+#: src/pull.rs:810
 msgid "Asking the station what it has…"
 msgstr "Sprawdzanie, co ma stanowisko…"
 
@@ -332,7 +336,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Do ponownego otwarcia potrzebny będzie kod. Stanowiska działają dalej."
 
 #: src/dialogs.rs:672
-#: src/station.rs:654
+#: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -363,7 +367,7 @@ msgid "Automatic"
 msgstr "Automatycznie"
 
 #: src/library.rs:513
-#: src/pull.rs:602
+#: src/pull.rs:663
 msgid "Back to the games"
 msgstr "Wróć do gier"
 
@@ -412,7 +416,7 @@ msgstr "Zablokuj logowanie na razie"
 #: src/dialogs.rs:588
 #: src/happened.rs:576
 #: src/reports.rs:295
-#: src/station.rs:500
+#: src/station.rs:501
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Anuluj"
@@ -441,11 +445,11 @@ msgstr "Rozmawiać z innymi graczami"
 msgid "Checking the update"
 msgstr "Sprawdzanie aktualizacji"
 
-#: src/pull.rs:688
+#: src/pull.rs:750
 msgid "Checking what came…"
 msgstr "Sprawdzanie tego, co dotarło…"
 
-#: src/pull.rs:43
+#: src/pull.rs:45
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "Tekst chiński, japoński i koreański"
@@ -518,13 +522,13 @@ msgstr "Kliknij stanowisko, aby dać mu czas. Zaznacz pola, aby wybrać kilka na
 #: src/dialogs.rs:707
 #: src/happened.rs:583
 #: src/own.rs:247
-#: src/pull.rs:599
+#: src/pull.rs:660
 #: src/reports.rs:301
 #: src/shared.rs:885
-#: src/station.rs:331
-#: src/station.rs:401
-#: src/station.rs:442
-#: src/station.rs:794
+#: src/station.rs:332
+#: src/station.rs:402
+#: src/station.rs:443
+#: src/station.rs:795
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -563,7 +567,7 @@ msgid "Connecting…"
 msgstr "Łączenie…"
 
 #: src/own.rs:155
-#: src/pull.rs:42
+#: src/pull.rs:44
 msgid "Console files"
 msgstr "Pliki konsol"
 
@@ -590,7 +594,7 @@ msgstr "Kontrolery, dźwięk i inne"
 #: src/credit.rs:446
 #: src/credit.rs:530
 #: src/payments/dialog.rs:63
-#: src/station.rs:765
+#: src/station.rs:766
 msgid "Copy"
 msgstr "Kopiuj"
 
@@ -760,7 +764,7 @@ msgstr "Zrób to mimo wszystko"
 msgid "Do it all the same?"
 msgstr "Zrobić to mimo wszystko?"
 
-#: src/station.rs:691
+#: src/station.rs:692
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Nie dodawaj"
@@ -819,7 +823,7 @@ msgid "End"
 msgstr "Koniec"
 
 #: src/dialogs.rs:192
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -835,7 +839,7 @@ msgstr "Zakończ sesję…"
 msgid "End the session?"
 msgstr "Zakończyć sesję?"
 
-#: src/station.rs:782
+#: src/station.rs:783
 msgid "Ended"
 msgstr "Zakończony"
 
@@ -858,7 +862,7 @@ msgstr "Każdy, kto go użyje, dostaje: {what}"
 #: src/happened.rs:475
 #: src/happened.rs:505
 #: src/happened.rs:506
-#: src/pull.rs:781
+#: src/pull.rs:844
 #: src/shared.rs:778
 msgid "Everything"
 msgstr "Wszystko"
@@ -867,7 +871,7 @@ msgstr "Wszystko"
 msgid "Everything that happened at the stations"
 msgstr "Wszystko, co działo się na stanowiskach"
 
-#: src/pull.rs:649
+#: src/pull.rs:711
 msgid "Everything you chose is here."
 msgstr "Wszystko, co wybrano, jest tutaj."
 
@@ -1010,7 +1014,7 @@ msgstr "Z listy"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:176
+#: src/station.rs:177
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -1028,11 +1032,11 @@ msgstr "Gamertag"
 
 #: src/lib.rs:679
 #: src/lib.rs:704
-#: src/pull.rs:41
+#: src/pull.rs:43
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:223
-#: src/station.rs:404
+#: src/station.rs:224
+#: src/station.rs:405
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Gry"
@@ -1042,9 +1046,9 @@ msgstr "Gry"
 msgid "Games and settings…"
 msgstr "Gry i ustawienia…"
 
-#: src/pull.rs:583
-msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along."
-msgstr "Gry i to, czego potrzebują do działania, dla Pogue na tym komputerze i dla innych stanowisk. Internet nie jest potrzebny. Niczyje zapisy, imiona ani czas gry nie są przenoszone."
+#: src/pull.rs:644
+msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Gry i to, czego potrzebują do działania, dla Pogue na tym komputerze i dla innych stanowisk. Internet nie jest potrzebny. Imiona graczy, czas gry i zapisy nie są przenoszone, z wyjątkiem zapisów, które gra trzyma we własnym folderze, jak wiele gier DOS i Windows 3.x."
 
 #: src/games.rs:408
 msgid "Games are being installed"
@@ -1054,11 +1058,11 @@ msgstr "Trwa instalowanie gier"
 msgid "Games are coming: {percent} %"
 msgstr "Pobieranie gier: {percent}%"
 
-#: src/pull.rs:847
+#: src/pull.rs:913
 msgid "Games are in no list, so they can't be compared."
 msgstr "Gier nie ma na żadnej liście, więc nie można ich porównać."
 
-#: src/station.rs:206
+#: src/station.rs:207
 msgid "Games are made ready once it is free"
 msgstr "Gry zostaną przygotowane, gdy będzie wolne"
 
@@ -1078,7 +1082,7 @@ msgstr "Gry na tym komputerze, do wysłania na stanowiska"
 msgid "Games played"
 msgstr "Rozegrane gry"
 
-#: src/station.rs:324
+#: src/station.rs:325
 msgid "Games that are installed already stay."
 msgstr "Gry, które są już zainstalowane, zostają."
 
@@ -1094,11 +1098,11 @@ msgstr "Gry czekają na swoje środowisko"
 msgid "Games wait until it is free"
 msgstr "Gry czekają, aż będzie wolne"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Games, and everything they run on"
 msgstr "Gry i wszystko, czego potrzebują do działania"
 
-#: src/station.rs:713
+#: src/station.rs:714
 msgid "Games:"
 msgstr "Gry:"
 
@@ -1119,7 +1123,7 @@ msgstr "Przygotowywanie: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Przygotowywanie: {percent}%, zostało {time}"
 
-#: src/station.rs:207
+#: src/station.rs:208
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Przygotowywanie gier: {done} z {all}"
 
@@ -1149,11 +1153,11 @@ msgstr "Kontynuuj bez limitu czasu"
 msgid "Goes on with the time that is left."
 msgstr "Wznawia z pozostałym czasem."
 
-#: src/pull.rs:683
+#: src/pull.rs:745
 msgid "Going into Pogue on this computer…"
 msgstr "Dodawanie do Pogue na tym komputerze…"
 
-#: src/station.rs:730
+#: src/station.rs:731
 msgid "Good for"
 msgstr "Ważny przez"
 
@@ -1191,7 +1195,7 @@ msgstr "Ma to, co jest tu do tej pory"
 msgid "Heading"
 msgstr "Nagłówek"
 
-#: src/pull.rs:803
+#: src/pull.rs:866
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "Here"
@@ -1222,9 +1226,9 @@ msgstr "Jak działają gry"
 msgid "I have copied it"
 msgstr "Klucz skopiowany"
 
-#: src/pull.rs:849
-msgid "If somebody has tampered with this station, they could bring that to the others."
-msgstr "Jeśli ktoś manipulował przy tym stanowisku, może to trafić też na inne."
+#: src/pull.rs:915
+msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
+msgstr "Jeśli ktoś manipulował przy tym stanowisku, może to trafić na ten komputer i na inne stanowiska."
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
@@ -1284,7 +1288,7 @@ msgstr "Nie udało się przygotować"
 #: src/payments/dialog.rs:83
 #: src/payments/dialog.rs:135
 #: src/payments/dialog.rs:199
-#: src/station.rs:816
+#: src/station.rs:817
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Nie udało się zapisać: {error}"
@@ -1317,8 +1321,8 @@ msgstr "Nie uruchomiła się"
 #: src/payments/dialog.rs:131
 #: src/shared.rs:813
 #: src/shared.rs:925
-#: src/station.rs:693
-#: src/station.rs:785
+#: src/station.rs:694
+#: src/station.rs:786
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
@@ -1332,15 +1336,15 @@ msgstr "Nie udało się: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "Nie rozpoznaje {file}"
 
-#: src/station.rs:417
+#: src/station.rs:418
 msgid "It gets the settings, games and files that {name} has."
 msgstr "Dostaje ustawienia, gry i pliki, które ma {name}."
 
-#: src/pull.rs:667
+#: src/pull.rs:729
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "Trafi to do Pogue na tym komputerze, gdy tylko Pogue będzie gotowy."
 
-#: src/pull.rs:628
+#: src/pull.rs:689
 msgid "It goes on once nobody plays there."
 msgstr "Będzie kontynuowane, gdy nikt nie będzie tam grać."
 
@@ -1348,7 +1352,7 @@ msgstr "Będzie kontynuowane, gdy nikt nie będzie tam grać."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Potrzebny przy każdym uruchomieniu aplikacji i po jej zablokowaniu."
 
-#: src/station.rs:494
+#: src/station.rs:495
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Zostanie usunięta, gdy nikt nie będzie tam grać."
@@ -1369,7 +1373,7 @@ msgstr "Został zablokowany przez obsługę."
 msgid "It was used, or its time is over."
 msgstr "Został użyty albo jego czas minął."
 
-#: src/station.rs:382
+#: src/station.rs:383
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Tamtejszy Pogue jest na to za stary. Najpierw go zaktualizuj."
 
@@ -1410,7 +1414,7 @@ msgstr "Przechowywane tylko na tym komputerze."
 msgid "Key"
 msgstr "Klucz"
 
-#: src/pull.rs:44
+#: src/pull.rs:46
 msgid "Known games: the list and the pictures"
 msgstr "Znane gry: lista i obrazy"
 
@@ -1435,7 +1439,7 @@ msgstr "Ostatnia wizyta"
 msgid "Leave it empty for any address."
 msgstr "Zostaw puste, aby dopuścić każdy adres."
 
-#: src/station.rs:541
+#: src/station.rs:542
 msgid "Leave one empty for Pogue's own text."
 msgstr "Puste pole oznacza tekst Pogue."
 
@@ -1512,7 +1516,7 @@ msgstr "Dziennik…"
 
 #: src/here.rs:338
 #: src/library.rs:508
-#: src/pull.rs:715
+#: src/pull.rs:777
 msgid "Look again"
 msgstr "Sprawdź ponownie"
 
@@ -1617,7 +1621,7 @@ msgstr "Ile razy można go użyć (0: dowolnie często)"
 #: src/dialogs.rs:514
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
-#: src/station.rs:530
+#: src/station.rs:531
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1651,7 +1655,7 @@ msgid "New accounts in a day"
 msgstr "Nowe konta dziennie"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
 msgstr "Nowy kod"
@@ -1680,7 +1684,7 @@ msgstr[2] "Nowa sesja: {n} minut…"
 msgid "New session…"
 msgstr "Nowa sesja…"
 
-#: src/station.rs:577
+#: src/station.rs:578
 msgid "New stations get these settings."
 msgstr "Nowe stanowiska otrzymają te ustawienia."
 
@@ -1712,7 +1716,7 @@ msgstr "Żaden klient tak się nie nazywa"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Nie ma jeszcze klientów. Dodaj kogoś tutaj albo wybierz „Zachowaj jako klienta…”, gdy gra gość."
 
-#: src/station.rs:344
+#: src/station.rs:345
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Nie ma tu jeszcze gier"
@@ -1747,7 +1751,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Nikt już nie będzie mógł go użyć, a to, co na nim zostało, przepadnie."
 
 #: src/dialogs.rs:465
-#: src/station.rs:290
+#: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Nikomu nie przerywa to gry: stanowisko z gościem odbiera pliki powoli i instaluje je po zakończeniu sesji."
 
@@ -1773,7 +1777,7 @@ msgid "Not reachable"
 msgstr "Brak połączenia"
 
 #: src/lib.rs:462
-#: src/station.rs:515
+#: src/station.rs:516
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Brak połączenia, więc nic tam nie zrobiono: {names}"
@@ -1798,7 +1802,7 @@ msgstr "Pod tym adresem nic nie odpowiada. Czy stanowisko jest włączone, z wł
 msgid "Nothing has happened yet"
 msgstr "Nic się jeszcze nie wydarzyło"
 
-#: src/station.rs:783
+#: src/station.rs:784
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "Nic więcej nie zostanie nim dodane. Dodane już stanowiska zostają."
 
@@ -1832,11 +1836,11 @@ msgstr "Starsze"
 msgid "On"
 msgstr "Wł."
 
-#: src/station.rs:759
+#: src/station.rs:760
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Na każdym nowym komputerze umieść Pogue i ten plik, a potem uruchom to raz na koncie, z którego korzystają goście. Nazwę możesz wybrać dowolnie; bez niej zostanie użyta nazwa komputera."
 
-#: src/station.rs:739
+#: src/station.rs:740
 msgid "Only for this many stations:"
 msgstr "Tylko dla tylu stanowisk:"
 
@@ -2012,6 +2016,10 @@ msgstr "Trwa instalowanie Pogue…"
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Pogue jest zainstalowany. Uruchom go, aby dodać i wypróbować gry, a potem wyślij je stąd na stanowiska."
 
+#: src/pull.rs:223
+msgid "Pogue on this computer can't use it"
+msgstr "Pogue na tym komputerze nie może z tego skorzystać"
+
 #: src/own.rs:130
 msgid "Pogue on this computer has none."
 msgstr "Pogue na tym komputerze nie ma żadnych."
@@ -2020,7 +2028,7 @@ msgstr "Pogue na tym komputerze nie ma żadnych."
 msgid "Pogue started at {station}"
 msgstr "Uruchomiono Pogue na {station}"
 
-#: src/pull.rs:813
+#: src/pull.rs:876
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "Tamtejszy Pogue ma to tylko w postaci rozpakowanej albo gry nie można spakować. To, co pobierze od teraz, będzie mógł przekazać."
 
@@ -2028,7 +2036,7 @@ msgstr "Tamtejszy Pogue ma to tylko w postaci rozpakowanej albo gry nie można s
 msgid "Pogue was closed at {station}"
 msgstr "Zamknięto Pogue na {station}"
 
-#: src/station.rs:708
+#: src/station.rs:709
 msgid "Pogue's own settings instead"
 msgstr "Wróć do ustawień Pogue"
 
@@ -2037,7 +2045,7 @@ msgstr "Wróć do ustawień Pogue"
 msgid "Port"
 msgstr "Port"
 
-#: src/station.rs:254
+#: src/station.rs:255
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Odczytywanie {n} pliku…"
@@ -2056,16 +2064,16 @@ msgstr "Ogranicz animacje"
 msgid "Remove"
 msgstr "Usuń"
 
-#: src/station.rs:496
+#: src/station.rs:497
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Usuń"
 
-#: src/station.rs:493
+#: src/station.rs:494
 msgid "Remove {title} from this station?"
 msgstr "Usunąć {title} z tego stanowiska?"
 
-#: src/station.rs:485
+#: src/station.rs:486
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Usuń…"
@@ -2113,7 +2121,7 @@ msgstr "Rozmiar zapisów w MB"
 #: src/customers.rs:829
 #: src/payments/dialog.rs:134
 #: src/payments/dialog.rs:207
-#: src/station.rs:557
+#: src/station.rs:558
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Zapisz"
@@ -2122,7 +2130,7 @@ msgstr "Zapisz"
 msgid "Save a copy to a file…"
 msgstr "Zapisz kopię do pliku…"
 
-#: src/station.rs:682
+#: src/station.rs:683
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Zapisz plik konfiguracyjny i przekaż go każdemu nowemu komputerowi, na przykład skryptem. Komputery same się tu wtedy dodadzą, bez kodu, i otrzymają z tego komputera wszystko, czego potrzebują."
 
@@ -2132,12 +2140,12 @@ msgstr "Zapisz plik konfiguracyjny i przekaż go każdemu nowemu komputerowi, na
 msgid "Save as CSV…"
 msgstr "Zapisz jako CSV…"
 
-#: src/station.rs:744
+#: src/station.rs:745
 msgid "Save the setup file…"
 msgstr "Zapisz plik konfiguracyjny…"
 
 #: src/lib.rs:564
-#: src/station.rs:758
+#: src/station.rs:759
 msgid "Saved as {file}"
 msgstr "Zapisano jako {file}"
 
@@ -2178,7 +2186,7 @@ msgid "Send"
 msgstr "Wyślij"
 
 #: src/sidebar.rs:275
-#: src/station.rs:506
+#: src/station.rs:507
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Wyślij gry…"
@@ -2188,12 +2196,12 @@ msgstr "Wyślij gry…"
 msgid "Send the message"
 msgstr "Wyślij wiadomość"
 
-#: src/station.rs:298
+#: src/station.rs:299
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Wyślij o"
 
-#: src/station.rs:295
+#: src/station.rs:296
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Wyślij teraz"
@@ -2203,7 +2211,7 @@ msgstr "Wyślij teraz"
 msgid "Send to Pogue's developer"
 msgstr "Wyślij do twórcy Pogue"
 
-#: src/station.rs:313
+#: src/station.rs:314
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Wyślij na {n} stanowisko"
@@ -2222,7 +2230,7 @@ msgstr "Sesje"
 msgid "Sessions and time"
 msgstr "Sesje i czas"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "Set all stations like this"
 msgstr "Ustaw tak wszystkie stanowiska"
 
@@ -2230,20 +2238,20 @@ msgstr "Ustaw tak wszystkie stanowiska"
 msgid "Set it at all stations"
 msgstr "Ustaw na wszystkich stanowiskach"
 
-#: src/station.rs:646
+#: src/station.rs:647
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Ustaw na {n} połączonym stanowisku"
 msgstr[1] "Ustaw na wszystkich {n} połączonych stanowiskach"
 msgstr[2] "Ustaw na wszystkich {n} połączonych stanowiskach"
 
-#: src/station.rs:412
+#: src/station.rs:413
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Ustaw tak jak…"
 
 #: src/dialogs.rs:670
-#: src/station.rs:643
+#: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Ustaw kod"
@@ -2260,7 +2268,7 @@ msgstr[0] "Ustaw pozostały czas na {n} minutę"
 msgstr[1] "Ustaw pozostały czas na {n} minuty"
 msgstr[2] "Ustaw pozostały czas na {n} minut"
 
-#: src/station.rs:681
+#: src/station.rs:682
 msgid "Set up many at once"
 msgstr "Skonfiguruj wiele naraz"
 
@@ -2272,7 +2280,7 @@ msgstr "Skonfiguruj wiele naraz…"
 #: src/dialogs.rs:604
 #: src/lib.rs:679
 #: src/lib.rs:692
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Ustawienia"
@@ -2281,15 +2289,15 @@ msgstr "Ustawienia"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Zmieniono ustawienia {station}: {names}"
 
-#: src/station.rs:704
+#: src/station.rs:705
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Ustawienia: własne Pogue. Aby wybrać inne, skonfiguruj jedno stanowisko, otwórz tutaj jego ustawienia i kliknij „Użyj dla nowych stanowisk”."
 
-#: src/station.rs:707
+#: src/station.rs:708
 msgid "Settings: as at {name}"
 msgstr "Ustawienia: jak na {name}"
 
-#: src/station.rs:773
+#: src/station.rs:774
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "Pliki konfiguracyjne"
@@ -2368,7 +2376,7 @@ msgstr "Ktoś może tam grać dalej, dopóki nie zużyje przydzielonego opłacon
 msgid "Somebody new"
 msgstr "Ktoś nowy"
 
-#: src/pull.rs:738
+#: src/pull.rs:800
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "Ktoś tam gra. Stanowisko będzie można zapytać, gdy będzie wolne."
 
@@ -2440,14 +2448,14 @@ msgstr "Stan"
 #: src/dialogs.rs:557
 #: src/happened.rs:450
 #: src/log.rs:200
-#: src/pull.rs:706
+#: src/pull.rs:768
 #: src/reports.rs:234
 msgid "Station"
 msgstr "Stanowisko"
 
 #: src/dialogs.rs:445
 #: src/shared.rs:866
-#: src/station.rs:266
+#: src/station.rs:267
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "Stanowiska"
@@ -2456,7 +2464,7 @@ msgstr "Stanowiska"
 msgid "Stations pass large files on to each other"
 msgstr "Stanowiska przekazują sobie duże pliki"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Stanowiska dodane za pomocą pliku konfiguracyjnego otrzymają te ustawienia."
 
@@ -2464,13 +2472,13 @@ msgstr "Stanowiska dodane za pomocą pliku konfiguracyjnego otrzymają te ustawi
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
-#: src/pull.rs:621
+#: src/pull.rs:682
 #: src/shared.rs:829
 #: src/web/api.rs:43
 msgid "Stop"
 msgstr "Zatrzymaj"
 
-#: src/station.rs:324
+#: src/station.rs:325
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Przerwij wysyłanie"
@@ -2489,15 +2497,15 @@ msgstr "Aplikacje ze Store"
 msgid "Take away…"
 msgstr "Odbierz…"
 
-#: src/pull.rs:582
+#: src/pull.rs:643
 msgid "Take from a station"
 msgstr "Weź ze stanowiska"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Take from a station…"
 msgstr "Weź ze stanowiska…"
 
-#: src/station.rs:224
+#: src/station.rs:225
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Weź gry z Pogue na tym komputerze albo dodaj pliki .pogue: w Pogue na dowolnym komputerze otwórz menu gry i wybierz „Eksportuj jako paczkę .pogue…”. Te pliki zostają na swoim miejscu."
 
@@ -2512,12 +2520,12 @@ msgid "Take it away"
 msgstr "Odbierz"
 
 #: src/dialogs.rs:227
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Usuń"
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Zdejmij z tej listy i usuń tę kopię. Gra w Pogue zostaje."
 
@@ -2525,7 +2533,7 @@ msgstr "Zdejmij z tej listy i usuń tę kopię. Gra w Pogue zostaje."
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Zdejmij z tej listy. Stanowiska, które go mają, zachowają go."
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list. The file stays."
 msgstr "Zdejmij z tej listy. Plik zostaje."
 
@@ -2533,11 +2541,11 @@ msgstr "Zdejmij z tej listy. Plik zostaje."
 msgid "Take it out…"
 msgstr "Usuń system…"
 
-#: src/pull.rs:672
+#: src/pull.rs:734
 msgid "Take more"
 msgstr "Weź więcej"
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take them"
 msgstr "Weź je"
 
@@ -2545,7 +2553,7 @@ msgstr "Weź je"
 msgid "Take them from Pogue on this computer"
 msgstr "Weź je z Pogue na tym komputerze"
 
-#: src/pull.rs:855
+#: src/pull.rs:921
 msgid "Take these too: I trust this station"
 msgstr "Weź też to: ufam temu stanowisku"
 
@@ -2566,7 +2574,7 @@ msgstr "Usunąć {name} z listy?"
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Usunąć system {name}? Jego klucz od razu przestanie działać. To, co dodał, zostaje."
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take {size}"
 msgstr "Weź {size}"
 
@@ -2650,7 +2658,7 @@ msgstr "Certyfikat tej strony"
 msgid "The code is set."
 msgstr "Kod jest ustawiony."
 
-#: src/station.rs:625
+#: src/station.rs:626
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Kod otwiera menu właściciela na stanowisku. Wysyłaj go tylko do komputerów, o których wiesz na pewno, że są twoje: każdy, kto ma plik konfiguracyjny, mógł dodać inny."
 
@@ -2734,7 +2742,7 @@ msgstr "Następny gość zaczyna od nowa, bez limitu czasu."
 msgid "The other way round"
 msgstr "W odwrotnej kolejności"
 
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Kod właściciela"
@@ -2806,12 +2814,12 @@ msgstr "Sesja na {station} zamknęła się sama, bo jej czas minął już jakiś
 msgid "The settings couldn't be saved: {error}"
 msgstr "Nie udało się zapisać ustawień: {error}"
 
-#: src/pull.rs:725
-#: src/pull.rs:742
+#: src/pull.rs:787
+#: src/pull.rs:804
 msgid "The station can't be reached."
 msgstr "Brak połączenia ze stanowiskiem."
 
-#: src/pull.rs:627
+#: src/pull.rs:688
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "Brak połączenia ze stanowiskiem. Gdy wróci, wszystko ruszy dalej samo."
 
@@ -2835,7 +2843,7 @@ msgstr "Stanowisko samo odlicza dalej i zablokuje się, gdy skończy się czas."
 msgid "The station has a newer version, or had this one before."
 msgstr "Stanowisko ma nowszą wersję albo miało już tę wcześniej."
 
-#: src/pull.rs:776
+#: src/pull.rs:839
 msgid "The station has nothing to give."
 msgstr "Stanowisko nie ma nic do przekazania."
 
@@ -2868,7 +2876,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Czas zatrzymuje się i zostaje zachowany aż do odblokowania."
 
 #: src/dialogs.rs:674
-#: src/station.rs:656
+#: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2916,7 +2924,7 @@ msgstr "Zapisy i ustawienia klientów są tylko na tym komputerze i trafiają za
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Zapisy, ustawienia i statystyki zostaną usunięte tutaj i na stanowiskach, a imię zniknie z dziennika. Tego nie można cofnąć. Jeśli ta osoba właśnie gra, gra dalej jako gość."
 
-#: src/station.rs:466
+#: src/station.rs:467
 msgid "There are no games at this station yet."
 msgstr "Na tym stanowisku nie ma jeszcze gier."
 
@@ -2954,7 +2962,7 @@ msgstr "Na dysku stanowiska jest za mało miejsca."
 msgid "These stations can't be reached: {names}"
 msgstr "Brak połączenia z tymi stanowiskami: {names}"
 
-#: src/station.rs:725
+#: src/station.rs:726
 msgid "They also get the updates that were downloaded here."
 msgstr "Otrzymają też aktualizacje pobrane tutaj."
 
@@ -2971,7 +2979,7 @@ msgid "They play on their own credit: add time to one station at a time."
 msgstr "Te osoby grają na własnym opłaconym czasie: dodawaj czas tylko do jednego stanowiska naraz."
 
 #: src/library.rs:494
-#: src/pull.rs:864
+#: src/pull.rs:930
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Zajmą do {size} na tym komputerze. Wolne: {room}."
 
@@ -2979,7 +2987,7 @@ msgstr "Zajmą do {size} na tym komputerze. Wolne: {room}."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Ta aplikacja nie może tutaj zastąpić własnego pliku. Pobierz nową wersję z jej strony i odtąd uruchamiaj właśnie ją."
 
-#: src/station.rs:307
+#: src/station.rs:308
 msgid "This app has to be open then."
 msgstr "Ta aplikacja musi być wtedy otwarta."
 
@@ -3036,11 +3044,11 @@ msgstr "Ten telefon nie jest dodany. W aplikacji w recepcji otwórz Ustawienia, 
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Ten telefon nie był przez jakiś czas używany. Aby kontynuować, wpisz hasło dla telefonów."
 
-#: src/station.rs:628
+#: src/station.rs:629
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "To stanowisko nie ma kodu, więc jego menu właściciela pozostaje zamknięte."
 
-#: src/station.rs:627
+#: src/station.rs:628
 msgid "This station has one."
 msgstr "To stanowisko ma kod."
 
@@ -3108,7 +3116,7 @@ msgstr "Do"
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Aby znów dawać mu czas z tego miejsca, trzeba będzie dodać je z nowym kodem. Trwająca tam sesja będzie działać, aż skończy się jej czas."
 
-#: src/pull.rs:670
+#: src/pull.rs:732
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "Aby przekazać to stanowiskom: gry w sekcji „Gry”, nowe wersje w sekcji „Aktualizacje”, a resztę w sekcji „Aktualizacje”, „Pliki dla stanowisk”."
 
@@ -3127,7 +3135,7 @@ msgstr[2] "Za dużo błędnych kodów: odczekaj {n} sekund."
 msgid "Top games"
 msgstr "Najpopularniejsze gry"
 
-#: src/pull.rs:662
+#: src/pull.rs:724
 #: src/sidebar.rs:113
 #: src/web/api.rs:33
 msgid "Try again"
@@ -3197,7 +3205,7 @@ msgid "Update Pogue there by hand first"
 msgstr "Najpierw zaktualizuj tam Pogue"
 
 #: src/own.rs:140
-#: src/pull.rs:729
+#: src/pull.rs:791
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Najpierw zaktualizuj tam Pogue"
@@ -3243,7 +3251,7 @@ msgstr "Aktualizacja po wizycie gościa"
 msgid "Update…"
 msgstr "Aktualizuj…"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Use for new stations"
 msgstr "Użyj dla nowych stanowisk"
 
@@ -3280,7 +3288,7 @@ msgstr "Goście mogą się widzieć, zapraszać i dołączać do siebie"
 msgid "Visitors see the games that are ticked."
 msgstr "Goście widzą zaznaczone gry."
 
-#: src/station.rs:451
+#: src/station.rs:452
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Goście widzą zaznaczone gry. Gry wysłane z recepcji można usunąć stąd, a pozostałe na samym stanowisku."
 
@@ -3291,11 +3299,11 @@ msgstr "Goście widzą zaznaczone gry. Gry wysłane z recepcji można usunąć s
 msgid "Visits"
 msgstr "Wizyty"
 
-#: src/station.rs:386
+#: src/station.rs:387
 msgid "Waiting for its turn"
 msgstr "Czeka na swoją kolej"
 
-#: src/station.rs:685
+#: src/station.rs:686
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Czekają na twoją odpowiedź"
@@ -3316,7 +3324,7 @@ msgstr "Tydzień od {date}: {time}"
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "To, co Pogue na tym komputerze już ma, jest brane stamtąd."
 
-#: src/pull.rs:45
+#: src/pull.rs:47
 msgid "What Windows games run on"
 msgstr "Środowisko gier Windows"
 
@@ -3345,7 +3353,7 @@ msgstr "Co się stało"
 msgid "What is being installed already is finished."
 msgstr "To, co już się instaluje, zostanie dokończone."
 
-#: src/pull.rs:621
+#: src/pull.rs:682
 msgid "What is here by then stays."
 msgstr "To, co do tej pory tu dotarło, zostaje."
 
@@ -3357,7 +3365,7 @@ msgstr "Co nowego"
 msgid "What it was sent can't be used."
 msgstr "Tego, co wysłano, nie da się użyć."
 
-#: src/station.rs:701
+#: src/station.rs:702
 msgid "What new stations get"
 msgstr "Co otrzymują nowe stanowiska"
 
@@ -3412,7 +3420,7 @@ msgstr "Gdy skończy się czas"
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Kto go ma, gra na nim, naraz tylko na jednym stanowisku, aż się zużyje."
 
-#: src/station.rs:743
+#: src/station.rs:744
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Każdy, kto ma ten plik, może dodać tu komputer i otrzymać gry oraz ustawienia dla niego. Trzymaj go tam, gdzie goście nie mogą go odczytać."
 
@@ -3449,7 +3457,7 @@ msgstr "Bez ostrzeżenia"
 msgid "Yes, update"
 msgstr "Tak, aktualizuj"
 
-#: src/pull.rs:633
+#: src/pull.rs:694
 msgid "You can close this window meanwhile."
 msgstr "Możesz w tym czasie zamknąć to okno."
 
@@ -3470,14 +3478,20 @@ msgid "goes on"
 msgstr "trwa"
 
 #: src/games.rs:190
-#: src/pull.rs:643
+#: src/pull.rs:222
+#: src/pull.rs:704
 msgid "it arrived damaged"
 msgstr "dane dotarły uszkodzone"
 
 #: src/games.rs:191
 #: src/here.rs:167
+#: src/here.rs:223
 msgid "it couldn't be installed"
 msgstr "nie udało się zainstalować"
+
+#: src/pull.rs:705
+msgid "it is much larger than the station said"
+msgstr "rozmiar jest znacznie większy, niż podało stanowisko"
 
 #: src/games.rs:179
 msgid "it is still being written"
@@ -3491,9 +3505,14 @@ msgstr "to nie jest paczka .pogue"
 msgid "it isn't such a file"
 msgstr "to nie jest taki plik"
 
-#: src/pull.rs:307
+#: src/here.rs:121
+#: src/pull.rs:345
 msgid "it isn't the file that was published"
 msgstr "to nie jest ten plik, który opublikowano"
+
+#: src/pull.rs:431
+msgid "it stopped before everything was in place"
+msgstr "działanie zakończyło się, zanim wszystko trafiło na miejsce"
 
 #: src/games.rs:167
 msgid "it was made by a newer Pogue"
@@ -3520,6 +3539,10 @@ msgstr "coś poszło nie tak"
 msgid "the Pogue on this computer is newer"
 msgstr "Pogue na tym komputerze jest nowszy"
 
+#: src/here.rs:110
+msgid "the copy on this computer is damaged"
+msgstr "kopia na tym komputerze jest uszkodzona"
+
 #: src/here.rs:147
 #: src/here.rs:158
 msgid "the file is neither Pogue nor its offline installer"
@@ -3533,34 +3556,44 @@ msgstr "nie ma tego pliku"
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "zapisy {game} zajmują więcej miejsca, niż ma ten klient"
 
-#: src/pull.rs:644
+#: src/pull.rs:706
 msgid "the station couldn't give it"
 msgstr "stanowisko nie mogło tego przekazać"
 
-#: src/pull.rs:642
+#: src/pull.rs:703
 msgid "the station doesn't have it any more"
 msgstr "stanowisko już tego nie ma"
 
 #: src/games.rs:187
 #: src/library.rs:244
 #: src/own.rs:64
-#: src/pull.rs:641
+#: src/pull.rs:702
 msgid "there isn't enough room on its disk"
 msgstr "na tamtejszym dysku brakuje miejsca"
 
 #: src/customers.rs:1133
 #: src/happened.rs:231
+#: src/pull.rs:214
+#: src/pull.rs:221
 msgid "there isn't enough room on this computer's disk"
 msgstr "na dysku tego komputera brakuje miejsca"
+
+#: src/pull.rs:214
+msgid "this computer couldn't save it"
+msgstr "nie udało się zapisać na tym komputerze"
 
 #: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr "to nie jest kopia zapisów klienta"
 
-#: src/station.rs:782
+#: src/station.rs:783
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "do {time}"
+
+#: src/station.rs:175
+msgid "whole Windows installation"
+msgstr "cała instalacja Windows"
 
 #: src/dialogs.rs:502
 msgid "will be asked at the station"
@@ -3574,7 +3607,7 @@ msgstr "{address} to nie jest adres."
 msgid "{app} {version} is available."
 msgstr "Dostępna jest wersja {app} {version}."
 
-#: src/pull.rs:620
+#: src/pull.rs:681
 msgid "{done} of {all}"
 msgstr "{done} z {all}"
 
@@ -3618,7 +3651,7 @@ msgstr "Zainstalowano {game} na {station}"
 msgid "{game} was removed from {station}"
 msgstr "Usunięto {game} z {station}"
 
-#: src/pull.rs:805
+#: src/pull.rs:868
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "{here} of {files} are here"
@@ -3769,7 +3802,7 @@ msgstr[0] "{name}: nie zainstalowano {n} gry."
 msgstr[1] "{name}: nie zainstalowano {n} gier."
 msgstr[2] "{name}: nie zainstalowano {n} gier."
 
-#: src/pull.rs:808
+#: src/pull.rs:871
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} nie można przekazać"
@@ -3791,14 +3824,14 @@ msgstr[1] "{n} klientów, zapisy zajmują {size}. Na dysku zostało {free}."
 msgstr[2] "{n} klientów, zapisy zajmują {size}. Na dysku zostało {free}."
 
 #: src/credit.rs:29
-#: src/station.rs:731
+#: src/station.rs:732
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} dzień"
 msgstr[1] "{n} dni"
 msgstr[2] "{n} dni"
 
-#: src/pull.rs:844
+#: src/pull.rs:910
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "Nie udało się porównać {n} pliku z opublikowanymi listami."
@@ -3819,14 +3852,14 @@ msgstr[0] "Brakuje {n} pliku"
 msgstr[1] "Brakuje {n} plików"
 msgstr[2] "Brakuje {n} plików"
 
-#: src/station.rs:388
+#: src/station.rs:389
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} gra"
 msgstr[1] "{n} gry"
 msgstr[2] "{n} gier"
 
-#: src/station.rs:208
+#: src/station.rs:209
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "Nie udało się przygotować {n} gry"
@@ -3840,7 +3873,7 @@ msgstr[0] "{n} gra niezainstalowana"
 msgstr[1] "{n} gry niezainstalowane"
 msgstr[2] "{n} gier niezainstalowanych"
 
-#: src/station.rs:419
+#: src/station.rs:420
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} gry z tego stanowiska nie ma na tym komputerze, więc nie zostanie wysłana."
@@ -3861,14 +3894,14 @@ msgstr[0] "Przygotowano {n} grę na {station}, nie udało się przygotować: {na
 msgstr[1] "Przygotowano {n} gry na {station}, nie udało się przygotować: {names}"
 msgstr[2] "Przygotowano {n} gier na {station}, nie udało się przygotować: {names}"
 
-#: src/station.rs:273
+#: src/station.rs:274
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} miało problem"
 msgstr[1] "{n} miały problemy"
 msgstr[2] "{n} miało problemy"
 
-#: src/station.rs:269
+#: src/station.rs:270
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} ma jeszcze dostać gry"
@@ -3882,7 +3915,7 @@ msgstr[0] "potem jeszcze {n} gra"
 msgstr[1] "potem jeszcze {n} gry"
 msgstr[2] "potem jeszcze {n} gier"
 
-#: src/station.rs:670
+#: src/station.rs:671
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} nowe stanowisko czeka"
@@ -3903,7 +3936,7 @@ msgstr[0] "{n} z nich działa na opłaconym czasie: dodawaj tam czas tylko do je
 msgstr[1] "{n} z nich działają na opłaconym czasie: dodawaj tam czas tylko do jednego stanowiska naraz."
 msgstr[2] "{n} z nich działa na opłaconym czasie: dodawaj tam czas tylko do jednego stanowiska naraz."
 
-#: src/station.rs:267
+#: src/station.rs:268
 msgid "{n} of {all} connected"
 msgstr "Połączone: {n} z {all}"
 
@@ -3915,21 +3948,21 @@ msgstr[1] "{n} uruchomienia"
 msgstr[2] "{n} uruchomień"
 
 #: src/sidebar.rs:104
-#: src/station.rs:779
+#: src/station.rs:780
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} stanowisko"
 msgstr[1] "{n} stanowiska"
 msgstr[2] "{n} stanowisk"
 
-#: src/pull.rs:651
+#: src/pull.rs:713
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "Nie udało się wziąć {n} elementu"
 msgstr[1] "Nie udało się wziąć {n} elementów"
 msgstr[2] "Nie udało się wziąć {n} elementów"
 
-#: src/pull.rs:661
+#: src/pull.rs:723
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "{n} elementu nie ma jeszcze w Pogue na tym komputerze, bo brakuje tam czegoś innego albo działa gra."
@@ -4025,7 +4058,7 @@ msgstr "{size} przyszło z innych stanowisk"
 msgid "{size} left"
 msgstr "Zostało {size}"
 
-#: src/station.rs:380
+#: src/station.rs:381
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: gry zostaną wysłane, gdy znów będzie dostępne"
 
@@ -4096,7 +4129,7 @@ msgstr "{name}: założono konto (system {system})"
 msgid "{time} of it expires on {date}"
 msgstr "Przepadnie {date}: {time}"
 
-#: src/pull.rs:629
+#: src/pull.rs:690
 msgid "{title} is being packed there: {percent} %"
 msgstr "Trwa tam pakowanie: {title}, {percent}%"
 
@@ -4108,7 +4141,7 @@ msgstr "Pobieranie {title} z Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "Nie dodano {title}: {error}"
 
-#: src/station.rs:778
+#: src/station.rs:779
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} z {n} stanowiska"

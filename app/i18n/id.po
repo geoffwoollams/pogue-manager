@@ -41,8 +41,8 @@ msgid "A code to open this app"
 msgstr "Kode untuk membuka aplikasi ini"
 
 #: src/library.rs:435
-msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it."
-msgstr "Setiap game dibuatkan salinan untuk semua PC. Data simpanan, nama, dan waktu bermain Anda tidak ikut disalin."
+msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Setiap game dibuatkan salinan untuk semua PC. Data simpanan, nama, dan waktu bermain Anda tidak ikut disalin, kecuali data simpanan yang disimpan game di foldernya sendiri, seperti pada banyak game DOS dan Windows 3.x."
 
 #: src/customers.rs:717
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
@@ -73,7 +73,7 @@ msgstr "Pesan telah dikirim ke {station}"
 msgid "A name for this phone"
 msgstr "Nama untuk ponsel ini"
 
-#: src/station.rs:728
+#: src/station.rs:729
 msgid "A new setup file"
 msgstr "File penyiapan baru"
 
@@ -111,6 +111,10 @@ msgstr "Bunyi saat waktu di sebuah PC habis"
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Misalnya mesin kasir atau situs web yang menerima pembayaran dan menambahkan waktu ke akun pelanggan di sini. Setiap sistem mendapat kuncinya sendiri, dan hanya bisa melakukan yang Anda izinkan. Tidak satu pun bisa menarik saldo waktu atau melihat PIN."
 
+#: src/pull.rs:902
+msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
+msgstr "Instalasi Windows lengkap diambil apa adanya, dengan semua yang tersimpan di dalamnya dan kunci produknya."
+
 #: src/happened.rs:185
 msgid "A wrong code was typed at {station}"
 msgstr "Kode yang salah dimasukkan di {station}"
@@ -120,7 +124,7 @@ msgid "About keeping saves"
 msgstr "Tentang menyimpan data game"
 
 #: src/dialogs.rs:340
-#: src/station.rs:690
+#: src/station.rs:691
 #: src/web/api.rs:25
 #: src/web/api.rs:51
 msgid "Add"
@@ -142,7 +146,7 @@ msgstr "Tambahkan ponsel"
 msgid "Add a station"
 msgstr "Tambahkan PC"
 
-#: src/pull.rs:697
+#: src/pull.rs:759
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "Tambahkan PC dulu: yang memiliki game beserta komponen yang dibutuhkannya."
 
@@ -158,12 +162,12 @@ msgstr "Menambahkan saldo waktu"
 msgid "Add friends"
 msgstr "Menambahkan teman"
 
-#: src/station.rs:244
+#: src/station.rs:245
 msgid "Add from Pogue on this computer…"
 msgstr "Tambahkan dari Pogue di komputer ini…"
 
-#: src/station.rs:236
-#: src/station.rs:722
+#: src/station.rs:237
+#: src/station.rs:723
 msgid "Add games…"
 msgstr "Tambahkan game…"
 
@@ -222,7 +226,7 @@ msgid "After a restart"
 msgstr "Setelah dinyalakan ulang"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 #: src/web/dialog.rs:122
 msgid "Again"
@@ -245,7 +249,7 @@ msgstr "Semua game"
 msgid "All of them"
 msgstr "Semuanya"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Semua pengaturan ini kecuali nama dan gamertag. PC yang sedang mati akan menerimanya saat menyala lagi."
 
@@ -257,7 +261,7 @@ msgstr "Semua pemain"
 msgid "All stations"
 msgstr "Semua PC"
 
-#: src/station.rs:572
+#: src/station.rs:573
 msgid "All stations get these settings."
 msgstr "Semua PC menerima pengaturan ini."
 
@@ -309,7 +313,7 @@ msgstr "Hubungi operator untuk bermain."
 msgid "Ask each visitor for a name"
 msgstr "Tanyakan nama setiap pengunjung"
 
-#: src/station.rs:742
+#: src/station.rs:743
 msgid "Ask me before each station is added"
 msgstr "Tanya saya sebelum setiap PC ditambahkan"
 
@@ -317,7 +321,7 @@ msgstr "Tanya saya sebelum setiap PC ditambahkan"
 msgid "Asking Pogue for its games…"
 msgstr "Meminta daftar game dari Pogue…"
 
-#: src/pull.rs:748
+#: src/pull.rs:810
 msgid "Asking the station what it has…"
 msgstr "Menanyakan apa saja yang ada di PC…"
 
@@ -326,7 +330,7 @@ msgid "Asks for the code to open it again. The stations go on."
 msgstr "Meminta kode untuk membukanya lagi. Semua PC tetap berjalan."
 
 #: src/dialogs.rs:672
-#: src/station.rs:654
+#: src/station.rs:655
 #: src/web/api.rs:38
 #: src/web/api.rs:483
 msgid "At least four characters, please."
@@ -355,7 +359,7 @@ msgid "Automatic"
 msgstr "Otomatis"
 
 #: src/library.rs:513
-#: src/pull.rs:602
+#: src/pull.rs:663
 msgid "Back to the games"
 msgstr "Kembali ke game"
 
@@ -404,7 +408,7 @@ msgstr "Untuk sementara tidak bisa login"
 #: src/dialogs.rs:588
 #: src/happened.rs:576
 #: src/reports.rs:295
-#: src/station.rs:500
+#: src/station.rs:501
 #: src/web/api.rs:25
 msgid "Cancel"
 msgstr "Batal"
@@ -433,11 +437,11 @@ msgstr "Mengobrol dengan pemain lain"
 msgid "Checking the update"
 msgstr "Memeriksa pembaruan"
 
-#: src/pull.rs:688
+#: src/pull.rs:750
 msgid "Checking what came…"
 msgstr "Memeriksa yang sudah diterima…"
 
-#: src/pull.rs:43
+#: src/pull.rs:45
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "Teks Tionghoa, Jepang, dan Korea"
@@ -510,13 +514,13 @@ msgstr "Klik PC untuk memberinya waktu. Centang kotaknya untuk memilih beberapa 
 #: src/dialogs.rs:707
 #: src/happened.rs:583
 #: src/own.rs:247
-#: src/pull.rs:599
+#: src/pull.rs:660
 #: src/reports.rs:301
 #: src/shared.rs:885
-#: src/station.rs:331
-#: src/station.rs:401
-#: src/station.rs:442
-#: src/station.rs:794
+#: src/station.rs:332
+#: src/station.rs:402
+#: src/station.rs:443
+#: src/station.rs:795
 #: src/web/api.rs:25
 #: src/web/dialog.rs:169
 msgid "Close"
@@ -555,7 +559,7 @@ msgid "Connecting…"
 msgstr "Menghubungkan…"
 
 #: src/own.rs:155
-#: src/pull.rs:42
+#: src/pull.rs:44
 msgid "Console files"
 msgstr "File konsol"
 
@@ -582,7 +586,7 @@ msgstr "Kontroler, suara, dan lainnya"
 #: src/credit.rs:446
 #: src/credit.rs:530
 #: src/payments/dialog.rs:63
-#: src/station.rs:765
+#: src/station.rs:766
 msgid "Copy"
 msgstr "Salin"
 
@@ -752,7 +756,7 @@ msgstr "Tetap lakukan"
 msgid "Do it all the same?"
 msgstr "Tetap lakukan?"
 
-#: src/station.rs:691
+#: src/station.rs:692
 #: src/web/api.rs:41
 msgid "Don't add it"
 msgstr "Jangan tambahkan"
@@ -811,7 +815,7 @@ msgid "End"
 msgstr "Berakhir"
 
 #: src/dialogs.rs:192
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:41
 #: src/web/api.rs:50
 msgid "End it"
@@ -827,7 +831,7 @@ msgstr "Akhiri sesi…"
 msgid "End the session?"
 msgstr "Akhiri sesi?"
 
-#: src/station.rs:782
+#: src/station.rs:783
 msgid "Ended"
 msgstr "Berakhir"
 
@@ -850,7 +854,7 @@ msgstr "Setiap orang yang memakainya mendapat: {what}"
 #: src/happened.rs:475
 #: src/happened.rs:505
 #: src/happened.rs:506
-#: src/pull.rs:781
+#: src/pull.rs:844
 #: src/shared.rs:778
 msgid "Everything"
 msgstr "Semuanya"
@@ -859,7 +863,7 @@ msgstr "Semuanya"
 msgid "Everything that happened at the stations"
 msgstr "Semua kejadian di semua PC"
 
-#: src/pull.rs:649
+#: src/pull.rs:711
 msgid "Everything you chose is here."
 msgstr "Semua yang Anda pilih sudah ada di sini."
 
@@ -1002,7 +1006,7 @@ msgstr "Dari daftar"
 #: src/order.rs:40
 #: src/reports.rs:234
 #: src/sidebar.rs:73
-#: src/station.rs:176
+#: src/station.rs:177
 #: src/web/api.rs:29
 #: src/web/api.rs:35
 msgid "Game"
@@ -1020,11 +1024,11 @@ msgstr "Gamertag"
 
 #: src/lib.rs:679
 #: src/lib.rs:704
-#: src/pull.rs:41
+#: src/pull.rs:43
 #: src/sidebar.rs:82
 #: src/sidebar.rs:86
-#: src/station.rs:223
-#: src/station.rs:404
+#: src/station.rs:224
+#: src/station.rs:405
 #: src/web/api.rs:24
 msgid "Games"
 msgstr "Game"
@@ -1034,9 +1038,9 @@ msgstr "Game"
 msgid "Games and settings…"
 msgstr "Game dan pengaturan…"
 
-#: src/pull.rs:583
-msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Nobody's saves, names or play time come along."
-msgstr "Game beserta komponen yang dibutuhkannya, untuk Pogue di komputer ini dan untuk PC lainnya. Tidak perlu internet. Data simpanan, nama, dan waktu bermain siapa pun tidak ikut disalin."
+#: src/pull.rs:644
+msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
+msgstr "Game beserta komponen yang dibutuhkannya, untuk Pogue di komputer ini dan untuk PC lainnya. Tidak perlu internet. Nama pemain, waktu bermain, dan data simpanan tidak ikut disalin, kecuali data simpanan yang disimpan game di foldernya sendiri, seperti pada banyak game DOS dan Windows 3.x."
 
 #: src/games.rs:408
 msgid "Games are being installed"
@@ -1046,11 +1050,11 @@ msgstr "Game sedang diinstal"
 msgid "Games are coming: {percent} %"
 msgstr "Game sedang dikirim: {percent}%"
 
-#: src/pull.rs:847
+#: src/pull.rs:913
 msgid "Games are in no list, so they can't be compared."
 msgstr "Game tidak tercantum di daftar mana pun, jadi tidak bisa dibandingkan."
 
-#: src/station.rs:206
+#: src/station.rs:207
 msgid "Games are made ready once it is free"
 msgstr "Game disiapkan setelah PC kosong"
 
@@ -1070,7 +1074,7 @@ msgstr "Game di komputer ini, untuk dikirim ke PC"
 msgid "Games played"
 msgstr "Game yang dimainkan"
 
-#: src/station.rs:324
+#: src/station.rs:325
 msgid "Games that are installed already stay."
 msgstr "Game yang sudah diinstal tetap ada."
 
@@ -1086,11 +1090,11 @@ msgstr "Game menunggu komponen yang dibutuhkannya"
 msgid "Games wait until it is free"
 msgstr "Game menunggu sampai PC kosong"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Games, and everything they run on"
 msgstr "Game beserta semua komponen yang dibutuhkannya"
 
-#: src/station.rs:713
+#: src/station.rs:714
 msgid "Games:"
 msgstr "Game:"
 
@@ -1111,7 +1115,7 @@ msgstr "Menyiapkan: {percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Menyiapkan: {percent}%, sisa {time}"
 
-#: src/station.rs:207
+#: src/station.rs:208
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Menyiapkan game: {done} dari {all}"
 
@@ -1141,11 +1145,11 @@ msgstr "Lanjutkan tanpa batas waktu"
 msgid "Goes on with the time that is left."
 msgstr "Berlanjut dengan sisa waktu yang ada."
 
-#: src/pull.rs:683
+#: src/pull.rs:745
 msgid "Going into Pogue on this computer…"
 msgstr "Memasukkan ke Pogue di komputer ini…"
 
-#: src/station.rs:730
+#: src/station.rs:731
 msgid "Good for"
 msgstr "Berlaku untuk"
 
@@ -1183,7 +1187,7 @@ msgstr "Punya semua yang ada di sini sejauh ini"
 msgid "Heading"
 msgstr "Judul"
 
-#: src/pull.rs:803
+#: src/pull.rs:866
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "Here"
@@ -1214,9 +1218,9 @@ msgstr "Cara game berjalan"
 msgid "I have copied it"
 msgstr "Sudah saya salin"
 
-#: src/pull.rs:849
-msgid "If somebody has tampered with this station, they could bring that to the others."
-msgstr "Jika ada yang mengutak-atik PC ini, hasil perbuatannya bisa terbawa ke PC lainnya."
+#: src/pull.rs:915
+msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
+msgstr "Jika ada yang mengutak-atik PC ini, hasil perbuatannya bisa terbawa ke komputer Anda ini dan PC lainnya."
 
 #: src/customers.rs:223
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
@@ -1276,7 +1280,7 @@ msgstr "Tidak dapat disiapkan"
 #: src/payments/dialog.rs:83
 #: src/payments/dialog.rs:135
 #: src/payments/dialog.rs:199
-#: src/station.rs:816
+#: src/station.rs:817
 #: src/web/dialog.rs:93
 msgid "It couldn't be saved: {error}"
 msgstr "Tidak dapat disimpan: {error}"
@@ -1309,8 +1313,8 @@ msgstr "Tidak bisa dimulai"
 #: src/payments/dialog.rs:131
 #: src/shared.rs:813
 #: src/shared.rs:925
-#: src/station.rs:693
-#: src/station.rs:785
+#: src/station.rs:694
+#: src/station.rs:786
 #: src/web/api.rs:189
 #: src/web/api.rs:198
 #: src/web/api.rs:510
@@ -1324,15 +1328,15 @@ msgstr "Tidak berhasil: {error}"
 msgid "It doesn't recognise {file}"
 msgstr "PC ini tidak mengenali {file}"
 
-#: src/station.rs:417
+#: src/station.rs:418
 msgid "It gets the settings, games and files that {name} has."
 msgstr "PC ini mendapat pengaturan, game, dan file yang dimiliki {name}."
 
-#: src/pull.rs:667
+#: src/pull.rs:729
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "Akan dimasukkan ke Pogue di komputer ini segera setelah Pogue siap."
 
-#: src/pull.rs:628
+#: src/pull.rs:689
 msgid "It goes on once nobody plays there."
 msgstr "Berlanjut setelah tidak ada yang bermain di sana."
 
@@ -1340,7 +1344,7 @@ msgstr "Berlanjut setelah tidak ada yang bermain di sana."
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Kode ini diminta setiap kali aplikasi dimulai, dan setelah Anda menguncinya."
 
-#: src/station.rs:494
+#: src/station.rs:495
 #: src/web/api.rs:36
 msgid "It is removed once nobody plays there."
 msgstr "Dihapus setelah tidak ada yang bermain di sana."
@@ -1361,7 +1365,7 @@ msgstr "Dikunci dari meja operator."
 msgid "It was used, or its time is over."
 msgstr "Sudah dipakai, atau waktunya habis."
 
-#: src/station.rs:382
+#: src/station.rs:383
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Versi Pogue di sana terlalu lama untuk ini. Perbarui dulu."
 
@@ -1402,7 +1406,7 @@ msgstr "Disimpan di komputer ini saja."
 msgid "Key"
 msgstr "Kunci"
 
-#: src/pull.rs:44
+#: src/pull.rs:46
 msgid "Known games: the list and the pictures"
 msgstr "Game yang dikenal: daftar dan gambarnya"
 
@@ -1427,7 +1431,7 @@ msgstr "Kunjungan terakhir"
 msgid "Leave it empty for any address."
 msgstr "Kosongkan untuk mengizinkan alamat mana pun."
 
-#: src/station.rs:541
+#: src/station.rs:542
 msgid "Leave one empty for Pogue's own text."
 msgstr "Kosongkan untuk memakai teks bawaan Pogue."
 
@@ -1504,7 +1508,7 @@ msgstr "Log…"
 
 #: src/here.rs:338
 #: src/library.rs:508
-#: src/pull.rs:715
+#: src/pull.rs:777
 msgid "Look again"
 msgstr "Cari lagi"
 
@@ -1607,7 +1611,7 @@ msgstr "Paling banyak dipakai (0: berapa kali pun)"
 #: src/dialogs.rs:514
 #: src/order.rs:36
 #: src/payments/dialog.rs:159
-#: src/station.rs:530
+#: src/station.rs:531
 #: src/web/api.rs:29
 #: src/web/api.rs:34
 msgid "Name"
@@ -1641,7 +1645,7 @@ msgid "New accounts in a day"
 msgstr "Akun baru dalam sehari"
 
 #: src/dialogs.rs:663
-#: src/station.rs:632
+#: src/station.rs:633
 #: src/web/api.rs:37
 msgid "New code"
 msgstr "Kode baru"
@@ -1668,7 +1672,7 @@ msgstr[0] "Sesi baru: {n} menit…"
 msgid "New session…"
 msgstr "Sesi baru…"
 
-#: src/station.rs:577
+#: src/station.rs:578
 msgid "New stations get these settings."
 msgstr "PC baru menerima pengaturan ini."
 
@@ -1700,7 +1704,7 @@ msgstr "Tidak ada pelanggan dengan nama itu"
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Belum ada pelanggan. Tambahkan di sini, atau pilih “Simpan sebagai pelanggan…” saat pengunjung bermain."
 
-#: src/station.rs:344
+#: src/station.rs:345
 #: src/web/api.rs:43
 msgid "No games here yet"
 msgstr "Belum ada game di sini"
@@ -1735,7 +1739,7 @@ msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Tidak ada yang bisa memakainya lagi, dan sisa di dalamnya hilang."
 
 #: src/dialogs.rs:465
-#: src/station.rs:290
+#: src/station.rs:291
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Tidak ada pemain yang terganggu: PC yang sedang dipakai pengunjung menerima file secara perlahan dan menginstalnya setelah sesi berakhir."
 
@@ -1761,7 +1765,7 @@ msgid "Not reachable"
 msgstr "Tidak terjangkau"
 
 #: src/lib.rs:462
-#: src/station.rs:515
+#: src/station.rs:516
 #: src/web/api.rs:489
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Tidak terjangkau, jadi tidak ada yang dilakukan di sana: {names}"
@@ -1786,7 +1790,7 @@ msgstr "Tidak ada jawaban dari alamat ini. Apakah PC-nya menyala dan mode arcade
 msgid "Nothing has happened yet"
 msgstr "Belum ada kejadian apa pun"
 
-#: src/station.rs:783
+#: src/station.rs:784
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "File ini tidak bisa lagi dipakai untuk menambahkan PC. PC yang sudah ditambahkan tetap ada."
 
@@ -1820,11 +1824,11 @@ msgstr "Lebih lama"
 msgid "On"
 msgstr "Aktif"
 
-#: src/station.rs:759
+#: src/station.rs:760
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "Di setiap komputer baru, letakkan Pogue dan file ini, lalu jalankan perintah ini sekali di akun yang dipakai pengunjung. Namanya bebas Anda tentukan; tanpa nama, yang dipakai adalah nama komputer itu sendiri."
 
-#: src/station.rs:739
+#: src/station.rs:740
 msgid "Only for this many stations:"
 msgstr "Hanya untuk PC sebanyak:"
 
@@ -2000,6 +2004,10 @@ msgstr "Menginstal Pogue…"
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Pogue telah diinstal. Jalankan untuk menambahkan dan mencoba game, lalu kirim game itu dari sini ke PC."
 
+#: src/pull.rs:223
+msgid "Pogue on this computer can't use it"
+msgstr "Pogue di komputer ini tidak bisa memakainya"
+
 #: src/own.rs:130
 msgid "Pogue on this computer has none."
 msgstr "Pogue di komputer ini tidak punya satu pun."
@@ -2008,7 +2016,7 @@ msgstr "Pogue di komputer ini tidak punya satu pun."
 msgid "Pogue started at {station}"
 msgstr "Pogue dimulai di {station}"
 
-#: src/pull.rs:813
+#: src/pull.rs:876
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "Pogue di sana hanya memiliki ini dalam bentuk yang sudah diekstrak, atau ada game yang tidak bisa dikemas. Yang diunduhnya mulai sekarang bisa diberikan."
 
@@ -2016,7 +2024,7 @@ msgstr "Pogue di sana hanya memiliki ini dalam bentuk yang sudah diekstrak, atau
 msgid "Pogue was closed at {station}"
 msgstr "Pogue ditutup di {station}"
 
-#: src/station.rs:708
+#: src/station.rs:709
 msgid "Pogue's own settings instead"
 msgstr "Pakai pengaturan Pogue sendiri"
 
@@ -2025,7 +2033,7 @@ msgstr "Pakai pengaturan Pogue sendiri"
 msgid "Port"
 msgstr "Port"
 
-#: src/station.rs:254
+#: src/station.rs:255
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Membaca {n} file…"
@@ -2042,16 +2050,16 @@ msgstr "Kurangi gerakan"
 msgid "Remove"
 msgstr "Keluarkan"
 
-#: src/station.rs:496
+#: src/station.rs:497
 #: src/web/api.rs:36
 msgid "Remove it"
 msgstr "Hapus"
 
-#: src/station.rs:493
+#: src/station.rs:494
 msgid "Remove {title} from this station?"
 msgstr "Hapus {title} dari PC ini?"
 
-#: src/station.rs:485
+#: src/station.rs:486
 #: src/web/api.rs:36
 msgid "Remove…"
 msgstr "Hapus…"
@@ -2099,7 +2107,7 @@ msgstr "Ruang data simpanan dalam MB"
 #: src/customers.rs:829
 #: src/payments/dialog.rs:134
 #: src/payments/dialog.rs:207
-#: src/station.rs:557
+#: src/station.rs:558
 #: src/web/api.rs:52
 msgid "Save"
 msgstr "Simpan"
@@ -2108,7 +2116,7 @@ msgstr "Simpan"
 msgid "Save a copy to a file…"
 msgstr "Simpan salinan ke file…"
 
-#: src/station.rs:682
+#: src/station.rs:683
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Simpan file penyiapan dan berikan ke setiap komputer baru, misalnya dengan skrip. Komputer itu lalu menambahkan dirinya di sini, tanpa kode, dan mendapat semua yang dibutuhkannya dari komputer ini."
 
@@ -2118,12 +2126,12 @@ msgstr "Simpan file penyiapan dan berikan ke setiap komputer baru, misalnya deng
 msgid "Save as CSV…"
 msgstr "Simpan sebagai CSV…"
 
-#: src/station.rs:744
+#: src/station.rs:745
 msgid "Save the setup file…"
 msgstr "Simpan file penyiapan…"
 
 #: src/lib.rs:564
-#: src/station.rs:758
+#: src/station.rs:759
 msgid "Saved as {file}"
 msgstr "Disimpan sebagai {file}"
 
@@ -2164,7 +2172,7 @@ msgid "Send"
 msgstr "Kirim"
 
 #: src/sidebar.rs:275
-#: src/station.rs:506
+#: src/station.rs:507
 #: src/web/api.rs:42
 msgid "Send games…"
 msgstr "Kirim game…"
@@ -2174,12 +2182,12 @@ msgstr "Kirim game…"
 msgid "Send the message"
 msgstr "Kirim pesan"
 
-#: src/station.rs:298
+#: src/station.rs:299
 #: src/web/api.rs:42
 msgid "Send them at"
 msgstr "Kirim pada pukul"
 
-#: src/station.rs:295
+#: src/station.rs:296
 #: src/web/api.rs:42
 msgid "Send them now"
 msgstr "Kirim sekarang"
@@ -2189,7 +2197,7 @@ msgstr "Kirim sekarang"
 msgid "Send to Pogue's developer"
 msgstr "Kirim ke pengembang Pogue"
 
-#: src/station.rs:313
+#: src/station.rs:314
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Kirim ke {n} PC"
@@ -2206,7 +2214,7 @@ msgstr "Sesi"
 msgid "Sessions and time"
 msgstr "Sesi dan waktu"
 
-#: src/station.rs:567
+#: src/station.rs:568
 msgid "Set all stations like this"
 msgstr "Atur semua PC seperti ini"
 
@@ -2214,18 +2222,18 @@ msgstr "Atur semua PC seperti ini"
 msgid "Set it at all stations"
 msgstr "Terapkan di semua PC"
 
-#: src/station.rs:646
+#: src/station.rs:647
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Terapkan di {n} PC yang terhubung"
 
-#: src/station.rs:412
+#: src/station.rs:413
 #: src/web/api.rs:37
 msgid "Set it up like…"
 msgstr "Siapkan seperti…"
 
 #: src/dialogs.rs:670
-#: src/station.rs:643
+#: src/station.rs:644
 #: src/web/api.rs:37
 msgid "Set the code"
 msgstr "Tetapkan kode"
@@ -2240,7 +2248,7 @@ msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Tetapkan sisa waktu menjadi {n} menit"
 
-#: src/station.rs:681
+#: src/station.rs:682
 msgid "Set up many at once"
 msgstr "Siapkan banyak PC sekaligus"
 
@@ -2252,7 +2260,7 @@ msgstr "Siapkan banyak PC sekaligus…"
 #: src/dialogs.rs:604
 #: src/lib.rs:679
 #: src/lib.rs:692
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:35
 msgid "Settings"
 msgstr "Pengaturan"
@@ -2261,15 +2269,15 @@ msgstr "Pengaturan"
 msgid "Settings of {station} were changed: {names}"
 msgstr "Pengaturan {station} diubah: {names}"
 
-#: src/station.rs:704
+#: src/station.rs:705
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Pengaturan: bawaan Pogue. Untuk memilih yang lain, siapkan satu PC, buka pengaturannya di sini, lalu klik \"Gunakan untuk PC baru\"."
 
-#: src/station.rs:707
+#: src/station.rs:708
 msgid "Settings: as at {name}"
 msgstr "Pengaturan: seperti di {name}"
 
-#: src/station.rs:773
+#: src/station.rs:774
 #: src/web/api.rs:41
 msgid "Setup files"
 msgstr "File penyiapan"
@@ -2348,7 +2356,7 @@ msgstr "Bisa jadi seseorang tetap bermain di sana sampai saldo waktu yang diberi
 msgid "Somebody new"
 msgstr "Orang baru"
 
-#: src/pull.rs:738
+#: src/pull.rs:800
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "Ada yang sedang bermain di sana. Daftarnya bisa diminta setelah PC itu kosong."
 
@@ -2418,14 +2426,14 @@ msgstr "Status"
 #: src/dialogs.rs:557
 #: src/happened.rs:450
 #: src/log.rs:200
-#: src/pull.rs:706
+#: src/pull.rs:768
 #: src/reports.rs:234
 msgid "Station"
 msgstr "PC"
 
 #: src/dialogs.rs:445
 #: src/shared.rs:866
-#: src/station.rs:266
+#: src/station.rs:267
 #: src/web/api.rs:24
 msgid "Stations"
 msgstr "PC"
@@ -2434,7 +2442,7 @@ msgstr "PC"
 msgid "Stations pass large files on to each other"
 msgstr "PC saling meneruskan file besar"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Stations that are added with a setup file get these settings."
 msgstr "PC yang ditambahkan dengan file penyiapan menerima pengaturan ini."
 
@@ -2442,13 +2450,13 @@ msgstr "PC yang ditambahkan dengan file penyiapan menerima pengaturan ini."
 #: src/here.rs:320
 #: src/itself.rs:353
 #: src/library.rs:422
-#: src/pull.rs:621
+#: src/pull.rs:682
 #: src/shared.rs:829
 #: src/web/api.rs:43
 msgid "Stop"
 msgstr "Hentikan"
 
-#: src/station.rs:324
+#: src/station.rs:325
 #: src/web/api.rs:42
 msgid "Stop sending"
 msgstr "Hentikan pengiriman"
@@ -2467,15 +2475,15 @@ msgstr "Aplikasi Store"
 msgid "Take away…"
 msgstr "Tarik kembali…"
 
-#: src/pull.rs:582
+#: src/pull.rs:643
 msgid "Take from a station"
 msgstr "Ambil dari PC lain"
 
-#: src/station.rs:248
+#: src/station.rs:249
 msgid "Take from a station…"
 msgstr "Ambil dari PC lain…"
 
-#: src/station.rs:224
+#: src/station.rs:225
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Ambil game dari Pogue di komputer ini, atau tambahkan file .pogue: di Pogue pada komputer mana pun, buka menu game dan pilih \"Ekspor sebagai bundel .pogue…\". File itu tetap di tempatnya."
 
@@ -2490,12 +2498,12 @@ msgid "Take it away"
 msgstr "Tarik kembali"
 
 #: src/dialogs.rs:227
-#: src/station.rs:783
+#: src/station.rs:784
 #: src/web/api.rs:38
 msgid "Take it off"
 msgstr "Keluarkan"
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Keluarkan dari daftar ini dan hapus salinan ini. Game di Pogue tetap ada."
 
@@ -2503,7 +2511,7 @@ msgstr "Keluarkan dari daftar ini dan hapus salinan ini. Game di Pogue tetap ada
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Keluarkan dari daftar ini. PC yang sudah punya tetap menyimpannya."
 
-#: src/station.rs:363
+#: src/station.rs:364
 msgid "Take it off this list. The file stays."
 msgstr "Keluarkan dari daftar ini. File-nya tetap ada."
 
@@ -2511,11 +2519,11 @@ msgstr "Keluarkan dari daftar ini. File-nya tetap ada."
 msgid "Take it out…"
 msgstr "Keluarkan…"
 
-#: src/pull.rs:672
+#: src/pull.rs:734
 msgid "Take more"
 msgstr "Ambil lagi"
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take them"
 msgstr "Ambil"
 
@@ -2523,7 +2531,7 @@ msgstr "Ambil"
 msgid "Take them from Pogue on this computer"
 msgstr "Ambil dari Pogue di komputer ini"
 
-#: src/pull.rs:855
+#: src/pull.rs:921
 msgid "Take these too: I trust this station"
 msgstr "Ambil ini juga: saya memercayai PC ini"
 
@@ -2544,7 +2552,7 @@ msgstr "Keluarkan {name} dari daftar?"
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Keluarkan {name}? Setelah itu kuncinya tidak berlaku lagi. Yang sudah ditambahkannya tetap ada."
 
-#: src/pull.rs:870
+#: src/pull.rs:936
 msgid "Take {size}"
 msgstr "Ambil {size}"
 
@@ -2628,7 +2636,7 @@ msgstr "Sertifikat halaman ini"
 msgid "The code is set."
 msgstr "Kode sudah ditetapkan."
 
-#: src/station.rs:625
+#: src/station.rs:626
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Kode ini membuka menu pemilik di PC. Kirim hanya ke komputer yang sudah Anda pastikan milik Anda: siapa pun yang punya file penyiapan bisa saja sudah menambahkan komputer lain."
 
@@ -2708,7 +2716,7 @@ msgstr "Pengunjung berikutnya mulai dari awal, tanpa batas waktu."
 msgid "The other way round"
 msgstr "Balik urutan"
 
-#: src/station.rs:404
+#: src/station.rs:405
 #: src/web/api.rs:37
 msgid "The owner's code"
 msgstr "Kode pemilik"
@@ -2778,12 +2786,12 @@ msgstr "Sesi di {station} ditutup otomatis karena waktunya sudah lama habis"
 msgid "The settings couldn't be saved: {error}"
 msgstr "Pengaturan tidak dapat disimpan: {error}"
 
-#: src/pull.rs:725
-#: src/pull.rs:742
+#: src/pull.rs:787
+#: src/pull.rs:804
 msgid "The station can't be reached."
 msgstr "PC itu tidak terjangkau."
 
-#: src/pull.rs:627
+#: src/pull.rs:688
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "PC itu tidak terjangkau. Proses berlanjut sendiri setelah PC itu terjangkau lagi."
 
@@ -2807,7 +2815,7 @@ msgstr "PC tetap menghitung sendiri, lalu terkunci saat waktunya habis."
 msgid "The station has a newer version, or had this one before."
 msgstr "PC itu punya versi yang lebih baru, atau pernah memakai versi ini."
 
-#: src/pull.rs:776
+#: src/pull.rs:839
 msgid "The station has nothing to give."
 msgstr "Tidak ada yang bisa diberikan PC itu."
 
@@ -2838,7 +2846,7 @@ msgid "The time stops, and is kept until you unlock it."
 msgstr "Waktu berhenti dan disimpan sampai Anda membuka kuncinya."
 
 #: src/dialogs.rs:674
-#: src/station.rs:656
+#: src/station.rs:657
 #: src/web/api.rs:37
 #: src/web/dialog.rs:140
 msgid "The two aren't the same."
@@ -2886,7 +2894,7 @@ msgstr "Data simpanan dan pengaturannya hanya disimpan di komputer ini, dan meng
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Data simpanan, pengaturan, dan statistiknya dihapus di sini dan di semua PC, dan namanya dihilangkan dari log. Tindakan ini tidak dapat dibatalkan. Jika sedang bermain, pelanggan ini lanjut sebagai pengunjung."
 
-#: src/station.rs:466
+#: src/station.rs:467
 msgid "There are no games at this station yet."
 msgstr "Belum ada game di PC ini."
 
@@ -2924,7 +2932,7 @@ msgstr "Ruang di disk PC itu tidak cukup."
 msgid "These stations can't be reached: {names}"
 msgstr "PC berikut tidak dapat dijangkau: {names}"
 
-#: src/station.rs:725
+#: src/station.rs:726
 msgid "They also get the updates that were downloaded here."
 msgstr "Semua PC juga menerima pembaruan yang diunduh di sini."
 
@@ -2941,7 +2949,7 @@ msgid "They play on their own credit: add time to one station at a time."
 msgstr "Mereka bermain dengan saldo waktu sendiri: tambahkan waktu ke satu PC saja setiap kali."
 
 #: src/library.rs:494
-#: src/pull.rs:864
+#: src/pull.rs:930
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Memakai ruang hingga {size} di komputer ini. Tersedia {room}."
 
@@ -2949,7 +2957,7 @@ msgstr "Memakai ruang hingga {size} di komputer ini. Tersedia {room}."
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Aplikasi ini tidak dapat mengganti file-nya sendiri di sini. Unduh versi baru dari halamannya, dan mulai sekarang jalankan versi itu."
 
-#: src/station.rs:307
+#: src/station.rs:308
 msgid "This app has to be open then."
 msgstr "Aplikasi ini harus terbuka saat itu."
 
@@ -3006,11 +3014,11 @@ msgstr "Ponsel ini belum ditambahkan. Di aplikasi pada meja operator, buka Penga
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Ponsel ini sudah lama tidak dipakai. Untuk melanjutkan, ketik kata sandi untuk ponsel."
 
-#: src/station.rs:628
+#: src/station.rs:629
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "PC ini tidak punya kode, jadi menu pemiliknya tetap tertutup."
 
-#: src/station.rs:627
+#: src/station.rs:628
 msgid "This station has one."
 msgstr "PC ini punya kode."
 
@@ -3078,7 +3086,7 @@ msgstr "Sampai"
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Untuk memberinya waktu dari sini lagi, Anda harus menambahkannya dengan kode baru. Sesi yang sedang berjalan di sana berlanjut sampai waktunya habis."
 
-#: src/pull.rs:670
+#: src/pull.rs:732
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "Untuk memberikannya ke PC: game di “Game”, versi baru di “Pembaruan”, dan sisanya di “Pembaruan”, “File untuk PC”."
 
@@ -3095,7 +3103,7 @@ msgstr[0] "Terlalu banyak kode yang salah: tunggu {n} detik."
 msgid "Top games"
 msgstr "Game teratas"
 
-#: src/pull.rs:662
+#: src/pull.rs:724
 #: src/sidebar.rs:113
 #: src/web/api.rs:33
 msgid "Try again"
@@ -3165,7 +3173,7 @@ msgid "Update Pogue there by hand first"
 msgstr "Perbarui dulu Pogue di sana"
 
 #: src/own.rs:140
-#: src/pull.rs:729
+#: src/pull.rs:791
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Perbarui dulu Pogue di sana"
@@ -3211,7 +3219,7 @@ msgstr "Diperbarui setelah pengunjung selesai"
 msgid "Update…"
 msgstr "Perbarui…"
 
-#: src/station.rs:574
+#: src/station.rs:575
 msgid "Use for new stations"
 msgstr "Gunakan untuk PC baru"
 
@@ -3248,7 +3256,7 @@ msgstr "Pengunjung bisa saling melihat, mengundang, dan bergabung"
 msgid "Visitors see the games that are ticked."
 msgstr "Pengunjung melihat game yang dicentang."
 
-#: src/station.rs:451
+#: src/station.rs:452
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Pengunjung melihat game yang dicentang. Game yang dikirim dari meja operator bisa dihapus dari sini; yang lain dihapus di PC itu sendiri."
 
@@ -3259,11 +3267,11 @@ msgstr "Pengunjung melihat game yang dicentang. Game yang dikirim dari meja oper
 msgid "Visits"
 msgstr "Kunjungan"
 
-#: src/station.rs:386
+#: src/station.rs:387
 msgid "Waiting for its turn"
 msgstr "Menunggu giliran"
 
-#: src/station.rs:685
+#: src/station.rs:686
 #: src/web/api.rs:41
 msgid "Waiting for your answer"
 msgstr "Menunggu jawaban Anda"
@@ -3284,7 +3292,7 @@ msgstr "Pekan {date}: {time}"
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "Yang sudah dimiliki Pogue di komputer ini diambil dari sana."
 
-#: src/pull.rs:45
+#: src/pull.rs:47
 msgid "What Windows games run on"
 msgstr "Komponen yang menjalankan game Windows"
 
@@ -3313,7 +3321,7 @@ msgstr "Apa yang terjadi"
 msgid "What is being installed already is finished."
 msgstr "Yang sudah mulai diinstal akan diselesaikan."
 
-#: src/pull.rs:621
+#: src/pull.rs:682
 msgid "What is here by then stays."
 msgstr "Yang sudah sampai di sini tetap ada."
 
@@ -3325,7 +3333,7 @@ msgstr "Yang baru"
 msgid "What it was sent can't be used."
 msgstr "Yang dikirim ke PC itu tidak bisa dipakai."
 
-#: src/station.rs:701
+#: src/station.rs:702
 msgid "What new stations get"
 msgstr "Yang didapat PC baru"
 
@@ -3380,7 +3388,7 @@ msgstr "Saat waktunya habis"
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Siapa pun yang memilikinya bermain dengannya, di satu PC pada satu waktu, sampai habis."
 
-#: src/station.rs:743
+#: src/station.rs:744
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Siapa pun yang punya file ini bisa menambahkan komputer di sini, dan komputer itu mendapat game serta pengaturan dari komputer ini. Simpan di tempat yang tidak bisa dibaca pengunjung."
 
@@ -3417,7 +3425,7 @@ msgstr "Tanpa peringatan"
 msgid "Yes, update"
 msgstr "Ya, perbarui"
 
-#: src/pull.rs:633
+#: src/pull.rs:694
 msgid "You can close this window meanwhile."
 msgstr "Sementara itu, jendela ini boleh ditutup."
 
@@ -3438,14 +3446,20 @@ msgid "goes on"
 msgstr "berlanjut"
 
 #: src/games.rs:190
-#: src/pull.rs:643
+#: src/pull.rs:222
+#: src/pull.rs:704
 msgid "it arrived damaged"
 msgstr "tiba dalam keadaan rusak"
 
 #: src/games.rs:191
 #: src/here.rs:167
+#: src/here.rs:223
 msgid "it couldn't be installed"
 msgstr "tidak dapat diinstal"
+
+#: src/pull.rs:705
+msgid "it is much larger than the station said"
+msgstr "ukurannya jauh lebih besar daripada yang disebutkan PC itu"
 
 #: src/games.rs:179
 msgid "it is still being written"
@@ -3459,9 +3473,14 @@ msgstr "bukan bundel .pogue"
 msgid "it isn't such a file"
 msgstr "bukan file semacam itu"
 
-#: src/pull.rs:307
+#: src/here.rs:121
+#: src/pull.rs:345
 msgid "it isn't the file that was published"
 msgstr "ini bukan file yang diterbitkan"
+
+#: src/pull.rs:431
+msgid "it stopped before everything was in place"
+msgstr "terhenti sebelum semuanya terpasang"
 
 #: src/games.rs:167
 msgid "it was made by a newer Pogue"
@@ -3488,6 +3507,10 @@ msgstr "ada yang salah"
 msgid "the Pogue on this computer is newer"
 msgstr "versi Pogue di komputer ini lebih baru"
 
+#: src/here.rs:110
+msgid "the copy on this computer is damaged"
+msgstr "salinan di komputer ini rusak"
+
 #: src/here.rs:147
 #: src/here.rs:158
 msgid "the file is neither Pogue nor its offline installer"
@@ -3501,34 +3524,44 @@ msgstr "file tidak ada"
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "data simpanan {game} lebih besar daripada ruang pelanggan ini"
 
-#: src/pull.rs:644
+#: src/pull.rs:706
 msgid "the station couldn't give it"
 msgstr "PC itu tidak dapat memberikannya"
 
-#: src/pull.rs:642
+#: src/pull.rs:703
 msgid "the station doesn't have it any more"
 msgstr "PC itu tidak memilikinya lagi"
 
 #: src/games.rs:187
 #: src/library.rs:244
 #: src/own.rs:64
-#: src/pull.rs:641
+#: src/pull.rs:702
 msgid "there isn't enough room on its disk"
 msgstr "ruang di disknya tidak cukup"
 
 #: src/customers.rs:1133
 #: src/happened.rs:231
+#: src/pull.rs:214
+#: src/pull.rs:221
 msgid "there isn't enough room on this computer's disk"
 msgstr "ruang di disk komputer ini tidak cukup"
+
+#: src/pull.rs:214
+msgid "this computer couldn't save it"
+msgstr "komputer ini tidak dapat menyimpannya"
 
 #: src/customers.rs:1106
 msgid "this isn't a copy of a customer's saves"
 msgstr "ini bukan salinan data simpanan pelanggan"
 
-#: src/station.rs:782
+#: src/station.rs:783
 #: src/web/api.rs:430
 msgid "until {time}"
 msgstr "sampai {time}"
+
+#: src/station.rs:175
+msgid "whole Windows installation"
+msgstr "instalasi Windows lengkap"
 
 #: src/dialogs.rs:502
 msgid "will be asked at the station"
@@ -3542,7 +3575,7 @@ msgstr "{address} bukan alamat."
 msgid "{app} {version} is available."
 msgstr "{app} {version} tersedia."
 
-#: src/pull.rs:620
+#: src/pull.rs:681
 msgid "{done} of {all}"
 msgstr "{done} dari {all}"
 
@@ -3586,7 +3619,7 @@ msgstr "{game} diinstal di {station}"
 msgid "{game} was removed from {station}"
 msgstr "{game} dihapus dari {station}"
 
-#: src/pull.rs:805
+#: src/pull.rs:868
 #: src/shared.rs:798
 #: src/shared.rs:928
 msgid "{here} of {files} are here"
@@ -3735,7 +3768,7 @@ msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}: {n} game tidak diinstal."
 
-#: src/pull.rs:808
+#: src/pull.rs:871
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} tidak bisa diberikan"
@@ -3751,12 +3784,12 @@ msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} pelanggan, data simpanannya memakai {size}. Sisa ruang disk {free}."
 
 #: src/credit.rs:29
-#: src/station.rs:731
+#: src/station.rs:732
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} hari"
 
-#: src/pull.rs:844
+#: src/pull.rs:910
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "{n} file tidak dapat dibandingkan dengan daftar yang diterbitkan."
@@ -3771,12 +3804,12 @@ msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "{n} file belum ada"
 
-#: src/station.rs:388
+#: src/station.rs:389
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} game"
 
-#: src/station.rs:208
+#: src/station.rs:209
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "{n} game tidak dapat disiapkan"
@@ -3786,7 +3819,7 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "{n} game belum diinstal"
 
-#: src/station.rs:419
+#: src/station.rs:420
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} game dari PC itu tidak ada di komputer ini, jadi tidak dikirim."
@@ -3801,12 +3834,12 @@ msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "{n} game disiapkan di {station}, tetapi {names} tidak"
 
-#: src/station.rs:273
+#: src/station.rs:274
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} mengalami masalah"
 
-#: src/station.rs:269
+#: src/station.rs:270
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} belum mendapat game"
@@ -3816,7 +3849,7 @@ msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "{n} game lagi setelah ini"
 
-#: src/station.rs:670
+#: src/station.rs:671
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} PC baru menunggu"
@@ -3831,7 +3864,7 @@ msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "{n} di antaranya berjalan dengan saldo waktu: tambahkan waktu di sana ke satu PC saja setiap kali."
 
-#: src/station.rs:267
+#: src/station.rs:268
 msgid "{n} of {all} connected"
 msgstr "{n} dari {all} terhubung"
 
@@ -3841,17 +3874,17 @@ msgid_plural "{n} starts"
 msgstr[0] "dimulai {n} kali"
 
 #: src/sidebar.rs:104
-#: src/station.rs:779
+#: src/station.rs:780
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} PC"
 
-#: src/pull.rs:651
+#: src/pull.rs:713
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "{n} item tidak dapat diambil"
 
-#: src/pull.rs:661
+#: src/pull.rs:723
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "{n} item belum masuk ke Pogue di komputer ini karena masih ada hal lain yang kurang di sana atau ada game yang sedang berjalan."
@@ -3943,7 +3976,7 @@ msgstr "{size} datang dari PC lain"
 msgid "{size} left"
 msgstr "sisa {size}"
 
-#: src/station.rs:380
+#: src/station.rs:381
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: game dikirim saat PC itu kembali"
 
@@ -4012,7 +4045,7 @@ msgstr "{system} membuat akun untuk {name}"
 msgid "{time} of it expires on {date}"
 msgstr "{time} di antaranya hangus pada {date}"
 
-#: src/pull.rs:629
+#: src/pull.rs:690
 msgid "{title} is being packed there: {percent} %"
 msgstr "{title} sedang dikemas di sana: {percent}%"
 
@@ -4024,7 +4057,7 @@ msgstr "{title} sedang diambil dari Pogue"
 msgid "{title} wasn't added: {error}"
 msgstr "{title} tidak ditambahkan: {error}"
 
-#: src/station.rs:778
+#: src/station.rs:779
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "dipakai {used} dari {n} PC"
