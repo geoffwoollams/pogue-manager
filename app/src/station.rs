@@ -1,4 +1,5 @@
 //! Games and settings for the stations, and setting up many new ones at once.
+use crate::theme::{Listed, Roomy};
 use crate::dialogs::{megabytes, para, After, Dialog};
 use crate::fonts::Weight;
 use crate::games::{why, New};
@@ -191,7 +192,7 @@ pub(crate) fn cell(ui: &mut Ui, w: f32, text: RichText) {
 
 /// The name of a field, as wide as the others.
 fn before(ui: &mut Ui, label: &str) -> egui::Response {
-    ui.allocate_ui_with_layout(egui::vec2(210.0, 28.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+    ui.allocate_ui_with_layout(egui::vec2(210.0, theme::HIGH), egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(210.0);
         ui.set_max_width(210.0);
         ui.add(egui::Label::new(label).wrap())
@@ -200,7 +201,7 @@ fn before(ui: &mut Ui, label: &str) -> egui::Response {
 
 fn small(ui: &mut Ui, text: impl Into<String>) {
     let c = theme::dim(ui);
-    para(ui, RichText::new(text).size(13.0).color(c));
+    para(ui, RichText::new(text).size(theme::NOTE).color(c));
 }
 
 /// How far a station is with bringing its games up to date; "" when there is nothing to say.
@@ -224,7 +225,7 @@ impl App {
 
     pub(crate) fn games_dialog(&mut self, ui: &mut Ui, open: &mut Sending) -> After {
         let ctx = ui.ctx().clone();
-        ui.label(RichText::new(t!("Games")).title().size(21.0));
+        ui.label(RichText::new(t!("Games")).title().size(theme::HEADING));
         para(ui, t!("Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."));
         ui.add_space(6.0);
         if let Some(r) = open.picking.as_ref().map(|rx| rx.try_recv()).filter(|r| *r != Err(TryRecvError::Empty)) {
@@ -254,7 +255,7 @@ impl App {
                 leave = true;
             }
             if self.games.adding() > 0 {
-                ui.spinner();
+                crate::shade::turning(ui);
                 ui.label(tn!(self.games.adding(), "Reading {n} file…", "Reading {n} files…"));
             }
         });
@@ -287,7 +288,7 @@ impl App {
                         cell(ui, 400.0, RichText::new(self.games_at(v)));
                     });
                     if let Some(f) = self.games.failed.get(&v.key) {
-                        para(ui, RichText::new(f).size(13.0).color(theme::warn(ui)));
+                        para(ui, RichText::new(f).size(theme::NOTE).color(theme::warn(ui)));
                     }
                 }
             });
@@ -303,7 +304,7 @@ impl App {
                     open.at = open.at.or(Some(3));
                 }
                 if let Some(at) = &mut open.at {
-                    egui::ComboBox::from_id_salt("hour").width(80.0).selected_text(format!("{at:02}:00")).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("hour").width(80.0).selected_text(format!("{at:02}:00")).list(ui, |ui| {
                         for h in 0..24 {
                             ui.selectable_value(at, h, format!("{h:02}:00"));
                         }
@@ -315,7 +316,7 @@ impl App {
         ui.horizontal(|ui| {
             let to: Vec<Public> = views.iter().filter(|v| v.takes_games() || v.link != Link::Connected).map(|v| v.key).collect();
             let label = tn!(to.len(), "Send to {n} station", "Send to {n} stations");
-            if theme::colored(ui, !open.ticked.is_empty() && !to.is_empty(), theme::GREEN, RichText::new(label).bold(), egui::vec2(180.0, 34.0)).clicked() {
+            if theme::colored(ui, !open.ticked.is_empty() && !to.is_empty(), theme::PLAY, RichText::new(label).bold(), egui::vec2(180.0, theme::HIGH)).clicked() {
                 // in the order they are shown
                 let games: Vec<String> = self.games.have().iter().map(|h| h.sha256.clone()).filter(|s| open.ticked.contains(s)).collect();
                 for k in &to {
@@ -349,8 +350,9 @@ impl App {
             return;
         }
         let mut gone = None;
-        let height = if off { (ui.ctx().screen_rect().height() - 560.0).max(120.0) } else { 210.0 };
+        let height = if off { (ui.ctx().screen_rect().height() - 600.0).max(120.0) } else { 210.0 };
         egui::ScrollArea::vertical().id_salt("have").max_height(height).min_scrolled_height(height).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for h in &have {
                 ui.horizontal(|ui| {
                     ui.allocate_ui_with_layout(egui::vec2(310.0, 26.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
@@ -397,7 +399,7 @@ impl App {
 
     pub(crate) fn station_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         let Some(v) = self.stations.iter().find(|v| v.key == open.key).cloned() else { return After::Close };
-        ui.add(egui::Label::new(RichText::new(&v.name).title().size(21.0)).truncate());
+        ui.add(egui::Label::new(RichText::new(&v.name).title().size(theme::HEADING)).truncate());
         let mut out = After::Stay;
         if v.link != Link::Connected || !v.takes_games() {
             para(ui, self.games_at(&v));
@@ -406,7 +408,7 @@ impl App {
         }
         ui.horizontal(|ui| {
             for (p, name) in [(Page::Games, t!("Games")), (Page::Settings, t!("Settings")), (Page::Code, t!("The owner's code"))] {
-                if ui.add(egui::Button::new(name).selected(open.page == p).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(name, open.page == p)).clicked() {
                     (open.page, open.said, open.remove) = (p, None, None);
                 }
             }
@@ -414,6 +416,7 @@ impl App {
         let others: Vec<View> = self.stations.iter().filter(|o| o.key != v.key && o.games.is_some() && o.settings.is_some()).cloned().collect();
         if !others.is_empty() {
             ui.menu_button(t!("Set it up like…"), |ui| {
+                theme::menu(ui);
                 egui::ScrollArea::vertical().max_height(300.0).show(ui, |ui| {
                     for o in &others {
                         if ui.button(&o.name).clicked() {
@@ -458,12 +461,12 @@ impl App {
             ui.label(RichText::new(at).bold());
         }
         for f in v.status.iter().filter_map(|s| s.contents.as_ref()).flat_map(|c| &c.failed) {
-            para(ui, RichText::new(format!("{}: {}", f.title, why(f.why))).size(13.0).color(theme::warn(ui)));
+            para(ui, RichText::new(format!("{}: {}", f.title, why(f.why))).size(theme::NOTE).color(theme::warn(ui)));
         }
         ui.add_space(4.0);
-        let height = (ctx.screen_rect().height() - 360.0).max(160.0);
+        let height = (ctx.screen_rect().height() - 400.0).max(160.0);
         let Some(games) = v.games.clone() else {
-            ui.spinner();
+            crate::shade::turning(ui);
             return;
         };
         if games.is_empty() {
@@ -472,6 +475,7 @@ impl App {
         let mut sorted: Vec<&Game> = games.iter().collect();
         sorted.sort_by_cached_key(|g| g.title.to_lowercase());
         egui::ScrollArea::vertical().id_salt("games").max_height(height).auto_shrink([false, true]).show_rows(ui, 28.0, sorted.len(), |ui, rows| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for g in &sorted[rows] {
                 ui.horizontal(|ui| {
                     ui.set_min_height(28.0);
@@ -497,7 +501,7 @@ impl App {
             para(ui, RichText::new(t!("Remove {title} from this station?", title = g.title)).bold());
             small(ui, t!("It is removed once nobody plays there."));
             ui.horizontal(|ui| {
-                if theme::colored(ui, true, theme::RED, RichText::new(t!("Remove it")), egui::Vec2::ZERO).clicked() {
+                if theme::colored(ui, true, theme::STOP, RichText::new(t!("Remove it")), egui::Vec2::ZERO).clicked() {
                     self.change(&ctx, v, Change::Remove { games: vec![g.id.clone()] });
                     open.remove = None;
                 }
@@ -524,15 +528,15 @@ impl App {
     fn station_settings(&mut self, ui: &mut Ui, v: &View, open: &mut Open) {
         let ctx = ui.ctx().clone();
         let Some(all) = v.settings.clone() else {
-            ui.spinner();
+            crate::shade::turning(ui);
             return;
         };
-        let height = (ctx.screen_rect().height() - 380.0).max(200.0);
+        let height = (ctx.screen_rect().height() - 420.0).max(200.0);
         let mut name = open.name.clone().unwrap_or_else(|| v.name.clone());
         egui::ScrollArea::vertical().id_salt("settings").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
             ui.horizontal(|ui| {
                 let l = before(ui, t!("Name"));
-                if ui.add(egui::TextEdit::singleline(&mut name).desired_width(240.0).char_limit(40)).labelled_by(l.id).changed() {
+                if ui.add(egui::TextEdit::singleline(&mut name).desired_width(240.0).char_limit(40).roomy()).labelled_by(l.id).changed() {
                     open.name = Some(name.clone());
                 }
             });
@@ -558,7 +562,7 @@ impl App {
             all.iter().filter(|s| for_all(&s.name)).map(|s| (s.name.clone(), open.edits.get(&s.name).unwrap_or(&s.value).clone())).collect()
         };
         ui.horizontal_wrapped(|ui| {
-            if theme::colored(ui, !open.edits.is_empty() || renamed.is_some(), theme::GREEN, RichText::new(t!("Save")).bold(), egui::vec2(120.0, 32.0)).clicked() {
+            if theme::colored(ui, !open.edits.is_empty() || renamed.is_some(), theme::PLAY, RichText::new(t!("Save")).bold(), egui::vec2(120.0, theme::HIGH)).clicked() {
                 if let Some(name) = renamed.filter(|n| self.change(&ctx, v, Change::Name { name: n.clone() })) {
                     open.name = Some(name);
                 }
@@ -593,7 +597,7 @@ impl App {
             (Takes::OneOf(all), Value::Text(t)) => {
                 ui.horizontal(|ui| {
                     let l = before(ui, label);
-                    egui::ComboBox::from_id_salt(&s.name).selected_text(choice(&s.name, t)).width(220.0).height(360.0).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(&s.name).selected_text(choice(&s.name, t)).width(220.0).height(360.0).list(ui, |ui| {
                         for a in all {
                             ui.selectable_value(t, a.clone(), choice(&s.name, a));
                         }
@@ -607,7 +611,7 @@ impl App {
                     // Pogue's own text can need two lines
                     let rows = if theme::width(ui, own_text(&s.name)) > width - 10.0 { 2 } else { 1 };
                     let e = if *longest > 60 { egui::TextEdit::multiline(t).desired_rows(rows).return_key(None) } else { egui::TextEdit::singleline(t) };
-                    if ui.add(e.desired_width(width).char_limit(*longest as usize).hint_text(own_text(&s.name))).labelled_by(l.id).changed() {
+                    if ui.add(e.desired_width(width).char_limit(*longest as usize).hint_text(own_text(&s.name)).roomy()).labelled_by(l.id).changed() {
                         t.retain(|c| c != '\n');
                     }
                 });
@@ -635,7 +639,7 @@ impl App {
         egui::Grid::new("owner's code").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             for (label, text) in [(t!("New code"), &mut open.first), (t!("Again"), &mut open.second)] {
                 let l = ui.label(label);
-                ui.add(egui::TextEdit::singleline(text).password(true).desired_width(200.0).char_limit(100)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(text).password(true).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);
                 ui.end_row();
             }
         });
@@ -644,7 +648,7 @@ impl App {
         let mut to = vec![];
         ui.horizontal_wrapped(|ui| {
             let ready = !open.first.is_empty();
-            if theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Set the code")).bold(), egui::vec2(140.0, 32.0)).clicked() {
+            if theme::colored(ui, ready, theme::PLAY, RichText::new(t!("Set the code")).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
                 to = vec![v.clone()];
             }
             if there.len() > 1 && ui.add_enabled(ready, egui::Button::new(tn!(there.len(), "Set it at the {n} station that is connected", "Set it at all {n} stations that are connected"))).clicked() {
@@ -671,7 +675,7 @@ impl App {
     /// Shown while new stations wait for an answer.
     pub(crate) fn asking_button(&mut self, ui: &mut Ui) {
         let n = self.asking.len();
-        if n > 0 && theme::colored(ui, true, theme::BLUE, RichText::new(tn!(n, "{n} new station waits", "{n} new stations wait")), egui::Vec2::ZERO).clicked() {
+        if n > 0 && theme::colored(ui, true, theme::FOCUS, RichText::new(tn!(n, "{n} new station waits", "{n} new stations wait")), egui::Vec2::ZERO).clicked() {
             self.dialog = Some(Dialog::Many(Many::default()));
         }
     }
@@ -682,7 +686,7 @@ impl App {
     }
 
     fn many(&mut self, ui: &mut Ui, open: &mut Many) -> After {
-        ui.label(RichText::new(t!("Set up many at once")).title().size(21.0));
+        ui.label(RichText::new(t!("Set up many at once")).title().size(theme::HEADING));
         para(ui, t!("Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."));
         if !self.asking.is_empty() {
             ui.add_space(8.0);
@@ -691,7 +695,7 @@ impl App {
                 ui.horizontal(|ui| {
                     cell(ui, 200.0, RichText::new(&a.name));
                     cell(ui, 180.0, RichText::new(a.addr.ip().to_canonical().to_string()).color(theme::dim(ui)));
-                    let yes = theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add")), egui::Vec2::ZERO).clicked();
+                    let yes = theme::colored(ui, true, theme::PLAY, RichText::new(t!("Add")), egui::Vec2::ZERO).clicked();
                     if yes || ui.button(t!("Don't add it")).clicked() {
                         if let Err(error) = self.console.answer(&a.key, yes) {
                             self.notice(ui.ctx(), true, t!("It didn't work: {error}", error));
@@ -733,7 +737,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.label(t!("Good for"));
             let days = |n: u64| tn!(n, "{n} day", "{n} days");
-            egui::ComboBox::from_id_salt("days").selected_text(days(open.days)).width(110.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("days").selected_text(days(open.days)).width(110.0).list(ui, |ui| {
                 for d in [1, 7, 30] {
                     ui.selectable_value(&mut open.days, d, days(d));
                 }
@@ -745,7 +749,7 @@ impl App {
         });
         theme::check(ui, &mut open.ask, t!("Ask me before each station is added"));
         small(ui, t!("Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."));
-        if theme::colored(ui, self.placing.is_none(), theme::GREEN, RichText::new(t!("Save the setup file…")).bold(), egui::vec2(180.0, 34.0)).clicked() {
+        if theme::colored(ui, self.placing.is_none(), theme::PLAY, RichText::new(t!("Save the setup file…")).bold(), egui::vec2(180.0, theme::HIGH)).clicked() {
             let ctx = ui.ctx().clone();
             let file = crate::later(move || {
                 let r = rfd::FileDialog::new().set_file_name("pogue-setup.json").add_filter("JSON", &["json"]).save_file();
@@ -764,7 +768,7 @@ impl App {
             let name = f.file_name().unwrap_or_default().to_string_lossy();
             let command = format!("pogue --arcade-setup {} --desk {} --name \"PC 1\"", quoted(&name), self.console.check()); // not translated: a command
             ui.horizontal(|ui| {
-                ui.add(egui::Label::new(RichText::new(&command).monospace().size(12.5)).wrap());
+                ui.add(egui::Label::new(RichText::new(&command).monospace().size(theme::SMALL)).wrap());
             });
             if ui.button(t!("Copy")).clicked() {
                 ui.ctx().copy_text(command);

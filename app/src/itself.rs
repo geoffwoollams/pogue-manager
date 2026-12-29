@@ -326,7 +326,7 @@ impl App {
                 self.itself.hidden = Some(f.version.clone());
             }
             ui.label(RichText::new(t!("{app} {version} is available.", app = NAME, version = f.version)).bold());
-            if theme::colored(ui, true, theme::BLUE, RichText::new(t!("Update…")), egui::Vec2::ZERO).clicked() {
+            if theme::colored(ui, true, theme::FOCUS, RichText::new(t!("Update…")), egui::Vec2::ZERO).clicked() {
                 let d = crate::dialogs::Dialog::Itself { can: self.itself.can() };
                 // from the window with the updates, or from none
                 if self.dialog.is_none() && can_close { self.dialog = Some(d) } else { self.next = Some(d) }
@@ -339,7 +339,7 @@ impl App {
 
     /// The question; true once it is done with.
     pub(crate) fn itself_dialog(&mut self, ui: &mut Ui, can: bool) -> bool {
-        ui.label(RichText::new(t!("Update {app}?", app = NAME)).title().size(21.0));
+        ui.label(RichText::new(t!("Update {app}?", app = NAME)).title().size(theme::HEADING));
         let Some(f) = self.itself.new() else { return true };
         let para = |ui: &mut Ui, t: String| crate::dialogs::para(ui, t);
         para(ui, t!("Version {version} is out. This is {current}.", version = f.version, current = VERSION));
@@ -349,7 +349,7 @@ impl App {
                 ui.add_space(6.0);
                 ui.horizontal(|ui| {
                     let part = if size > 0 { have as f32 / size as f32 } else { 0.0 };
-                    ui.add(egui::ProgressBar::new(part).desired_width(260.0).text(crate::dialogs::megabytes(have)));
+                    ui.add(theme::counted(part).desired_width(260.0).text(crate::dialogs::megabytes(have)));
                     if ui.button(t!("Stop")).clicked() {
                         self.itself.inner.net.stop(true);
                         done = true;
@@ -364,11 +364,11 @@ impl App {
                 }
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
-                    let size = egui::vec2(120.0, 34.0);
-                    if can && theme::colored(ui, step == Step::Idle, theme::GREEN, RichText::new(t!("Yes, update")).bold(), size).clicked() {
+                    let size = egui::vec2(120.0, theme::HIGH);
+                    if can && theme::colored(ui, step == Step::Idle, theme::PLAY, RichText::new(t!("Yes, update")).bold(), size).clicked() {
                         self.itself.fetch(f);
                     }
-                    let no = ui.add(egui::Button::new(t!("Not now")).min_size(egui::vec2(100.0, 34.0)));
+                    let no = ui.add(egui::Button::new(t!("Not now")).min_size(egui::vec2(100.0, theme::HIGH)));
                     if ui.memory(|m| m.focused()).is_none() {
                         no.request_focus();
                     }

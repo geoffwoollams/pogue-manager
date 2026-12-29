@@ -762,7 +762,7 @@ impl App {
     }
 
     pub(crate) fn files_dialog(&mut self, ui: &mut Ui) -> After {
-        ui.label(RichText::new(t!("Files for the stations")).title().size(21.0));
+        ui.label(RichText::new(t!("Files for the stations")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         let (mut kept, looking, fetching, coming, left, error, failed) = {
@@ -775,15 +775,15 @@ impl App {
         };
         let mut changed = false;
         ui.horizontal(|ui| {
-            changed |= ui.radio_value(&mut kept.needed, false, t!("Everything")).changed();
-            changed |= ui.radio_value(&mut kept.needed, true, t!("Only what my games need")).on_hover_text(t!("The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then.")).changed();
+            changed |= theme::radio(ui, &mut kept.needed, false, t!("Everything")).changed();
+            changed |= theme::radio(ui, &mut kept.needed, true, t!("Only what my games need")).on_hover_text(t!("The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then.")).changed();
         });
         let groups = self.shared.groups(&self.kinds());
         let rows = self.shared.rows(&groups);
         ui.add_space(4.0);
         if looking {
             ui.horizontal(|ui| {
-                ui.spinner();
+                crate::shade::turning(ui);
                 ui.label(t!("Looking what there is…"));
             });
         }
@@ -817,11 +817,11 @@ impl App {
             ui.horizontal(|ui| {
                 match &coming {
                     Some((i, have, size)) => {
-                        ui.add(egui::ProgressBar::new(if *size > 0 { *have as f32 / *size as f32 } else { 0.0 }).desired_width(260.0).text(megabytes(*have)));
+                        ui.add(theme::counted(if *size > 0 { *have as f32 / *size as f32 } else { 0.0 }).desired_width(260.0).text(megabytes(*have)));
                         ui.label(title(i.group()));
                     }
                     None => {
-                        ui.spinner();
+                        crate::shade::turning(ui);
                         ui.label(t!("Looking what this computer has already…"));
                     }
                 }
@@ -833,11 +833,11 @@ impl App {
             });
         } else if missing > 0 {
             let text = RichText::new(t!("Download {size}", size = megabytes(missing))).bold();
-            if ui.horizontal(|ui| theme::colored(ui, !looking, theme::GREEN, text, egui::vec2(180.0, 34.0))).inner.clicked() {
+            if ui.horizontal(|ui| theme::colored(ui, !looking, theme::PLAY, text, egui::vec2(180.0, theme::HIGH))).inner.clicked() {
                 self.shared.turn_on(true);
                 self.shared.fetch(&groups);
             }
-            para(ui, RichText::new(t!("What Pogue on this computer has already is taken from there.")).size(13.0).color(theme::dim(ui)));
+            para(ui, RichText::new(t!("What Pogue on this computer has already is taken from there.")).size(theme::NOTE).color(theme::dim(ui)));
         }
         if kept.on || (missing == 0 || !kept.pulled.is_empty()) && !rows.is_empty() {
             let mut on = kept.on;
@@ -864,8 +864,9 @@ impl App {
         if !all.is_empty() {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("Stations")).bold());
-            let height = (ui.ctx().screen_rect().height() - 520.0).max(100.0);
+            let height = (ui.ctx().screen_rect().height() - 600.0).max(100.0);
             egui::ScrollArea::vertical().id_salt("files stations").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
+                ui.spacing_mut().interact_size.y = theme::ROW;
                 egui::Grid::new("who").num_columns(2).spacing([24.0, 4.0]).show(ui, |ui| {
                     for v in all {
                         ui.label(&v.name);

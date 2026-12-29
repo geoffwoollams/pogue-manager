@@ -1,4 +1,5 @@
 //! Credit: what customers and codes have to play with, and the windows where it is given.
+use crate::theme::Roomy;
 use crate::dialogs::{answers, para, After, Dialog};
 use crate::fonts::Weight;
 use crate::{log, theme, App};
@@ -102,7 +103,7 @@ impl Amount {
     }
 
     fn show(&mut self, ui: &mut Ui) {
-        let choice = |ui: &mut Ui, on: bool, text: String| ui.add(egui::Button::new(text).selected(on).corner_radius(8.0).min_size(egui::vec2(52.0, 30.0))).clicked();
+        let choice = |ui: &mut Ui, on: bool, text: String| ui.add(theme::choice(text, on).min_size(egui::vec2(52.0, theme::HIGH))).clicked();
         ui.horizontal_wrapped(|ui| {
             for (s, text) in [(Sort::Credit, t!("Credit")), (Sort::Pass, t!("Pass")), (Sort::Unlimited, t!("Unlimited"))] {
                 if choice(ui, self.sort == s, text.into()) {
@@ -139,9 +140,9 @@ impl Amount {
                         self.pass = h * HOUR;
                     }
                 });
-                para(ui, RichText::new(t!("A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit.")).color(theme::dim(ui)).size(13.0));
+                para(ui, RichText::new(t!("A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit.")).color(theme::dim(ui)).size(theme::NOTE));
             }
-            Sort::Unlimited => para(ui, RichText::new(t!("No time runs out until you take this away again.")).color(theme::dim(ui)).size(13.0)),
+            Sort::Unlimited => para(ui, RichText::new(t!("No time runs out until you take this away again.")).color(theme::dim(ui)).size(theme::NOTE)),
         }
     }
 }
@@ -169,7 +170,7 @@ impl App {
     /// What there is on an account or a code, and what can be put on it.
     fn purse(&mut self, ui: &mut Ui, id: &str, p: &Purse, e: &mut Editing) {
         let now = self.console.accounts().now();
-        ui.label(RichText::new(balance(p, now)).title().size(26.0));
+        ui.label(RichText::new(balance(p, now)).title().size(theme::BANNER));
         if let Some((when, ms)) = p.expires_next(now) {
             para(ui, RichText::new(t!("{time} of it expires on {date}", time = span(ms / 1000), date = crate::customers::date(when * 1000))).color(theme::dim(ui)));
         }
@@ -203,7 +204,7 @@ impl App {
         ui.add_space(4.0);
         let g = e.amount.gift();
         ui.horizontal_wrapped(|ui| {
-            if theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add {what}", what = gift(&g))).bold(), egui::vec2(140.0, 34.0)).clicked() {
+            if theme::colored(ui, true, theme::PLAY, RichText::new(t!("Add {what}", what = gift(&g))).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
                 let r = self.console.put_on(id, &g, "", None).map(|_| ());
                 e.said = self.on_credit(ui, r);
             }
@@ -212,7 +213,7 @@ impl App {
                 Gift::Pass { secs } => p.passes.iter().any(|x| x.secs == secs && (x.ends == 0 || x.ends > now)),
                 Gift::Unlimited => p.unlimited,
             };
-            if !e.taking && ui.add_enabled(some, egui::Button::new(t!("Take away…")).min_size(egui::vec2(100.0, 34.0))).clicked() {
+            if !e.taking && ui.add_enabled(some, egui::Button::new(t!("Take away…")).min_size(egui::vec2(100.0, theme::HIGH))).clicked() {
                 e.taking = true;
             }
         });
@@ -256,14 +257,14 @@ impl App {
         let login = e.login.get_or_insert_with(|| p.login.clone());
         egui::Grid::new("login").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             let l = ui.label(t!("Email address or username"));
-            ui.add(egui::TextEdit::singleline(login).desired_width(280.0).char_limit(100)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(login).desired_width(280.0).char_limit(100).roomy()).labelled_by(l.id);
             ui.end_row();
             let l = ui.label("PIN"); // not translated: the same everywhere
-            ui.add(egui::TextEdit::singleline(&mut e.pin).password(true).desired_width(140.0).char_limit(LONGEST_PIN).hint_text(if p.has_pin() { t!("Unchanged") } else { t!("4 digits or more") })).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut e.pin).password(true).desired_width(140.0).char_limit(LONGEST_PIN).hint_text(if p.has_pin() { t!("Unchanged") } else { t!("4 digits or more") }).roomy()).labelled_by(l.id);
             ui.end_row();
         });
         let changed = login.trim() != p.login || !e.pin.is_empty();
-        if ui.horizontal(|ui| theme::colored(ui, changed, theme::GREEN, RichText::new(t!("Save")).bold(), egui::vec2(100.0, 32.0))).inner.clicked() {
+        if ui.horizontal(|ui| theme::colored(ui, changed, theme::PLAY, RichText::new(t!("Save")).bold(), egui::vec2(100.0, theme::HIGH))).inner.clicked() {
             let r = a.set_login(id, Some(login.as_str()), (!e.pin.is_empty()).then_some(e.pin.as_str()));
             if r.is_ok() {
                 (e.login, e.pin) = (None, String::new());
@@ -292,17 +293,17 @@ impl App {
         // as this desk knows it, whatever the station says
         let purse = self.console.accounts().at(&v.key, &u.session);
         let there = purse.is_some();
-        if theme::colored(ui, there, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
+        if theme::colored(ui, there, theme::PLAY, RichText::new(label).bold().size(theme::SUBTITLE), wide).clicked() {
             let g = secs.map_or(Gift::Unlimited, |secs| Gift::Credit { secs });
             if let Err(e) = self.console.put_on(&purse.unwrap_or_default(), &g, "", None) {
                 self.notice(&ui.ctx().clone(), true, why_no(&e));
             }
         }
-        para(ui, RichText::new(if there { t!("They logged in: the time goes on their credit, and they have it at once.") } else { t!("They logged in with credit that another computer keeps: time can't be added from here.") }).color(theme::dim(ui)).size(13.0));
+        para(ui, RichText::new(if there { t!("They logged in: the time goes on their credit, and they have it at once.") } else { t!("They logged in with credit that another computer keeps: time can't be added from here.") }).color(theme::dim(ui)).size(theme::NOTE));
     }
 
     pub(crate) fn unreachable_dialog(&mut self, ui: &mut Ui, id: &str, stations: &[String]) -> After {
-        ui.label(RichText::new(t!("Log them off all the same?")).title().size(21.0));
+        ui.label(RichText::new(t!("Log them off all the same?")).title().size(theme::HEADING));
         para(ui, t!("These stations can't be reached: {names}", names = stations.join(", ")));
         para(ui, t!("Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."));
         match answers(ui, t!("Log off")) {
@@ -364,7 +365,7 @@ fn number(ui: &mut Ui, label: &str, n: &mut u32, zero: &str, choices: &[(u32, St
     ui.label(label);
     ui.horizontal_wrapped(|ui| {
         for (x, text) in std::iter::once((0, zero.to_string())).chain(choices.iter().cloned()) {
-            if ui.add(egui::Button::new(text).selected(*n == x).corner_radius(8.0)).clicked() {
+            if ui.add(theme::choice(text, *n == x)).clicked() {
                 *n = x;
             }
         }
@@ -375,10 +376,10 @@ fn number(ui: &mut Ui, label: &str, n: &mut u32, zero: &str, choices: &[(u32, St
 
 impl App {
     pub(crate) fn credit_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
-        ui.label(RichText::new(t!("Credit and codes")).title().size(21.0));
+        ui.label(RichText::new(t!("Credit and codes")).title().size(theme::HEADING));
         ui.horizontal(|ui| {
             for (tab, name) in [(Tab::Rules, t!("Logging in")), (Tab::Codes, t!("Guest codes")), (Tab::Payments, t!("Payments and websites"))] {
-                if ui.add(egui::Button::new(name).selected(open.tab == tab).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(name, open.tab == tab)).clicked() {
                     (open.tab, open.code, open.said) = (tab, None, None);
                 }
             }
@@ -407,19 +408,19 @@ impl App {
         let was = self.console.accounts().settings();
         let mut s: Settings = was.clone();
         theme::check(ui, &mut s.on, t!("Customers can log in at the stations by themselves"));
-        para(ui, RichText::new(t!("With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in.")).color(theme::dim(ui)).size(13.0));
+        para(ui, RichText::new(t!("With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in.")).color(theme::dim(ui)).size(theme::NOTE));
         ui.add_enabled_ui(s.on, |ui| {
             theme::check(ui, &mut s.join, t!("Allow customers to create their own accounts"));
             ui.add_space(6.0);
             let mins = |all: &[u32]| all.iter().map(|m| (*m, span(u64::from(*m) * 60))).collect::<Vec<_>>();
             number(ui, t!("Minutes until log-off when nobody touches anything"), &mut s.idle_mins, t!("Never"), &mins(&[10, 15, 30]), 1440);
-            para(ui, RichText::new(t!("Controllers count too. A minute before, the screen says so.")).color(theme::dim(ui)).size(13.0));
+            para(ui, RichText::new(t!("Controllers count too. A minute before, the screen says so.")).color(theme::dim(ui)).size(theme::NOTE));
             ui.add_space(6.0);
             number(ui, t!("Minutes until log-off during a break"), &mut s.pause_mins, t!("Never"), &mins(&[30, 60, 120]), 1440);
-            para(ui, RichText::new(t!("Whoever takes a break locks the station, and the games go on. It uses a tenth of the time.")).color(theme::dim(ui)).size(13.0));
+            para(ui, RichText::new(t!("Whoever takes a break locks the station, and the games go on. It uses a tenth of the time.")).color(theme::dim(ui)).size(theme::NOTE));
             ui.add_space(6.0);
             number(ui, t!("Months until credit expires"), &mut s.months, t!("Never"), &[1, 12, 24, 36].map(|m: u32| (m, m.to_string())), 1200);
-            para(ui, RichText::new(t!("Counts for credit that is given from now on.")).color(theme::dim(ui)).size(13.0));
+            para(ui, RichText::new(t!("Counts for credit that is given from now on.")).color(theme::dim(ui)).size(theme::NOTE));
         });
         if s != was {
             open.said = self.console.set_accounts(s).err().map(|error| t!("It couldn't be saved: {error}", error));
@@ -483,16 +484,16 @@ impl App {
         ui.label(RichText::new(t!("New guest code")).bold());
         ui.horizontal_wrapped(|ui| {
             for (many, text) in [(false, t!("For one place at a time")), (true, t!("For many people"))] {
-                if ui.add(egui::Button::new(text).selected(m.many == many).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(text, m.many == many)).clicked() {
                     m.many = many;
                 }
             }
         });
-        para(ui, RichText::new(if m.many { t!("Everybody who uses it gets the whole amount of their own, any number of them at once.") } else { t!("Whoever has it plays on it, at one station at a time, until it is used up.") }).color(theme::dim(ui)).size(13.0));
+        para(ui, RichText::new(if m.many { t!("Everybody who uses it gets the whole amount of their own, any number of them at once.") } else { t!("Whoever has it plays on it, at one station at a time, until it is used up.") }).color(theme::dim(ui)).size(theme::NOTE));
         m.amount.show(ui);
         ui.horizontal(|ui| {
             let l = ui.label(t!("Code"));
-            ui.add(egui::TextEdit::singleline(&mut m.text).desired_width(200.0).char_limit(40).hint_text(if m.many { "FREE1HR" } else { t!("Made up for you") })).labelled_by(l.id); // not translated: an example of a code
+            ui.add(egui::TextEdit::singleline(&mut m.text).desired_width(200.0).char_limit(40).hint_text(if m.many { "FREE1HR" } else { t!("Made up for you") }).roomy()).labelled_by(l.id); // not translated: an example of a code
         });
         ui.horizontal(|ui| {
             let l = ui.label(t!("Good for days (0: for ever)"));
@@ -505,11 +506,11 @@ impl App {
             });
             theme::check(ui, &mut m.needs, t!("Only with an account, and once for each"));
             if !m.needs {
-                para(ui, RichText::new(t!("Without an account, the same person can use it again and again.")).color(theme::warn(ui)).size(13.0));
+                para(ui, RichText::new(t!("Without an account, the same person can use it again and again.")).color(theme::warn(ui)).size(theme::NOTE));
             }
         }
         let ready = !m.many || !m.text.trim().is_empty();
-        if ui.horizontal(|ui| theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Make the code")).bold(), egui::vec2(140.0, 34.0))).inner.clicked() {
+        if ui.horizontal(|ui| theme::colored(ui, ready, theme::PLAY, RichText::new(t!("Make the code")).bold(), egui::vec2(140.0, theme::HIGH))).inner.clicked() {
             let text = if m.text.trim().is_empty() { new_code() } else { m.text.trim().to_string() };
             let g = m.amount.gift();
             let c = Code { text: text.clone(), gives: m.many.then_some(g), expires: if m.days > 0 { now + u64::from(m.days) * DAY } else { 0 }, most_uses: if m.many { m.most } else { 0 }, uses: 0, needs_account: m.many && m.needs };
@@ -542,7 +543,7 @@ impl App {
         for p in all {
             let c = p.code.clone().unwrap_or_default();
             ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(&c.text).corner_radius(8.0).min_size(egui::vec2(170.0, 28.0))).clicked() {
+                if ui.add(egui::Button::new(&c.text).min_size(egui::vec2(170.0, theme::HIGH))).clicked() {
                     open.code = Some((p.id.clone(), Editing::default()));
                     open.dropping = false;
                 }

@@ -29,6 +29,7 @@ mod updates;
 mod itself;
 mod web;
 
+use crate::theme::Listed;
 use eframe::egui::{self, RichText};
 use fonts::Weight;
 use pogue_arcade_protocol::clock::SystemClock;
@@ -187,7 +188,6 @@ pub struct App {
     /// The place chosen for a setup file.
     placing: Option<station::Placing>,
     saved_setup: Option<PathBuf>,
-    shade: egui::TextureHandle,
     logo: egui::TextureHandle,
 }
 
@@ -399,7 +399,6 @@ impl App {
             asking: vec![],
             placing: None,
             saved_setup: None,
-            shade: shade::texture(ctx),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([80, 80], &logo), egui::TextureOptions::LINEAR),
             dir: dir.into(),
         })
@@ -665,14 +664,20 @@ impl App {
             self.tiles(ctx);
             self.show_dialog(ctx);
         }
-        shade::buttons(ctx, &self.shade);
     }
 
     fn top_bar(&mut self, ctx: &egui::Context) {
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::bar(ctx)).inner_margin(egui::Margin::symmetric(12, 8));
-        egui::TopBottomPanel::top("top").frame(frame).show(ctx, |ui| {
+        let frame = egui::Frame::NONE.fill(theme::colours(ctx.style().visuals.dark_mode).bar).inner_margin(theme::BAR_PAD);
+        let mut foot = None;
+        let top = egui::TopBottomPanel::top("top").frame(frame).show_separator_line(false).show(ctx, |ui| {
+            // under its controls, once they are laid out
+            foot = Some((ui.painter().clone(), ui.painter().add(egui::Shape::Noop)));
+            ui.spacing_mut().item_spacing.x = theme::BAR_GAP;
+            ui.spacing_mut().button_padding.x = 12.0;
             ui.horizontal(|ui| {
-                ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(36.0, 36.0)));
+                // the logo is a little higher than the controls, without making the bar any higher
+                let (slot, _) = ui.allocate_exact_size(egui::vec2(38.0, theme::HIGH), egui::Sense::hover());
+                egui::Image::new(&self.logo).paint_at(ui, egui::Rect::from_center_size(slot.center(), egui::Vec2::splat(42.0)));
                 let count = |k: &[Kind]| self.stations.iter().filter(|v| k.contains(&kind(v))).count();
                 let (playing, free) = (count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
                 // long words in a small window: the buttons a little closer together
@@ -697,7 +702,7 @@ impl App {
                     }
                     let new = !self.can_update(&self.stations).is_empty() || self.files_unasked() || self.itself.new().is_some();
                     let text = RichText::new(t!("Updates"));
-                    let r = if new { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
+                    let r = if new { theme::colored(ui, true, theme::FOCUS, text, egui::Vec2::ZERO) } else { ui.button(text) };
                     if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Updates);
                     }
@@ -716,7 +721,7 @@ impl App {
                     }
                     // the name and the numbers where there is room left
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        let name = RichText::new(NAME).title().size(20.0);
+                        let name = RichText::new(NAME).title().size(theme::TITLE);
                         if theme::width(ui, name.clone()) <= ui.available_width() {
                             ui.label(name);
                             let numbers = RichText::new(t!("{playing} playing, {free} free", playing, free)).color(theme::dim(ui));
@@ -729,6 +734,9 @@ impl App {
                 });
             });
         });
+        if let Some((painter, idx)) = foot {
+            painter.set(idx, shade::bar_foot(top.response.rect, theme::deep(ctx, theme::colours(ctx.style().visuals.dark_mode).bar)));
+        }
     }
 
     fn show_notices(&mut self, ctx: &egui::Context) {
@@ -737,7 +745,7 @@ impl App {
         if !behind && error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() {
             return;
         }
-        egui::TopBottomPanel::bottom("notices").show(ctx, |ui| {
+        egui::TopBottomPanel::bottom("notices").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(theme::BAR_PAD)).show(ctx, |ui| {
             self.itself_line(ui, true);
             if behind {
                 ui.colored_label(theme::red(ui), credit::clock_is_behind());
@@ -766,16 +774,15 @@ impl App {
     }
 
     fn tiles(&mut self, ctx: &egui::Context) {
-        let frame = egui::Frame::NONE.inner_margin(egui::Margin::same(12));
+        let frame = egui::Frame::central_panel(&ctx.style()).inner_margin(egui::Margin::same(12));
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
-            theme::backdrop(ui, ui.max_rect().expand(12.0));
             if self.stations.is_empty() {
                 ui.vertical_centered(|ui| {
                     ui.add_space(ui.available_height() * 0.28);
-                    ui.label(RichText::new(t!("No stations yet")).title().size(26.0));
+                    ui.label(RichText::new(t!("No stations yet")).title().size(theme::BANNER));
                     ui.label(t!("Turn on arcade mode in Pogue on each computer that visitors use, then add it here."));
                     ui.add_space(10.0);
-                    if theme::colored(ui, true, theme::GREEN, RichText::new(t!("Add a station")).size(17.0), egui::vec2(200.0, 42.0)).clicked() {
+                    if theme::colored(ui, true, theme::PLAY, RichText::new(t!("Add a station")).size(theme::SUBTITLE), egui::vec2(200.0, theme::MAIN_HIGH)).clicked() {
                         self.dialog = Some(dialogs::Dialog::pair());
                     }
                     ui.add_space(6.0);
@@ -814,6 +821,8 @@ impl App {
                 self.reports_button(ui);
             });
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                // a chosen one's glow goes on beside them
+                ui.set_clip_rect(ui.clip_rect().expand2(egui::vec2(12.0, 0.0)));
                 // with room for the outlines
                 egui::Frame::NONE.inner_margin(egui::Margin::same(6)).show(ui, |ui| {
                     let gap = 12.0;
@@ -849,7 +858,7 @@ impl App {
             ui.end_row();
         }
         let label = ui.label(t!("Sort by")).id;
-        egui::ComboBox::from_id_salt("order").selected_text(by.text()).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("order").selected_text(by.text()).list(ui, |ui| {
             for b in order::By::ALL {
                 ui.selectable_value(&mut by, b, b.text());
             }
@@ -934,6 +943,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl eframe::App for Window {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        theme::letters(ctx, raw);
         mirror::input(ctx, raw);
     }
 

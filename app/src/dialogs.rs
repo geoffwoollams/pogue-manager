@@ -1,5 +1,6 @@
 //! The windows over the stations: adding one, the questions before something is destroyed, the sessions, the settings, and the
 //! code that opens the app.
+use crate::theme::{Listed, Roomy};
 use crate::fonts::Weight;
 use crate::updates::{self, Busy, How};
 use crate::{fonts, i18n, log, theme, App};
@@ -126,10 +127,10 @@ pub(crate) fn answers(ui: &mut Ui, yes: &str) -> Option<bool> {
     let mut out = None;
     ui.add_space(10.0);
     ui.horizontal(|ui| {
-        if theme::colored(ui, true, theme::RED, RichText::new(yes).bold(), egui::vec2(120.0, 34.0)).clicked() {
+        if theme::colored(ui, true, theme::STOP, RichText::new(yes).bold(), egui::vec2(120.0, theme::HIGH)).clicked() {
             out = Some(true);
         }
-        let no = ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, 34.0)));
+        let no = ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, theme::HIGH)));
         if ui.memory(|m| m.focused()).is_none() {
             no.request_focus();
         }
@@ -148,18 +149,15 @@ impl App {
             Dialog::Library(_) => 760.0,
             Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Pull(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
-            Dialog::Phones(_) | Dialog::Credit(_) => 560.0,
+            Dialog::Phones(_) | Dialog::Credit(_) | Dialog::Files => 560.0,
             Dialog::Played { .. } => 640.0,
             _ => 440.0,
         };
-        let m = egui::Modal::new(egui::Id::new("dialog")).frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::same(20))).show(ctx, |ui| {
-            ui.set_width(width);
-            // (as high as it needs: else it would only have the room that the one before took)
-            ui.set_max_height(ctx.screen_rect().height() - 80.0);
+        let m = theme::modal(ctx, "dialog", width, |ui| {
             match &mut d {
                 Dialog::Pair { address, code, going, said } => self.pair_dialog(ui, address, code, going, said),
                 Dialog::New { views, secs } => {
-                    ui.label(RichText::new(t!("Begin a new session?")).title().size(21.0));
+                    ui.label(RichText::new(t!("Begin a new session?")).title().size(theme::HEADING));
                     para(ui, RichText::new(names(views)).bold());
                     let destroys = what_goes(ui, views);
                     para(ui, if *secs == UNLIMITED { t!("The next visitor starts afresh, without a time limit.").into() } else { tn!(*secs / 60, "The next visitor starts afresh with {n} minute.", "The next visitor starts afresh with {n} minutes.") });
@@ -183,7 +181,7 @@ impl App {
                     }
                 }
                 Dialog::End { views } => {
-                    ui.label(RichText::new(t!("End the session?")).title().size(21.0));
+                    ui.label(RichText::new(t!("End the session?")).title().size(theme::HEADING));
                     para(ui, RichText::new(names(views)).bold());
                     let destroys = what_goes(ui, views);
                     let keep = keep_button(ui, views);
@@ -201,16 +199,16 @@ impl App {
                     }
                 }
                 Dialog::CloseGame { view, game } => {
-                    ui.label(RichText::new(t!("Force close the game?")).title().size(21.0));
+                    ui.label(RichText::new(t!("Force close the game?")).title().size(theme::HEADING));
                     para(ui, RichText::new(&view.name).bold());
                     let all = running(view);
                     if let [one] = all {
                         para(ui, &one.title);
                     } else {
                         for r in all {
-                            ui.radio_value(game, r.id.clone(), &r.title);
+                            theme::radio(ui, game, r.id.clone(), &r.title);
                         }
-                        ui.radio_value(game, String::new(), t!("All of them"));
+                        theme::radio(ui, game, String::new(), t!("All of them"));
                     }
                     para(ui, t!("What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."));
                     match answers(ui, t!("Force close")) {
@@ -224,7 +222,7 @@ impl App {
                     }
                 }
                 Dialog::Remove { key, name } => {
-                    ui.label(RichText::new(t!("Take {name} off the list?", name)).title().size(21.0));
+                    ui.label(RichText::new(t!("Take {name} off the list?", name)).title().size(theme::HEADING));
                     para(ui, t!("To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."));
                     match answers(ui, t!("Take it off")) {
                         Some(true) => {
@@ -256,10 +254,7 @@ impl App {
                 Dialog::Happened(open) => self.happened_dialog(ui, open),
                 Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
                 Dialog::Phones(open) => self.phones_dialog(ui, open),
-                Dialog::Settings { first, second, said } => {
-                    let height = ctx.screen_rect().height() - 80.0;
-                    egui::ScrollArea::vertical().max_height(height).show(ui, |ui| self.settings_dialog(ui, first, second, said)).inner
-                }
+                Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
             }
         });
         // while a station is being added its answer is waited for
@@ -275,7 +270,7 @@ impl App {
     }
 
     fn pair_dialog(&mut self, ui: &mut Ui, address: &mut String, code: &mut String, going: &mut Option<Receiver<Result<String, PairFailed>>>, said: &mut Option<String>) -> After {
-        ui.label(RichText::new(t!("Add a station")).title().size(21.0));
+        ui.label(RichText::new(t!("Add a station")).title().size(theme::HEADING));
         para(ui, t!("At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."));
         ui.add_space(6.0);
         let mut done = false;
@@ -302,7 +297,7 @@ impl App {
             let found = self.console.found();
             if found.is_empty() {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    crate::shade::turning(ui);
                     ui.label(t!("Looking for stations on the network…"));
                 });
             } else {
@@ -312,7 +307,7 @@ impl App {
                         let Some(a) = f.addrs.first() else { continue };
                         let a = if a.port() == pogue_arcade_protocol::PORT && a.is_ipv4() { a.ip().to_string() } else { a.to_string() };
                         let text = format!("{}   {a}", f.name);
-                        if ui.add(egui::Button::new(text).selected(*address == a).corner_radius(8.0).min_size(egui::vec2(ui.available_width(), 32.0))).clicked() {
+                        if ui.add(theme::choice(text, *address == a).min_size(egui::vec2(ui.available_width(), theme::HIGH))).clicked() {
                             *address = a;
                             ui.memory_mut(|m| m.request_focus(egui::Id::new("pair code")));
                         }
@@ -322,10 +317,10 @@ impl App {
             ui.add_space(6.0);
             egui::Grid::new("pair").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
                 let l = ui.label(t!("Address"));
-                ui.add(egui::TextEdit::singleline(address).desired_width(280.0).char_limit(200)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(address).desired_width(280.0).char_limit(200).roomy()).labelled_by(l.id);
                 ui.end_row();
                 let l = ui.label(t!("Code"));
-                ui.add(egui::TextEdit::singleline(code).id(egui::Id::new("pair code")).desired_width(150.0).char_limit(12).font(egui::TextStyle::Heading)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(code).id(egui::Id::new("pair code")).desired_width(150.0).char_limit(12).font(egui::TextStyle::Heading).roomy()).labelled_by(l.id);
                 ui.end_row();
             });
         });
@@ -339,16 +334,16 @@ impl App {
         let mut out = After::Stay;
         ui.horizontal(|ui| {
             let ready = !busy && !address.trim().is_empty() && code.chars().filter(|c| c.is_ascii_digit()).count() == pogue_arcade_protocol::CODE_DIGITS;
-            let go = theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Add")).bold(), egui::vec2(120.0, 34.0)).clicked();
+            let go = theme::colored(ui, ready, theme::PLAY, RichText::new(t!("Add")).bold(), egui::vec2(120.0, theme::HIGH)).clicked();
             if ready && (go || ui.input(|i| i.key_pressed(Key::Enter))) {
                 *said = None;
                 *going = Some(self.console.pair_later(address.clone(), code.clone()));
             }
-            if ui.add_enabled(!busy, egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, 34.0))).clicked() {
+            if ui.add_enabled(!busy, egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, theme::HIGH))).clicked() {
                 out = After::Close;
             }
             if busy {
-                ui.spinner();
+                crate::shade::turning(ui);
             }
         });
         if many {
@@ -359,13 +354,13 @@ impl App {
     }
 
     fn updates_dialog(&mut self, ui: &mut Ui) -> After {
-        ui.label(RichText::new(t!("Updates")).title().size(21.0));
+        ui.label(RichText::new(t!("Updates")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("Each file is downloaded once, to this computer, and the stations get it from here.")).color(theme::dim(ui)));
         ui.add_space(4.0);
         let busy = self.updates.busy();
         ui.horizontal(|ui| {
             if busy == Busy::Looking || self.itself.step() == crate::itself::Step::Looking {
-                ui.spinner();
+                crate::shade::turning(ui);
                 ui.label(t!("Looking for updates…"));
             } else if let Some(t) = self.updates.looked().max(self.itself.looked()) {
                 ui.label(t!("Last looked: {time}", time = log::time(t)));
@@ -415,6 +410,7 @@ impl App {
         } else {
             ui.label(RichText::new(t!("New")).bold());
             egui::ScrollArea::vertical().id_salt("new").max_height(height * 0.4).auto_shrink([false, true]).show(ui, |ui| {
+                ui.spacing_mut().interact_size.y = theme::ROW;
                 for g in groups {
                     let of: Vec<_> = files.iter().filter(|f| updates::group(&f.part) == g).collect();
                     // a version that is only a checksum says nothing
@@ -431,13 +427,13 @@ impl App {
         if let Busy::Fetching { part, have, size } = &busy {
             ui.horizontal(|ui| {
                 let done = if *size > 0 { *have as f32 / *size as f32 } else { 0.0 };
-                ui.add(egui::ProgressBar::new(done).desired_width(300.0).text(megabytes(*have)));
+                ui.add(theme::counted(done).desired_width(300.0).text(megabytes(*have)));
                 ui.label(updates::title(updates::group(part)));
                 if ui.button(t!("Stop")).clicked() {
                     self.updates.stop();
                 }
             });
-        } else if !missing.is_empty() && ui.horizontal(|ui| theme::colored(ui, busy == Busy::No, theme::GREEN, RichText::new(t!("Download")).bold(), egui::vec2(120.0, 34.0))).inner.clicked() {
+        } else if !missing.is_empty() && ui.horizontal(|ui| theme::colored(ui, busy == Busy::No, theme::PLAY, RichText::new(t!("Download")).bold(), egui::vec2(120.0, theme::HIGH))).inner.clicked() {
             self.updates.fetch(missing.clone());
         }
 
@@ -446,6 +442,7 @@ impl App {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("Stations")).bold());
             egui::ScrollArea::vertical().id_salt("stations").max_height(height * 0.6).auto_shrink([false, true]).show(ui, |ui| {
+                ui.spacing_mut().interact_size.y = theme::ROW;
                 for (v, how) in &hows {
                     ui.horizontal(|ui| {
                         cell(ui, 190.0, RichText::new(&v.name));
@@ -454,7 +451,7 @@ impl App {
                         cell(ui, width - 320.0, RichText::new(if *how == How::Unknown { crate::tile::says(crate::kind(v)).to_string() } else { how.text() }));
                     });
                     if let Some(why) = how.why() {
-                        para(ui, RichText::new(why).color(theme::warn(ui)).size(13.0));
+                        para(ui, RichText::new(why).color(theme::warn(ui)).size(theme::NOTE));
                     }
                 }
             });
@@ -464,12 +461,12 @@ impl App {
             self.save_settings(ui.ctx());
             self.change_updates();
         }
-        para(ui, RichText::new(t!("Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended.")).size(13.0).color(theme::dim(ui)));
+        para(ui, RichText::new(t!("Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended.")).size(theme::NOTE).color(theme::dim(ui)));
         ui.add_space(8.0);
         let mut out = After::Stay;
         ui.horizontal(|ui| {
             let ready: Vec<View> = self.can_update(&self.stations).into_iter().filter(|v| self.updates.package(v).is_some()).collect();
-            if theme::colored(ui, !ready.is_empty(), theme::GREEN, RichText::new(t!("Update all")).bold(), egui::vec2(140.0, 34.0)).clicked() {
+            if theme::colored(ui, !ready.is_empty(), theme::PLAY, RichText::new(t!("Update all")).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
                 self.send_updates(&ready);
             }
             let going: Vec<Public> = hows.iter().filter(|h| self.updates.stoppable(&h.0)).map(|h| h.0.key).collect();
@@ -483,7 +480,7 @@ impl App {
                     out = After::Close;
                 }
                 let text = RichText::new(t!("Files for the stations"));
-                let r = if self.files_unasked() { theme::colored(ui, true, theme::BLUE, text, egui::Vec2::ZERO) } else { ui.button(text) };
+                let r = if self.files_unasked() { theme::colored(ui, true, theme::FOCUS, text, egui::Vec2::ZERO) } else { ui.button(text) };
                 if r.on_hover_text(t!("What games run on besides Pogue itself")).clicked() {
                     self.next = Some(Dialog::Files);
                     out = After::Close;
@@ -502,7 +499,7 @@ impl App {
             let l = ui.label(t!("Name (optional)"));
             let w = (ui.available_width() - 4.0).clamp(80.0, 180.0);
             let hint = theme::fit(ui, RichText::new(t!("will be asked at the station")), w - 8.0);
-            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(hint)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut self.player.0).desired_width(w).char_limit(LONGEST_NAME).hint_text(hint).roomy()).labelled_by(l.id);
         });
         if !self.player.0.trim().is_empty() {
             theme::check(ui, &mut self.player.1, t!("The visitor can't change it"));
@@ -510,11 +507,11 @@ impl App {
     }
 
     fn rename_dialog(&mut self, ui: &mut Ui, view: &View, name: &mut String, fixed: &mut bool) -> After {
-        ui.label(RichText::new(t!("Rename the player")).title().size(21.0));
+        ui.label(RichText::new(t!("Rename the player")).title().size(theme::HEADING));
         para(ui, RichText::new(&view.name).bold());
         para(ui, t!("Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."));
         let l = ui.label(t!("Name"));
-        let e = ui.add(egui::TextEdit::singleline(name).desired_width(240.0).char_limit(LONGEST_NAME)).labelled_by(l.id);
+        let e = ui.add(egui::TextEdit::singleline(name).desired_width(240.0).char_limit(LONGEST_NAME).roomy()).labelled_by(l.id);
         if ui.memory(|m| m.focused()).is_none() {
             e.request_focus();
         }
@@ -524,11 +521,11 @@ impl App {
         let mut out = After::Stay;
         ui.horizontal(|ui| {
             let ready = !name.trim().is_empty();
-            if (theme::colored(ui, ready, theme::GREEN, RichText::new(t!("Rename")).bold(), egui::vec2(120.0, 34.0)).clicked() || enter) && ready {
+            if (theme::colored(ui, ready, theme::PLAY, RichText::new(t!("Rename")).bold(), egui::vec2(120.0, theme::HIGH)).clicked() || enter) && ready {
                 self.give(&ui.ctx().clone(), std::slice::from_ref(view), &Command::Rename { name: name.trim().into(), fixed: *fixed });
                 out = After::Close;
             }
-            if ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, 34.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, theme::HIGH))).clicked() {
                 out = After::Close;
             }
         });
@@ -557,7 +554,8 @@ impl App {
                 });
             };
             row(ui, [t!("Station"), t!("Started"), t!("Minutes given"), t!("End")].map(|t| RichText::new(t).bold()));
-            egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 310.0).max(120.0)).auto_shrink([false, true]).show_rows(ui, 20.0, n, |ui, range| {
+            egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 350.0).max(120.0)).auto_shrink([false, true]).show_rows(ui, 20.0, n, |ui, range| {
+                ui.spacing_mut().interact_size.y = 20.0;
                 for i in range {
                     // the newest first
                     let e = &self.log.entries[n - 1 - i];
@@ -583,7 +581,7 @@ impl App {
             }
             if *sure {
                 ui.label(t!("Empty the list?"));
-                if theme::colored(ui, true, theme::RED, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
+                if theme::colored(ui, true, theme::STOP, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
                     self.log.clear();
                     *sure = false;
                 }
@@ -603,7 +601,7 @@ impl App {
     }
 
     fn settings_dialog(&mut self, ui: &mut Ui, first: &mut String, second: &mut String, said: &mut Option<String>) -> After {
-        ui.label(RichText::new(t!("Settings")).title().size(21.0));
+        ui.label(RichText::new(t!("Settings")).title().size(theme::HEADING));
         ui.add_space(4.0);
         let ctx = ui.ctx().clone();
         ui.horizontal(|ui| {
@@ -611,7 +609,7 @@ impl App {
             let mut new = self.settings.language.clone();
             let system = t!("The system's");
             let shown = new.as_ref().and_then(|c| i18n::LANGUAGES.iter().find(|l| l.code == c)).map(|l| l.name).unwrap_or(system);
-            egui::ComboBox::from_id_salt("language").selected_text(shown).width(220.0).height(420.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("language").selected_text(shown).width(220.0).height(420.0).list(ui, |ui| {
                 ui.selectable_value(&mut new, None, system);
                 for l in i18n::LANGUAGES {
                     ui.selectable_value(&mut new, Some(l.code.to_string()), l.name);
@@ -633,7 +631,7 @@ impl App {
         ui.horizontal(|ui| {
             let l = ui.label(t!("Look for updates"));
             let before = self.settings.look;
-            egui::ComboBox::from_id_salt("look").selected_text(before.text()).width(220.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("look").selected_text(before.text()).width(220.0).list(ui, |ui| {
                 for o in crate::itself::Often::ALL {
                     ui.selectable_value(&mut self.settings.look, o, o.text());
                 }
@@ -642,7 +640,7 @@ impl App {
                 self.save_settings(&ctx);
             }
         });
-        para(ui, RichText::new(t!("For this app and for the stations. This app is only updated after you say yes.")).size(13.0).color(theme::dim(ui)));
+        para(ui, RichText::new(t!("For this app and for the stations. This app is only updated after you say yes.")).size(theme::NOTE).color(theme::dim(ui)));
         if self.stations.iter().any(crate::games::closes_itself) {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("When the time is over")).bold());
@@ -664,7 +662,7 @@ impl App {
         egui::Grid::new("code").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             for (label, text) in [(if set { t!("New code") } else { t!("Code for this app") }, &mut *first), (t!("Again"), &mut *second)] {
                 let l = ui.label(label);
-                ui.add(egui::TextEdit::singleline(text).password(true).desired_width(200.0).char_limit(100)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(text).password(true).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);
                 ui.end_row();
             }
         });
@@ -703,14 +701,14 @@ impl App {
         ui.separator();
         // the notices the licence asks for
         ui.label(RichText::new(format!("{} {}", crate::NAME, env!("CARGO_PKG_VERSION"))).color(theme::dim(ui))); // not translated: a name
-        para(ui, RichText::new(t!("Free software under the GNU GPL, version 3 or later, without any warranty.")).size(12.5).color(theme::dim(ui)));
-        para(ui, RichText::new("Based on pogue-manager by Geoff Woollams, https://github.com/geoffwoollams/pogue-manager").size(12.5).color(theme::dim(ui))); // not translated: the notice as it is
+        para(ui, RichText::new(t!("Free software under the GNU GPL, version 3 or later, without any warranty.")).size(theme::SMALL).color(theme::dim(ui)));
+        para(ui, RichText::new("Based on pogue-manager by Geoff Woollams, https://github.com/geoffwoollams/pogue-manager").size(theme::SMALL).color(theme::dim(ui))); // not translated: the notice as it is
         ui.add_space(6.0);
         if ui.button(t!("Close")).clicked() { After::Close } else { After::Stay }
     }
 
     pub(crate) fn show_closed(&mut self, ctx: &egui::Context) {
-        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| theme::backdrop(ui, ui.max_rect()));
+        egui::CentralPanel::default().show(ctx, |_| {});
         let mut open = false;
         let Some(o) = &mut self.closed else { return };
         if let Some(rx) = &o.going {
@@ -727,23 +725,23 @@ impl App {
                 Err(TryRecvError::Empty) => {}
             }
         }
-        egui::Window::new("closed").title_bar(false).frame(egui::Frame::window(&ctx.style()).inner_margin(egui::Margin::same(20))).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        egui::Window::new("closed").title_bar(false).frame(egui::Frame::window(&ctx.style()).inner_margin(theme::DIALOG_PAD)).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
             ui.set_width(300.0);
             ui.vertical_centered(|ui| {
                 ui.add_space(8.0);
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(80.0, 80.0)));
-                ui.label(RichText::new(crate::NAME).title().size(23.0));
+                ui.label(RichText::new(crate::NAME).title().size(theme::HEADING));
                 ui.add_space(6.0);
                 let wait = self.code.wait();
                 let l = ui.label(t!("Type the code to open it"));
                 let ready = o.going.is_none() && wait == 0;
-                let e = ui.add_enabled(ready, egui::TextEdit::singleline(&mut o.code).password(true).desired_width(200.0).char_limit(100)).labelled_by(l.id);
+                let e = ui.add_enabled(ready, egui::TextEdit::singleline(&mut o.code).password(true).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);
                 let enter = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                 if ready && !enter && ui.memory(|m| m.focused()).is_none() {
                     e.request_focus();
                 }
                 ui.add_space(4.0);
-                let go = theme::colored(ui, ready && !o.code.is_empty(), theme::GREEN, RichText::new(t!("Open")).bold(), egui::vec2(200.0, 36.0)).clicked();
+                let go = theme::colored(ui, ready && !o.code.is_empty(), theme::PLAY, RichText::new(t!("Open")).bold(), egui::vec2(200.0, theme::HIGH)).clicked();
                 if ready && !o.code.is_empty() && (go || enter) {
                     let (code, text, ctx) = (self.code.clone(), std::mem::take(&mut o.code), ctx.clone());
                     o.going = Some(crate::later(move || {

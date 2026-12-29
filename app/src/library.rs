@@ -1,4 +1,5 @@
 //! The games of the Pogue on this computer: chosen here, and packed by that Pogue itself, one after the other, into this app's folder.
+use crate::theme::Roomy;
 use crate::dialogs::{megabytes, para, After};
 use crate::fonts::Weight;
 use crate::games::{Origin, SPARE};
@@ -418,7 +419,7 @@ impl App {
         };
         let Some((i, far)) = going else { return };
         ui.horizontal(|ui| {
-            ui.add(egui::ProgressBar::new(far).desired_width(200.0).show_percentage());
+            ui.add(theme::counted(far).desired_width(200.0).show_percentage());
             if ui.button(t!("Stop")).clicked() {
                 self.library.stop();
             }
@@ -431,7 +432,7 @@ impl App {
 
     pub(crate) fn library_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         let ctx = ui.ctx().clone();
-        ui.label(RichText::new(t!("Games from Pogue on this computer")).title().size(21.0));
+        ui.label(RichText::new(t!("Games from Pogue on this computer")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         if self.library.items.is_none() {
@@ -463,7 +464,7 @@ impl App {
         }
         if looking {
             ui.horizontal(|ui| {
-                ui.spinner();
+                crate::shade::turning(ui);
                 ui.label(t!("Asking Pogue for its games…"));
             });
         } else if items.is_empty() && self.library.items.as_ref().is_some_and(|i| i.is_ok()) {
@@ -473,12 +474,12 @@ impl App {
         if !items.is_empty() {
             ui.horizontal(|ui| {
                 let l = ui.label(t!("Search"));
-                ui.add(egui::TextEdit::singleline(&mut open.find).desired_width(220.0)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut open.find).desired_width(220.0).roomy()).labelled_by(l.id);
             });
             ui.add_space(4.0);
             let find = open.find.to_lowercase();
             let shown: Vec<&Item> = items.iter().filter(|i| i.title.to_lowercase().contains(find.trim())).collect();
-            let height = (ctx.screen_rect().height() - 430.0).max(140.0);
+            let height = (ctx.screen_rect().height() - 470.0).max(140.0);
             egui::ScrollArea::vertical().id_salt("library").max_height(height).auto_shrink([false, true]).show_rows(ui, 38.0, shown.len(), |ui, rows| {
                 for i in &shown[rows] {
                     self.library_row(ui, &ctx, i, &mut open.ticked);
@@ -497,7 +498,7 @@ impl App {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let label = tn!(picked.len(), "Add {n} game", "Add {n} games");
-            if !items.is_empty() && theme::colored(ui, !picked.is_empty() && size <= room, theme::GREEN, RichText::new(label).bold(), egui::vec2(140.0, 34.0)).clicked() {
+            if !items.is_empty() && theme::colored(ui, !picked.is_empty() && size <= room, theme::PLAY, RichText::new(label).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
                 self.library.pack(picked, &ctx);
                 open.ticked.clear();
             }
@@ -532,13 +533,13 @@ impl App {
         };
         ui.horizontal(|ui| {
             ui.set_min_height(38.0);
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(34.0, 34.0), egui::Sense::hover());
+            let (rect, _) = ui.allocate_exact_size(egui::vec2(34.0, theme::HIGH), egui::Sense::hover());
             if let Some(t) = i.cover.as_ref().and_then(|c| self.library.pictures.get(ctx, c)) {
                 let s = t.size_vec2();
                 let s = s * (34.0 / s.x.max(s.y).max(1.0));
                 egui::Image::new((t.id(), s)).corner_radius(4.0).paint_at(ui, egui::Rect::from_center_size(rect.center(), s));
             }
-            ui.allocate_ui_with_layout(egui::vec2(250.0, 30.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.allocate_ui_with_layout(egui::vec2(250.0, theme::HIGH), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 ui.set_min_width(250.0);
                 ui.set_max_width(250.0);
                 ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
@@ -549,7 +550,7 @@ impl App {
             });
             crate::station::cell(ui, 95.0, RichText::new(crate::station::kind(&i.kind)).color(theme::dim(ui)));
             crate::station::cell(ui, 70.0, RichText::new(if i.size > 0 { megabytes(i.size) } else { String::new() }).color(theme::dim(ui)));
-            ui.add(egui::Label::new(RichText::new(&said).size(13.0).color(if warn { theme::warn(ui) } else { theme::dim(ui) })).wrap());
+            ui.add(egui::Label::new(RichText::new(&said).size(theme::NOTE).color(if warn { theme::warn(ui) } else { theme::dim(ui) })).wrap());
         });
     }
 }

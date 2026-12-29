@@ -105,7 +105,18 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         let base = color(k);
         let lift = if r.hovered() || b.hovered() { 0.1 } else { 0.0 };
         let round = CornerRadius::same(12);
-        // lighter at the top, as Pogue's tiles
+        let edge = theme::card_edge(ui, if chosen { 0.0 } else { 1.0 });
+        if let Some((shadow, _)) = edge {
+            p.add(shadow.as_shape(rect, round));
+        }
+        if chosen {
+            // as the selected game in Pogue
+            let blue = theme::selected(ui);
+            for (blur, spread, color) in [(34, 8, blue.gamma_multiply(0.60)), (14, 4, blue.gamma_multiply(0.62))] {
+                p.add(egui::Shadow { offset: [0, 0], blur, spread, color }.as_shape(rect, round));
+            }
+        }
+        // lighter at the top
         p.rect_filled(rect, round, theme::mix(theme::mix(base, Color32::BLACK, 0.26), Color32::WHITE, lift));
         let top = Rect::from_min_size(rect.min, egui::vec2(rect.width(), 44.0));
         p.rect_filled(top, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, theme::mix(base, Color32::WHITE, 0.06 + lift));
@@ -113,17 +124,17 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         let soft = Color32::from_white_alpha(225);
         let x = rect.left() + 14.0;
         let inner = rect.width() - 28.0;
-        let name = line(ui, &v.name, FontId::new(17.0, family("bold")), white, inner - 30.0);
+        let name = line(ui, &v.name, FontId::new(theme::SUBTITLE, family("strong")), white, inner - 30.0);
         p.galley(egui::pos2(x, top.center().y - name.size().y / 2.0), name, white);
         let mut y = rect.top() + 54.0;
         // the desk knows a customer by the name it has for them, whatever they call themselves
         let player = s.and_then(|s| s.player.as_ref()).map(|n| n.name.as_str()).filter(|n| had && !n.is_empty() && *n != v.name);
         if let Some(n) = theirs.or(player) {
-            let n = line(ui, n, FontId::new(15.0, family("bold")), white, inner);
+            let n = line(ui, n, FontId::new(theme::BODY, family("strong")), white, inner);
             y = rect.top() + 49.0 + n.size().y;
             p.galley(egui::pos2(x, rect.top() + 49.0), n, white);
         }
-        let said = whole(ui, state, FontId::new(14.0, family("semibold")), soft, inner);
+        let said = whole(ui, state, FontId::new(14.0, family("medium")), soft, inner);
         let low = y + said.size().y;
         p.galley(egui::pos2(x, y), said, soft);
 
@@ -132,7 +143,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         let update = if quiet && !games.is_empty() { games.to_string() } else { how.text() };
         let new = matches!(how, How::New | How::Failed(..));
         let c = Color32::from_white_alpha(if new { 255 } else { 205 });
-        let u = whole(ui, &update, FontId::proportional(12.5), c, inner);
+        let u = whole(ui, &update, FontId::proportional(theme::SMALL), c, inner);
         let strip = Rect::from_min_max(egui::pos2(rect.left(), rect.bottom() - STRIP.max(u.size().y + 8.0)), rect.max);
         if !update.is_empty() {
             let low = CornerRadius { nw: 0, ne: 0, sw: 12, se: 12 };
@@ -160,7 +171,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         }
         p.galley(egui::pos2(x, (rect.top() + 100.0).max(low + 23.0) - t.size().y / 2.0), t, c);
         if let Some(g) = s.and_then(|s| s.game.as_deref()).filter(|_| had && k != Kind::Gone) {
-            let g = line(ui, g, FontId::proportional(13.5), soft, inner);
+            let g = line(ui, g, FontId::proportional(theme::NOTE), soft, inner);
             p.galley(egui::pos2(x, strip.top() - 8.0 - g.size().y), g, soft);
         }
         if v.waiting {
@@ -189,8 +200,9 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
             p.text(c, Align2::CENTER_CENTER, "!", FontId::new(22.0, family("title")), Color32::from_rgb(90, 20, 20));
         }
         if chosen {
-            let c = if ui.visuals().dark_mode { white } else { Color32::from_gray(25) };
-            p.rect_stroke(rect.expand(1.5), CornerRadius::same(13), Stroke::new(3.0_f32, c), StrokeKind::Outside);
+            // a little of the window between the two: a tile can be blue itself
+            p.rect_stroke(rect, round, Stroke::new(2.0_f32, ui.visuals().panel_fill), StrokeKind::Outside);
+            p.rect_stroke(rect.expand(2.0), CornerRadius::same(14), Stroke::new(3.0_f32, theme::selected(ui)), StrokeKind::Outside);
         } else if r.has_focus() || b.has_focus() {
             p.rect_stroke(rect.expand(1.5), CornerRadius::same(13), Stroke::new(2.0_f32, theme::warn(ui)), StrokeKind::Outside);
         }

@@ -303,7 +303,7 @@ impl App {
                 ui.horizontal(|ui| {
                     if step == Step::No {
                         let label = if none { t!("Install Pogue") } else { t!("Update Pogue") };
-                        if theme::colored(ui, true, theme::GREEN, RichText::new(label).bold(), egui::vec2(140.0, 34.0)).clicked() {
+                        if theme::colored(ui, true, theme::PLAY, RichText::new(label).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
                             self.here.install(From::Release, &ctx);
                         }
                         if ui.add_enabled(self.here.picking.is_none(), egui::Button::new(t!("From a file…"))).on_hover_text(t!("A Pogue program, or its offline installer")).clicked() {
@@ -316,13 +316,13 @@ impl App {
                         }
                         from_station = stations && ui.button(t!("From a station…")).clicked();
                     } else if let Step::Fetching(have, size) = step {
-                        ui.add(egui::ProgressBar::new(if size > 0 { have as f32 / size as f32 } else { 0.0 }).desired_width(200.0).text(crate::dialogs::megabytes(have)));
+                        ui.add(theme::counted(if size > 0 { have as f32 / size as f32 } else { 0.0 }).desired_width(200.0).text(crate::dialogs::megabytes(have)));
                         if ui.button(t!("Stop")).clicked() {
                             self.here.inner.stop.store(true, Ordering::SeqCst);
                             self.here.inner.net.stop(true);
                         }
                     } else {
-                        ui.spinner();
+                        crate::shade::turning(ui);
                         ui.label(t!("Pogue is being installed…"));
                     }
                 });

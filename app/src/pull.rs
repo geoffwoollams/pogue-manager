@@ -1,6 +1,7 @@
 //! What a station has comes here: into the Pogue of this computer, and to what the other stations are given. Only the owner's
 //! click fetches anything. A station isn't trusted: what it gives is compared with the published lists, and the owner has to agree
 //! to what can't be.
+use crate::theme::Listed;
 use crate::dialogs::{megabytes, para, After};
 use crate::fonts::Weight;
 use crate::games::{Origin, SPARE};
@@ -640,7 +641,7 @@ impl App {
 
     pub(crate) fn pull_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         let ctx = ui.ctx().clone();
-        ui.label(RichText::new(t!("Take from a station")).title().size(21.0));
+        ui.label(RichText::new(t!("Take from a station")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         if self.here.state().is_none() {
@@ -677,7 +678,7 @@ impl App {
         ui.label(RichText::new(&p.name).bold());
         if !done {
             ui.horizontal(|ui| {
-                ui.add(egui::ProgressBar::new(if p.size > 0 { p.have as f32 / p.size as f32 } else { 0.0 }).desired_width(300.0).text(megabytes(p.have)));
+                ui.add(theme::counted(if p.size > 0 { p.have as f32 / p.size as f32 } else { 0.0 }).desired_width(300.0).text(megabytes(p.have)));
                 ui.label(RichText::new(t!("{done} of {all}", done = p.done, all = p.of)).color(theme::dim(ui)));
                 if ui.button(t!("Stop")).on_hover_text(t!("What is here by then stays.")).clicked() {
                     self.console.stop_pull();
@@ -691,7 +692,7 @@ impl App {
                 _ => title,
             };
             ui.add(egui::Label::new(text).truncate());
-            para(ui, RichText::new(t!("You can close this window meanwhile.")).size(13.0).color(theme::dim(ui)));
+            para(ui, RichText::new(t!("You can close this window meanwhile.")).size(theme::NOTE).color(theme::dim(ui)));
             return;
         }
         self.put_line(ui);
@@ -713,7 +714,7 @@ impl App {
             ui.label(RichText::new(tn!(failed.len(), "{n} thing couldn't be taken", "{n} things couldn't be taken")).color(theme::warn(ui)));
             egui::ScrollArea::vertical().id_salt("not taken").max_height(120.0).auto_shrink([false, true]).show(ui, |ui| {
                 for f in failed.iter().take(200) {
-                    para(ui, RichText::new(f).size(13.0));
+                    para(ui, RichText::new(f).size(theme::NOTE));
                 }
             });
         }
@@ -731,7 +732,7 @@ impl App {
         self.pogue_here(ui, old, false);
         para(ui, RichText::new(t!("To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations.")).color(theme::dim(ui)));
         ui.add_space(4.0);
-        if ui.horizontal(|ui| theme::colored(ui, true, theme::GREEN, RichText::new(t!("Take more")).bold(), egui::vec2(140.0, 34.0))).inner.clicked() {
+        if ui.horizontal(|ui| theme::colored(ui, true, theme::PLAY, RichText::new(t!("Take more")).bold(), egui::vec2(140.0, theme::HIGH))).inner.clicked() {
             self.console.stop_pull();
             self.pulls.kept.failed.clear();
             self.pulls.save();
@@ -741,12 +742,12 @@ impl App {
     fn put_line(&self, ui: &mut Ui) {
         if self.pulls.giving.is_some() {
             ui.horizontal(|ui| {
-                ui.add(egui::ProgressBar::new(*lock(&self.pulls.far)).desired_width(300.0).show_percentage());
+                ui.add(theme::counted(*lock(&self.pulls.far)).desired_width(300.0).show_percentage());
                 ui.label(t!("Going into Pogue on this computer…"));
             });
         } else if self.pulls.sorting.is_some() || !self.pulls.kept.picked.is_empty() {
             ui.horizontal(|ui| {
-                ui.spinner();
+                crate::shade::turning(ui);
                 ui.label(t!("Checking what came…"));
             });
         }
@@ -766,7 +767,7 @@ impl App {
         let Some(v) = views.iter().find(|v| Some(v.key) == open.key).cloned() else { return };
         ui.horizontal(|ui| {
             let l = ui.label(t!("Station"));
-            egui::ComboBox::from_id_salt("from").width(240.0).selected_text(&v.name).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("from").width(240.0).selected_text(&v.name).list(ui, |ui| {
                 for o in &views {
                     if ui.selectable_label(o.key == v.key, &o.name).clicked() && o.key != v.key {
                         self.console.forget_gives(&v.key);
@@ -806,7 +807,7 @@ impl App {
             }
             Some(Listing::Asking) => {
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    crate::shade::turning(ui);
                     ui.label(t!("Asking the station what it has…"));
                 });
                 return;
@@ -832,7 +833,7 @@ impl App {
             open.settle();
         }
         if open.rows.is_empty() && open.looking.is_some() {
-            ui.spinner();
+            crate::shade::turning(ui);
             return;
         }
         if open.rows.is_empty() {
@@ -844,8 +845,9 @@ impl App {
         if theme::check(ui, &mut all, t!("Everything")).changed() {
             (open.off, open.games_off) = if all { Default::default() } else { (there.iter().copied().collect(), HashSet::new()) };
         }
-        let height = (ctx.screen_rect().height() - 480.0).max(140.0);
+        let height = (ctx.screen_rect().height() - 520.0).max(140.0);
         egui::ScrollArea::vertical().id_salt("kinds").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for k in &there {
                 let of: Vec<&Row> = open.rows.iter().filter(|r| r.kind == *k).collect();
                 let count = |is: Is| of.iter().filter(|r| r.is == is).count();
@@ -934,7 +936,7 @@ impl App {
             para(ui, RichText::new(Trouble::Station.text()).color(theme::warn(ui)));
         }
         let label = if size > 0 { t!("Take {size}", size = megabytes(size)) } else { t!("Take them").to_string() };
-        if ui.horizontal(|ui| theme::colored(ui, !picked.is_empty() && takes <= room, theme::GREEN, RichText::new(label).bold(), egui::vec2(180.0, 34.0))).inner.clicked() {
+        if ui.horizontal(|ui| theme::colored(ui, !picked.is_empty() && takes <= room, theme::PLAY, RichText::new(label).bold(), egui::vec2(180.0, theme::HIGH))).inner.clicked() {
             let gives: Vec<Give> = picked.iter().map(|r| r.give.clone()).collect();
             // noted first, so that nothing that comes has no owner
             self.pulls.kept.agreed = if open.agreed { picked.iter().filter(|r| !r.known).map(|r| r.give.sha256.clone()).collect() } else { BTreeSet::new() };

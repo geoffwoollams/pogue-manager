@@ -1,4 +1,5 @@
 //! The window that turns the page for phones on, and adds phones.
+use crate::theme::{Listed, Roomy};
 use super::{Phone, INVITED, PORT, SHORTEST};
 use crate::dialogs::{para, After};
 use crate::fonts::Weight;
@@ -73,9 +74,9 @@ impl App {
     }
 
     pub(crate) fn phones_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
-        ui.label(RichText::new(t!("Phones")).title().size(21.0));
+        ui.label(RichText::new(t!("Phones")).title().size(theme::HEADING));
         let dim = |ui: &Ui| theme::dim(ui);
-        let small = |ui: &mut Ui, t: &str| para(ui, RichText::new(t).size(13.0).color(dim(ui)));
+        let small = |ui: &mut Ui, t: &str| para(ui, RichText::new(t).size(theme::NOTE).color(dim(ui)));
         let height = (ui.ctx().screen_rect().height() - 150.0).max(260.0);
         let web = self.web.clone();
         let on = web.on();
@@ -121,7 +122,7 @@ impl App {
             egui::Grid::new("password").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
                 for (label, text) in [(if has { t!("New password") } else { t!("Password") }, &mut open.first), (t!("Again"), &mut open.second)] {
                     let l = ui.label(label);
-                    ui.add(egui::TextEdit::singleline(text).password(true).desired_width(220.0).char_limit(100)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(text).password(true).desired_width(220.0).char_limit(100).roomy()).labelled_by(l.id);
                     ui.end_row();
                 }
                 if !on {
@@ -155,7 +156,7 @@ impl App {
                         web.turn(false, web.port());
                         (open.link, self.links) = (None, None);
                     }
-                } else if theme::colored(ui, has || typed, theme::GREEN, RichText::new(t!("Turn it on")).bold(), egui::vec2(140.0, 34.0)).clicked() && (!typed && has || set(open)) {
+                } else if theme::colored(ui, has || typed, theme::PLAY, RichText::new(t!("Turn it on")).bold(), egui::vec2(140.0, theme::HIGH)).clicked() && (!typed && has || set(open)) {
                     web.turn(true, open.port.unwrap_or(PORT));
                 }
             });
@@ -176,12 +177,12 @@ impl App {
     fn add_phone(&mut self, ui: &mut Ui, open: &mut Open) {
         let all = self.web.addresses();
         let Some(at) = all.get(open.at).or(all.first()).cloned() else {
-            ui.spinner();
+            crate::shade::turning(ui);
             return;
         };
         ui.horizontal(|ui| {
             for (trust, name) in [(false, t!("Add a phone")), (true, t!("Without the warning"))] {
-                if ui.add(egui::Button::new(name).selected(open.trust == trust).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(name, open.trust == trust)).clicked() {
                     open.trust = trust;
                 }
             }
@@ -189,7 +190,7 @@ impl App {
         if all.len() > 1 {
             ui.horizontal(|ui| {
                 ui.label(t!("Address"));
-                egui::ComboBox::from_id_salt("at").selected_text(&at).width(300.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("at").selected_text(&at).width(300.0).list(ui, |ui| {
                     for (n, a) in all.iter().enumerate() {
                         ui.selectable_value(&mut open.at, n, a);
                     }
@@ -200,9 +201,9 @@ impl App {
             para(ui, t!("The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."));
             code(ui, &format!("{at}/pogue-manager.crt"));
             if let Some(f) = self.web.fingerprint() {
-                ui.add(egui::Label::new(RichText::new(f).monospace().size(12.0)).wrap());
+                ui.add(egui::Label::new(RichText::new(f).monospace().size(theme::SMALL)).wrap());
             }
-            para(ui, RichText::new(t!("The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet.")).size(13.0).color(theme::dim(ui)));
+            para(ui, RichText::new(t!("The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet.")).size(theme::NOTE).color(theme::dim(ui)));
             return;
         }
         let left = open.link.as_ref().map(|l| INVITED.saturating_sub(l.1.elapsed())).filter(|d| !d.is_zero());
@@ -217,7 +218,7 @@ impl App {
                 if link.is_some() {
                     ui.label(t!("It was used, or its time is over."));
                 }
-                if theme::colored(ui, true, theme::BLUE, RichText::new(t!("Show a code for a phone")).bold(), egui::vec2(200.0, 34.0)).clicked() {
+                if theme::colored(ui, true, theme::FOCUS, RichText::new(t!("Show a code for a phone")).bold(), egui::vec2(200.0, theme::HIGH)).clicked() {
                     open.link = Some((self.web.invite(), Instant::now()));
                 }
             }

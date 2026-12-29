@@ -1,4 +1,5 @@
 //! The part of "Credit and codes" for payment systems and websites.
+use crate::theme::Roomy;
 use super::*;
 use crate::dialogs::{answers, para};
 use crate::fonts::Weight;
@@ -33,7 +34,7 @@ pub(super) fn addresses(text: &str) -> Result<Vec<String>, String> {
 }
 
 fn small(ui: &mut Ui, text: impl Into<String>) {
-    let text = RichText::new(text).color(theme::dim(ui)).size(13.0);
+    let text = RichText::new(text).color(theme::dim(ui)).size(theme::NOTE);
     para(ui, text);
 }
 fn amount(ui: &mut Ui, label: &str, secs: &mut u64) {
@@ -65,7 +66,7 @@ impl App {
                     }
                 });
                 // all of it can be read, as where it has to be typed in by hand
-                para(ui, RichText::new(text).monospace().size(12.0));
+                para(ui, RichText::new(text).monospace().size(theme::SMALL));
                 ui.add_space(4.0);
             }
             ui.add_space(6.0);
@@ -120,7 +121,7 @@ impl App {
                 ui.end_row();
                 for (label, text) in [(t!("Certificate (a .pem file)"), &mut place.1), (t!("Its key (a .pem file)"), &mut place.2)] {
                     let l = ui.label(label);
-                    ui.add(egui::TextEdit::singleline(text).hint_text(t!("This computer's own")).desired_width(260.0)).labelled_by(l.id);
+                    ui.add(egui::TextEdit::singleline(text).hint_text(t!("This computer's own")).desired_width(260.0).roomy()).labelled_by(l.id);
                     ui.end_row();
                 }
             });
@@ -145,7 +146,7 @@ impl App {
             for (when, from, system, what, said) in all {
                 let what = what.replace(FORMER, t!("A former customer"));
                 let text = format!("{}  {from}  {system}  {what}: {said}", log::time(when));
-                ui.add(egui::Label::new(RichText::new(text).size(12.0).color(if said == "ok" { theme::dim(ui) } else { theme::warn(ui) })).truncate());
+                ui.add(egui::Label::new(RichText::new(text).size(theme::SMALL).color(if said == "ok" { theme::dim(ui) } else { theme::warn(ui) })).truncate());
             }
         });
     }
@@ -157,7 +158,7 @@ impl App {
         let mut stay = !ui.button(t!("All systems")).clicked();
         ui.horizontal(|ui| {
             let l = ui.label(t!("Name"));
-            ui.add_enabled(new, egui::TextEdit::singleline(&mut at.s.name).char_limit(40).desired_width(240.0)).labelled_by(l.id);
+            ui.add_enabled(new, egui::TextEdit::singleline(&mut at.s.name).char_limit(40).desired_width(240.0).roomy()).labelled_by(l.id);
         });
         ui.add_space(4.0);
         ui.label(RichText::new(t!("It can")).bold());
@@ -183,7 +184,7 @@ impl App {
         });
         ui.add_space(6.0);
         let l = ui.label(RichText::new(t!("Only from these addresses")).bold());
-        ui.add(egui::TextEdit::singleline(&mut at.from).hint_text("203.0.113.7, 198.51.100.0/24").desired_width(f32::INFINITY)).labelled_by(l.id);
+        ui.add(egui::TextEdit::singleline(&mut at.from).hint_text("203.0.113.7, 198.51.100.0/24").desired_width(f32::INFINITY).roomy()).labelled_by(l.id);
         small(ui, t!("Leave it empty for any address."));
         if let Some(s) = &open.said {
             para(ui, RichText::new(s).color(theme::red(ui)));

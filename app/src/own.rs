@@ -1,5 +1,6 @@
 //! The owner's own files that consoles' games need: kept here, and handed to the stations with the others. What a file is, the
 //! station's own check says.
+use crate::theme::Listed;
 use crate::dialogs::{megabytes, para, After};
 use crate::fonts::Weight;
 use crate::library::{self, Trouble};
@@ -152,7 +153,7 @@ impl App {
     pub(crate) fn own_dialog(&mut self, ui: &mut Ui) -> After {
         let ctx = ui.ctx().clone();
         self.own.hear();
-        ui.label(RichText::new(t!("Console files")).title().size(21.0));
+        ui.label(RichText::new(t!("Console files")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them.")).color(theme::dim(ui)));
         ui.add_space(6.0);
         let mut gone = None;
@@ -160,6 +161,7 @@ impl App {
             ui.label(RichText::new(t!("Nothing yet")).color(theme::dim(ui)));
         }
         egui::ScrollArea::vertical().id_salt("own").max_height(150.0).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for (n, f) in self.own.kept.files.iter().enumerate() {
                 ui.horizontal(|ui| {
                     cell(ui, 160.0, RichText::new(crate::station::kind(&f.console)));
@@ -179,7 +181,7 @@ impl App {
         ui.add_space(4.0);
         let idle = self.own.taking.is_none();
         ui.horizontal(|ui| {
-            egui::ComboBox::from_id_salt("console").width(150.0).selected_text(crate::station::kind(&self.own.console)).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("console").width(150.0).selected_text(crate::station::kind(&self.own.console)).list(ui, |ui| {
                 for c in crate::updates::consoles() {
                     ui.selectable_value(&mut self.own.console, c.into(), crate::station::kind(c));
                 }
@@ -201,7 +203,7 @@ impl App {
                 }));
             }
             if !idle {
-                ui.spinner();
+                crate::shade::turning(ui);
             }
         });
         if let Some(said) = &self.own.said {
@@ -217,8 +219,9 @@ impl App {
                 to = Some(self.stations.iter().map(|v| hex(&v.key)).collect());
             }
         });
-        let height = (ctx.screen_rect().height() - 520.0).max(100.0);
+        let height = (ctx.screen_rect().height() - 560.0).max(100.0);
         egui::ScrollArea::vertical().id_salt("own stations").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for v in &self.stations {
                 ui.horizontal(|ui| {
                     match &mut to {

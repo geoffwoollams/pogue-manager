@@ -215,10 +215,10 @@ impl App {
     }
 
     pub(crate) fn reports_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
-        ui.label(RichText::new(t!("Crash reports")).title().size(21.0));
+        ui.label(RichText::new(t!("Crash reports")).title().size(theme::HEADING));
         para(ui, t!("From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."));
         ui.add_space(4.0);
-        let room = (ui.ctx().screen_rect().height() - 330.0).max(160.0);
+        let room = (ui.ctx().screen_rect().height() - 370.0).max(160.0);
         let w = [120.0, 130.0, 185.0, 155.0];
         let cells = |ui: &mut Ui, cells: [RichText; 4]| {
             for (c, w) in cells.into_iter().zip(w) {
@@ -236,6 +236,7 @@ impl App {
         // the newest first
         let list: Vec<_> = self.reports.iter().rev().cloned().collect();
         egui::ScrollArea::vertical().id_salt("list").max_height(room * 0.35).auto_shrink([false, true]).show_rows(ui, 30.0, list.len(), |ui, range| {
+            ui.spacing_mut().interact_size.y = theme::ROW;
             for r in &list[range] {
                 let chosen = open.id.as_ref() == Some(&r.report.id);
                 let when = log::time((r.report.when.min(log::now() as u64)) as i64);
@@ -262,7 +263,7 @@ impl App {
             egui::Frame::NONE.fill(ui.visuals().extreme_bg_color).corner_radius(8).inner_margin(8).show(ui, |ui| {
                 egui::ScrollArea::both().id_salt(&open.id).max_height(room * 0.65).auto_shrink([false, false]).show_rows(ui, 14.0, open.lines.len(), |ui, range| {
                     for l in &open.lines[range] {
-                        ui.add(egui::Label::new(RichText::new(l).monospace().size(12.0)).extend());
+                        ui.add(egui::Label::new(RichText::new(l).monospace().size(theme::SMALL)).extend());
                     }
                 });
             });
@@ -276,7 +277,7 @@ impl App {
             if let Some(r) = chosen {
                 let mine = self.sending.as_ref().is_some_and(|s| s.0 == r.report.id);
                 let text = if going { t!("Sending…") } else { t!("Send to Pogue's developer") };
-                if theme::colored(ui, !going && !open.lines.is_empty(), theme::BLUE, RichText::new(text).bold(), egui::vec2(0.0, 34.0)).clicked() {
+                if theme::colored(ui, !going && !open.lines.is_empty(), theme::FOCUS, RichText::new(text).bold(), egui::vec2(0.0, theme::HIGH)).clicked() {
                     self.send_report(&ui.ctx().clone(), r);
                 }
                 if ui.add_enabled(!mine, egui::Button::new(t!("Delete"))).clicked() {
@@ -285,7 +286,7 @@ impl App {
             }
             if open.sure {
                 ui.label(t!("Delete all reports?"));
-                if theme::colored(ui, !going, theme::RED, RichText::new(t!("Delete them")), egui::Vec2::ZERO).clicked() {
+                if theme::colored(ui, !going, theme::STOP, RichText::new(t!("Delete them")), egui::Vec2::ZERO).clicked() {
                     // those that were seen here, and none that has come since
                     for r in &list {
                         self.console.drop_report(&r.report.id);

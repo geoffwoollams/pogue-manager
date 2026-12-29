@@ -1,4 +1,5 @@
 //! Everything that happened at the stations, the newest first: who started what, who invited whom, and what was done from here.
+use crate::theme::{Listed, Roomy};
 use crate::dialogs::{para, After, Dialog};
 use crate::fonts::Weight;
 use crate::log::field;
@@ -425,7 +426,7 @@ fn row(ui: &mut Ui, e: &Entry, all: &Journal, day: &str, width: f32) {
     ui.horizontal(|ui| {
         ui.allocate_ui_with_layout(egui::vec2(width, LINE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
             ui.set_min_width(width);
-            ui.add(egui::Label::new(RichText::new(moment(e.when, day)).size(13.0).color(theme::dim(ui))).truncate());
+            ui.add(egui::Label::new(RichText::new(moment(e.when, day)).size(theme::NOTE).color(theme::dim(ui))).truncate());
         });
         ui.allocate_ui_with_layout(egui::vec2(20.0, LINE), egui::Layout::centered_and_justified(egui::Direction::LeftToRight), |ui| {
             let c = theme::mix(color, ui.visuals().text_color(), 0.35);
@@ -437,7 +438,7 @@ fn row(ui: &mut Ui, e: &Entry, all: &Journal, day: &str, width: f32) {
 
 fn choose(ui: &mut Ui, id: &str, any: &str, names: &[String], now: &mut String) {
     let shown = if now.is_empty() { any } else { now.as_str() }.to_string();
-    egui::ComboBox::from_id_salt(id).selected_text(shown).width(170.0).height(360.0).truncate().show_ui(ui, |ui| {
+    egui::ComboBox::from_id_salt(id).selected_text(shown).width(170.0).height(360.0).truncate().list(ui, |ui| {
         ui.selectable_value(now, String::new(), any);
         for n in names {
             ui.selectable_value(now, n.clone(), n);
@@ -470,10 +471,10 @@ pub(crate) fn lines(log: &Journal, station: Option<Public>, find: &str, skip: us
 impl App {
     pub(crate) fn happened_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(t!("Log")).title().size(21.0));
+            ui.label(RichText::new(t!("Log")).title().size(theme::HEADING));
             ui.add_space(10.0);
             for (sessions, name) in [(false, t!("Everything")), (true, t!("Sessions"))] {
-                if ui.add(egui::Button::new(name).selected(open.sessions == sessions).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(name, open.sessions == sessions)).clicked() {
                     (open.sessions, open.sure) = (sessions, false);
                 }
             }
@@ -482,7 +483,7 @@ impl App {
             return self.log_dialog(ui, &mut open.sure);
         }
         para(ui, RichText::new(t!("Kept on this computer only.")).color(theme::dim(ui)));
-        self.happened_list(ui, open, 330.0)
+        self.happened_list(ui, open, 380.0)
     }
 
     /// The list with what it can be narrowed by; `rest`: what else there is on the screen, in height.
@@ -494,7 +495,7 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             let any = t!("All stations");
             let shown = f.station.map_or(any, |k| open.stations.iter().find(|s| s.0 == k).map_or("–", |s| s.1.as_str()));
-            egui::ComboBox::from_id_salt("station").selected_text(shown).width(170.0).height(360.0).truncate().show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("station").selected_text(shown).width(170.0).height(360.0).truncate().list(ui, |ui| {
                 ui.selectable_value(&mut f.station, None, any);
                 for (k, n) in &open.stations {
                     ui.selectable_value(&mut f.station, Some(*k), n);
@@ -502,7 +503,7 @@ impl App {
             });
             choose(ui, "player", t!("All players"), &open.players, &mut f.player);
             choose(ui, "game", t!("All games"), &open.games, &mut f.game);
-            egui::ComboBox::from_id_salt("kind").selected_text(f.group.map_or(t!("Everything"), Group::name)).width(170.0).truncate().show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("kind").selected_text(f.group.map_or(t!("Everything"), Group::name)).width(170.0).truncate().list(ui, |ui| {
                 ui.selectable_value(&mut f.group, None, t!("Everything"));
                 for g in Group::ALL {
                     ui.selectable_value(&mut f.group, Some(g), g.name());
@@ -511,13 +512,13 @@ impl App {
         });
         ui.horizontal_wrapped(|ui| {
             let l = ui.label(t!("Search"));
-            ui.add(egui::TextEdit::singleline(&mut f.find).desired_width(210.0).char_limit(100)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut f.find).desired_width(210.0).char_limit(100).roomy()).labelled_by(l.id);
             for (label, day) in [(t!("From"), &mut f.from), (t!("To"), &mut f.to)] {
                 let l = ui.label(label);
                 let wrong = !day.trim().is_empty() && begins(day, false).is_none();
                 let e = egui::TextEdit::singleline(day).desired_width(90.0).char_limit(10).hint_text("2026-12-31"); // not translated: a number
                 let e = if wrong { e.text_color(theme::red(ui)) } else { e };
-                ui.add(e).labelled_by(l.id);
+                ui.add(e.roomy()).labelled_by(l.id);
             }
             if ui.button(t!("Today")).clicked() {
                 (f.from, f.to) = (today(), String::new());
@@ -536,7 +537,7 @@ impl App {
                 if log.is_ready() {
                     ui.label(if open.filter.is_empty() { t!("Nothing has happened yet") } else { t!("Nothing like that is in the log") })
                 } else {
-                    ui.spinner()
+                    crate::shade::turning(ui)
                 }
             });
             ui.add_space(30.0);
@@ -567,7 +568,7 @@ impl App {
             if open.theirs.is_some() {
             } else if open.sure {
                 ui.label(t!("Empty the whole log?"));
-                if theme::colored(ui, true, theme::RED, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
+                if theme::colored(ui, true, theme::STOP, RichText::new(t!("Empty it")), egui::Vec2::ZERO).clicked() {
                     if let Err(error) = self.console.log().clear() {
                         self.notice(&ui.ctx().clone(), true, t!("It didn't work: {error}", error));
                     }
@@ -601,7 +602,7 @@ impl App {
             return;
         }
         let day = today();
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::bar(ctx)).inner_margin(egui::Margin::symmetric(12, 6));
+        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::colours(ctx.style().visuals.dark_mode).bar).inner_margin(egui::Margin::symmetric(12, 6));
         let r = egui::TopBottomPanel::bottom("latest").frame(frame).exact_height(LINE * LATEST as f32 + 12.0).show(ctx, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             let width = if self.last.1.iter().all(|e| moment(e.when, &day).len() < 10) { 66.0 } else { 150.0 };

@@ -1,4 +1,5 @@
 //! What can be done with the chosen stations.
+use crate::theme::Roomy;
 use crate::dialogs::Dialog;
 use crate::fonts::Weight;
 use crate::{clock, kind, log, session, theme, tile, App, Kind};
@@ -10,7 +11,7 @@ use pogue_arcade_protocol::owner::Link;
 const MOST: u64 = pogue_arcade_protocol::message::MOST_SECS / 60;
 
 fn explain(ui: &mut Ui, text: &str) {
-    ui.add(egui::Label::new(RichText::new(text).color(theme::dim(ui)).size(13.0)).wrap());
+    ui.add(egui::Label::new(RichText::new(text).color(theme::dim(ui)).size(theme::NOTE)).wrap());
 }
 
 impl App {
@@ -18,13 +19,14 @@ impl App {
         if self.stations.is_empty() {
             return;
         }
-        let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::mix(theme::bar(ctx), ctx.style().visuals.panel_fill, 0.45)).inner_margin(egui::Margin::symmetric(14, 12));
-        egui::SidePanel::right("sidebar").frame(frame).resizable(false).exact_width(316.0).show(ctx, |ui| {
+        let frame = egui::Frame::side_top_panel(&ctx.style()).inner_margin(egui::Margin { left: 16, right: 10, top: 12, bottom: 4 });
+        egui::SidePanel::right("sidebar").frame(frame).show_separator_line(false).resizable(false).exact_width(344.0).show(ctx, |ui| {
+            ui.painter().add(crate::shade::side_edge(ui.clip_rect(), 12.0, theme::deep(ctx, ui.visuals().panel_fill)));
             egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
-                ui.set_max_width(288.0);
+                ui.set_max_width(ui.available_width().min(318.0));
                 if self.chosen.is_empty() {
                     ui.add_space(30.0);
-                    ui.label(RichText::new(t!("Choose a station")).title().size(21.0));
+                    ui.label(RichText::new(t!("Choose a station")).title().size(theme::HEADING));
                     explain(ui, t!("Click a station to give it time. Tick the boxes to choose several at once."));
                 } else {
                     self.actions(ui);
@@ -42,7 +44,7 @@ impl App {
 
         if let [v] = &views[..] {
             let k = kind(v);
-            ui.add(egui::Label::new(RichText::new(&v.name).title().size(22.0)).truncate());
+            ui.add(egui::Label::new(RichText::new(&v.name).title().size(theme::HEADING)).truncate());
             ui.horizontal(|ui| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(11.0, 11.0), egui::Sense::hover());
                 ui.painter().circle_filled(r.center(), 5.5, theme::mix(tile::color(k), egui::Color32::WHITE, 0.2));
@@ -91,17 +93,17 @@ impl App {
                 });
                 ui.spacing_mut().interact_size.y = usual;
                 if let Some(names) = s.games_ready.as_ref().map(|g| g.failed.join(", ")).filter(|n| !n.is_empty()) {
-                    ui.add(egui::Label::new(RichText::new(t!("Not ready to be played: {names}", names)).color(theme::warn(ui)).size(13.0)).wrap());
+                    ui.add(egui::Label::new(RichText::new(t!("Not ready to be played: {names}", names)).color(theme::warn(ui)).size(theme::NOTE)).wrap());
                 }
                 if let Some(why) = s.preparing.as_ref().and_then(|p| p.failed) {
-                    ui.add(egui::Label::new(RichText::new(tile::not_ready(why)).color(theme::warn(ui)).size(13.0)).wrap());
+                    ui.add(egui::Label::new(RichText::new(tile::not_ready(why)).color(theme::warn(ui)).size(theme::NOTE)).wrap());
                 }
                 if let Some(why) = self.updates.how(v).why() {
-                    ui.add(egui::Label::new(RichText::new(why).color(theme::warn(ui)).size(13.0)).wrap());
+                    ui.add(egui::Label::new(RichText::new(why).color(theme::warn(ui)).size(theme::NOTE)).wrap());
                 }
             }
         } else {
-            ui.label(RichText::new(tn!(views.len(), "{n} station", "{n} stations")).title().size(22.0));
+            ui.label(RichText::new(tn!(views.len(), "{n} station", "{n} stations")).title().size(theme::HEADING));
             if there.len() < views.len() {
                 ui.colored_label(theme::warn(ui), tn!(views.len() - there.len(), "{n} of them isn't connected", "{n} of them aren't connected"));
             }
@@ -110,10 +112,10 @@ impl App {
         let stuck: Vec<_> = there.iter().filter(|v| kind(v) == Kind::NotReady).cloned().collect();
         if !stuck.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                if theme::colored(ui, true, theme::BLUE, RichText::new(t!("Try again")).bold(), egui::vec2(120.0, 34.0)).clicked() {
+                if theme::colored(ui, true, theme::FOCUS, RichText::new(t!("Try again")).bold(), egui::vec2(120.0, theme::HIGH)).clicked() {
                     self.give(&ctx, &stuck, &Command::TryAgain);
                 }
-                if ui.add(egui::Button::new(t!("Start anyway")).min_size(egui::vec2(120.0, 34.0))).on_hover_text(t!("Begins without what is missing.")).clicked() {
+                if ui.add(egui::Button::new(t!("Start anyway")).min_size(egui::vec2(120.0, theme::HIGH))).on_hover_text(t!("Begins without what is missing.")).clicked() {
                     self.give(&ctx, &stuck, &Command::StartAnyway);
                 }
             });
@@ -134,9 +136,9 @@ impl App {
                 }
             }
             let d = egui::DragValue::new(&mut self.settings.minutes).range(1..=MOST).speed(0.4).update_while_editing(true);
-            let r = ui.add_sized([74.0, 32.0], d).on_hover_text(t!("Any number of minutes: click to type it"));
+            let r = ui.add_sized([74.0, theme::HIGH], d).on_hover_text(t!("Any number of minutes: click to type it"));
             self.no_limit &= !r.changed();
-            let b = egui::Button::new(t!("Unlimited")).selected(self.no_limit).corner_radius(8.0).min_size(egui::vec2(52.0, 32.0));
+            let b = theme::choice(t!("Unlimited"), self.no_limit).min_size(egui::vec2(52.0, theme::HIGH));
             if ui.add(b).on_hover_text(t!("No time runs out: it goes on until you lock the station, end the session or set a time.")).clicked() {
                 self.no_limit = !self.no_limit;
             }
@@ -145,7 +147,7 @@ impl App {
         let secs = if self.no_limit { UNLIMITED } else { n * 60 };
         // time can't be added where there is no limit: there it sets one
         let sets = with_session && !self.no_limit && there.iter().filter(|v| crate::credit::using(v).is_none()).filter(|v| !session(v).is_empty()).all(crate::unlimited);
-        let wide = egui::vec2(ui.available_width(), 42.0);
+        let wide = egui::vec2(ui.available_width(), theme::MAIN_HIGH);
         ui.add_space(6.0);
         // time isn't given past an account
         let (paid, timed): (Vec<_>, Vec<_>) = there.iter().cloned().partition(|v| crate::credit::using(v).is_some());
@@ -168,7 +170,7 @@ impl App {
         if let ([v], true) = (&paid[..], timed.is_empty()) {
             let label = if self.no_limit { t!("Go on without a time limit").into() } else { tn!(n, "Add {n} minute", "Add {n} minutes") };
             self.credit_side(ui, v, (!self.no_limit).then_some(secs), &label);
-        } else if theme::colored(ui, may_give, theme::GREEN, RichText::new(label).bold().size(17.0), wide).clicked() {
+        } else if theme::colored(ui, may_give, theme::PLAY, RichText::new(label).bold().size(theme::SUBTITLE), wide).clicked() {
             if with_session {
                 self.give(&ctx, &timed, &if sets { Command::SetTime { secs } } else { Command::AddTime { secs } });
                 self.no_limit = false;
@@ -188,14 +190,14 @@ impl App {
 
         if with_session {
             ui.add_space(8.0);
-            if theme::colored(ui, true, theme::RED, RichText::new(if self.no_limit { t!("New session without a time limit…").into() } else { tn!(n, "New session: {n} minute…", "New session: {n} minutes…") }).bold().size(17.0), wide).clicked() {
+            if theme::colored(ui, true, theme::STOP, RichText::new(if self.no_limit { t!("New session without a time limit…").into() } else { tn!(n, "New session: {n} minute…", "New session: {n} minutes…") }).bold().size(theme::SUBTITLE), wide).clicked() {
                 self.dialog = Some(Dialog::New { views: there.clone(), secs });
             }
             let kept = there.iter().filter(|v| !session(v).is_empty()).all(|v| crate::customers::at(v).is_some());
             explain(ui, if kept { t!("For the next visitor: closes the games. What a customer saved is kept on this computer.") } else { t!("For the next visitor: closes the games and destroys everything the last visitor saved.") });
         }
         if let ([v], true) = (&there[..], with_session) {
-            if crate::customers::takes(v) && crate::customers::at(v).is_none() && ui.add(egui::Button::new(t!("Keep as a customer…")).min_size(egui::vec2(wide.x, 32.0))).on_hover_text(t!("What this visitor saved is kept on this computer, for their next visit.")).clicked() {
+            if crate::customers::takes(v) && crate::customers::at(v).is_none() && ui.add(egui::Button::new(t!("Keep as a customer…")).min_size(egui::vec2(wide.x, theme::HIGH))).on_hover_text(t!("What this visitor saved is kept on this computer, for their next visit.")).clicked() {
                 self.dialog = Some(Dialog::Keep(Box::new(crate::customers::Keeping::of(v))));
             }
         }
@@ -242,7 +244,7 @@ impl App {
         ui.add_space(10.0);
 
         ui.label(RichText::new(t!("Message")).bold());
-        ui.add(egui::TextEdit::multiline(&mut self.message).desired_rows(2).desired_width(f32::INFINITY).char_limit(LONGEST_MESSAGE).hint_text(t!("Shown on the station's screen")));
+        ui.add(egui::TextEdit::multiline(&mut self.message).desired_rows(2).desired_width(f32::INFINITY).char_limit(LONGEST_MESSAGE).hint_text(t!("Shown on the station's screen")).roomy());
         if ui.add_enabled(on && !self.message.trim().is_empty(), egui::Button::new(t!("Send the message"))).clicked() {
             let text = std::mem::take(&mut self.message);
             self.give(&ctx, &there, &Command::Message { text });
@@ -304,6 +306,6 @@ trait SelectableMin {
 }
 impl SelectableMin for egui::Button<'_> {
     fn selectable_min(on: bool, m: u64) -> egui::Button<'static> {
-        egui::Button::new(RichText::new(m.to_string()).size(16.0)).selected(on).corner_radius(8.0).min_size(egui::vec2(52.0, 32.0))
+        theme::choice(RichText::new(m.to_string()).size(theme::LARGE), on).min_size(egui::vec2(52.0, theme::HIGH))
     }
 }

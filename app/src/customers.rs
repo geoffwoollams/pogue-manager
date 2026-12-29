@@ -1,4 +1,5 @@
 //! The customers: who they are, what they played, and what is kept of their saves.
+use crate::theme::Roomy;
 use crate::dialogs::{megabytes, para, After, Dialog};
 use crate::fonts::{family, Weight};
 use crate::log::field;
@@ -125,7 +126,7 @@ fn pick(ui: &mut Ui, all: &Customers, p: &mut Pick, add: bool) {
     ui.horizontal(|ui| {
         let l = ui.label(t!("Customer"));
         let w = (ui.available_width() - 4.0).clamp(80.0, 220.0);
-        ui.add(egui::TextEdit::singleline(&mut p.find).desired_width(w).char_limit(100).hint_text(t!("New visitor"))).labelled_by(l.id);
+        ui.add(egui::TextEdit::singleline(&mut p.find).desired_width(w).char_limit(100).hint_text(t!("New visitor")).roomy()).labelled_by(l.id);
     });
     if !p.open() {
         return;
@@ -133,7 +134,7 @@ fn pick(ui: &mut Ui, all: &Customers, p: &mut Pick, add: bool) {
     let found = matching(all, &p.find, OFFERED);
     for c in &found {
         let text = format!("{}   {}", c.name, date(c.last));
-        if ui.add(egui::Button::new(text).truncate().corner_radius(8.0).min_size(egui::vec2(ui.available_width(), 28.0))).clicked() {
+        if ui.add(egui::Button::new(text).truncate().min_size(egui::vec2(ui.available_width(), theme::HIGH))).clicked() {
             p.id = Some(c.id.clone());
         }
     }
@@ -218,7 +219,7 @@ impl App {
 
     pub(crate) fn anyway_dialog(&mut self, ui: &mut Ui, a: &Anyway) -> After {
         let name = self.name_of(&a.id).unwrap_or_default();
-        ui.label(RichText::new(t!("Do it all the same?")).title().size(21.0));
+        ui.label(RichText::new(t!("Do it all the same?")).title().size(theme::HEADING));
         para(ui, why_not(&NotGiven::MayBeAt(a.at.clone()), &name));
         para(ui, t!("If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."));
         match crate::dialogs::answers(ui, t!("Do it all the same")) {
@@ -239,13 +240,13 @@ impl App {
             k.told = Some(Instant::now());
         }
         ctx.request_repaint_after(Duration::from_secs(5));
-        ui.label(RichText::new(t!("Keep as a customer")).title().size(21.0));
+        ui.label(RichText::new(t!("Keep as a customer")).title().size(theme::HEADING));
         para(ui, RichText::new(&k.view.name).bold());
         para(ui, t!("What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."));
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             for (known, text) in [(false, t!("Somebody new")), (true, t!("From the list"))] {
-                if ui.add(egui::Button::new(text).selected(k.known == known).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(text, k.known == known)).clicked() {
                     (k.known, k.said, k.anyway) = (known, None, false);
                 }
             }
@@ -255,7 +256,7 @@ impl App {
         } else {
             ui.horizontal(|ui| {
                 let l = ui.label(t!("Name"));
-                ui.add(egui::TextEdit::singleline(&mut k.name).desired_width(240.0).char_limit(100)).labelled_by(l.id);
+                ui.add(egui::TextEdit::singleline(&mut k.name).desired_width(240.0).char_limit(100).roomy()).labelled_by(l.id);
             });
             let same = matching(self.console.customers(), &k.name, 50).iter().filter(|c| !k.name.trim().is_empty() && c.name.to_lowercase() == k.name.trim().to_lowercase()).count();
             if same > 0 {
@@ -270,7 +271,7 @@ impl App {
         ui.horizontal(|ui| {
             let ready = if k.known { k.pick.id.is_some() } else { !k.name.trim().is_empty() };
             let text = if k.anyway { t!("Do it all the same") } else { t!("Keep") };
-            if theme::colored(ui, ready, theme::GREEN, RichText::new(text).bold(), egui::vec2(120.0, 34.0)).clicked() {
+            if theme::colored(ui, ready, theme::PLAY, RichText::new(text).bold(), egui::vec2(120.0, theme::HIGH)).clicked() {
                 match self.keep_visitor(&k.view, if k.known { k.pick.id.clone() } else { None }, k.name.trim(), k.anyway) {
                     Ok(name) => {
                         self.notice(&ctx, false, t!("{name} is a customer now, and what they saved is being fetched.", name));
@@ -282,7 +283,7 @@ impl App {
                     }
                 }
             }
-            if ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, 34.0))).clicked() {
+            if ui.add(egui::Button::new(t!("Cancel")).min_size(egui::vec2(100.0, theme::HIGH))).clicked() {
                 out = After::Close;
             }
         });
@@ -497,15 +498,15 @@ impl App {
             open.page = stay.then_some(p);
             return out;
         }
-        ui.label(RichText::new(t!("Customers")).title().size(21.0));
+        ui.label(RichText::new(t!("Customers")).title().size(theme::HEADING));
         para(ui, RichText::new(t!("Their saves and settings are kept on this computer only, and follow them to any station.")).color(theme::dim(ui)));
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
             let l = ui.label(t!("Search"));
-            ui.add(egui::TextEdit::singleline(&mut open.find).desired_width(200.0).char_limit(100)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut open.find).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);
             ui.add_space(12.0);
             let l = ui.label(t!("Name"));
-            let e = ui.add(egui::TextEdit::singleline(&mut open.name).desired_width(200.0).char_limit(100)).labelled_by(l.id);
+            let e = ui.add(egui::TextEdit::singleline(&mut open.name).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);
             let enter = e.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             let ready = !open.name.trim().is_empty();
             if (ui.add_enabled(ready, egui::Button::new(t!("Add a customer"))).clicked() || enter) && ready {
@@ -543,7 +544,7 @@ impl App {
                 let text = if on { format!("{name} {}", if open.down { "⏷" } else { "⏶" }) } else { name.to_string() };
                 ui.allocate_ui_with_layout(egui::vec2(w, LINE), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                     ui.set_min_width(w);
-                    ui.spacing_mut().button_padding.x = 0.0;
+                    (ui.spacing_mut().button_padding, ui.spacing_mut().interact_size.y) = (egui::Vec2::ZERO, LINE);
                     let text = theme::fit(ui, RichText::new(text).bold(), w);
                     if ui.add(egui::Button::new(text).frame(false).truncate()).clicked() {
                         // names from A, everything else from the most
@@ -632,7 +633,7 @@ impl App {
             if let Some(t) = &p.picture {
                 ui.add(egui::Image::new(t).fit_to_exact_size(egui::vec2(48.0, 48.0)).corner_radius(8.0));
             }
-            ui.add(egui::Label::new(RichText::new(&c.name).title().size(21.0)).truncate());
+            ui.add(egui::Label::new(RichText::new(&c.name).title().size(theme::HEADING)).truncate());
         });
         if let Some((_, station)) = all.is_at(&p.id) {
             ui.label(RichText::new(t!("Is at {station} now", station)).color(theme::dim(ui)));
@@ -642,7 +643,7 @@ impl App {
         ui.horizontal(|ui| {
             for (tab, name) in [(Tab::Overview, t!("Overview")), (Tab::Credit, t!("Credit")), (Tab::Saves, t!("Saves")), (Tab::Log, t!("Log")), (Tab::Details, t!("Details"))] {
                 let name = if tab == Tab::Saves && twice { format!("⚠ {name}") } else { name.into() };
-                if ui.add(egui::Button::new(name).selected(p.tab == tab).corner_radius(8.0)).clicked() {
+                if ui.add(theme::choice(name, p.tab == tab)).clicked() {
                     (p.tab, p.ask) = (tab, Ask::Nothing);
                 }
             }
@@ -654,7 +655,7 @@ impl App {
                 p.log.of(happened::Theirs::new(&all.visits(&p.id)));
                 p.log_rev = all.rev();
             }
-            return (self.happened_list(ui, &mut p.log, 362.0), stay);
+            return (self.happened_list(ui, &mut p.log, 412.0), stay);
         }
         egui::ScrollArea::vertical().id_salt("their page").max_height(height).auto_shrink([false, false]).show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 8.0);
@@ -725,7 +726,7 @@ impl App {
                 }));
             }
             if self.working.is_some() || self.saving.is_some() {
-                ui.spinner();
+                crate::shade::turning(ui);
             }
         });
         ui.horizontal(|ui| {
@@ -815,18 +816,18 @@ impl App {
         let ctx = ui.ctx().clone();
         egui::Grid::new("details").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             let l = ui.label(t!("Name"));
-            ui.add(egui::TextEdit::singleline(&mut p.edit.name).desired_width(280.0).char_limit(100)).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut p.edit.name).desired_width(280.0).char_limit(100).roomy()).labelled_by(l.id);
             ui.end_row();
             let l = ui.label(t!("Gamertag"));
-            ui.add(egui::TextEdit::singleline(&mut p.edit.gamertag).desired_width(280.0).char_limit(LONGEST_PLAYER.min(15)).hint_text(t!("Their name"))).labelled_by(l.id);
+            ui.add(egui::TextEdit::singleline(&mut p.edit.gamertag).desired_width(280.0).char_limit(LONGEST_PLAYER.min(15)).hint_text(t!("Their name")).roomy()).labelled_by(l.id);
             ui.end_row();
             let l = ui.label(t!("Note"));
-            ui.add(egui::TextEdit::multiline(&mut p.edit.note).desired_width(380.0).desired_rows(3).char_limit(2000).hint_text(t!("Only seen here"))).labelled_by(l.id);
+            ui.add(egui::TextEdit::multiline(&mut p.edit.note).desired_width(380.0).desired_rows(3).char_limit(2000).hint_text(t!("Only seen here")).roomy()).labelled_by(l.id);
             ui.end_row();
         });
         ui.horizontal(|ui| {
             let changed = (&p.edit.name, &p.edit.gamertag, &p.edit.note) != (&c.name, &c.gamertag, &c.note) && !p.edit.name.trim().is_empty();
-            if theme::colored(ui, changed, theme::GREEN, RichText::new(t!("Save")).bold(), egui::vec2(100.0, 32.0)).clicked() {
+            if theme::colored(ui, changed, theme::PLAY, RichText::new(t!("Save")).bold(), egui::vec2(100.0, theme::HIGH)).clicked() {
                 let e = p.edit.clone();
                 if let Err(error) = all.change(&p.id, |c| (c.name, c.gamertag, c.note) = (e.name, e.gamertag, e.note)) {
                     self.notice(&ctx, true, t!("It couldn't be saved: {error}", error));
@@ -891,7 +892,7 @@ impl App {
     /// What was played at a station.
     pub(crate) fn played_dialog(&mut self, ui: &mut Ui, key: &Public, all_games: &mut bool) -> After {
         let Some(v) = self.stations.iter().find(|v| v.key == *key) else { return After::Close };
-        ui.add(egui::Label::new(RichText::new(&v.name).title().size(21.0)).truncate());
+        ui.add(egui::Label::new(RichText::new(&v.name).title().size(theme::HEADING)).truncate());
         let t = self.console.station_stats(key);
         let height = (ui.ctx().screen_rect().height() - 220.0).max(160.0);
         egui::ScrollArea::vertical().max_height(height).auto_shrink([false, true]).show(ui, |ui| figures(ui, &t, None, all_games));
@@ -992,7 +993,7 @@ fn weeks(ui: &mut Ui, t: &Totals, day: u32) {
             let b = Rect::from_min_max(egui::pos2(column.center().x - (step * 0.3).min(12.0), plot.bottom() - high), egui::pos2(column.center().x + (step * 0.3).min(12.0), plot.bottom()));
             p.rect_filled(b, CornerRadius { nw: 4, ne: 4, sw: 0, se: 0 }, if r.hovered() { theme::mix(bar, ui.visuals().text_color(), 0.25) } else { bar });
             if tallest == Some(i) || i == WEEKS - 1 {
-                p.text(egui::pos2(column.center().x, b.top() - 3.0), Align2::CENTER_BOTTOM, crate::clock(ms / 1000).rsplit_once(':').map_or(String::new(), |c| if c.0.contains(':') { c.0.into() } else { format!("0:{:0>2}", c.0) }), FontId::new(12.0, family("semibold")), ui.visuals().text_color());
+                p.text(egui::pos2(column.center().x, b.top() - 3.0), Align2::CENTER_BOTTOM, crate::clock(ms / 1000).rsplit_once(':').map_or(String::new(), |c| if c.0.contains(':') { c.0.into() } else { format!("0:{:0>2}", c.0) }), FontId::new(12.0, family("medium")), ui.visuals().text_color());
             }
         }
         if i % 3 == 0 || i == WEEKS - 1 {
