@@ -118,6 +118,8 @@ pub fn setting(name: &str) -> Option<&'static str> {
     })
 }
 
+/// A choice for `games_net` that an older Pogue doesn't know.
+pub(crate) const REMOTE: &str = "remote";
 /// Before the name of a console: how large the pictures of its games are.
 const RESOLUTION: &str = "resolution.";
 /// Those whose pictures have a size to choose.
@@ -157,6 +159,7 @@ pub(crate) fn choice(name: &str, value: &str) -> String {
         ("theme", "light") => t!("Light").into(),
         ("theme", "dark") => t!("Dark").into(),
         ("games_net", "internet") => t!("Internet").into(),
+        ("games_net", REMOTE) => t!("Internet only, no local").into(),
         ("games_net", "lan") => t!("Local network only").into(),
         ("games_net", "none") => t!("No network").into(),
         (n, "auto") if n.starts_with(RESOLUTION) => t!("Automatic").into(),

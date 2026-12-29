@@ -13,6 +13,7 @@
 //! With a file FOLDER/accounts visitors log in: the orders are login NAME PIN, redeem CODE, off, break and back PIN.
 //! With FOLDER/gives.json ([{"kind": "file", "name": "ps3/runtime", "version": "v1", "title": "", "file": "/a/file"}], kind file, own or
 //! game) a desk can fetch these; a game, named by its id, is "packed" in as many seconds as FOLDER/packing says.
+//! With a file FOLDER/older it doesn't know what newer Pogues let a desk choose.
 //! With FOLDER/setup.json, a file from a desk, it waits for that desk, as after a scripted install.
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::update::{Outcome, Ready, Updates, Updating};
@@ -202,7 +203,7 @@ impl Contents for Library {
         let size = || Takes::OneOf(["auto", "1", "2", "3", "4"].map(String::from).to_vec());
         let mut all = vec![
             one_of("language", &["", "en", "es", "fr", "de", "it", "pt_BR", "pl", "ru", "tr", "ja", "ko", "zh_CN", "zh_TW", "id", "mi"]), one_of("theme", &["system", "light", "dark"]),
-            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), on("tile_web"), on("tray_icon"), on("ge_proton_by_default"), one_of("games_net", &["internet", "lan", "none"]), on("playstation_circle"), on("spread_instances"), on("heavy_instances"),
+            on("ask_name"), on("play_together"), ("session.close_after".into(), Value::Number(3), Takes::Number { from: 0, to: 240 }), on("reduce_motion"), on("live_tiles"), on("fullscreen_games"), on("tile_web"), on("tray_icon"), on("ge_proton_by_default"), one_of("games_net", if self.0.join("older").exists() { &["internet", "lan", "none"] } else { &["internet", "remote", "lan", "none"] }), on("playstation_circle"), on("spread_instances"), on("heavy_instances"),
             ("resolution.ps2".into(), Value::Text("auto".into()), size()), ("resolution.gamecube".into(), Value::Text("2".into()), size()),
             on("say_keep"), on("own_downloads"), ("gamertag".into(), Value::Text("Player".into()), Takes::Text { longest: 15 }),
         ];
@@ -242,6 +243,9 @@ impl Contents for Library {
         self.write("games.json", &all)
     }
     fn set(&self, name: &str, value: &Value) -> Result<(), String> {
+        if self.settings().iter().any(|s| s.name == name && matches!((&s.takes, value), (Takes::OneOf(all), Value::Text(t)) if !all.contains(t))) {
+            return Err("it doesn't take this".into());
+        }
         println!("{name} is {value:?}");
         let mut is: std::collections::BTreeMap<String, Value> = self.read("settings.json");
         is.insert(name.into(), value.clone());

@@ -602,6 +602,7 @@ impl App {
                 return;
             }
         }
+        let all_refused = refused.len();
         if refused.is_empty() {
             if let Change::Code { .. } = what {
                 self.notice(ctx, false, t!("{name} has the new code.", name));
@@ -612,6 +613,15 @@ impl App {
             return;
         }
         let whole = refused.iter().any(|r| r.what.is_empty());
+        // (it keeps the level it has, and isn't given another one that nobody chose)
+        let too_old = |r: &Refused| r.what == "games_net" && matches!(what, Change::Set { values } if values.iter().any(|(n, v)| n == "games_net" && *v == Value::Text(crate::station::REMOTE.into())));
+        let refused: Vec<&Refused> = refused.iter().filter(|r| !too_old(r)).collect();
+        if refused.len() < all_refused {
+            self.notice(ctx, true, t!("{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again.", name, level = crate::station::choice("games_net", crate::station::REMOTE)));
+            if refused.is_empty() {
+                return;
+            }
+        }
         let text = match (what, refused[0].why) {
             _ if late => t!("{name}: nothing was done, because it reached the station too late. Try again.", name),
             (_, Not::Unknown) if whole => t!("{name}: nothing was done, because its Pogue is too old for this. Update it.", name),

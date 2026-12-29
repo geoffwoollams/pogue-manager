@@ -542,14 +542,18 @@ fn a_crash_is_reported() {
 
 /// A Pogue that takes games and settings.
 #[derive(Default)]
-struct Library(Mutex<Vec<Game>>, Mutex<Vec<(String, Value)>>, Mutex<Vec<String>>);
+struct Library(Mutex<Vec<Game>>, Mutex<Vec<(String, Value)>>, Mutex<Vec<String>>, std::sync::atomic::AtomicBool);
 impl pogue_arcade_protocol::contents::Contents for Library {
     fn games(&self) -> Vec<Game> {
         self.0.lock().unwrap().clone()
     }
     fn settings(&self) -> Vec<Setting> {
         let is = |n: &str, v: Value| self.1.lock().unwrap().iter().rev().find(|s| s.0 == n).map_or(v, |s| s.1.clone());
-        vec![Setting { name: "live_tiles".into(), value: is("live_tiles", Value::On(true)), takes: Takes::OnOff },
+        // the last says whether it is new enough for all levels
+        let newer = self.3.load(std::sync::atomic::Ordering::SeqCst);
+        let levels = ["internet", "remote", "lan", "none"].iter().filter(|l| newer || **l != "remote").map(|l| l.to_string()).collect();
+        vec![Setting { name: "games_net".into(), value: is("games_net", Value::Text(if newer { "remote" } else { "lan" }.into())), takes: Takes::OneOf(levels) },
+            Setting { name: "live_tiles".into(), value: is("live_tiles", Value::On(true)), takes: Takes::OnOff },
             Setting { name: "lock.title".into(), value: is("lock.title", Value::Text("".into())), takes: Takes::Text { longest: 200 } },
             Setting { name: "lock.page".into(), value: is("lock.page", Value::Text("".into())), takes: Takes::Text { longest: 200 } },
             Setting { name: "something.new".into(), value: Value::On(true), takes: Takes::OnOff }]
@@ -607,6 +611,7 @@ fn games_and_settings() {
         (Arcade::start(o, Arc::new(WithCode(l.clone()))).unwrap(), l)
     };
     let ((one, lib), (two, lib2)) = (start("PC 1"), start("PC 2"));
+    lib.3.store(true, std::sync::atomic::Ordering::SeqCst);
     let mut h = open(&d);
     pair(&mut h, &one);
     pair(&mut h, &two);
@@ -649,6 +654,9 @@ fn games_and_settings() {
     std::thread::sleep(Duration::from_millis(1500));
     click(&mut h, "Set all stations like this");
     until(&mut h, "the other too", |_| lib2.1.lock().unwrap().iter().any(|s| *s == ("lock.title".to_string(), Value::Text("Closed".into()))));
+    // an older Pogue keeps the level it has, and that is said
+    until(&mut h, "too old", |h| h.query_by_label_contains("PC 2: its network setting stays as it was").is_some());
+    assert!(lib2.1.lock().unwrap().iter().all(|s| s.0 != "games_net"));
     click(&mut h, "The owner's code");
     write(&mut h, "New code", "4711");
     write(&mut h, "Again", "4712");
