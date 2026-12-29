@@ -1263,6 +1263,10 @@ msgstr "Устанавливает новое, не мешая тем, кто и
 msgid "Internet"
 msgstr "Интернет"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "Только интернет, ничего локального"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3755,6 +3759,10 @@ msgstr "Станция {name} добавлена."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}, сейчас спрашивается имя"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: настройка сети осталась прежней, потому что Pogue там слишком старый для «{level}». Обновите его, а затем выберите это ещё раз."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

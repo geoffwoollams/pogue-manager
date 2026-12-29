@@ -1275,6 +1275,10 @@ msgstr "تثبيت الجديد من دون مقاطعة أي لاعب."
 msgid "Internet"
 msgstr "الإنترنت"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "الإنترنت فقط، دون الشبكة المحلية"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3803,6 +3807,10 @@ msgstr "تمت إضافة المحطة {name}."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name} (يُطلب إدخال اسم الآن)"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "المحطة {name}: بقي إعداد الشبكة فيها كما كان، لأن إصدار Pogue فيها أقدم من أن يدعم \"{level}\". يجب تحديثه، ثم اختيار هذا الإعداد مرة أخرى."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

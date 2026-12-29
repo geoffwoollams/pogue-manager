@@ -1263,6 +1263,10 @@ msgstr "Instaluje nowości, nie przerywając nikomu gry."
 msgid "Internet"
 msgstr "Internet"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "Tylko internet, nic lokalnego"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3755,6 +3759,10 @@ msgstr "Dodano {name}."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name} (trwa pytanie o imię)"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: ustawienie sieci pozostało bez zmian, bo tamtejszy Pogue jest za stary na „{level}”. Zaktualizuj go, a potem wybierz to ponownie."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

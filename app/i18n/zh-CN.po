@@ -1255,6 +1255,10 @@ msgstr "安装新内容，不会打断正在玩的人。"
 msgid "Internet"
 msgstr "互联网"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "仅限互联网，不含本地"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3723,6 +3727,10 @@ msgstr "已添加 {name}。"
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}，正在询问名字"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}：网络设置保持不变，因为那里的 Pogue 版本太旧，不支持“{level}”。请更新，然后重新选择。"
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

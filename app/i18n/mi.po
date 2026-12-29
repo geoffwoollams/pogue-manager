@@ -1259,6 +1259,10 @@ msgstr "Ka tāutahia ngā mea hou, me te kore e whakararu i te hunga e tākaro a
 msgid "Internet"
 msgstr "Ipurangi"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "Ipurangi anake, kāore he mea ā-rohe"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3739,6 +3743,10 @@ msgstr "Kua tāpirihia a {name}."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}, e uia ana te ingoa ināianei"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: kāore i huri tōna tautuhinga whatunga, nā te mea he tawhito rawa tōna Pogue mō te \"{level}\". Whakahoungia, kātahi ka kōwhiri anō i tēnei."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

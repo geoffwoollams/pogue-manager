@@ -1255,6 +1255,10 @@ msgstr "게임 중인 사람을 방해하지 않고 새로운 것을 설치합�
 msgid "Internet"
 msgstr "인터넷"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "인터넷만, 로컬 제외"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3723,6 +3727,10 @@ msgstr "{name}을(를) 추가했습니다."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}(지금 이름을 묻는 중)"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: 좌석의 Pogue가 너무 오래되어 “{level}”을(를) 지원하지 않으므로 네트워크 설정이 그대로 유지됩니다. 업데이트한 다음 다시 선택하세요."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

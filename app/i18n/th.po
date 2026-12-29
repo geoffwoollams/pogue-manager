@@ -1255,6 +1255,10 @@ msgstr "ติดตั้งสิ่งใหม่ โดยไม่รบ�
 msgid "Internet"
 msgstr "อินเทอร์เน็ต"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "เฉพาะอินเทอร์เน็ต ไม่รวมเครือข่ายท้องถิ่น"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3723,6 +3727,10 @@ msgstr "เพิ่ม {name} แล้ว"
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name} กำลังถูกถามชื่อ"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: การตั้งค่าเครือข่ายยังเหมือนเดิม เพราะ Pogue ของเครื่องเก่าเกินไปสำหรับ “{level}” อัปเดตก่อน แล้วเลือกใหม่อีกครั้ง"
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."

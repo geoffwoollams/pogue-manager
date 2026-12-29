@@ -1259,6 +1259,10 @@ msgstr "जो नया है उसे इंस्टॉल करता ह
 msgid "Internet"
 msgstr "इंटरनेट"
 
+#: src/station.rs:162
+msgid "Internet only, no local"
+msgstr "सिर्फ़ इंटरनेट, लोकल नहीं"
+
 #: src/customers.rs:638
 #: src/web/api.rs:124
 msgid "Is at {station} now"
@@ -3739,6 +3743,10 @@ msgstr "{name} को जोड़ा गया."
 #: src/sidebar.rs:65
 msgid "{name}, asked for a name now"
 msgstr "{name}, अब नाम पूछा जा रहा है"
+
+#: src/games.rs:620
+msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
+msgstr "{name}: इसकी नेटवर्क सेटिंग पहले जैसी ही है, क्योंकि इसका Pogue “{level}” के लिए बहुत पुराना है. उसे अपडेट करें, फिर इसे दोबारा चुनें."
 
 #: src/lib.rs:540
 msgid "{name}: nothing was done, because a station can have a week at most."
