@@ -405,6 +405,9 @@ pub(crate) struct Shaders {
     pub game: String,
     pub title: String,
     pub fits: String,
+    /// It is made before anybody plays.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ahead: bool,
     /// What was made there, by its checksum, and its size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub made: Option<(String, u64)>,
@@ -966,7 +969,9 @@ pub(crate) enum Request {
     /// The desk has it, or doesn't want it any more.
     Made { name: String },
     /// Which shaders fit there, from this number on; whether the desk wants those that games there make, and what is to begin anew.
-    Shaders { from: u32, collect: bool, #[serde(default, skip_serializing_if = "Vec::is_empty")] anew: Vec<String> },
+    Shaders { from: u32, collect: bool, #[serde(default, skip_serializing_if = "Vec::is_empty")] anew: Vec<String>,
+        /// What another station is making ahead and will give: no need to make it there too.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")] coming: Vec<String> },
 }
 
 /// A save that waits for the desk; with an empty `game` it is what the customer chose.

@@ -38,6 +38,8 @@ struct Seen {
     card: String,
     driver: String,
     fits: Names,
+    /// Those of them that are made there before anybody plays.
+    ahead: Names,
     /// What games came to a bad end with there, by what it was for.
     bad: BTreeMap<String, Vec<String>>,
 }
@@ -100,6 +102,7 @@ pub(crate) struct Shelves {
 struct Mind {
     /// What it was told, and the number of what it said.
     told: Option<bool>,
+    coming: Vec<String>,
     rev: u32,
     /// These wait there to be fetched.
     waits: Vec<Shaders>,
@@ -194,6 +197,7 @@ impl Shelves {
         self.kept.change(|k| {
             k.stations.insert(key.clone(), Seen {
                 kind: status.kind.clone(), card: status.card.clone(), driver: status.driver.clone(), fits: list.iter().map(|s| s.fits.clone()).collect(),
+                ahead: list.iter().filter(|s| s.ahead).map(|s| s.fits.clone()).collect(),
                 bad: list.iter().filter(|s| !s.bad.is_empty()).map(|s| (s.fits.clone(), s.bad.clone())).collect(),
             });
             for s in list.iter().filter(|s| !s.bad.is_empty()) {
@@ -227,6 +231,17 @@ impl Shelves {
     fn anew(&self, key: &Public) -> Vec<String> {
         let key = crate::hex(key);
         lock(&self.kept.is).shelves.iter().filter(|s| s.1.anew.contains(&key)).map(|s| s.0.clone()).take(100).collect()
+    }
+    /// What another station makes ahead and gives, and this one needn't make too. `is_there`: whether one is connected.
+    fn coming(&self, key: &Public, is_there: &dyn Fn(&Public) -> bool) -> Vec<String> {
+        // (asked before `is` is taken: whoever holds a line may want that)
+        let from = lock(&self.kept.is).from.clone();
+        let there: Names = from.into_iter().filter(|g| is_there(&digits(g))).collect();
+        let (key, k) = (crate::hex(key), lock(&self.kept.is));
+        let Some(at) = k.stations.get(&key).filter(|_| !k.from.contains(&key)) else { return vec![] };
+        let givers: Vec<&Seen> = k.from.intersection(&there).filter_map(|g| k.stations.get(g)).collect();
+        at.ahead.iter().filter(|f| k.shelves.get(*f).is_none_or(|s| s.pack.is_none() && s.drops < MOST_DROPS))
+            .filter(|f| givers.iter().any(|g| g.ahead.contains(*f) && !g.bad.contains_key(*f))).take(station::MOST_COMING).cloned().collect()
     }
     fn began_anew(&self, key: &Public, all: &[String]) {
         let key = crate::hex(key);
@@ -320,8 +335,9 @@ impl Shelves {
             a.1.extend(s.fits.iter().cloned());
         }
         let mut all: Vec<Alike> = all.into_values().map(|(mut a, fits)| {
-            let packs: Vec<u64> = fits.iter().filter_map(|f| k.shelves.get(f)?.pack.as_ref().map(|p| p.1)).collect();
-            (a.games, a.size) = (packs.len(), packs.iter().sum());
+            let packs: Vec<(&str, u64)> = fits.iter().filter_map(|f| k.shelves.get(f)).filter_map(|s| Some((s.game.as_str(), s.pack.as_ref()?.1))).collect();
+            // (a game may have two)
+            (a.games, a.size) = (packs.iter().map(|p| p.0).collect::<HashSet<_>>().len(), packs.iter().map(|p| p.1).sum());
             a
         }).collect();
         all.sort_by(|a, b| b.members.len().cmp(&a.members.len()).then_with(|| (&a.card, &a.driver).cmp(&(&b.card, &b.driver))));
@@ -362,6 +378,9 @@ impl Inner {
     pub fn keep_sharing(&self, line: &Line) {
         let mut mind = Mind::default();
         loop {
+            // (it looks at the other lines, so none is held)
+            let key = lock(&line.now).kept.key;
+            let coming = self.coming(&key);
             let (key, goes) = {
                 let n = lock(&line.now);
                 let key = n.kept.key;
@@ -377,7 +396,7 @@ impl Inner {
                 let s = n.status.as_ref().filter(|_| n.link == Link::Connected).map(|s| &s.0);
                 let quiet = s.is_none_or(|s| matches!(s.state, State::Playing | State::Preparing));
                 let said = s.and_then(|s| s.shaders.as_ref()).filter(|x| x.version == crate::SHADERS && x.rev != 0);
-                let news = said.is_some_and(|x| x.rev != mind.rev || mind.told != Some(self.shaders.gives(&key)) || !quiet && (!mind.waits.is_empty() || mind.later.is_some_and(|t| t < Instant::now())) || !self.shaders.anew(&key).is_empty());
+                let news = said.is_some_and(|x| x.rev != mind.rev || mind.told != Some(self.shaders.gives(&key)) || !quiet && (!mind.waits.is_empty() || mind.later.is_some_and(|t| t < Instant::now())) || !self.shaders.anew(&key).is_empty() || mind.coming != coming);
                 let goes = news && mind.not_before.is_none_or(|t| t < Instant::now());
                 if !goes {
                     drop(line.sleep(n, EVERY));
@@ -398,11 +417,15 @@ impl Inner {
         }
     }
 
+    fn coming(&self, key: &Public) -> Vec<String> {
+        self.shaders.coming(key, &|k| self.line(k).is_some_and(|l| lock(&l.now).link == Link::Connected))
+    }
+
     fn share(&self, line: &Line, key: &Public, c: &mut Channel, mind: &mut Mind) -> Result<()> {
-        let (collect, anew) = (self.shaders.gives(key), self.shaders.anew(key));
+        let (collect, anew, coming) = (self.shaders.gives(key), self.shaders.anew(key), self.coming(key));
         let (mut list, mut rev) = (vec![], None);
         let status = loop {
-            let a = ask(c, &Request::Shaders { from: list.len() as u32, collect, anew: anew.clone() })?;
+            let a = ask(c, &Request::Shaders { from: list.len() as u32, collect, anew: anew.clone(), coming: coming.clone() })?;
             let (Some(p), Some(s)) = (a.shaders, a.status.shaders) else { return Err(Error::other("a station doesn't say what fits it")) };
             // it changed in the middle: once more
             if *rev.get_or_insert(p.rev) != p.rev || p.from as usize != list.len() {
@@ -428,7 +451,7 @@ impl Inner {
         tame_list(&mut list);
         let before = (self.shaders.stock(key), mind.told);
         self.shaders.heard(key, &status, &list);
-        mind.told = Some(collect);
+        (mind.told, mind.coming) = (Some(collect), coming);
         // what it was told changed what there is
         mind.rev = if anew.is_empty() { rev } else { 0 };
         if before != (self.shaders.stock(key), mind.told) {
@@ -602,6 +625,35 @@ mod tests {
             }
             assert_eq!(s.wants(&all[2], &made), round < MOST_DROPS);
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn made_ahead_at_one_of_them() {
+        let d = dir("ahead");
+        let s = Shelves::open(d.join("s"), |_| true).unwrap();
+        let (a, b, f) = ([1; 32], [2; 32], fits(&["a"]));
+        let ahead = || Shaders { ahead: true, ..game(&f) };
+        let there = |_: &Public| true;
+        s.heard(&a, &status("x"), &[ahead()]);
+        s.heard(&b, &status("y"), &[ahead()]);
+        assert!(s.coming(&b, &there).is_empty());
+        // one of them gives: the other one waits for it, as long as it is there
+        s.give(&a, true);
+        assert_eq!((s.coming(&a, &there).len(), s.coming(&b, &there)), (0, vec![f.clone()]));
+        assert!(s.coming(&b, &|_| false).is_empty());
+        // (whoever is asked may want something of this meanwhile)
+        assert_eq!(s.coming(&b, &|_| s.gives(&a)).len(), 1);
+        // what games make while somebody plays isn't waited for, nor what didn't work there
+        s.heard(&a, &status("x"), &[game(&f)]);
+        assert!(s.coming(&b, &there).is_empty());
+        s.heard(&a, &status("x"), &[Shaders { bad: vec!["0".repeat(64)], ..ahead() }]);
+        assert!(s.coming(&b, &there).is_empty());
+        // it is here: handed out, also to another graphics card
+        s.heard(&a, &status("x"), &[ahead()]);
+        let w = write(&d.join("in"), &f, &[], &files(&d, &[(&mesa(1), b"x")])).unwrap().unwrap();
+        s.take(&a, &Shaders { made: Some((w.sha256, w.size)), ..ahead() }, &d.join("in")).unwrap();
+        assert_eq!((s.coming(&b, &there).len(), s.stock(&b).len()), (0, 1));
         let _ = std::fs::remove_dir_all(&d);
     }
 

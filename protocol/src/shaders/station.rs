@@ -22,6 +22,8 @@ pub struct Fitting {
     pub game: String,
     pub title: String,
     pub fits: String,
+    /// The station makes it before anybody plays, whichever graphics card it has.
+    pub ahead: bool,
 }
 
 /// What the program at a station says for this. Called from one thread, one after another.
@@ -30,6 +32,8 @@ pub trait Cards: Send + Sync + 'static {
     fn kind(&self) -> Option<Kind>;
     /// Every game that could be lent something. None: it can't be said now.
     fn games(&self, kind: &Kind) -> Option<Vec<Fitting>>;
+    /// What is made ahead at another station and comes from this desk later: all of it, whenever that says so.
+    fn coming(&self, _desk: &str, _fits: Vec<String>) {}
     /// What was lent for these isn't to be used any more, wherever it was put.
     fn anew(&self, _fits: &[String]) {}
 }
@@ -42,6 +46,8 @@ pub struct Shading {
 
 /// After so many that a game didn't get on with, it is lent none until something changes there.
 const MOST_BAD: usize = 2;
+/// So many are said to be coming at a time.
+pub(super) const MOST_COMING: usize = 200;
 /// Nothing is put here when the disk is as full as this.
 const SPARE: u64 = 4 << 30;
 
@@ -212,7 +218,7 @@ impl Lender {
         let Some(kind) = &s.kind else { return LOOK };
         let mut had = HashSet::new();
         let list: Vec<Shaders> = s.games.iter().filter(|g| crate::files::is_sha(&g.fits) && had.insert(&g.fits)).map(|g| Shaders {
-            game: crate::clean(&g.game, 200), title: crate::clean(&g.title, 120), fits: g.fits.clone(), made: made.get(&g.fits).cloned(),
+            game: crate::clean(&g.game, 200), title: crate::clean(&g.title, 120), fits: g.fits.clone(), ahead: g.ahead, made: made.get(&g.fits).cloned(),
             lent: lent.get(&g.fits).map(|x| x.0.clone()), bad: self.shades.bads(&g.fits),
         }).collect();
         // the same after a restart when nothing changed
@@ -223,11 +229,12 @@ impl Lender {
     }
 
     /// What fits here, from this number on. `collect`: whether this desk wants what the games make; `anew`: these are to begin again
-    /// without what there is.
-    pub fn page(&self, by: &Public, from: u32, collect: bool, anew: &[String]) -> ShaderPage {
+    /// without what there is; `coming`: as `Cards::coming` has it.
+    pub fn page(&self, by: &Public, from: u32, collect: bool, anew: &[String], coming: Vec<String>) -> ShaderPage {
         self.shades.collect_for(|t| {
             if collect { t.insert(crate::hex(by)) } else { t.remove(&crate::hex(by)) };
         });
+        self.with.coming(&crate::hex(by), coming.into_iter().filter(|f| crate::files::is_sha(f)).take(MOST_COMING).collect());
         let anew: Vec<String> = anew.iter().filter(|f| crate::files::is_sha(f)).cloned().collect();
         for f in &anew {
             [&self.shades.lent, &self.shades.made, &self.shades.bad].iter().for_each(|x| x.remove(f, None));
@@ -289,7 +296,7 @@ mod tests {
     #[test]
     fn lent_set_aside_and_thrown_away() {
         let d = dir("station");
-        let game = |fits: &str| Fitting { game: "nds:1".into(), title: "A game".into(), fits: fits.into() };
+        let game = |fits: &str| Fitting { game: "nds:1".into(), title: "A game".into(), fits: fits.into(), ahead: false };
         let kind = |id: &str| Some(Kind { id: id.into(), ..Kind::default() });
         let (f, g) = (fits(&["a"]), fits(&["b"]));
         let with = Arc::new(Pretend(Mutex::new((kind("a"), vec![game(&f)])), Mutex::default()));
@@ -304,7 +311,7 @@ mod tests {
             (l.shades.take(fits, &w.sha256, &d.join("in")), w.sha256)
         };
         assert!(!l.shades.collects());
-        assert_eq!(l.page(&[1; 32], 0, true, &[]).of, 0);
+        assert_eq!(l.page(&[1; 32], 0, true, &[], vec![]).of, 0);
         assert!(l.shades.collects());
         assert!(give(1, &g).0.is_ok() && l.shades.take(&f, &"0".repeat(64), &d.join("in")).is_err());
         let (r, one) = give(1, &f);
@@ -353,7 +360,7 @@ mod tests {
         assert!(said.made.is_none() && said.bad.len() == 2);
         // told to begin anew, and another driver
         assert!(lock(&with.1).is_empty());
-        l.page(&[1; 32], 0, true, &[f.clone(), "junk".into()]);
+        l.page(&[1; 32], 0, true, &[f.clone(), "junk".into()], vec![]);
         assert_eq!(*lock(&with.1), [f.clone()]);
         give(4, &f).0.unwrap();
         *lock(&with.0) = (kind("b"), vec![game(&g)]);

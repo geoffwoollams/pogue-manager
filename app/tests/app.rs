@@ -1135,7 +1135,7 @@ impl pogue_arcade_protocol::shaders::Cards for Card {
         Some(pogue_arcade_protocol::shaders::Kind { id: driver.into(), card: "A card".into(), driver: driver.into() })
     }
     fn games(&self, k: &pogue_arcade_protocol::shaders::Kind) -> Option<Vec<pogue_arcade_protocol::shaders::Fitting>> {
-        Some(vec![pogue_arcade_protocol::shaders::Fitting { game: "nds:1".into(), title: "A game".into(), fits: self.fits(&k.id) }])
+        Some(vec![pogue_arcade_protocol::shaders::Fitting { game: "nds:1".into(), title: "A game".into(), fits: self.fits(&k.id), ahead: false }])
     }
 }
 impl Card {

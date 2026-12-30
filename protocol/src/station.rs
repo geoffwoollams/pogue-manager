@@ -1506,9 +1506,9 @@ impl Shared {
                 self.giver.as_ref().expect("there is one").let_go(from, &name);
                 None
             }
-            Ok(Request::Shaders { from: at, collect, anew }) if self.lender.is_some() => {
+            Ok(Request::Shaders { from: at, collect, anew, coming }) if self.lender.is_some() => {
                 if self.is_owner(from) {
-                    shaders = self.lender.as_ref().map(|l| l.page(from, at, collect, &anew));
+                    shaders = self.lender.as_ref().map(|l| l.page(from, at, collect, &anew, coming));
                 }
                 None
             }
