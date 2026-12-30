@@ -228,6 +228,10 @@ msgstr "पता और सर्टिफ़िकेट"
 msgid "After a restart"
 msgstr "रीस्टार्ट के बाद"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "ग्राफ़िक्स ड्राइवर के अपडेट के बाद, पहले से तैयार की गई चीज़ें अपने-आप हटा दी जाती हैं. जब निशान लगे स्टेशनों में से कोई उन्हें नए सिरे से तैयार कर लेता है, तो वे फिर से शेयर होती हैं."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -783,6 +787,10 @@ msgstr "जब यह काउंटर जवाब न दे, तब कम 
 msgid "Download {size}"
 msgstr "{size} डाउनलोड करें"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "ड्राइवर {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "हर फ़ाइल सिर्फ़ एक बार, इस कंप्यूटर पर डाउनलोड होती है और स्टेशन उसे यहीं से लेते हैं."
@@ -944,6 +952,12 @@ msgstr "ताकि सिस्टम इससे इस कंप्यू�
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "इस ऐप और स्टेशनों के लिए. यह ऐप आपके हाँ कहने पर ही अपडेट होता है."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "{n} गेम के लिए, {size}"
+msgstr[1] "{n} गेमों के लिए, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1731,6 +1745,10 @@ msgstr "कोई तस्वीर नहीं"
 msgid "No sessions yet"
 msgstr "अभी कोई सेशन नहीं है"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "अभी तक किसी स्टेशन ने नहीं बताया है कि उसमें कौन-सा ग्राफ़िक्स कार्ड है."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2304,6 +2322,14 @@ msgstr "Xbox 360 और PlayStation 3 के गेमों में भी �
 msgid "Share and broadcast"
 msgstr "शेयर और ब्रॉडकास्ट करना"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "शेयर किए गए शेडर"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "शेयर किए गए शेडर…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "इसका प्रीफ़िक्स साझा है: इसके इंस्टॉलर ने जो कहीं और रखा, वह साथ नहीं आता"
@@ -2666,6 +2692,10 @@ msgstr "काउंटर तक पहुँचा नहीं जा सक�
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "इन गेमों की फ़ाइलें कहीं और रख दी गईं या बदल दी गईं. इन्हें फिर से जोड़ें: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "जब कोई गेम पहली बार कुछ नया दिखाता है, तो कंप्यूटर को उसे अपने ग्राफ़िक्स कार्ड के लिए तैयार करना पड़ता है और गेम अटक सकता है. एक जैसे कार्ड और ड्राइवर वाले स्टेशन वह इस्तेमाल कर सकते हैं जो उनमें से किसी एक ने तैयार किया है."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3058,6 +3088,10 @@ msgstr "इस हफ़्ते"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "वे लोग जिनकी सेव फ़ाइलें और सेटिंग रखी जाती हैं और उन्होंने क्या खेला"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "उन स्टेशनों पर निशान लगाएँ जिनसे दूसरे स्टेशन इसे ले सकते हैं. हर तरह के एक या दो काफ़ी हैं. ऐसे स्टेशन चुनें जिन पर आपकी नज़र रहती है: वहाँ किसी गेम से छेड़छाड़ करने वाला इस रास्ते दूसरे स्टेशनों तक पहुँच सकता है."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "समय"
@@ -3153,6 +3187,10 @@ msgstr "फ़ोन वाला पासवर्ड डालें, फि�
 msgid "Unchanged"
 msgstr "कोई बदलाव नहीं"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "अनजान ग्राफ़िक्स कार्ड"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3197,6 +3235,10 @@ msgstr "पहले वहाँ जाकर Pogue को खुद अपड�
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "पहले वहाँ Pogue अपडेट करें"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "पहले वहाँ Pogue को अपडेट करें: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3403,6 +3445,10 @@ msgstr "जब कोई न खेल रहा हो"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "जब समय खत्म हो जाए"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "जब आप किसी स्टेशन से निशान हटाते हैं, तो दूसरे स्टेशनों ने उससे जो लिया था, वह उन स्टेशनों से भी हटा दिया जाता है."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

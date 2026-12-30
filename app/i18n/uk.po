@@ -231,6 +231,10 @@ msgstr "Адреса та сертифікат"
 msgid "After a restart"
 msgstr "Після перезапуску"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "Після оновлення відеодрайвера все підготовлене раніше автоматично видаляється і знову стає спільним, коли одна з позначених станцій підготує це заново."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -787,6 +791,10 @@ msgstr "Завантажувати відсутній файл самостій�
 msgid "Download {size}"
 msgstr "Завантажити {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Драйвер {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Кожен файл завантажується один раз, на цей комп'ютер, а станції отримують його звідси."
@@ -948,6 +956,13 @@ msgstr "За ним системи впізнають цей комп'ютер. 
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Для цього застосунку і для станцій. Сам застосунок оновлюється лише після вашої згоди."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "Для {n} гри, {size}"
+msgstr[1] "Для {n} ігор, {size}"
+msgstr[2] "Для {n} ігор, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1737,6 +1752,10 @@ msgstr "Без зображення"
 msgid "No sessions yet"
 msgstr "Сеансів поки немає"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "Жодна станція ще не повідомила, яка в неї відеокарта."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2314,6 +2333,14 @@ msgstr "Кілька гравців також в іграх для Xbox 360 і 
 msgid "Share and broadcast"
 msgstr "Ділитися й транслювати"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Спільні шейдери"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Спільні шейдери…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Має спільний префікс: те, що її інсталятор поклав деінде, не потрапить до копії"
@@ -2677,6 +2704,10 @@ msgstr "Немає зв'язку зі стійкою. Цей телефон у �
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Файли цих ігор переміщено або змінено. Додайте їх знову: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "Коли гра вперше показує щось нове, комп'ютер має підготувати це для своєї відеокарти, і гра може пригальмовувати. Станції з однаковою відеокартою і драйвером можуть використовувати те, що підготувала одна з них."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3073,6 +3104,10 @@ msgstr "Цього тижня"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Ті, чиї збереження й налаштування зберігаються, і в що вони грали"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Позначте станції, з яких це можуть брати інші. Досить однієї-двох кожного виду. Вибирайте ті, які у вас на очах: той, хто підмінить там щось у грі, міг би таким шляхом дістатися інших станцій."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Час"
@@ -3169,6 +3204,10 @@ msgstr "Введіть пароль для телефонів, і цей тел�
 msgid "Unchanged"
 msgstr "Без змін"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "Невідома відеокарта"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3213,6 +3252,10 @@ msgstr "Спершу оновіть там Pogue вручну"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Спершу оновіть там Pogue"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Спершу оновіть там Pogue: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3419,6 +3462,10 @@ msgstr "Коли ніхто не грає"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Коли час вийшов"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "Якщо зняти позначку зі станції, те, що інші з неї взяли, видаляється і в них."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

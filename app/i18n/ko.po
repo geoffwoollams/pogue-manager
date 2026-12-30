@@ -225,6 +225,10 @@ msgstr "주소 및 인증서"
 msgid "After a restart"
 msgstr "다시 시작한 뒤"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "그래픽 드라이버를 업데이트하면 전에 준비한 것은 자동으로 버려지고, 체크한 좌석 중 하나가 새로 준비하면 다시 공유됩니다."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -779,6 +783,10 @@ msgstr "카운터가 응답하지 않으면 없는 파일을 직접 다운로드
 msgid "Download {size}"
 msgstr "{size} 다운로드"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "드라이버 {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "각 파일은 이 컴퓨터에 한 번만 다운로드되고, 좌석은 여기에서 받습니다."
@@ -940,6 +948,11 @@ msgstr "시스템이 이 컴퓨터를 알아보는 데 씁니다. 비밀이 아�
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "이 앱과 좌석에 적용됩니다. 이 앱은 동의한 뒤에만 업데이트됩니다."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "게임 {n}개 분량, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1725,6 +1738,10 @@ msgstr "사진 없음"
 msgid "No sessions yet"
 msgstr "아직 이용 내역이 없습니다"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "어떤 그래픽 카드가 있는지 알려 온 좌석이 아직 없습니다."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2294,6 +2311,14 @@ msgstr "Xbox 360 및 PlayStation 3 게임도 여러 명이 플레이"
 msgid "Share and broadcast"
 msgstr "공유 및 방송"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "셰이더 공유"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "셰이더 공유…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "프리픽스를 함께 씁니다. 설치 프로그램이 다른 곳에 둔 것은 빠집니다"
@@ -2655,6 +2680,10 @@ msgstr "카운터에 연결할 수 없습니다. 이 휴대폰이 같은 네트�
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "다음 게임의 파일이 옮겨졌거나 변경되었습니다. 다시 추가하세요: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "게임에 새로운 것이 처음 나올 때 컴퓨터는 그것을 그래픽 카드에 맞게 준비해야 하며, 이때 게임이 끊길 수 있습니다. 그래픽 카드와 드라이버가 같은 좌석끼리는 그중 한 좌석이 준비한 것을 함께 쓸 수 있습니다."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3043,6 +3072,10 @@ msgstr "이번 주"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "저장 데이터와 설정을 보관하는 사람들과 그들이 한 게임"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "준비한 것을 다른 좌석이 가져다 써도 되는 좌석에 체크하세요. 종류마다 한두 개면 충분합니다. 늘 지켜볼 수 있는 좌석을 고르세요. 누군가 그곳에서 게임을 변조하면 이를 통해 다른 좌석에도 영향을 줄 수 있습니다."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "시각"
@@ -3137,6 +3170,10 @@ msgstr "휴대폰용 비밀번호를 입력하면 이 휴대폰이 추가됩니�
 msgid "Unchanged"
 msgstr "변경 없음"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "알 수 없는 그래픽 카드"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3181,6 +3218,10 @@ msgstr "먼저 그곳의 Pogue를 직접 업데이트하세요"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "먼저 그곳의 Pogue를 업데이트하세요"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "먼저 그곳의 Pogue를 업데이트하세요: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3387,6 +3428,10 @@ msgstr "아무도 플레이하지 않을 때"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "시간이 끝났을 때"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "좌석의 체크를 해제하면 다른 좌석이 그곳에서 가져간 것도 각 좌석에서 버려집니다."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

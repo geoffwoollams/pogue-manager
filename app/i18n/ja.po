@@ -225,6 +225,10 @@ msgstr "アドレスと証明書"
 msgid "After a restart"
 msgstr "再起動後"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "グラフィックドライバーを更新すると、それまでに準備したものは自動的に破棄されます。チェックを入れた端末のどれかが新しく準備すると、また共有されます。"
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -779,6 +783,10 @@ msgstr "この受付が応答しないときは、足りないファイルを端
 msgid "Download {size}"
 msgstr "{size} をダウンロード"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "ドライバー {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "各ファイルはこのコンピューターに一度だけダウンロードされ、端末はここから受け取ります。"
@@ -940,6 +948,11 @@ msgstr "システムがこのコンピューターを確認するためのもの
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "このアプリと端末が対象です。このアプリは、「はい」を選んだときだけ更新されます。"
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "ゲーム {n} 本分、{size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1725,6 +1738,10 @@ msgstr "画像なし"
 msgid "No sessions yet"
 msgstr "セッションはまだありません"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "グラフィックカードの情報を知らせてきた端末は、まだありません。"
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2294,6 +2311,14 @@ msgstr "Xbox 360 と PlayStation 3 のゲームでも複数人プレイを使う
 msgid "Share and broadcast"
 msgstr "共有と配信"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "シェーダーの共有"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "シェーダーの共有…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "プレフィックスを共有しています。インストーラーが他の場所に置いたものは含まれません"
@@ -2655,6 +2680,10 @@ msgstr "受付に接続できません。このスマートフォンは同じネ
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "次のゲームのファイルは移動または変更されています。もう一度追加してください：{names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "ゲームで何かが初めて表示されるとき、コンピューターはそれをグラフィックカード用に準備する必要があり、ゲームがカクつくことがあります。グラフィックカードとドライバーが同じ端末同士なら、そのうちの 1 台が準備したものを使えます。"
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3043,6 +3072,10 @@ msgstr "今週"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "セーブデータと設定を残している人と、遊んだゲーム"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "他の端末への提供元にする端末にチェックを入れてください。同じ種類ごとに 1、2 台で十分です。目の届く端末を選んでください。そこでゲームに細工をされると、他の端末にも影響が及ぶおそれがあります。"
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "時刻"
@@ -3137,6 +3170,10 @@ msgstr "スマートフォン用のパスワードを入力すると、このス
 msgid "Unchanged"
 msgstr "変更なし"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "不明なグラフィックカード"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3181,6 +3218,10 @@ msgstr "先に端末で Pogue の更新が必要"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "先に端末の Pogue を更新してください"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "先に端末の Pogue を更新してください：{names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3387,6 +3428,10 @@ msgstr "誰も遊んでいないとき"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "時間が終わったとき"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "端末のチェックを外すと、他の端末がそこから受け取ったものも、それぞれの端末で破棄されます。"
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

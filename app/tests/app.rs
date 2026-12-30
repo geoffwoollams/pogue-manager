@@ -1127,6 +1127,113 @@ impl Phone {
     }
 }
 
+/// A station's graphics card, its one game, and what that made.
+struct Card(Mutex<&'static str>);
+impl pogue_arcade_protocol::shaders::Cards for Card {
+    fn kind(&self) -> Option<pogue_arcade_protocol::shaders::Kind> {
+        let driver = *self.0.lock().unwrap();
+        Some(pogue_arcade_protocol::shaders::Kind { id: driver.into(), card: "A card".into(), driver: driver.into() })
+    }
+    fn games(&self, k: &pogue_arcade_protocol::shaders::Kind) -> Option<Vec<pogue_arcade_protocol::shaders::Fitting>> {
+        Some(vec![pogue_arcade_protocol::shaders::Fitting { game: "nds:1".into(), title: "A game".into(), fits: self.fits(&k.id) }])
+    }
+}
+impl Card {
+    fn fits(&self, driver: &str) -> String {
+        pogue_arcade_protocol::shaders::fits(&[driver, "nds:1"])
+    }
+}
+/// Puts what comes where the games find it, as Pogue does.
+struct Lends(PathBuf);
+impl pogue_arcade_protocol::files::Files for Lends {
+    fn look(&self, f: &SharedFile) -> pogue_arcade_protocol::files::Look {
+        use pogue_arcade_protocol::files::Look;
+        assert_eq!(f.kind, FileKind::Shaders);
+        let s = pogue_arcade_protocol::shaders::Shades::open(&self.0).unwrap();
+        if s.has(f.name.strip_prefix("shaders/").unwrap()).as_ref() == Some(&f.sha256) { Look::Here } else { Look::Lacking }
+    }
+    fn take(&self, f: &SharedFile, path: &std::path::Path) -> pogue_arcade_protocol::files::Put {
+        use pogue_arcade_protocol::files::Put;
+        let s = pogue_arcade_protocol::shaders::Shades::open(&self.0).unwrap();
+        s.take(f.name.strip_prefix("shaders/").unwrap(), &f.sha256, path).map_or_else(Put::Wrong, |()| Put::Done)
+    }
+}
+
+#[test]
+fn shaders_for_those_alike() {
+    use pogue_arcade_protocol::shaders::Shading;
+    let d = dir("shaders");
+    let take = |name: &str, driver: &'static str| {
+        let (at, card) = (d.0.join(name), Arc::new(Card(Mutex::new(driver))));
+        let files = Some(pogue_arcade_protocol::files::Keeping { dir: at.join("coming"), with: Arc::new(Lends(at.join("shaders"))) });
+        let shaders = Some(Shading { dir: at.join("shaders"), with: card.clone() });
+        let o = Options { port: 0, announce: false, files, shaders, ..Options::new(at, name, "1") };
+        (Arcade::start(o, Arc::new(Room::default())).unwrap(), card)
+    };
+    let (one, two, other) = (take("PC 1", "v1"), take("PC 2", "v1"), take("PC 3", "v9"));
+    let made = |s: &(Arcade, Arc<Card>), n: u8, size: usize| {
+        let f = d.0.join(format!("made-{n}"));
+        std::fs::write(&f, vec![n; size]).unwrap();
+        let fits = s.1.fits(*s.1 .0.lock().unwrap());
+        s.0.shaders().unwrap().keep(&fits, &[(format!("mesa/{n:02x}/{}", "a".repeat(38)), f)]).unwrap();
+        fits
+    };
+    let lent = |s: &(Arcade, Arc<Card>)| s.0.shaders().unwrap().lent(&s.1.fits(*s.1 .0.lock().unwrap())).map_or(0, |p| p.0.places().count());
+    let mut h = open(&d);
+    for s in [&one, &two, &other] {
+        pair(&mut h, &s.0);
+    }
+    click(&mut h, "Updates");
+    click(&mut h, "Files for the stations");
+    click(&mut h, "Shared shaders…");
+    until(&mut h, "all of them", |h| ["PC 1", "PC 2", "PC 3", "Driver v1", "Driver v9"].iter().all(|l| h.query_by_label(l).is_some()));
+    assert!(!one.0.shaders().unwrap().collects());
+    click(&mut h, "PC 1");
+    until(&mut h, "it was told", |_| one.0.shaders().unwrap().collects());
+    assert!(!two.0.shaders().unwrap().collects());
+    // what it made goes to the one that is alike, and to itself
+    let fits = made(&one, 1, 3_000_000);
+    until(&mut h, "it is there", |_| lent(&two) == 1 && lent(&one) == 1);
+    until(&mut h, "shown", |h| h.query_by_label("For 1 game, 3.0 MB").is_some());
+    assert_eq!(lent(&other), 0);
+    // more of it takes the place of the first; nothing is fetched while somebody plays
+    one.0.command(&Command::NewSession { secs: 600 }).unwrap();
+    made(&one, 2, 3_000_000);
+    std::thread::sleep(Duration::from_secs(3));
+    h.step();
+    assert_eq!(lent(&two), 1);
+    one.0.command(&Command::EndSession).unwrap();
+    until(&mut h, "both are there", |_| lent(&two) == 2);
+    // a damaged one isn't lent, and comes again
+    let at = d.0.join("PC 2/shaders/lent");
+    let file = std::fs::read_dir(&at).unwrap().flatten().next().unwrap().path();
+    let mut b = std::fs::read(&file).unwrap();
+    *b.last_mut().unwrap() ^= 1;
+    std::fs::write(&file, b).unwrap();
+    assert_eq!(lent(&two), 0);
+    // the ticked one gets a new driver: what was there goes, there and then at the other one
+    *one.1 .0.lock().unwrap() = "v2";
+    one.0.changed();
+    until(&mut h, "it is gone there", |_| one.0.shaders().unwrap().has(&fits).is_none());
+    *two.1 .0.lock().unwrap() = "v2";
+    two.0.changed();
+    let kept = |ext: &str| std::fs::read_dir(d.0.join("app/shaders")).unwrap().flatten().filter(|f| f.file_name().to_string_lossy().starts_with(ext)).count();
+    until(&mut h, "nothing is kept that fits nobody", |_| kept(&fits) == 0);
+    assert_eq!((lent(&one), lent(&two)), (0, 0));
+    // and is replaced once it was made anew
+    let new = made(&one, 3, 100_000);
+    until(&mut h, "the new one is there", |_| lent(&two) == 1 && lent(&one) == 1);
+    assert!(new != fits && lent(&other) == 0 && kept(&new) == 1);
+    // the game doesn't get on with it: at one station only that one does without, at two all do
+    let sha = two.0.shaders().unwrap().has(&new).unwrap();
+    two.0.shaders().unwrap().set_aside(&new, &sha);
+    std::thread::sleep(Duration::from_secs(3));
+    h.step();
+    assert_eq!((lent(&one), lent(&two), kept(&new)), (1, 0, 1));
+    one.0.shaders().unwrap().set_aside(&new, &sha);
+    until(&mut h, "it is thrown away", |_| kept(&new) == 0);
+}
+
 #[test]
 fn from_a_phone() {
     use serde_json::json;

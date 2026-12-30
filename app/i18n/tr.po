@@ -228,6 +228,10 @@ msgstr "Adres ve sertifika"
 msgid "After a restart"
 msgstr "Yeniden başlatmadan sonra"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "Ekran sürücüsü güncellendikten sonra önceden hazırlananlar kendiliğinden atılır ve işaretli masalardan biri bunları yeniden hazırlayınca tekrar paylaşılır."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -783,6 +787,10 @@ msgstr "Kasa yanıt vermediğinde eksik dosyayı kendisi indirsin"
 msgid "Download {size}"
 msgstr "{size} indir"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Sürücü {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Her dosya bu bilgisayara bir kez indirilir, masalar onu buradan alır."
@@ -944,6 +952,12 @@ msgstr "Sistemlerin bu bilgisayarı tanıması için. Gizli değildir."
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Bu uygulama ve masalar için. Bu uygulama yalnızca siz evet dedikten sonra güncellenir."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "{n} oyun için, {size}"
+msgstr[1] "{n} oyun için, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1731,6 +1745,10 @@ msgstr "Resim yok"
 msgid "No sessions yet"
 msgstr "Henüz oturum yok"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "Henüz hiçbir masa hangi ekran kartına sahip olduğunu bildirmedi."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2304,6 +2322,14 @@ msgstr "Xbox 360 ve PlayStation 3 oyunlarında da birden çok oyuncu"
 msgid "Share and broadcast"
 msgstr "Paylaşmak ve yayın yapmak"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Paylaşılan gölgelendiriciler"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Paylaşılan gölgelendiriciler…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Prefix'ini paylaşıyor: yükleyicisinin başka yere koydukları geride kalır"
@@ -2666,6 +2692,10 @@ msgstr "Kasaya ulaşılamıyor. Bu telefon kasanın ağında mı?"
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Bu oyunların dosyaları taşınmış veya değiştirilmiş. Yeniden ekleyin: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "Bir oyun ilk kez yeni bir şey gösterdiğinde bilgisayarın bunu ekran kartı için hazırlaması gerekir ve oyun takılabilir. Ekran kartı ve sürücüsü aynı olan masalar, içlerinden birinin hazırladığını kullanabilir."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3058,6 +3088,10 @@ msgstr "Bu hafta"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Kayıtları ve ayarları saklananlar ve oynadıkları"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Diğerlerinin bunu alabileceği masaları işaretleyin. Her türden bir iki tane yeter. Gözünüzün önünde olanları seçin: orada bir oyunu kurcalayan biri bu yolla diğer masalara ulaşabilir."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Zaman"
@@ -3153,6 +3187,10 @@ msgstr "Telefonlar için olan parolayı yazın, bu telefon eklensin."
 msgid "Unchanged"
 msgstr "Değişmedi"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "Bilinmeyen ekran kartı"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3197,6 +3235,10 @@ msgstr "Önce oradaki Pogue'u elle güncelleyin"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Önce oradaki Pogue'u güncelleyin"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Önce oradaki Pogue'u güncelleyin: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3403,6 +3445,10 @@ msgstr "Kimse oynamadığında"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Süre dolduğunda"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "Bir masanın işaretini kaldırdığınızda diğerlerinin ondan aldıkları da oralardan atılır."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

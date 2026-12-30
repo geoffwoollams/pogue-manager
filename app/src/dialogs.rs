@@ -43,6 +43,8 @@ pub enum Dialog {
     /// What a station has is fetched to this computer.
     Pull(Box<crate::pull::Open>),
     Own,
+    /// Which stations give the others the shaders their games made.
+    Shaders,
     Reports(crate::reports::Open),
     Games(crate::station::Sending),
     Station(crate::station::Open),
@@ -147,7 +149,7 @@ impl App {
         let width = match &d {
             Dialog::Happened(_) | Dialog::Customers(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
             Dialog::Library(_) => 760.0,
-            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Pull(_) => 640.0,
+            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Shaders | Dialog::Pull(_) => 640.0,
             Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
             Dialog::Phones(_) | Dialog::Credit(_) | Dialog::Files => 560.0,
             Dialog::Played { .. } => 640.0,
@@ -245,6 +247,7 @@ impl App {
                 Dialog::Itself { can } => if self.itself_dialog(ui, *can) { After::Close } else { After::Stay },
                 Dialog::Files => self.files_dialog(ui),
                 Dialog::Own => self.own_dialog(ui),
+                Dialog::Shaders => self.shaders_dialog(ui),
                 Dialog::Library(open) => self.library_dialog(ui, open),
                 Dialog::Pull(open) => self.pull_dialog(ui, open),
                 Dialog::Reports(open) => self.reports_dialog(ui, open),

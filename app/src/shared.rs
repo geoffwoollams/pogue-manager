@@ -727,7 +727,8 @@ impl App {
         let base = if looked && (on || !asked.is_empty()) { self.shared.list(&groups, &asked) } else { Default::default() };
         let mut lists: HashMap<String, Arc<Vec<Stock>>> = HashMap::new();
         for v in &stations {
-            let own = self.own.stock(&v.key);
+            let mut own = self.own.stock(&v.key);
+            own.extend(self.shaders_for(&v.key).iter().cloned());
             let id = if own.is_empty() {
                 base.0.clone()
             } else {
@@ -891,6 +892,10 @@ impl App {
             }
             if ui.button(t!("Console files…")).clicked() {
                 self.next = Some(crate::dialogs::Dialog::Own);
+                out = After::Close;
+            }
+            if ui.button(t!("Shared shaders…")).clicked() {
+                self.next = Some(crate::dialogs::Dialog::Shaders);
                 out = After::Close;
             }
         });

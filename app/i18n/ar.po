@@ -240,6 +240,10 @@ msgstr "العنوان والشهادة"
 msgid "After a restart"
 msgstr "بعد إعادة التشغيل"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "بعد تحديث برنامج تشغيل الرسومات، يُحذف تلقائياً ما جُهز من قبل، ثم تعود مشاركته بعد أن تجهزه من جديد إحدى المحطات المحددة."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -799,6 +803,10 @@ msgstr "تنزيل الملف الناقص مباشرة عندما لا يستج
 msgid "Download {size}"
 msgstr "تنزيل {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "برنامج التشغيل {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "يُنزّل كل ملف مرة واحدة إلى هذا الكمبيوتر، وتأخذه المحطات من هنا."
@@ -960,6 +968,16 @@ msgstr "لكي تتعرف الأنظمة بها على هذا الكمبيوتر
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "لهذا التطبيق وللمحطات. ولا يُحدّث هذا التطبيق إلا بعد موافقتك."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "لا ألعاب، {size}"
+msgstr[1] "للعبة واحدة، {size}"
+msgstr[2] "للعبتين، {size}"
+msgstr[3] "لـ {n} ألعاب، {size}"
+msgstr[4] "لـ {n} لعبة، {size}"
+msgstr[5] "لـ {n} لعبة، {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1755,6 +1773,10 @@ msgstr "من دون صورة"
 msgid "No sessions yet"
 msgstr "لا توجد جلسات بعد"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "لم تذكر أي محطة بعد ما بطاقة الرسومات التي لديها."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2344,6 +2366,14 @@ msgstr "عدة لاعبين في ألعاب Xbox 360 وPlayStation 3 أيضاً"
 msgid "Share and broadcast"
 msgstr "المشاركة والبث"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "المظللات المشتركة"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "المظللات المشتركة…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "لها بادئة مشتركة: لن يُنقل ما وضعه برنامج تثبيتها في أماكن أخرى"
@@ -2710,6 +2740,10 @@ msgstr "يتعذّر الوصول إلى مكتب الاستقبال. هل هذ�
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "نُقلت ملفات هذه الألعاب أو تغيّرت، ويجب إضافتها من جديد: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "عندما تعرض اللعبة شيئاً جديداً لأول مرة، يجب على الكمبيوتر أن يجهزه لبطاقة الرسومات، وقد تتقطع اللعبة. ويمكن للمحطات التي لها البطاقة نفسها وبرنامج التشغيل نفسه أن تستخدم ما جهزته إحداها."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3118,6 +3152,10 @@ msgstr "هذا الأسبوع"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "من تُحفظ ملفات حفظهم وإعداداتهم، وما لعبوه"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "يجب تحديد المحطات التي يجوز للمحطات الأخرى أن تأخذ منها. تكفي واحدة أو اثنتان من كل نوع. ومن الأفضل اختيار محطات تحت المراقبة: من يعبث بلعبة هناك قد يصل بهذه الطريقة إلى المحطات الأخرى."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "الوقت"
@@ -3217,6 +3255,10 @@ msgstr "عند كتابة كلمة مرور الهواتف، يُضاف هذا �
 msgid "Unchanged"
 msgstr "من دون تغيير"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "بطاقة رسومات غير معروفة"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3261,6 +3303,10 @@ msgstr "يجب تحديث Pogue هناك يدوياً أولاً"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "يجب تحديث Pogue هناك أولاً"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "يجب تحديث Pogue هناك أولاً: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3467,6 +3513,10 @@ msgstr "عندما لا يلعب أحد"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "عند انتهاء الوقت"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "عند إلغاء تحديد محطة، فإن ما أخذته منها المحطات الأخرى يُحذف من تلك المحطات أيضاً."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

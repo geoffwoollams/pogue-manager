@@ -231,6 +231,10 @@ msgstr "Adres i certyfikat"
 msgid "After a restart"
 msgstr "Po ponownym uruchomieniu"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "Po aktualizacji sterownika karty graficznej to, co przygotowano wcześniej, jest automatycznie usuwane i będzie znów udostępniane, gdy jedno z zaznaczonych stanowisk przygotuje to od nowa."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -787,6 +791,10 @@ msgstr "Pobieraj brakujący plik samodzielnie, gdy ta recepcja nie odpowiada"
 msgid "Download {size}"
 msgstr "Pobierz {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Sterownik {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Każdy plik jest pobierany raz, na ten komputer, a stanowiska dostają go stąd."
@@ -948,6 +956,13 @@ msgstr "Po nim systemy rozpoznają ten komputer. Nie jest tajny."
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Dla tej aplikacji i dla stanowisk. Ta aplikacja jest aktualizowana dopiero po twojej zgodzie."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "Dla {n} gry, {size}"
+msgstr[1] "Dla {n} gier, {size}"
+msgstr[2] "Dla {n} gier, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1737,6 +1752,10 @@ msgstr "Bez obrazu"
 msgid "No sessions yet"
 msgstr "Nie ma jeszcze sesji"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "Żadne stanowisko nie podało jeszcze, jaką ma kartę graficzną."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2314,6 +2333,14 @@ msgstr "Kilku graczy także w grach na Xbox 360 i PlayStation 3"
 msgid "Share and broadcast"
 msgstr "Udostępniać i transmitować"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Udostępnione shadery"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Udostępnione shadery…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Dzieli prefiks: to, co jej instalator umieścił gdzie indziej, nie zostanie zabrane"
@@ -2677,6 +2704,10 @@ msgstr "Nie można połączyć się z recepcją. Czy ten telefon jest w jej siec
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Pliki tych gier zostały przeniesione lub zmienione. Dodaj je ponownie: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "Gdy gra pokazuje coś po raz pierwszy, komputer musi to przygotować dla swojej karty graficznej i gra może się przycinać. Stanowiska z taką samą kartą i sterownikiem mogą korzystać z tego, co przygotowało jedno z nich."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3073,6 +3104,10 @@ msgstr "W tym tygodniu"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Osoby, których zapisy i ustawienia są zachowane, i to, w co grały"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Zaznacz stanowiska, z których inne mogą to brać. Wystarczy jedno lub dwa każdego rodzaju. Wybierz te, które masz na oku: ktoś, kto majstruje tam przy grze, mógłby w ten sposób dostać się do innych stanowisk."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Czas"
@@ -3169,6 +3204,10 @@ msgstr "Wpisz hasło dla telefonów, a ten telefon zostanie dodany."
 msgid "Unchanged"
 msgstr "Bez zmian"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "Nieznana karta graficzna"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3213,6 +3252,10 @@ msgstr "Najpierw zaktualizuj tam Pogue"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Najpierw zaktualizuj tam Pogue"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Najpierw zaktualizuj tam Pogue: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3419,6 +3462,10 @@ msgstr "Gdy nikt nie gra"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Gdy skończy się czas"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "Gdy odznaczysz stanowisko, to, co inne z niego wzięły, zostanie usunięte także u nich."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

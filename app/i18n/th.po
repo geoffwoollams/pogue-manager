@@ -225,6 +225,10 @@ msgstr "ที่อยู่และใบรับรอง"
 msgid "After a restart"
 msgstr "หลังรีสตาร์ต"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "หลังอัปเดตไดรเวอร์การ์ดจอ สิ่งที่เตรียมไว้ก่อนหน้านี้จะถูกทิ้งโดยอัตโนมัติ และจะใช้ร่วมกันได้อีกครั้งเมื่อเครื่องลูกที่ทำเครื่องหมายไว้เครื่องใดเครื่องหนึ่งเตรียมใหม่แล้ว"
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -779,6 +783,10 @@ msgstr "ดาวน์โหลดไฟล์ที่ขาดเองเม
 msgid "Download {size}"
 msgstr "ดาวน์โหลด {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "ไดรเวอร์ {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "แต่ละไฟล์จะดาวน์โหลดมายังคอมพิวเตอร์นี้เพียงครั้งเดียว แล้วเครื่องลูกจะรับจากที่นี่"
@@ -940,6 +948,11 @@ msgstr "เพื่อให้ระบบเหล่านั้นรู้
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "สำหรับแอปนี้และเครื่องลูก แอปนี้จะอัปเดตเมื่อคุณตอบตกลงแล้วเท่านั้น"
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "สำหรับ {n} เกม, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1725,6 +1738,10 @@ msgstr "ไม่มีรูปภาพ"
 msgid "No sessions yet"
 msgstr "ยังไม่มีเซสชัน"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "ยังไม่มีเครื่องลูกใดแจ้งว่ามีการ์ดจอรุ่นใด"
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2294,6 +2311,14 @@ msgstr "ผู้เล่นหลายคนในเกม Xbox 360 แล�
 msgid "Share and broadcast"
 msgstr "แบ่งปันและถ่ายทอดสด"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "เชดเดอร์ที่ใช้ร่วมกัน"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "เชดเดอร์ที่ใช้ร่วมกัน…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "ใช้พรีฟิกซ์ร่วมกับเกมอื่น: สิ่งที่ตัวติดตั้งวางไว้ที่อื่นจะไม่ไปด้วย"
@@ -2655,6 +2680,10 @@ msgstr "ติดต่อเคาน์เตอร์ไม่ได้ โ�
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "ไฟล์ของเกมเหล่านี้ถูกย้ายหรือเปลี่ยนแปลง เพิ่มใหม่อีกครั้ง: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "เมื่อเกมแสดงสิ่งใหม่เป็นครั้งแรก คอมพิวเตอร์ต้องเตรียมสิ่งนั้นให้การ์ดจอก่อน และเกมอาจกระตุก เครื่องลูกที่มีการ์ดจอและไดรเวอร์เหมือนกันใช้สิ่งที่เครื่องหนึ่งในกลุ่มเตรียมไว้แล้วได้"
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3043,6 +3072,10 @@ msgstr "สัปดาห์นี้"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "คนที่มีการเก็บเซฟและการตั้งค่าไว้ และสิ่งที่เคยเล่น"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "ทำเครื่องหมายที่เครื่องลูกที่ให้เครื่องอื่นนำสิ่งที่เตรียมไว้ไปใช้ได้ แบบละหนึ่งหรือสองเครื่องก็พอ เลือกเครื่องที่คุณคอยดูอยู่: คนที่ดัดแปลงเกมที่เครื่องนั้นอาจเข้าถึงเครื่องลูกอื่นด้วยวิธีนี้ได้"
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "เวลา"
@@ -3137,6 +3170,10 @@ msgstr "พิมพ์รหัสผ่านสำหรับโทรศั
 msgid "Unchanged"
 msgstr "ไม่เปลี่ยนแปลง"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "การ์ดจอที่ไม่รู้จัก"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3181,6 +3218,10 @@ msgstr "อัปเดต Pogue ที่เครื่องนั้นด�
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "อัปเดต Pogue ที่เครื่องนั้นก่อน"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "อัปเดต Pogue ที่เครื่องเหล่านี้ก่อน: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3387,6 +3428,10 @@ msgstr "เมื่อไม่มีใครเล่น"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "เมื่อหมดเวลา"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "เมื่อคุณเอาเครื่องหมายออกจากเครื่องลูก สิ่งที่เครื่องอื่นนำไปจากเครื่องนั้นจะถูกทิ้งที่เครื่องเหล่านั้นด้วย"
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

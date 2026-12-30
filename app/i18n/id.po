@@ -225,6 +225,10 @@ msgstr "Alamat dan sertifikat"
 msgid "After a restart"
 msgstr "Setelah dinyalakan ulang"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "Setelah driver grafis diperbarui, apa yang disiapkan sebelumnya dibuang secara otomatis, lalu dibagikan lagi setelah salah satu PC yang dicentang menyiapkannya kembali."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -779,6 +783,10 @@ msgstr "Unduh sendiri file yang kurang saat meja operator ini tidak menjawab"
 msgid "Download {size}"
 msgstr "Unduh {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Driver {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Setiap file diunduh sekali ke komputer ini, lalu semua PC mengambilnya dari sini."
@@ -940,6 +948,11 @@ msgstr "Agar sistem bisa mengenali komputer ini. Ini bukan rahasia."
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Untuk aplikasi ini dan semua PC. Aplikasi ini hanya diperbarui setelah Anda menyetujuinya."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "Untuk {n} game, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1725,6 +1738,10 @@ msgstr "Tanpa gambar"
 msgid "No sessions yet"
 msgstr "Belum ada sesi"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "Belum ada PC yang memberi tahu kartu grafis apa yang dimilikinya."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2294,6 +2311,14 @@ msgstr "Beberapa pemain juga di game Xbox 360 dan PlayStation 3"
 msgid "Share and broadcast"
 msgstr "Berbagi dan menyiarkan"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Shader bersama"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Shader bersama…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Berbagi prefix dengan game lain: yang diletakkan penginstalnya di tempat lain tidak ikut"
@@ -2655,6 +2680,10 @@ msgstr "Meja operator tidak terjangkau. Apakah ponsel ini terhubung ke jaringann
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "File untuk game ini dipindahkan atau berubah. Tambahkan lagi: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "Saat game pertama kali menampilkan sesuatu yang baru, komputer harus menyiapkannya untuk kartu grafisnya, dan game bisa tersendat. PC dengan kartu dan driver yang sama bisa memakai apa yang sudah disiapkan salah satunya."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3043,6 +3072,10 @@ msgstr "Minggu ini"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Pelanggan yang data simpanan dan pengaturannya disimpan, serta apa yang mereka mainkan"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Centang PC yang boleh menjadi sumber bagi PC lain. Satu atau dua dari tiap jenis sudah cukup. Pilih yang selalu Anda awasi: orang yang mengutak-atik game di sana bisa menjangkau PC lain lewat cara ini."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Waktu"
@@ -3137,6 +3170,10 @@ msgstr "Ketik kata sandi untuk ponsel, dan ponsel ini akan ditambahkan."
 msgid "Unchanged"
 msgstr "Tidak diubah"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "Kartu grafis tidak dikenal"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3181,6 +3218,10 @@ msgstr "Perbarui dulu Pogue di sana"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Perbarui dulu Pogue di sana"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Perbarui dulu Pogue di sana: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3387,6 +3428,10 @@ msgstr "Saat tidak ada yang bermain"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Saat waktunya habis"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "Jika centang sebuah PC dihapus, apa yang diambil PC lain darinya juga dibuang di PC lain itu."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

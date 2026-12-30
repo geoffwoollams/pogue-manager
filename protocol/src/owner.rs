@@ -393,6 +393,7 @@ pub(crate) struct Inner {
     events: Mutex<VecDeque<Event>>,
     pub log: Arc<Journal>,
     pub customers: Arc<Customers>,
+    pub shaders: crate::shaders::Shelves,
     pub accounts: Arc<Accounts>,
     stats: Stats,
     shelf: Shelf,
@@ -450,6 +451,7 @@ impl Console {
             stats: Stats::open(dir.join("stats"), &customers)?,
             accounts: Arc::new(Accounts::open(dir.join("accounts"))?),
             customers,
+            shaders: crate::shaders::Shelves::open(dir.join("shaders"), |k| kept.iter().any(|x| crate::hex(&x.key) == k))?,
             shelf,
             received: Mutex::new(received),
             had: Mutex::new(store::read_json(&dir.join("fetched.json")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default()),
@@ -836,6 +838,9 @@ fn tame(s: &mut Status) {
     if let Some(g) = &mut s.gives {
         crate::pull::tame(g);
     }
+    if let Some(x) = &mut s.shaders {
+        crate::shaders::tame(x);
+    }
     s.closes_in = s.closes_in.map(|n| n.min(SECS));
     if let Some(x) = &mut s.saves {
         x.waiting.retain(|c| crate::cupboard::is_id(c));
@@ -1091,6 +1096,11 @@ impl Inner {
         })?;
         let (me, l) = (self.clone(), line.clone());
         std::thread::Builder::new().name("arcade-saves".into()).spawn(move || me.keep_carrying(&l)).map_err(|e| {
+            line.end();
+            e.to_string()
+        })?;
+        let (me, l) = (self.clone(), line.clone());
+        std::thread::Builder::new().name("arcade-shaders".into()).spawn(move || me.keep_sharing(&l)).map_err(|e| {
             line.end();
             e.to_string()
         })?;

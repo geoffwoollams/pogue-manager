@@ -34,6 +34,7 @@ pub mod saves;
 pub mod pull;
 mod sender;
 pub mod setup;
+pub mod shaders;
 pub mod station;
 pub mod stats;
 mod store;
@@ -59,6 +60,8 @@ pub const SAVES: u32 = 1;
 pub const ACCOUNTS: u32 = 1;
 /// The same for what a station has and its desk fetches.
 pub const GIVES: u32 = 1;
+/// The same for shaders that stations share.
+pub const SHADERS: u32 = 1;
 
 /// Text from the other side made safe to show: no control or direction characters, at most `max` characters.
 pub fn clean(s: &str, max: usize) -> String {

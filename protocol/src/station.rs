@@ -123,6 +123,8 @@ pub struct Options {
     pub files: Option<Keeping>,
     /// What its desk can fetch from here; None: nothing.
     pub gives: Option<crate::pull::Giving>,
+    /// What shares shaders with the other stations of a desk; None: nothing does.
+    pub shaders: Option<crate::shaders::Shading>,
     /// Whether the owner's menu has a code. Asked for often: it answers at once.
     pub has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// After how many minutes with its time over a session is closed, as the owner set it; 0: never. Asked for often: it answers at
@@ -132,7 +134,7 @@ pub struct Options {
 
 impl Options {
     pub fn new(dir: PathBuf, name: &str, version: &str) -> Options {
-        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, gives: None, has_code: None, close_after: None }
+        Options { dir, name: name.into(), version: version.into(), port: crate::PORT, announce: true, clock: Arc::new(SystemClock::default()), updates: None, contents: None, files: None, gives: None, shaders: None, has_code: None, close_after: None }
     }
 }
 
@@ -226,6 +228,7 @@ struct Shared {
     contents: Option<Holder>,
     files: Option<Keep>,
     giver: Option<crate::pull::Giver>,
+    lender: Option<crate::shaders::Lender>,
     near: Near,
     has_code: Option<Arc<dyn Fn() -> bool + Send + Sync>>,
     /// What is being installed: nothing, an update, or games. Never two at once.
@@ -396,6 +399,7 @@ impl Arcade {
             Holder::open(h, tell, |k| owners.iter().any(|o| o.key == *k)).map_err(|e| crate::log(format_args!("no games are taken: {e}"))).ok()
         });
         let files = o.files.and_then(|k| Keep::open(k).map_err(|e| crate::log(format_args!("no files are taken: {e}"))).ok());
+        let lender = o.shaders.and_then(|x| crate::shaders::Lender::open(x).map_err(|e| crate::log(format_args!("no shaders are shared: {e}"))).ok());
         let giver = o.gives.and_then(|g| crate::pull::Giver::open(g).map_err(|e| crate::log(format_args!("nothing is given: {e}"))).ok());
         let mut setup = setup::kept(&o.dir);
         if setup.as_ref().is_some_and(|s| !owners.is_empty() && !owners.iter().any(|o| o.key == s.desk)) {
@@ -417,6 +421,7 @@ impl Arcade {
             files,
             giver,
             near: Near::default(),
+            lender,
             has_code: o.has_code,
             installs: AtomicU8::new(NOTHING),
             setup: Mutex::new(setup),
@@ -623,6 +628,18 @@ impl Arcade {
                 }
             }).map_err(|e| e.to_string())?;
         }
+        if shared.lender.is_some() {
+            let s = shared.clone();
+            thread("arcade-shaders", move || {
+                while let Some(l) = s.lender.as_ref().filter(|_| !s.stop.load(Ordering::SeqCst)) {
+                    let wait = if s.is_quiet() { Duration::from_secs(1) } else { l.work(&|k| lock(&s.owners).iter().any(|o| crate::hex(&o.key) == k)) };
+                    let until = Instant::now() + wait;
+                    while Instant::now() < until && !s.stop.load(Ordering::SeqCst) {
+                        std::thread::sleep(Duration::from_millis(200));
+                    }
+                }
+            }).map_err(|e| e.to_string())?;
+        }
         if shared.files.is_some() || shared.contents.is_some() {
             let s = shared.clone();
             thread("arcade-near", move || {
@@ -677,8 +694,13 @@ impl Arcade {
     pub fn asked_file(&self, sha256: &str) -> Asked {
         self.shared.files.as_ref().map_or(Asked::No, |k| k.asked(sha256))
     }
-    /// Games or settings were changed at the station: the desk asks for them again.
+    /// What the games here made of their shaders, and what they are lent. None: nothing is shared.
+    pub fn shaders(&self) -> Option<&crate::shaders::Shades> {
+        self.shared.lender.as_ref().map(|l| &l.shades)
+    }
+    /// Games, settings or what games run on were changed at the station: the desk asks for them again.
     pub fn changed(&self) {
+        self.shared.lender.iter().for_each(|l| l.look_again());
         if let Some(h) = &self.shared.contents {
             h.changed();
         }
@@ -1048,7 +1070,7 @@ impl Shared {
         let player = player.filter(|_| status.session.is_some());
         let running = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.station.running())).ok().flatten().map(tame_running);
         let saves = self.cupboard.as_ref().map(|c| SavesStatus { version: crate::SAVES, wants: c.wants(), waiting: c.waiting() });
-        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, accounts, running, gives: self.giver.as_ref().map(|g| g.status(self.is_quiet())), ..status }
+        Status { player, games_ready, events: self.events.now(), update, contents: self.contents_status(), files: self.files.as_ref().map(|k| k.status()), near: self.near_status(), reports: self.waiting.load(Ordering::SeqCst), saves, accounts, running, gives: self.giver.as_ref().map(|g| g.status(self.is_quiet())), shaders: self.lender.as_ref().map(|l| l.status()), ..status }
     }
 
     fn near_status(&self) -> Option<NearStatus> {
@@ -1203,6 +1225,12 @@ impl Shared {
                     request = c.read_bytes(Instant::now() + IDLE)?;
                     continue;
                 }
+                None if request.first() == Some(&SHADERS) => {
+                    let quiet = self.is_quiet();
+                    c.send_bytes(&self.lender.as_ref().map_or_else(|| NOT_THERE.to_vec(), |l| l.answer(&request, quiet)))?;
+                    request = c.read_bytes(Instant::now() + IDLE)?;
+                    continue;
+                }
                 None => {
                     let _one = match self.may_take_long(&c.remote, &request) {
                         // the last one hangs: it is asked again later
@@ -1221,7 +1249,7 @@ impl Shared {
 
     /// For a request that asks something of the program or its disk: its place, or `Some(None)` when that is taken.
     fn may_take_long(&self, from: &Public, request: &[u8]) -> Option<Option<Long<'_>>> {
-        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Said { .. } | Request::Events { .. } | Request::Bring { .. } | Request::GotSaves { .. } | Request::Forget { .. }));
+        let long = matches!(serde_json::from_slice(request), Ok(Request::Parts | Request::Games { .. } | Request::Settings | Request::Send(_) | Request::Files(_) | Request::NoFiles { .. } | Request::Without { .. } | Request::Change { .. } | Request::Said { .. } | Request::Events { .. } | Request::Bring { .. } | Request::GotSaves { .. } | Request::Forget { .. } | Request::Shaders { .. }));
         long.then(|| lock(&self.long).insert(*from).then(|| Long(self, *from)))
     }
 
@@ -1293,7 +1321,7 @@ impl Shared {
     fn answer(&self, from: &Public, request: &[u8]) -> Answer {
         let (mut parts, mut have, mut why, mut reports) = (None, None, None, None);
         let (mut games, mut settings, mut changed, mut events) = (None, None, None, None);
-        let (mut lacks, mut waiting, mut wish, mut gives) = (None, None, None, None);
+        let (mut lacks, mut waiting, mut wish, mut gives, mut shaders) = (None, None, None, None, None);
         if let Some(l) = &self.logins {
             l.heard(from);
         }
@@ -1478,10 +1506,16 @@ impl Shared {
                 self.giver.as_ref().expect("there is one").let_go(from, &name);
                 None
             }
+            Ok(Request::Shaders { from: at, collect, anew }) if self.lender.is_some() => {
+                if self.is_owner(from) {
+                    shaders = self.lender.as_ref().map(|l| l.page(from, at, collect, &anew));
+                }
+                None
+            }
             // from an app that knows more than this station
             _ => Some(Refusal::Unknown),
         };
-        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, wish, gives, why, refused, status: self.status() }
+        Answer { games, settings, changed, reports, events, parts, have, lacks, waiting, wish, gives, shaders, why, refused, status: self.status() }
     }
 
     /// The code, for one try. The try is taken before anything is answered, so that many at once are no more than one after another.

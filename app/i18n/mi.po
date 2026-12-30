@@ -228,6 +228,10 @@ msgstr "Te wāhitau me te tiwhikete"
 msgid "After a restart"
 msgstr "I muri i te tīmatanga anō"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "Ina whakahoungia te pūtaraiwa whakairoiro, ka porowhiua aunoatia ngā mea i whakaritea i mua, ā, ka tiria anō ina oti i tētahi o ngā teihana kua tohua te whakarite anō i aua mea."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -783,6 +787,10 @@ msgstr "Māna tonu e tikiake tētahi kōnae e ngaro ana ina kore tēnei rorohiko
 msgid "Download {size}"
 msgstr "Tikiake {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Pūtaraiwa {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Ka tikiakehia ia kōnae kia kotahi ki tēnei rorohiko, ā, ka tukuna atu i konei ki ngā teihana."
@@ -944,6 +952,12 @@ msgstr "Hei whakamōhio i ngā pūnaha ko tēnei rorohiko tēnei. Ehara i te mea
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Mō tēnei taupānga me ngā teihana. Kāore tēnei taupānga e whakahoungia kia whakaae rā anō koe."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "Mō te kēmu ({n}), {size}"
+msgstr[1] "Mō ngā kēmu e {n}, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1731,6 +1745,10 @@ msgstr "Kāore he whakaahua"
 msgid "No sessions yet"
 msgstr "Kāore anō he wāhanga"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "Kāore anō kia kī mai tētahi teihana he aha tōna kāri whakairoiro."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2304,6 +2322,14 @@ msgstr "Kaitākaro maha i ngā kēmu Xbox 360 me PlayStation 3 hoki"
 msgid "Share and broadcast"
 msgstr "Te tiri me te pāpāho"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Ngā shader tiri"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Ngā shader tiri…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "E tiri ana i tōna kuhimua: ka mahue ngā mea i whakatakotoria e tōna kaitāuta ki wāhi kē"
@@ -2666,6 +2692,10 @@ msgstr "Kāore e taea te toro atu ki te rorohiko whakahaere. Kei te whatunga o t
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "Kua nekehia, kua hurihia rānei ngā kōnae o ēnei kēmu. Tāpirihia anō: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "I te wā tuatahi e whakaatu ai te kēmu i tētahi mea hou, me whakarite taua mea e te rorohiko mō tōna kāri whakairoiro, ā, tērā pea ka tū poto te kēmu i ētahi wā. Ka taea e ngā teihana he ōrite te kāri me te pūtaraiwa te whakamahi i tā tētahi o rātou i whakarite ai."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3058,6 +3088,10 @@ msgstr "Tēnei wiki"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Te hunga e puritia ana ā rātou tiakinga me ō rātou tautuhinga, me ngā kēmu i tākarohia e rātou"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Tohua ngā teihana ka āhei ētahi atu ki te tiki mai i aua mea i reira. Ka nui te kotahi, te rua rānei o ia momo. Kōwhiria ērā e āta tirohia ana e koe: ki te raweke tētahi tangata i tētahi kēmu i reira, tērā pea ka tae atu ia ki ērā atu teihana mā tēnei ara."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Wā"
@@ -3153,6 +3187,10 @@ msgstr "Patopatohia te kupuhipa mō ngā waea, ka tāpirihia tēnei waea."
 msgid "Unchanged"
 msgstr "Kāore i whakarerekētia"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "He kāri whakairoiro kāore i te mōhiotia"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3197,6 +3235,10 @@ msgstr "Whakahoua ā-ringa a Pogue i reira"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Me mātua whakahou a Pogue i reira"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Me mātua whakahou a Pogue i reira: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3403,6 +3445,10 @@ msgstr "I te wā kāore he tangata e tākaro ana"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "Ina pau te wā"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "Ina tangohia e koe te tohu i tētahi teihana, ka porowhiua hoki i ērā atu teihana ngā mea i tīkina mai e rātou i taua teihana."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

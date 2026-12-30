@@ -24,6 +24,7 @@ mod library;
 mod own;
 mod payments;
 mod pull;
+mod shaders;
 mod shared;
 mod updates;
 mod itself;
@@ -172,6 +173,7 @@ pub struct App {
     here: here::Here,
     pulls: pull::Pulls,
     own: own::OwnFiles,
+    handed: shaders::Handed,
     pub(crate) web: Arc<web::Web>,
     pub(crate) payments: Arc<payments::Payments>,
     /// When the links on the stations' screens were looked at.
@@ -387,6 +389,7 @@ impl App {
             shared,
             library,
             own,
+            handed: Default::default(),
             here,
             pulls,
             payments: payments::Payments::open(dir.join("payments"), till, web.clone()),

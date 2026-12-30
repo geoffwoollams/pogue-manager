@@ -378,6 +378,49 @@ pub struct Status {
     /// None: this station gives nothing of what it has to its desk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gives: Option<GivesStatus>,
+    /// None: this station shares no shaders.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shaders: Option<ShadersStatus>,
+}
+
+/// What decides which shaders a station can use.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct ShadersStatus {
+    /// [`crate::SHADERS`] of the station.
+    pub version: u32,
+    /// Another number when what fits there, or is there, is to be asked for again; 0: not known yet.
+    pub rev: u32,
+    /// The same at every station that can use the same ones; empty: not known.
+    pub kind: String,
+    /// The graphics card and its driver, for the owner to read.
+    pub card: String,
+    pub driver: String,
+}
+
+/// A game of a station, and which shaders fit it there.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub(crate) struct Shaders {
+    pub game: String,
+    pub title: String,
+    pub fits: String,
+    /// What was made there, by its checksum, and its size.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub made: Option<(String, u64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lent: Option<String>,
+    /// Those the game came to a bad end with.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bad: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub(crate) struct ShaderPage {
+    pub rev: u32,
+    pub from: u32,
+    pub of: u32,
+    pub list: Vec<Shaders>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
@@ -519,6 +562,8 @@ pub enum FileKind {
     Published,
     /// One of the owner's own, for a console: its name is the console, "/" and the name that the file has at the desk.
     Own,
+    /// A pack of shaders: its name is "shaders/" and what it fits.
+    Shaders,
     #[serde(other)]
     Unknown,
 }
@@ -920,6 +965,8 @@ pub(crate) enum Request {
     Make { name: String },
     /// The desk has it, or doesn't want it any more.
     Made { name: String },
+    /// Which shaders fit there, from this number on; whether the desk wants those that games there make, and what is to begin anew.
+    Shaders { from: u32, collect: bool, #[serde(default, skip_serializing_if = "Vec::is_empty")] anew: Vec<String> },
 }
 
 /// A save that waits for the desk; with an empty `game` it is what the customer chose.
@@ -1023,6 +1070,10 @@ pub(crate) const GIVE_SUMS: u8 = 7;
 /// Asks for some of a piece: this one, the file's SHA-256, the piece's number and where in it that begins. The answer is a message as
 /// with [`FILE`], or one of those two.
 pub(crate) const GIVE_PIECE: u8 = 8;
+/// Asks for some of a pack of shaders that a station made: this one, its SHA-256 and where in it that begins. The answer begins the same
+/// and goes on with the bytes, or is one of these two.
+pub(crate) const SHADERS: u8 = 9;
+pub(crate) const SHADERS_HEAD: usize = 1 + 32 + 8;
 pub(crate) const NOT_NOW: &[u8] = &[0];
 pub(crate) const NOT_THERE: &[u8] = &[0, 1];
 
@@ -1061,6 +1112,8 @@ pub(crate) struct Answer {
     pub wish: Option<Asked>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gives: Option<GivePage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shaders: Option<ShaderPage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<Why>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

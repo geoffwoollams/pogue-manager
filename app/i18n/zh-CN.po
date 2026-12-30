@@ -225,6 +225,10 @@ msgstr "地址和证书"
 msgid "After a restart"
 msgstr "重新启动后"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "显卡驱动程序更新后，之前准备的内容会自动丢弃；等某个已勾选的机位重新准备好后，会再次共享。"
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -779,6 +783,10 @@ msgstr "此前台没有响应时，由机位自行下载缺少的文件"
 msgid "Download {size}"
 msgstr "下载 {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "驱动程序 {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "每个文件只下载一次，存到这台电脑，各机位从这里获取。"
@@ -940,6 +948,11 @@ msgstr "供各系统识别这台电脑。它不是秘密。"
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "适用于此应用和各机位。只有在你确认后，此应用才会更新。"
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "适用于 {n} 个游戏，{size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1725,6 +1738,10 @@ msgstr "无图片"
 msgid "No sessions yet"
 msgstr "还没有上机记录"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "还没有机位报告它的显卡。"
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2294,6 +2311,14 @@ msgstr "Xbox 360 和 PlayStation 3 游戏也可多人游戏"
 msgid "Share and broadcast"
 msgstr "分享和直播"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "共享着色器"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "共享着色器…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "与其他游戏共用前缀：安装程序放在别处的内容不会包含在内"
@@ -2655,6 +2680,10 @@ msgstr "无法连接到前台。这部手机在它的网络中吗？"
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "以下游戏的文件已被移动或更改，请重新添加：{names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "游戏第一次显示新内容时，电脑需要先为自己的显卡准备好这些内容，游戏可能会卡顿。显卡和驱动程序相同的机位，可以使用其中一个机位已准备好的内容。"
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3043,6 +3072,10 @@ msgstr "本周"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "保留了存档和设置的人，以及他们玩过的游戏"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "请勾选允许其他机位从中获取这些内容的机位。每种有一两个就够了。请选择你能照看到的机位：如果有人在那里篡改游戏，就可能借此影响到其他机位。"
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "时间"
@@ -3137,6 +3170,10 @@ msgstr "输入手机密码后，这部手机就会被添加。"
 msgid "Unchanged"
 msgstr "未更改"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "未知显卡"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3181,6 +3218,10 @@ msgstr "请先在那里手动更新 Pogue"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "请先更新那里的 Pogue"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "请先在那里更新 Pogue：{names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3387,6 +3428,10 @@ msgstr "没有人玩时"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "时间用完时"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "取消勾选某个机位后，其他机位从中获取的内容也会在那些机位上丢弃。"
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."

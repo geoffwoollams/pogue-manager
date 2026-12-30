@@ -228,6 +228,10 @@ msgstr "Address an' certificate"
 msgid "After a restart"
 msgstr "After a restart"
 
+#: src/shaders.rs:75
+msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
+msgstr "After an update o' the graphics driver, what was made ready before goes overboard by itself, an' be shared again once one o' the ticked stations has made it ready anew."
+
 #: src/dialogs.rs:665
 #: src/station.rs:633
 #: src/web/api.rs:37
@@ -783,6 +787,10 @@ msgstr "Haul in a missin' file itself when this desk don't answer"
 msgid "Download {size}"
 msgstr "Haul in {size}"
 
+#: src/shaders.rs:49
+msgid "Driver {version}"
+msgstr "Driver {version}"
+
 #: src/dialogs.rs:363
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Each file be hauled in once, to this computer, an' the stations get it from here."
@@ -944,6 +952,12 @@ msgstr "Fer the systems to know this computer by. It ain't secret."
 #: src/dialogs.rs:645
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Fer this app an' fer the stations. This app only gets updated after ye say aye."
+
+#: src/shaders.rs:50
+msgid "For {n} game, {size}"
+msgid_plural "For {n} games, {size}"
+msgstr[0] "Fer {n} game, {size}"
+msgstr[1] "Fer {n} games, {size}"
 
 #: src/dialogs.rs:216
 #: src/web/api.rs:55
@@ -1731,6 +1745,10 @@ msgstr "No picture"
 msgid "No sessions yet"
 msgstr "No voyages yet"
 
+#: src/shaders.rs:67
+msgid "No station has said yet which graphics card it has."
+msgstr "No station has said yet which graphics card it has."
+
 #: src/lib.rs:775
 #: src/web/api.rs:28
 msgid "No stations yet"
@@ -2304,6 +2322,14 @@ msgstr "A whole crew in Xbox 360 an' PlayStation 3 games too"
 msgid "Share and broadcast"
 msgstr "Share an' broadcast"
 
+#: src/shaders.rs:34
+msgid "Shared shaders"
+msgstr "Shared shaders"
+
+#: src/shared.rs:897
+msgid "Shared shaders…"
+msgstr "Shared shaders…"
+
 #: src/library.rs:530
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Shares its prefix: what its installer put elsewhere stays behind"
@@ -2666,6 +2692,10 @@ msgstr "The desk can't be reached. Be this phone on its network?"
 #: src/games.rs:586
 msgid "The files of these games were moved or changed. Add them again: {names}"
 msgstr "The files o' these games were moved or changed. Bring 'em aboard again: {names}"
+
+#: src/shaders.rs:35
+msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
+msgstr "The first time a game shows somethin' new, the computer has to make it ready fer its graphics card, an' the game may stutter. Stations with the same card an' driver can use what one o' them has made ready."
 
 #: src/happened.rs:182
 msgid "The games at {station} go on"
@@ -3058,6 +3088,10 @@ msgstr "This week"
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Those whose saves an' settin's be kept, an' what they played"
 
+#: src/shaders.rs:36
+msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
+msgstr "Tick the stations that others may take it from. One or two o' each kind be enough. Pick ones ye keep a weather eye on: a scallywag who tampers with a game there could reach the other stations this way."
+
 #: src/happened.rs:450
 msgid "Time"
 msgstr "Time"
@@ -3153,6 +3187,10 @@ msgstr "Type the password fer phones, an' this phone comes aboard."
 msgid "Unchanged"
 msgstr "Unchanged"
 
+#: src/shaders.rs:48
+msgid "Unknown graphics card"
+msgstr "Unknown graphics card"
+
 #: src/credit.rs:42
 #: src/credit.rs:48
 #: src/credit.rs:107
@@ -3197,6 +3235,10 @@ msgstr "Update Pogue there by hand first"
 #: src/shared.rs:902
 msgid "Update Pogue there first"
 msgstr "Update Pogue there first"
+
+#: src/shaders.rs:70
+msgid "Update Pogue there first: {names}"
+msgstr "Update Pogue there first: {names}"
 
 #: src/dialogs.rs:472
 #: src/web/api.rs:43
@@ -3403,6 +3445,10 @@ msgstr "When nobody plays"
 #: src/station.rs:113
 msgid "When the time is over"
 msgstr "When the time be up"
+
+#: src/shaders.rs:76
+msgid "When you untick a station, what the others took from it is thrown away there too."
+msgstr "When ye untick a station, what the others took from it goes overboard there too."
 
 #: src/credit.rs:491
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
