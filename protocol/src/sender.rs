@@ -8,7 +8,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::{ErrorKind, Read, Seek, SeekFrom};
 use std::net::TcpStream;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
@@ -48,10 +48,12 @@ pub struct Run {
     files: Vec<Package>,
     install: bool,
     stop: AtomicBool,
+    /// The bytes that went, over however many connections.
+    sent: AtomicU64,
 }
 impl Run {
     pub fn new(id: String, files: Vec<Package>, install: bool) -> Run {
-        Run { id, files, install, stop: AtomicBool::new(false) }
+        Run { id, files, install, stop: AtomicBool::new(false), sent: AtomicU64::new(0) }
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
@@ -66,13 +68,28 @@ pub struct GamesRun {
     pub id: String,
     files: Vec<Load>,
     stop: AtomicBool,
+    /// What was tried, over however many connections: a station that breaks off and comes again doesn't begin anew with it.
+    tried: Mutex<Tried>,
+    /// The bytes of each that went.
+    sent: Mutex<HashMap<String, u64>>,
+}
+
+/// How often each piece was turned away, and given.
+type Lost = HashMap<(String, u32), (u32, u32)>;
+
+#[derive(Default)]
+struct Tried {
+    /// How often each was sent whole, and turned away; none is sent for ever.
+    whole: HashMap<String, (u32, u32)>,
+    without: HashSet<String>,
+    lost: Lost,
 }
 impl GamesRun {
     pub fn large(&self) -> impl Iterator<Item = &String> {
         self.files.iter().filter(|f| f.bundle.size > CHUNK).map(|f| &f.bundle.sha256)
     }
     pub fn new(id: String, files: Vec<Load>) -> GamesRun {
-        GamesRun { id, files, stop: AtomicBool::new(false) }
+        GamesRun { id, files, stop: AtomicBool::new(false), tried: Mutex::default(), sent: Mutex::default() }
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
@@ -363,10 +380,12 @@ pub struct FilesRun {
     stop: AtomicBool,
     /// The station lacks something that is being sent.
     sends: AtomicBool,
+    /// Over however many connections.
+    lost: Mutex<Lost>,
 }
 impl FilesRun {
     pub fn new(id: String, files: Arc<Vec<Stock>>) -> FilesRun {
-        FilesRun { id, files, stop: AtomicBool::new(false), sends: AtomicBool::new(false) }
+        FilesRun { id, files, stop: AtomicBool::new(false), sends: AtomicBool::new(false), lost: Mutex::default() }
     }
     pub fn stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
@@ -445,9 +464,12 @@ impl Inner {
             (_, why) => return Ok(End::Over(Some(why.unwrap_or(Why::Unknown)))),
         };
         let resumed = have.iter().any(|h| *h > 0);
+        // an honest station takes each byte once, and once more when a file came wrong
+        let most = run.files.iter().fold(0u64, |n, p| n.saturating_add(p.item.size)).saturating_mul(MOST_WHOLE as u64);
+        let may = |n: u64| run.sent.fetch_add(n, Ordering::SeqCst).saturating_add(n) <= most;
         for (p, have) in run.files.iter().zip(have) {
             let stopped = || run.stopped();
-            match self.send_file(line, &mut c, &File { path: &p.file, sha256: &p.item.sha256, size: p.item.size }, have, &stopped)? {
+            match self.send_file(line, &mut c, &File { path: &p.file, sha256: &p.item.sha256, size: p.item.size }, have, &stopped, &may)? {
                 Sent::All => {}
                 Sent::Stopped => return Ok(End::Over(None)),
                 Sent::Not(why) => return Ok(End::Over(Some(why))),
@@ -467,8 +489,9 @@ impl Inner {
         Ok(End::Over(None))
     }
 
-    /// Sends a file from byte `at` on, in turns with the other stations, and slowly while somebody plays.
-    fn send_file(&self, line: &Line, c: &mut Channel, file: &File, mut at: u64, stopped: &dyn Fn() -> bool) -> std::io::Result<Sent> {
+    /// Sends a file from byte `at` on, in turns with the other stations, and slowly while somebody plays. `may`: whether so many
+    /// more bytes may still go.
+    fn send_file(&self, line: &Line, c: &mut Channel, file: &File, mut at: u64, stopped: &dyn Fn() -> bool, may: &dyn Fn(u64) -> bool) -> std::io::Result<Sent> {
         let mut tap = Tap::new(self, line);
         let mut lost = 0;
         let mut f = std::fs::File::open(file.path).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))?;
@@ -485,8 +508,8 @@ impl Inner {
             m.extend(sha);
             m.extend(at.to_be_bytes());
             let n = (&mut f).take((file.size - at).min(PIECE_SIZE as u64)).read_to_end(&mut m).map_err(|e| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", file.path.display())))? as u64;
-            if n == 0 {
-                // shorter than it was
+            if n == 0 || !may(n) {
+                // shorter than it was, or asked for again and again
                 return Ok(Sent::Not(Why::WrongFile));
             }
             let t = tap.send(c, &m, n)?;
@@ -561,7 +584,9 @@ impl Inner {
         *wait = Duration::from_millis(500);
         let stopped = || run.stopped();
         // those that aren't here, or aren't what they were: said at once, so that the others don't wait for them
-        let gone: Vec<(String, Why)> = run.files.iter().filter_map(|f| {
+        let mut tried = lock(&run.tried);
+        let Tried { whole: tries, without, lost } = &mut *tried;
+        let mut gone: Vec<(String, Why)> = run.files.iter().filter_map(|f| {
             let why = match f.file.metadata() {
                 Ok(m) if m.is_file() && m.len() == f.bundle.size => return None,
                 Ok(_) => Why::WrongFile,
@@ -570,15 +595,13 @@ impl Inner {
             crate::log(format_args!("{}: {why:?}", f.file.display()));
             Some((f.bundle.sha256.clone(), why))
         }).collect();
+        // and those it was given often enough before the connection broke
+        gone.extend(without.iter().filter(|w| !gone.iter().any(|g| g.0 == **w)).map(|w| (w.clone(), Why::WrongFile)).collect::<Vec<_>>());
         for some in gone.chunks(500) {
             ask(&mut c, &Request::Without { id: run.id.clone(), bundles: some.to_vec() })?;
         }
         let mut pause = Duration::from_millis(50);
-        // how often each was sent, and turned away; none is sent for ever
-        let mut tries: HashMap<String, (u32, u32)> = HashMap::new();
-        let mut without: HashSet<String> = HashSet::new();
         let mut tap = Tap::new(self, line);
-        let mut lost: HashMap<(String, u32), (u32, u32)> = HashMap::new();
         while !run.stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.contents.unwrap_or_default();
             if s.plan != run.id {
@@ -596,7 +619,7 @@ impl Inner {
                     gave = true;
                     let file = SharedFile { sha256: l.bundle.sha256.clone(), size: l.bundle.size, name: String::new(), version: String::new(), kind: FileKind::Published };
                     let f = Stock { file, path: l.file.clone() };
-                    let r = if need.sums { self.give_sums(&mut c, &f, &stopped) } else { self.give_pieces(&mut c, &mut tap, &f, &need.pieces, &mut lost, &|| stopped() || first()) };
+                    let r = if need.sums { self.give_sums(&mut c, &f, &stopped) } else { self.give_pieces(&mut c, &mut tap, &f, &need.pieces, lost, &|| stopped() || first()) };
                     let not = match r {
                         Ok(not) => not,
                         Err(e) if e.kind() == ErrorKind::NotFound => {
@@ -626,7 +649,14 @@ impl Inner {
             if without.contains(&w.sha256) {
                 return Ok(Some(Why::WrongFile));
             }
-            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || first());
+            let most = f.bundle.size.saturating_mul(MOST_WHOLE as u64);
+            let may = |n: u64| {
+                let mut sent = lock(&run.sent);
+                let all = sent.entry(w.sha256.clone()).or_default();
+                *all = all.saturating_add(n);
+                *all <= most
+            };
+            let sent = self.send_file(line, &mut c, &File { path: &f.file, sha256: &w.sha256, size: f.bundle.size }, w.have.min(f.bundle.size), &|| stopped() || first(), &may);
             let n = tries.entry(w.sha256.clone()).or_default();
             let why = match sent {
                 Ok(Sent::Stopped) => None,
@@ -634,6 +664,8 @@ impl Inner {
                     n.0 += 1;
                     (n.0 >= MOST_WHOLE).then_some(Why::WrongFile)
                 }
+                // all of it went often enough, over however many connections
+                Ok(Sent::Not(_)) if lock(&run.sent).get(&w.sha256).is_some_and(|n| *n > most) => Some(Why::WrongFile),
                 Ok(Sent::Not(why)) => {
                     n.1 += 1;
                     std::thread::sleep(Duration::from_secs(1));
@@ -709,8 +741,7 @@ impl Inner {
         let places: HashMap<&str, &Stock> = run.files.iter().map(|f| (f.file.sha256.as_str(), f)).collect();
         let mut tap = Tap::new(self, line);
         let mut pause = Duration::from_millis(50);
-        // how often each piece was turned away
-        let mut lost: HashMap<(String, u32), (u32, u32)> = HashMap::new();
+        let mut lost = lock(&run.lost);
         while !stopped() && of > 0 {
             let s = ask(&mut c, &Request::Status)?.status.files.unwrap_or_default();
             if s.plan != run.id {
@@ -774,7 +805,7 @@ impl Inner {
     }
 
     /// Why the file can't be given, if it can't.
-    fn give_pieces(&self, c: &mut Channel, tap: &mut Tap, f: &Stock, pieces: &[u32], lost: &mut HashMap<(String, u32), (u32, u32)>, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
+    fn give_pieces(&self, c: &mut Channel, tap: &mut Tap, f: &Stock, pieces: &[u32], lost: &mut Lost, stopped: &dyn Fn() -> bool) -> std::io::Result<Option<Why>> {
         let here = |e: std::io::Error| std::io::Error::new(ErrorKind::NotFound, format!("{}: {e}", f.path.display()));
         let mut file = std::fs::File::open(&f.path).map_err(here)?;
         if file.metadata().map_err(here)?.len() != f.file.size {
@@ -785,11 +816,19 @@ impl Inner {
             if size == 0 {
                 return Ok(Some(Why::BadList));
             }
+            // no piece is given for ever to one that says it lacks it all the same, or breaks off in the middle of it
+            let l = lost.entry((f.file.sha256.clone(), *n)).or_default();
+            l.1 += 1;
+            if l.1 > MOST_GIVEN {
+                return Ok(Some(Why::WrongFile));
+            }
             let mut data = vec![0; size as usize];
             file.seek(SeekFrom::Start(*n as u64 * CHUNK)).and_then(|_| file.read_exact(&mut data)).map_err(here)?;
             let mut at = 0;
             while at < data.len() {
                 if stopped() {
+                    // (it was this side that broke off)
+                    lost.entry((f.file.sha256.clone(), *n)).or_default().1 -= 1;
                     return Ok(None);
                 }
                 if !tap.open(c, stopped)? {
@@ -818,12 +857,6 @@ impl Inner {
                     return Ok(Some(Why::WrongFile));
                 }
                 at = if t.why.is_some() { 0 } else { t.have as usize };
-            }
-            // no piece is given for ever to one that says it lacks it all the same
-            let l = lost.entry((f.file.sha256.clone(), *n)).or_default();
-            l.1 += 1;
-            if l.1 > MOST_GIVEN {
-                return Ok(Some(Why::WrongFile));
             }
         }
         Ok(None)

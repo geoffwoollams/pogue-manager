@@ -10,7 +10,7 @@ use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, Salt
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -21,6 +21,9 @@ const MOST_CLOSED: usize = 200;
 const MOST_CHANGES: usize = 300;
 /// So many references of payments are remembered for each account.
 const MOST_REFERENCES: usize = 5000;
+/// One that was counted in this time isn't forgotten for those that came since: it could count again. Nor are ever more kept.
+const REFERENCE_KEPT: u64 = 400 * 86_400;
+const MOST_REFERENCES_EVER: usize = 20 * MOST_REFERENCES;
 /// What was used is written after so long: until then the station says it again.
 const WRITE_EVERY: Duration = Duration::from_secs(30);
 /// A session that its station knows nothing of is over after this.
@@ -227,6 +230,9 @@ pub struct Purse {
     over: Vec<Over>,
     /// Of payments: each counts once.
     references: Vec<String>,
+    /// When the last of them were counted, in seconds since 1970: those from before this was kept have none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    referenced: Vec<u64>,
     /// Of what came from codes: the same.
     codes: Vec<String>,
     pub changes: Vec<Change>,
@@ -441,6 +447,11 @@ struct Held {
     settings: Settings,
     /// Those whose sessions may still be heard of.
     gone: Vec<String>,
+    is_gone: HashSet<String>,
+    /// How many of them are only in the list of what came since the whole was written.
+    gone_since: usize,
+    /// Those that may have sessions: no other has.
+    with_open: HashSet<String>,
     written: HashMap<String, Instant>,
     /// What is new and isn't on the disk yet.
     dirty: HashSet<String>,
@@ -466,6 +477,8 @@ pub struct Accounts {
     tidied: Mutex<Option<Instant>>,
     looked: Mutex<Option<Instant>>,
     rev: AtomicU64,
+    /// How far the time here is from UTC, in seconds.
+    offset: AtomicI64,
     clock: Arc<dyn Fn() -> u64 + Send + Sync>,
 }
 
@@ -533,9 +546,13 @@ pub fn months_later(secs: u64, months: u32) -> u64 {
     (era * 146_097 + doe - 719_468) as u64 * 86_400 + rest
 }
 
-/// When credit expires that is given now: at the end of a day, so that there aren't many different ones.
-fn expiry(now: u64, months: u32) -> u64 {
-    if months == 0 { 0 } else { months_later(now, months) / 86_400 * 86_400 + 86_400 }
+/// When credit expires that is given now: at the end of a day where the desk is, so that there aren't many different ones.
+fn expiry(now: u64, months: u32, offset: i64) -> u64 {
+    if months == 0 {
+        return 0;
+    }
+    let there = months_later(now.saturating_add_signed(offset), months) / 86_400 * 86_400 + 86_400;
+    there.saturating_add_signed(-offset)
 }
 
 pub(crate) fn hash(pin: &str) -> Result<String, String> {
@@ -553,7 +570,23 @@ struct Tries {
     /// Where a name was right lately, and when: wrong tries elsewhere don't keep them out there.
     #[serde(default)]
     known: HashMap<String, u64>,
+    /// Which lines of what changed since go with this.
+    #[serde(default)]
+    gen: u64,
+    #[serde(skip)]
+    lines: usize,
 }
+/// What changed of the tries since all of them were written: a line each, so that a try costs no more than that.
+#[derive(Serialize, Deserialize, Default)]
+#[serde(default)]
+struct Since {
+    gen: u64,
+    all: Vec<(String, Tried)>,
+    known: Vec<(String, u64)>,
+    gone: Vec<String>,
+}
+/// After so many lines all is written anew.
+const MOST_SINCE: usize = 2000;
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Tried {
     wrong: u32,
@@ -561,10 +594,17 @@ struct Tried {
     last: u64,
 }
 const MOST_TRIED: usize = 20_000;
+/// Of so many that are gone it is known.
+const MOST_GONE: usize = 50_000;
 /// Free tries, the first wait in seconds, the longest, and after how long all is forgotten.
 type Limit = (u32, u64, u64, u64);
 const NAME_HERE: Limit = (4, 30, 3600, 24 * 3600);
-const NAME: Limit = (10, 60, 900, 24 * 3600);
+const NAME: Limit = (10, 60, 7200, 24 * 3600);
+/// Of a name at all the stations where it is known, together: whoever tries there isn't kept out by tries elsewhere, and has no
+/// more for each station either.
+const NAME_KNOWN: Limit = (12, 60, 7200, 24 * 3600);
+/// A right try takes so many wrong ones of the name back, and not all.
+const TAKEN_BACK: u32 = 3;
 const KNOWN_MS: u64 = 30 * 86_400_000;
 const PLACE: Limit = (15, 30, 900, 3600);
 
@@ -573,6 +613,11 @@ impl Tries {
     fn forget(&mut self, name: &str) {
         let start = format!("{}-", &crate::sha256_hex(name.as_bytes())[..32]);
         self.all.retain(|k, _| !k.starts_with(&start));
+    }
+    fn take(&mut self, l: Since) {
+        l.gone.iter().for_each(|k| drop(self.all.remove(k)));
+        self.all.extend(l.all);
+        self.known.extend(l.known);
     }
     /// And where it was right.
     fn forget_whole(&mut self, name: &str) {
@@ -648,28 +693,63 @@ impl Accounts {
             }
         }
         let settings = store::read_json(&dir.join("rules")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
-        let gone = store::read_large(&dir.join("gone")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
-        let tries = store::read_large(&dir.join("tries")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        let mut gone: Vec<String> = store::read_large(&dir.join("gone")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        let mut is_gone: HashSet<String> = gone.iter().cloned().collect();
+        // those that went since the list was written
+        let since = store::read_large_bytes(&dir.join("gone.log")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        let mut gone_since = 0;
+        // a line that wasn't finished stays alone
+        if since.last().is_some_and(|c| *c != b'\n') {
+            store::append(&dir.join("gone.log"), b"\n").unwrap_or_else(crate::log);
+        }
+        for id in since.split(|c| *c == b'\n').filter_map(|l| std::str::from_utf8(l).ok()).filter(|id| crate::cupboard::is_id(id)) {
+            gone_since += 1;
+            if is_gone.insert(id.into()) {
+                gone.push(id.into());
+            }
+        }
+        let mut tries: Tries = store::read_large(&dir.join("tries")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        let since = store::read_large_bytes(&dir.join("tries.log")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
+        // a line that wasn't finished, or lines that are in the whole already: the next one doesn't go behind them
+        let mut whole = since.last().is_none_or(|c| *c == b'\n');
+        for l in since.split(|c| *c == b'\n').filter(|l| !l.is_empty()) {
+            match serde_json::from_slice::<Since>(l) {
+                Ok(l) if l.gen == tries.gen => {
+                    tries.take(l);
+                    tries.lines += 1;
+                }
+                _ => whole = false,
+            }
+        }
+        let with_open = all.values().filter(|p: &&Purse| !p.open.is_empty()).map(|p| p.id.clone()).collect();
         // without that, the newest that the accounts say
         let newest = || all.values().flat_map(|p: &Purse| p.changes.iter().map(|c| c.when).chain([p.made])).max().unwrap_or(0);
         let seen = store::read_json(&dir.join("clock")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_else(|| Seen { at: newest(), behind: 0 });
         let a = Accounts {
             dir,
-            held: Mutex::new(Held { all, damaged, settings, gone, written: HashMap::new(), dirty: HashSet::new(), seen }),
+            held: Mutex::new(Held { all, damaged, settings, gone, is_gone, gone_since, with_open, written: HashMap::new(), dirty: HashSet::new(), seen }),
             tries: Mutex::new(tries),
             hashing: Mutex::new(()),
             nobody: std::sync::OnceLock::new(),
             tidied: Mutex::new(None),
             looked: Mutex::new(None),
             rev: AtomicU64::new(1),
+            offset: AtomicI64::new(0),
             clock,
         };
+        if !whole {
+            a.write_tries(&mut lock(&a.tries));
+        }
         a.finish_moving();
         Ok(a)
     }
 
     pub fn now(&self) -> u64 {
         (self.clock)()
+    }
+    /// How far the time here is from UTC, for the day at whose end credit expires.
+    pub fn local(&self, secs: i32) {
+        self.offset.store(i64::from(secs), Ordering::SeqCst);
     }
     /// Goes up when something changes.
     pub fn rev(&self) -> u64 {
@@ -728,7 +808,19 @@ impl Accounts {
         store::write_json(&self.file(&p.id), &p)?;
         h.dirty.remove(&p.id);
         h.written.insert(p.id.clone(), Instant::now());
+        if !p.open.is_empty() {
+            h.with_open.insert(p.id.clone());
+        }
         h.all.insert(p.id.clone(), p);
+        self.changed();
+        Ok(())
+    }
+    /// Writes one as it is here.
+    fn write_this(&self, h: &mut Held, id: &str) -> Result<(), String> {
+        let Some(p) = h.all.get(id) else { return Ok(()) };
+        store::write_json(&self.file(id), p)?;
+        h.dirty.remove(id);
+        h.written.insert(id.into(), Instant::now());
         self.changed();
         Ok(())
     }
@@ -792,7 +884,9 @@ impl Accounts {
         if let (Some(p), true) = (h.all.get(id), pin.is_some()) {
             let name = login_key(&p.login);
             drop(h);
-            lock(&self.tries).forget(&name);
+            let mut t = lock(&self.tries);
+            t.forget(&name);
+            self.write_tries(&mut t);
         }
         Ok(())
     }
@@ -816,7 +910,7 @@ impl Accounts {
             return Err(No::BadAmount);
         }
         let mut h = lock(&self.held);
-        let (now, months) = (self.now(), h.settings.months);
+        let (now, months, offset) = (self.now(), h.settings.months, self.offset.load(Ordering::SeqCst));
         // the payment, with what it was for
         if reference.map(|r| h.was_paid(id, gift, by, r)).transpose()? == Some(true) {
             return Ok(false);
@@ -831,7 +925,7 @@ impl Accounts {
             if p.passes.len() >= MOST_LOTS || p.code.as_ref().is_some_and(|c| c.gives.is_some()) {
                 return Err(No::BadAmount);
             }
-            p.put(gift, expiry(now, months), now);
+            p.put(gift, expiry(now, months, offset), now);
             p.write_down(now, Changed::Added(*gift), by);
             // whoever gives it at the desk sees who asks for it; nobody knows that of a payment from elsewhere
             if by.is_empty() {
@@ -839,8 +933,13 @@ impl Accounts {
             }
             if let Some(m) = mark {
                 p.references.push(m);
+                p.referenced.push(now);
+                let old = p.references.len().saturating_sub(p.referenced.len());
                 let more = p.references.len().saturating_sub(MOST_REFERENCES);
-                p.references.drain(..more);
+                let long_ago = |i: usize| i < old || p.referenced.get(i - old).is_none_or(|t| t + REFERENCE_KEPT < now);
+                let goes = (0..more).take_while(|i| long_ago(*i)).count().max(p.references.len().saturating_sub(MOST_REFERENCES_EVER));
+                p.references.drain(..goes);
+                p.referenced.drain(..goes.saturating_sub(old).min(p.referenced.len()));
             }
             Ok(true)
         })
@@ -911,12 +1010,24 @@ impl Accounts {
         if !h.all.contains_key(id) && !h.damaged.contains(id) {
             return Ok(());
         }
-        let mut gone = h.gone.clone();
-        gone.push(id.into());
-        let more = gone.len().saturating_sub(50_000);
-        gone.drain(..more);
-        store::write_json(&self.dir.join("gone"), &gone)?;
-        h.gone = gone;
+        if !h.is_gone.contains(id) {
+            // a line for each, and the whole list now and then
+            let (log, line) = (self.dir.join("gone.log"), format!("{id}\n"));
+            if h.gone_since >= MOST_SINCE || h.gone.len() >= MOST_GONE + MOST_SINCE || store::append(&log, line.as_bytes()).is_err() {
+                let more = (h.gone.len() + 1).saturating_sub(MOST_GONE);
+                let gone: Vec<&str> = h.gone[more..].iter().map(String::as_str).chain([id]).collect();
+                store::write_json(&self.dir.join("gone"), &gone)?;
+                let _ = std::fs::remove_file(&log);
+                for old in h.gone.drain(..more).collect::<Vec<_>>() {
+                    h.is_gone.remove(&old);
+                }
+                h.gone_since = 0;
+            } else {
+                h.gone_since += 1;
+            }
+            h.gone.push(id.into());
+            h.is_gone.insert(id.into());
+        }
         match std::fs::remove_file(self.file(id)) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
             _ => {}
@@ -924,11 +1035,13 @@ impl Accounts {
         h.all.remove(id);
         h.dirty.remove(id);
         h.damaged.remove(id);
+        h.with_open.remove(id);
         drop(h);
         if !logins.is_empty() {
             let mut t = lock(&self.tries);
             logins.iter().for_each(|l| t.forget_whole(&login_key(l)));
-            store::write_json(&self.dir.join("tries"), &*t).unwrap_or_else(crate::log);
+            // nothing of the name stays in what was listed either
+            self.write_tries(&mut t);
         }
         self.changed();
         Ok(())
@@ -966,13 +1079,46 @@ impl Accounts {
         let was = h.seen;
         h.seen = if now + CLOCK_BEHIND < was.at && was.behind < CLOCK_SETTLED { Seen { behind: was.behind + since, ..was } } else { Seen { at: if now + CLOCK_BEHIND < was.at { now } else { now.max(was.at) }, behind: 0 } };
         store::write_json(&self.dir.join("clock"), &h.seen).unwrap_or_else(crate::log);
-        let new: Vec<Purse> = h.all.values().filter_map(|p| { let mut p = p.clone(); p.mind_clock(now).then_some(p) }).collect();
-        for p in new {
-            self.write(&mut h, p).unwrap_or_else(crate::log);
+        let new: Vec<String> = h.all.values_mut().filter(|p| p.passes.iter().any(|x| x.ends != 0)).filter_map(|p| p.mind_clock(now).then(|| p.id.clone())).collect();
+        for id in new {
+            self.write_this(&mut h, &id).unwrap_or_else(crate::log);
         }
     }
 
     // ------------------------------------------------------------------------------------------------------------- the door
+
+    /// Has what changed of these on the disk: a line, or all of them when there are many lines or one can't be added.
+    fn keep_tries(&self, t: &mut Tries, keys: &[String], known: Option<&String>) {
+        let since = Since {
+            gen: t.gen,
+            all: keys.iter().filter_map(|k| Some((k.clone(), t.all.get(k)?.clone()))).collect(),
+            known: known.and_then(|k| Some((k.clone(), *t.known.get(k)?))).into_iter().collect(),
+            gone: keys.iter().filter(|k| !t.all.contains_key(*k)).cloned().collect(),
+        };
+        let added = t.lines < MOST_SINCE && serde_json::to_vec(&since).map_err(|e| e.to_string()).and_then(|mut b| {
+            b.push(b'\n');
+            store::append(&self.dir.join("tries.log"), &b)
+        }).map_err(crate::log).is_ok();
+        if added {
+            t.lines += 1;
+        } else {
+            self.write_tries(t);
+        }
+    }
+    /// All of them anew: the lines that came before aren't needed any more, and don't count beside it.
+    fn write_tries(&self, t: &mut Tries) {
+        t.gen += 1;
+        match store::write_json(&self.dir.join("tries"), &*t) {
+            Ok(()) => {
+                t.lines = 0;
+                let _ = std::fs::remove_file(self.dir.join("tries.log"));
+            }
+            Err(e) => {
+                t.gen -= 1;
+                crate::log(e);
+            }
+        }
+    }
 
     /// Takes a try before anything is looked at, so that many at once are no more than one after another.
     fn try_door(&self, doors: Vec<(String, Limit)>) -> Result<(), Said> {
@@ -988,46 +1134,63 @@ impl Accounts {
         if wait > 0 {
             return Err(Said::Wait { secs: wait });
         }
-        if t.all.len() > MOST_TRIED {
+        let many = t.all.len() > MOST_TRIED;
+        if many {
             t.all.retain(|_, x| now.saturating_sub(x.last) < 3_600_000);
         }
-        for (k, l) in doors {
-            let x = t.all.entry(k).or_default();
+        for (k, l) in &doors {
+            let x = t.all.entry(k.clone()).or_default();
             if now.saturating_sub(x.last) > l.3 * 1000 {
                 x.wrong = 0;
             }
             (x.wrong, x.last) = (x.wrong.saturating_add(1), now);
         }
-        store::write_json(&self.dir.join("tries"), &*t).unwrap_or_else(crate::log);
+        if many {
+            self.write_tries(&mut t);
+        } else {
+            let keys: Vec<String> = doors.into_iter().map(|d| d.0).collect();
+            self.keep_tries(&mut t, &keys, None);
+        }
         Ok(())
     }
-    /// It was right: that try doesn't count. What else was tried at the same place still does; of this name it is forgotten.
+    /// It was right: that try doesn't count. What else was tried at the same place still does. Of this name, what was tried here
+    /// is forgotten; of what was tried anywhere only a little, so that whoever guesses gets no more tries each time the one whose
+    /// name it is logs in.
     fn was_right(&self, doors: Vec<(String, Limit)>, name: &str) {
         let mut t = lock(&self.tries);
-        if let (Some((here, _)), false) = (doors.first(), name.is_empty()) {
+        let mut many = false;
+        let here = doors.first().filter(|_| !name.is_empty()).map(|d| d.0.clone());
+        if let Some(here) = &here {
             let now = now_ms();
-            if t.known.len() >= MOST_TRIED {
+            many = t.known.len() >= MOST_TRIED;
+            if many {
                 t.known.retain(|_, w| now.saturating_sub(*w) < KNOWN_MS);
             }
             t.known.insert(here.clone(), now);
         }
-        for (k, _) in doors {
-            if let Some(x) = t.all.get_mut(&k) {
-                x.wrong = x.wrong.saturating_sub(1);
+        for (i, (k, _)) in doors.iter().enumerate() {
+            if let Some(x) = t.all.get_mut(k) {
+                x.wrong = x.wrong.saturating_sub(if i == 1 && here.is_some() { 1 + TAKEN_BACK } else { 1 });
             }
         }
-        if !name.is_empty() {
-            t.forget(name);
+        if let Some(here) = &here {
+            t.all.remove(here);
         }
-        store::write_json(&self.dir.join("tries"), &*t).unwrap_or_else(crate::log);
+        if many {
+            self.write_tries(&mut t);
+        } else {
+            let keys: Vec<String> = doors.into_iter().map(|d| d.0).collect();
+            self.keep_tries(&mut t, &keys, here.as_ref());
+        }
     }
 
     /// Whose name and PIN these are. It takes as long and says the same when there is nobody of that name.
     pub(crate) fn who_is(&self, place: &str, login: &str, pin: &str) -> Entry {
         let key = login_key(login);
         let mut ways = doors(place, &key);
+        // where they are known, wrong tries elsewhere don't keep them out: those at such stations count together instead
         if lock(&self.tries).known.get(&ways[0].0).is_some_and(|w| now_ms().saturating_sub(*w) < KNOWN_MS) {
-            ways.remove(1);
+            ways[1] = (format!("{}+", ways[1].0), NAME_KNOWN);
         }
         if let Err(s) = self.try_door(ways.clone()) {
             return Entry::Said(s);
@@ -1064,6 +1227,11 @@ impl Accounts {
         self.which_code(place, text).map(|p| p.id)
     }
 
+    /// Whether what this visitor plays on is their part of this code for many.
+    pub(crate) fn is_from(&self, id: &str, code: &str) -> bool {
+        lock(&self.held).all.get(id).is_some_and(|p| !p.from.is_empty() && p.from == code)
+    }
+
     /// Somebody without an account has a code: what they can play on.
     pub(crate) fn enter_code(&self, place: &str, text: &str) -> Entry {
         let p = match self.which_code(place, text) {
@@ -1090,7 +1258,7 @@ impl Accounts {
             Err(No::File(e)) => { crate::log(e); return Entry::Said(Said::Failed) }
             Err(_) => return Entry::Said(Said::Wrong),
         }
-        let mut one = Purse { id: crate::hex(&crate::random::<16>()), made: now, code: Some(Code { expires: code.expires, ..Code::default() }), from: p.id.clone(), ..Purse::default() };
+        let mut one = Purse { id: crate::hex(&crate::random::<16>()), made: now, code: Some(Code { expires: code.expires, ..Code::default() }), from: p.id.clone(), codes: vec![p.id.clone()], ..Purse::default() };
         one.put(&gives, 0, now);
         one.write_down(now, Changed::Added(gives), &code.text);
         let id = one.id.clone();
@@ -1184,10 +1352,14 @@ impl Accounts {
         let (months, now) = (h.settings.months, self.now());
         let by = p.code.as_ref().map(|c| c.text.clone()).unwrap_or_default();
         for m in p.moving.clone() {
+            // one whose file can't be read now may be read again: it waits for that
+            if h.damaged.contains(&m.to) {
+                continue;
+            }
             let there = h.all.get(&m.to).cloned();
             // one that is deleted meanwhile takes it along
             if let Some(mut t) = there.filter(|t| !t.codes.contains(&m.mark)) {
-                let expires = if t.code.is_some() { 0 } else { expiry(now, months) };
+                let expires = if t.code.is_some() { 0 } else { expiry(now, months, self.offset.load(Ordering::SeqCst)) };
                 for l in &m.lots {
                     t.put(&Gift::Credit { secs: 0 }, expires, now);
                     t.lots.iter_mut().filter(|x| x.expires == expires).take(1).for_each(|x| x.ms += l.ms);
@@ -1284,7 +1456,8 @@ impl Accounts {
     }
     /// The account or code of a session at a station.
     pub fn at(&self, key: &Public, session: &str) -> Option<String> {
-        lock(&self.held).all.values().find(|p| p.open.iter().any(|o| o.key == *key && o.session == session)).map(|p| p.id.clone())
+        let h = lock(&self.held);
+        h.with_open.iter().filter_map(|id| h.all.get(id)).find(|p| p.open.iter().any(|o| o.key == *key && o.session == session)).map(|p| p.id.clone())
     }
 
     /// What a station says of its sessions. Those that go on there on an account of this desk, which knows nothing of them: as
@@ -1295,11 +1468,11 @@ impl Accounts {
         let now = self.now();
         let said: Vec<(&Using, bool)> = a.over.iter().map(|u| (u, true)).chain(a.using.iter().map(|u| (u, false))).collect();
         for (u, over) in &said {
-            if !*over && !starting && h.gone.contains(&u.purse) {
+            if !*over && !starting && h.is_gone.contains(&u.purse) {
                 unknown.push(u.session.clone());
             }
             let Some(p) = h.all.get_mut(&u.purse) else { continue };
-            let mut now_write = false;
+            let (mut now_write, mut opened) = (false, false);
             let i = match p.open.iter().position(|o| o.session == u.session && o.key == *key) {
                 Some(i) => i,
                 None => {
@@ -1317,6 +1490,7 @@ impl Accounts {
                     now_write = true;
                     let limit = u.limit_ms.min(o.most_ms);
                     p.open.push(Open { session: o.session, key: *key, station: station.into(), since: o.since, used_ms: o.used_ms, n: o.n, limit_ms: limit, held_ms: limit, most_ms: o.most_ms, has: u.n.min(o.n), paused: false, heard_at: now, passed_ms: u.passed_ms, opens: false, told: Lease::default(), missing: None, pass_off: false });
+                    opened = true;
                     p.open.len() - 1
                 }
             };
@@ -1355,24 +1529,30 @@ impl Accounts {
                 now_write = true;
             }
             let id = u.purse.clone();
+            if opened {
+                h.with_open.insert(id.clone());
+            }
             if more > 0 || now_write {
                 self.changed();
                 h.dirty.insert(id.clone());
             }
             if now_write || h.dirty.contains(&id) && h.written.get(&id).is_none_or(|t| t.elapsed() > WRITE_EVERY) {
-                if let Some(p) = h.all.get(&id).cloned() {
-                    self.write(&mut h, p).unwrap_or_else(crate::log);
-                }
+                self.write_this(&mut h, &id).unwrap_or_else(crate::log);
             }
         }
         // sessions that this station should have and knows nothing of
-        let lost: Vec<(String, String)> = h.all.values_mut().flat_map(|p| {
-            let id = p.id.clone();
-            p.open.iter_mut().filter(|o| o.key == *key && !said.iter().any(|(u, _)| u.session == o.session)).filter_map(move |o| {
+        let Held { all, with_open, .. } = &mut *h;
+        with_open.retain(|id| all.get(id).is_some_and(|p| !p.open.is_empty()));
+        let mut lost: Vec<(String, String)> = vec![];
+        for id in with_open.iter() {
+            let Some(p) = all.get_mut(id) else { continue };
+            for o in p.open.iter_mut().filter(|o| o.key == *key && !said.iter().any(|(u, _)| u.session == o.session)) {
                 let since = *o.missing.get_or_insert_with(Instant::now);
-                (since.elapsed() > MISSING && !starting).then(|| (id.clone(), o.session.clone()))
-            }).collect::<Vec<_>>()
-        }).collect();
+                if since.elapsed() > MISSING && !starting {
+                    lost.push((p.id.clone(), o.session.clone()));
+                }
+            }
+        }
         drop(h);
         for (id, session) in lost {
             self.give_up(&id, &session);
@@ -1389,7 +1569,7 @@ impl Accounts {
                 Some(o) => o.used_ms >= u.used_ms.min(o.most_ms),
                 None => !p.open.iter().any(|o| o.session == u.session && o.key == *key),
             },
-            None => h.gone.contains(&u.purse),
+            None => h.is_gone.contains(&u.purse),
         }).map(|u| u.session.clone()).collect()
     }
 
@@ -1397,14 +1577,22 @@ impl Accounts {
     pub(crate) fn news_for(&self, key: &Public, using: &Using) -> Option<(String, Lease)> {
         let mut h = lock(&self.held);
         let (now, rules) = (self.now(), h.settings.clone());
-        let mut p = h.all.get(&using.purse).cloned()?;
+        let p = h.all.get_mut(&using.purse)?;
         let i = p.open.iter().position(|o| o.key == *key && o.session == using.session)?;
+        // only what can change, for when it can't be written
+        let was = (p.lots.clone(), p.passes.clone(), p.open.clone());
         let passes = p.run_passes(now, using.runs);
         if p.lease(i, &rules, now) || passes {
             // the station never goes by one that isn't on the disk
-            self.write(&mut h, p.clone()).map_err(crate::log).ok()?;
+            if let Err(e) = self.write_this(&mut h, &using.purse) {
+                crate::log(e);
+                if let Some(p) = h.all.get_mut(&using.purse) {
+                    (p.lots, p.passes, p.open) = was;
+                }
+                return None;
+            }
         }
-        let o = &p.open[i];
+        let o = &h.all.get(&using.purse)?.open[i];
         (using.n < o.n).then(|| (o.session.clone(), o.told.clone()))
     }
 
@@ -1412,9 +1600,7 @@ impl Accounts {
     pub fn flush(&self) {
         let mut h = lock(&self.held);
         for id in h.dirty.clone() {
-            if let Some(p) = h.all.get(&id).cloned() {
-                self.write(&mut h, p).unwrap_or_else(crate::log);
-            }
+            self.write_this(&mut h, &id).unwrap_or_else(crate::log);
         }
     }
 
@@ -1637,6 +1823,9 @@ mod tests {
         assert_eq!(Ok(d.a.get(&a).unwrap().from), d.a.code_id("s", "openday"));
         assert!(!format!("{:?}", d.a.codes()).contains("OPENDAY"));
         assert!(a != b && d.credit(&a) == 3600 && d.credit(&b) == 3600);
+        // nor does one of them get it once more on top
+        assert_eq!(d.a.redeem("s", "openday", &a), Said::UsedBefore);
+        assert!(d.a.is_from(&a, &d.a.code_id("s", "openday").unwrap()) && !d.a.is_from(KIM, &id));
         assert_eq!(d.a.enter_code("s", "openday"), Entry::Said(Said::Wrong));
         assert_eq!(d.a.codes().len(), 3);
         d.on(2 * DAY);
@@ -2160,6 +2349,104 @@ mod tests {
     }
 
     #[test]
+    fn guesses_of_a_name_are_few_wherever_they_are_made() {
+        let mut d = Desk::new();
+        d.a.set_login(KIM, Some("kim"), Some("4711")).unwrap();
+        // a regular, known at many stations
+        for i in 0..30 {
+            assert_eq!(d.a.who_is(&format!("s{i}"), "kim", "4711"), Entry::Purse(KIM.into()));
+        }
+        let guess = |d: &Desk| (0..30).filter(|i| (0..6).any(|_| d.a.who_is(&format!("s{i}"), "kim", "0000") == Entry::Said(Said::Wrong))).count();
+        let wrong = |d: &Desk| { let n: u32 = (0..30).map(|i| (0..6).filter(|_| d.a.who_is(&format!("s{i}"), "kim", "0000") == Entry::Said(Said::Wrong)).count() as u32).sum(); n };
+        assert_eq!(wrong(&d), NAME_KNOWN.0);
+        d.crash();
+        assert_eq!(guess(&d), 0);
+        // nor does it begin anew when they log in where nobody has guessed
+        assert_eq!(d.a.who_is("new", "kim", "4711"), Entry::Purse(KIM.into()));
+        assert_eq!(wrong(&d), 0);
+        // and where they aren't known, it is as many as anywhere
+        let n = (0..50).filter(|i| d.a.who_is(&format!("t{i}"), "kim", "0000") == Entry::Said(Said::Wrong)).count();
+        assert_eq!(n as u32, NAME.0);
+    }
+
+    #[test]
+    fn credit_expires_when_the_day_ends_at_the_desk() {
+        let d = Desk::new();
+        // 15 November 2023, 22:13:20 UTC
+        let now = 1_700_086_400;
+        assert_eq!(expiry(now, 0, 3600), 0);
+        assert_eq!(expiry(now, 1, 0), 1_702_684_800);
+        // eight hours behind, it is the afternoon of the same day; ten ahead, the next morning
+        assert_eq!(expiry(now, 1, -8 * 3600), 1_702_684_800 + 8 * 3600);
+        assert_eq!(expiry(now, 1, 10 * 3600), 1_702_684_800 + 14 * 3600);
+        d.a.local(-8 * 3600);
+        d.a.account(KIM).unwrap();
+        d.a.set(Settings { months: 1, ..d.a.settings() }).unwrap();
+        d.a.add(KIM, &hours(1), "", None).unwrap();
+        assert_eq!(d.a.get(KIM).unwrap().lots[0].expires % DAY, 8 * 3600);
+    }
+
+    #[test]
+    fn a_payment_of_long_ago_isnt_forgotten_for_new_ones() {
+        let mut d = Desk::new();
+        d.a.account(KIM).unwrap();
+        let pay = |d: &Desk, n: usize| d.a.add(KIM, &Gift::Credit { secs: 1 }, "shop", Some(&format!("r{n}")));
+        assert_eq!(pay(&d, 0), Ok(true));
+        // written by what was before: without the times
+        let mut p = d.a.get(KIM).unwrap();
+        p.references.extend((1..MOST_REFERENCES).map(|n| format!("{}{:?}", paid("shop", &format!("r{n}")), Gift::Credit { secs: 1 })));
+        p.referenced.clear();
+        store::write_json(&d.a.file(KIM), &p).unwrap();
+        d.crash();
+        // those go first
+        assert_eq!(pay(&d, MOST_REFERENCES), Ok(true));
+        assert_eq!((pay(&d, 0), pay(&d, MOST_REFERENCES)), (Ok(true), Ok(false)));
+        let mut p = d.a.get(KIM).unwrap();
+        assert_eq!((p.references.len(), p.referenced.len()), (MOST_REFERENCES, 2));
+        // none that has its time does, however many come
+        p.referenced = vec![d.a.now(); MOST_REFERENCES];
+        store::write_json(&d.a.file(KIM), &p).unwrap();
+        d.crash();
+        assert_eq!((pay(&d, MOST_REFERENCES + 1), pay(&d, MOST_REFERENCES + 2)), (Ok(true), Ok(true)));
+        assert_eq!((pay(&d, 2), d.a.get(KIM).unwrap().references.len()), (Ok(false), MOST_REFERENCES + 2));
+        // until they are from long ago
+        d.on(REFERENCE_KEPT + DAY);
+        assert_eq!(pay(&d, MOST_REFERENCES + 9), Ok(true));
+        let p = d.a.get(KIM).unwrap();
+        assert_eq!((p.references.len(), p.referenced.len()), (MOST_REFERENCES, MOST_REFERENCES));
+    }
+
+    #[test]
+    fn what_is_on_its_way_waits_for_a_file_that_cant_be_read() {
+        let mut d = Desk::new();
+        d.a.account(KIM).unwrap();
+        let code = d.a.make_code(Code { text: "SOMECODE".into(), ..Code::default() }, &[hours(1)]).unwrap();
+        let mut p = d.a.get(&code).unwrap();
+        p.moving = vec![Moving { to: KIM.into(), mark: "m".into(), lots: std::mem::take(&mut p.lots), passes: vec![], unlimited: false }];
+        store::write_json(&d.a.file(&code), &p).unwrap();
+        let whole = std::fs::read(d.a.file(KIM)).unwrap();
+        std::fs::write(d.a.file(KIM), b"{ half").unwrap();
+        d.crash();
+        assert_eq!(d.a.get(&code).unwrap().moving.len(), 1);
+        std::fs::write(d.a.file(KIM), whole).unwrap();
+        d.crash();
+        assert_eq!((d.credit(KIM), d.a.get(&code).unwrap().moving.len()), (3600, 0));
+    }
+
+    #[test]
+    fn those_that_are_gone_are_known_after_a_start() {
+        let mut d = Desk::new();
+        for n in 0..5 {
+            let id = d.a.make_code(Code { text: format!("CODE{n}"), ..Code::default() }, &[hours(1)]).unwrap();
+            d.a.remove(&id).unwrap();
+            d.crash();
+            let u = Using { purse: id.clone(), session: "0123456789abcdef0123456789abcdef".into(), ..Using::default() };
+            assert_eq!(d.a.counted(&[1; 32], std::slice::from_ref(&u)).len(), 1);
+            assert_eq!(lock(&d.a.held).gone.len(), n + 1);
+        }
+    }
+
+    #[test]
     fn nothing_is_left_of_a_name() {
         let mut d = Desk::new();
         d.a.set_login(KIM, Some("kim"), Some("4711")).unwrap();
@@ -2171,7 +2458,7 @@ mod tests {
         d.a.who_is("s1", "bo@example.com", "4711");
         assert_eq!(d.a.logins_of(KIM), ["kim", "KIM@example.com"]);
         let of = |d: &Desk, name: &str| {
-            let t = std::fs::read_to_string(d.dir.join("tries")).unwrap();
+            let t: String = ["tries", "tries.log"].iter().map(|f| std::fs::read_to_string(d.dir.join(f)).unwrap_or_default()).collect();
             t.contains(&crate::sha256_hex(name.as_bytes())[..32])
         };
         assert!(of(&d, "kim") && of(&d, "kim@example.com") && of(&d, "bo@example.com"));

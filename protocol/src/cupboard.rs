@@ -159,21 +159,21 @@ impl Shelf {
         self.state.who.as_ref().is_some_and(|w| w.desk == desk)
     }
 
-    /// What is still spoken of.
-    fn used(&self) -> HashSet<String> {
-        let s = &self.state;
-        let mut all = HashSet::new();
-        let mut lists: Vec<Blob> = s.waiting.iter().map(|w| w.save.clone()).chain(s.last.values().cloned()).collect();
-        if let Some(a) = &s.all {
-            all.insert(a.sha256.clone());
-            lists.extend(self.blobs.list(a).and_then(|b| serde_json::from_slice::<All>(&b).ok()).unwrap_or_default().games);
-        }
-        for l in lists {
-            all.extend(self.blobs.save(&l).into_iter().flat_map(|s| s.files).map(|f| f.blob.sha256));
-            all.insert(l.sha256);
-        }
-        all
+}
+
+/// What is still spoken of. It reads the lists, which can take a while.
+fn used(s: &State, blobs: &Blobs) -> HashSet<String> {
+    let mut all = HashSet::new();
+    let mut lists: Vec<Blob> = s.waiting.iter().map(|w| w.save.clone()).chain(s.last.values().cloned()).collect();
+    if let Some(a) = &s.all {
+        all.insert(a.sha256.clone());
+        lists.extend(blobs.list(a).and_then(|b| serde_json::from_slice::<All>(&b).ok()).unwrap_or_default().games);
     }
+    for l in lists {
+        all.extend(blobs.save(&l).into_iter().flat_map(|s| s.files).map(|f| f.blob.sha256));
+        all.insert(l.sha256);
+    }
+    all
 }
 
 #[derive(Default)]
@@ -370,12 +370,16 @@ impl Cupboard {
     /// Deletes this session's customer's files that nothing speaks of any more, unless something is being copied or comes.
     fn sweep(&self, session: &str) {
         let Ok(_copying) = self.copying.try_lock() else { return };
+        // the lists are read while nobody waits for it, and nothing goes unless all is still as it was then
+        let of = |h: &Held| {
+            let s = h.shelves.iter().find(|(_, s)| s.state.session == session).filter(|_| h.bringing.as_ref().is_none_or(|b| b.session != session))?;
+            Some((s.0.clone(), s.1.state.clone(), s.1.blobs.clone()))
+        };
+        let Some((id, state, blobs)) = of(&lock(&self.held)) else { return };
+        let used = used(&state, &blobs);
         let h = lock(&self.held);
-        if h.bringing.as_ref().is_some_and(|b| b.session == session) {
-            return;
-        }
-        if let Some(s) = h.shelves.values().find(|s| s.state.session == session) {
-            s.blobs.keep_only(&s.used());
+        if h.bringing.as_ref().is_none_or(|b| b.session != session) && h.shelves.get(&id).is_some_and(|s| s.state == state && std::sync::Arc::ptr_eq(&s.blobs, &blobs)) {
+            blobs.keep_only(&used);
         }
     }
 
@@ -585,17 +589,21 @@ impl Cupboard {
     // --------------------------------------------------------------------------------------------------- for the program
 
     pub fn here(&self, session: &str) -> Option<Here> {
-        let h = lock(&self.held);
-        let s = h.shelves.values().find(|s| s.state.session == session)?;
-        let who = s.state.who.as_ref()?;
-        let all = s.state.all.as_ref().filter(|_| s.state.came).and_then(|a| serde_json::from_slice::<All>(&s.blobs.list(a)?).ok()).unwrap_or_default();
-        let saves = all.games.iter().filter_map(|g| s.blobs.save(g)).map(|x| Came {
-            files: x.files.into_iter().map(|f| CameFile { file: s.blobs.path(&f.blob.sha256), path: f.path, time: f.time }).collect(),
+        // (the lists are read without the lock)
+        let (state, blobs) = {
+            let h = lock(&self.held);
+            let s = h.shelves.values().find(|s| s.state.session == session)?;
+            (s.state.clone(), s.blobs.clone())
+        };
+        let who = state.who.as_ref()?;
+        let all = state.all.as_ref().filter(|_| state.came).and_then(|a| serde_json::from_slice::<All>(&blobs.list(a)?).ok()).unwrap_or_default();
+        let saves = all.games.iter().filter_map(|g| blobs.save(g)).map(|x| Came {
+            files: x.files.into_iter().map(|f| CameFile { file: blobs.path(&f.blob.sha256), path: f.path, time: f.time }).collect(),
             game: x.game,
             title: x.title,
             made_with: x.made_with,
         }).collect();
-        Some(Here { id: who.id.clone(), name: who.name.clone(), settings: all.settings, came: s.state.came, saves })
+        Some(Here { id: who.id.clone(), name: who.name.clone(), settings: all.settings, came: state.came, saves })
     }
 
     /// The customer of a session, their files, and the most that is kept of a game.

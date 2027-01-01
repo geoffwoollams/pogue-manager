@@ -641,3 +641,48 @@ fn a_slow_talker_is_cut_off() {
     }
     assert!(began.elapsed() < Duration::from_secs(8));
 }
+
+/// A station that closes the connection whenever it is told to show a message, and answers everything else.
+#[test]
+fn a_command_without_an_answer_holds_up_no_other() {
+    use pogue_arcade_protocol::{keys::Keys, wire};
+    let d = Dir::new();
+    let keys = Keys::make().unwrap();
+    let hex: String = keys.public.iter().map(|b| format!("{b:02x}")).collect();
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    std::fs::create_dir_all(&d.0).unwrap();
+    std::fs::write(d.0.join("stations.json"), serde_json::json!([{"key": hex, "name": "False", "addr": l.local_addr().unwrap().to_string()}]).to_string()).unwrap();
+    let began = Instant::now();
+    std::thread::spawn(move || for mut s in l.incoming().flatten() {
+        let keys = keys.clone();
+        std::thread::spawn(move || -> std::io::Result<()> {
+            let by = || Instant::now() + Duration::from_secs(30);
+            wire::greeted(&mut s, by())?;
+            let mut c = wire::answer_talk(s, &keys, |_| true, by())?;
+            loop {
+                let r: serde_json::Value = serde_json::from_slice(&c.read_bytes(by())?).unwrap_or_default();
+                if r["what"]["do"] == "message" {
+                    return Ok(());
+                }
+                c.send(&serde_json::json!({"status": {"protocol": 1, "name": "False", "version": "1", "state": "free", "left_secs": 0, "game": null, "session": null, "previous": null, "now": {"start": "s", "ms": began.elapsed().as_millis() as u64}}}))?;
+            }
+        });
+    });
+    let c = Console::open(&d.0, "Desk", Arc::new(|| {})).unwrap();
+    until("it is there", || c.stations()[0].link == Link::Connected);
+    let key = c.stations()[0].key;
+    assert!(c.give(&key, None, Command::Message { text: "hello".into() }));
+    assert!(c.give(&key, None, Command::Lock));
+    let got = Mutex::new(vec![]);
+    let end = Instant::now() + Duration::from_secs(60);
+    while got.lock().unwrap().len() < 2 {
+        assert!(Instant::now() < end, "the second command was never given");
+        got.lock().unwrap().extend(c.events());
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let done: Vec<(bool, Option<Refusal>)> = got.lock().unwrap().iter().map(|e| match e {
+        Event::Done { what, refused, .. } => (matches!(what, Command::Message { .. }), *refused),
+        _ => panic!("another event"),
+    }).collect();
+    assert_eq!(done, [(true, Some(Refusal::Late)), (false, None)]);
+}

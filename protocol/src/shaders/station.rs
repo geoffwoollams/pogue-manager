@@ -107,6 +107,17 @@ impl Shades {
         all.sort();
         all
     }
+    /// The same for all at once, by what they were for.
+    fn all_bads(&self) -> BTreeMap<String, Vec<String>> {
+        let mut all: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        for f in std::fs::read_dir(&self.bad.0).into_iter().flatten().flatten() {
+            if let Some((fits, sha)) = f.file_name().to_str().and_then(|n| n.split_once('.')).filter(|x| crate::files::is_sha(x.1)) {
+                all.entry(fits.into()).or_default().push(sha.into());
+            }
+        }
+        all.values_mut().for_each(|b| b.sort());
+        all
+    }
     /// Whether this one isn't to be lent here any more.
     pub fn is_bad(&self, fits: &str, sha256: &str) -> bool {
         let b = self.bads(fits);
@@ -213,13 +224,13 @@ impl Lender {
                 f.only(&|x| fit.contains(x));
             }
         }
-        let (made, lent) = (self.shades.made.all(), self.shades.lent.all());
+        let (made, lent, bad) = (self.shades.made.all(), self.shades.lent.all(), self.shades.all_bads());
         let mut s = lock(&self.seen);
         let Some(kind) = &s.kind else { return LOOK };
         let mut had = HashSet::new();
         let list: Vec<Shaders> = s.games.iter().filter(|g| crate::files::is_sha(&g.fits) && had.insert(&g.fits)).map(|g| Shaders {
             game: crate::clean(&g.game, 200), title: crate::clean(&g.title, 120), fits: g.fits.clone(), ahead: g.ahead, made: made.get(&g.fits).cloned(),
-            lent: lent.get(&g.fits).map(|x| x.0.clone()), bad: self.shades.bads(&g.fits),
+            lent: lent.get(&g.fits).map(|x| x.0.clone()), bad: bad.get(&g.fits).cloned().unwrap_or_default(),
         }).collect();
         // the same after a restart when nothing changed
         let all = serde_json::to_vec(&(&list, &kind.id)).unwrap_or_default();

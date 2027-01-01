@@ -34,15 +34,25 @@ struct Counting {
     told: Option<Instant>,
     /// A session that this desk doesn't know, which was told to end.
     ended: Option<(String, Instant)>,
+    /// What was said last, how often in a row nothing came of what was said, and not to say anything before this.
+    last: Option<(Option<(String, Lease)>, Vec<String>)>,
+    in_vain: u32,
+    not_before: Option<Instant>,
 }
 /// It is told again after so long.
 const END_AGAIN: Duration = Duration::from_secs(10);
+/// The connection is kept for so long after it was last used: less than a station keeps one that says nothing.
+const KEPT_OPEN: Duration = Duration::from_secs(15);
+/// When the same was said again and nothing came of it, or a station has a wish that isn't for this desk, it is asked again
+/// after this, and then after twice as long, up to the longest.
+const IN_VAIN: Duration = Duration::from_millis(250);
+const IN_VAIN_LONGEST: Duration = Duration::from_secs(1);
 
 impl Inner {
     /// For as long as a station is on the list.
     pub fn keep_counting(&self, line: &Line) {
         let mut mind = Counting::default();
-        let mut open: Option<Channel> = None;
+        let mut open: Option<(Channel, Instant)> = None;
         let mut wait = Duration::from_millis(300);
         let mut heard: Option<Instant> = None;
         loop {
@@ -50,6 +60,10 @@ impl Inner {
                 let n = lock(&line.now);
                 if n.removed {
                     return;
+                }
+                if let Some(left) = mind.not_before.map(|t| t.saturating_duration_since(Instant::now())).filter(|t| !t.is_zero()) {
+                    drop(line.sleep(n, left));
+                    continue;
                 }
                 let new = n.status.as_ref().filter(|s| n.link == Link::Connected && Some(s.1) != heard);
                 let Some((a, at)) = new.and_then(|s| Some((s.0.accounts.clone().filter(|a| a.version == crate::ACCOUNTS)?, s.1))) else {
@@ -82,7 +96,13 @@ impl Inner {
             if !some && !asks {
                 continue;
             }
-            let done = open.take().map_or_else(|| self.reach(line), Ok).and_then(|mut c| {
+            // the same as last time is no news, unless it is the rules, which have their own time
+            let said = (lease.clone(), counted.clone());
+            let mut gain = rules.is_some() || some && mind.last.as_ref() != Some(&said);
+            if some {
+                mind.last = Some(said);
+            }
+            let done = open.take().filter(|o| o.1.elapsed() < KEPT_OPEN).map_or_else(|| self.reach(line), |o| Ok(o.0)).and_then(|mut c| {
                 if some {
                     let again = rules.is_some();
                     self.say(&mut c, &Request::Accounts { rules, lease, counted })?;
@@ -92,6 +112,7 @@ impl Inner {
                 }
                 if asks {
                     if let Some(w) = self.say(&mut c, &Request::Wish)?.wish {
+                        gain = true;
                         let said = match mind.said.take().filter(|s| s.0 == w.id) {
                             Some(s) => s.1,
                             None => self.grant(line, &key, &name, w.what, &w.session, &mut mind),
@@ -104,14 +125,23 @@ impl Inner {
             });
             match done {
                 Ok(c) => {
-                    open = Some(c);
+                    open = Some((c, Instant::now()));
                     wait = Duration::from_millis(300);
                 }
                 Err(_) => {
+                    // it may not have arrived: said again, that is as new
+                    mind.last = None;
                     std::thread::sleep(wait);
                     wait = (wait * 2).min(Duration::from_secs(4));
                 }
             }
+            if !gain {
+                // nothing new was said or heard: the station isn't asked how it is at once, over and over
+                mind.not_before = Some(Instant::now() + (IN_VAIN * (1 << mind.in_vain.min(8))).min(IN_VAIN_LONGEST));
+                mind.in_vain = mind.in_vain.saturating_add(1);
+                continue;
+            }
+            (mind.in_vain, mind.not_before) = (0, None);
             line.ask_now();
             (self.wake)();
         }
@@ -165,7 +195,8 @@ impl Inner {
             },
             Wish::Code { code } => match &using {
                 Some(u) if u.paused || u.waits || state == State::Restarted => match self.accounts.code_id(&place, &code.0) {
-                    Ok(id) => back(&id).unwrap_or(Said::Busy),
+                    // on a code for many they play on a part of it
+                    Ok(id) => back(&id).or_else(|| if state == State::Restarted && self.accounts.is_from(&u.purse, &id) { back(&u.purse) } else { None }).unwrap_or(Said::Busy),
                     Err(s) => s,
                 },
                 Some(u) => {

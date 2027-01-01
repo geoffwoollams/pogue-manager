@@ -9,7 +9,7 @@ pub struct Announced(mdns_sd::ServiceDaemon);
 
 impl Drop for Announced {
     fn drop(&mut self) {
-        let _ = self.0.shutdown();
+        end(&self.0);
     }
 }
 
@@ -51,6 +51,8 @@ pub struct Found {
 
 /// The most kept: anyone can announce anything.
 const MOST: usize = 256;
+/// The most with one name: anyone can take the name of a station that is looked for.
+const MOST_EACH: usize = 8;
 /// A list that stays full for so long is begun again.
 const CROWDED: Duration = Duration::from_secs(60);
 
@@ -63,18 +65,29 @@ pub struct Search {
 }
 
 /// Puts a station in the list. A full one loses any other for it, so that false ones can't keep a real one out, but none with a
-/// name that is wanted.
+/// name that is wanted. Of one name there are only so many, and a new one takes the place of any of them: false ones with the name
+/// of a real one can't keep it out either.
 fn keep(l: &mut List, wanted: &[String], full: String, f: Found) {
     if let Some(x) = l.iter_mut().find(|x| x.0 == full) {
         x.1 = f;
         return;
     }
+    let any = |of: &[usize]| of[u32::from_le_bytes(crate::random::<4>()) as usize % of.len()];
+    let same: Vec<usize> = (0..l.len()).filter(|i| l[*i].1.name == f.name).collect();
+    if same.len() >= MOST_EACH {
+        l[any(&same)] = (full, f);
+        return;
+    }
     if l.len() >= MOST {
-        let others: Vec<usize> = (0..l.len()).filter(|i| !wanted.contains(&l[*i].1.name)).collect();
+        let mut others: Vec<usize> = (0..l.len()).filter(|i| !wanted.contains(&l[*i].1.name)).collect();
+        if others.is_empty() {
+            // all are wanted: one of a name that is there more than once
+            others = (0..l.len()).filter(|i| l.iter().filter(|x| x.1.name == l[*i].1.name).count() > 1).collect();
+        }
         if others.is_empty() {
             return;
         }
-        l.swap_remove(others[u32::from_le_bytes(crate::random::<4>()) as usize % others.len()]);
+        l.swap_remove(any(&others));
     }
     l.push((full, f));
 }
@@ -141,11 +154,16 @@ impl Search {
         let run = std::thread::Builder::new().name("arcade-search".into()).spawn(move || {
             let mut said = false;
             while !stop.load(Ordering::SeqCst) {
-                if let Err(e) = listen(&list, &wanted, &stop, &*changed) {
+                let began = Instant::now();
+                let heard = listen(&list, &wanted, &stop, &*changed);
+                if let Err(e) = &heard {
                     if !said {
                         crate::log(format_args!("stations can't be looked for: {e}"));
                         said = true;
                     }
+                }
+                // one that ends at once, as when more is announced than can be heard, isn't begun again at once
+                if heard.is_err() || began.elapsed() < Duration::from_secs(3) {
                     std::thread::sleep(Duration::from_secs(3));
                 }
             }
@@ -189,5 +207,23 @@ mod tests {
         add(&mut l, "PC 1");
         (0..5000).for_each(|i| add(&mut l, &format!("more {i}")));
         assert!(has(&l, "PC 1") && l.len() == MOST);
+    }
+
+    #[test]
+    fn false_ones_with_its_name_keep_nobody_out() {
+        let wanted: Vec<String> = (0..40).map(|i| format!("PC {i}")).collect();
+        let add = |l: &mut List, name: &str, full: &str| keep(l, &wanted, full.into(), Found { name: name.into(), addrs: vec![], setup: None });
+        let count = |l: &List, name: &str| l.iter().filter(|x| x.1.name == name).count();
+        let mut l = List::new();
+        // as many of every name that is wanted as there is room for
+        for n in 0..50 {
+            (0..39).for_each(|i| add(&mut l, &format!("PC {i}"), &format!("false {n} of {i}")));
+        }
+        assert!(l.len() == MOST && (0..39).all(|i| count(&l, &format!("PC {i}")) <= MOST_EACH));
+        add(&mut l, "PC 39", "the real one");
+        assert!(l.iter().any(|x| x.0 == "the real one") && l.len() == MOST);
+        // and one whose name has all its places gets one of them
+        add(&mut l, "PC 0", "the real PC 0");
+        assert!(l.iter().any(|x| x.0 == "the real PC 0") && count(&l, "PC 0") <= MOST_EACH);
     }
 }

@@ -6,7 +6,7 @@ use crate::events::What;
 use crate::files::{Files, Keep, Keeping, Look, Put};
 use crate::keys::{as_hex, Public};
 use crate::message::*;
-use crate::update::{free, sha256_unless};
+use crate::update::{free, sha256_unless, stamp, Stamp};
 use crate::{lock, store};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -28,8 +28,6 @@ pub const LONGEST: usize = 200;
 const SPARE: u64 = 1 << 30;
 const SILENT: Duration = Duration::from_secs(60);
 const LATER: Duration = Duration::from_secs(30);
-/// A file that was compared with its checksum so long ago is compared again before it is installed.
-const STALE: Duration = Duration::from_secs(60);
 const HELD_BACK_MS: u64 = 60_000;
 /// How often installing a bundle is begun when the program ends in the middle of it.
 const MOST_TRIES: u32 = 3;
@@ -151,8 +149,8 @@ struct Held {
     heard: Option<Instant>,
     later: Option<Instant>,
     said: HashMap<Public, u64>,
-    /// When each was found to be right.
-    checked: HashMap<String, Instant>,
+    /// How each looked when it was found to be right: one that doesn't look so any more is compared again before it is installed.
+    checked: HashMap<String, Stamp>,
     /// Those that came wrong once.
     wrong: HashSet<String>,
     /// Another number with each plan, for work that is done without the lock.
@@ -437,8 +435,14 @@ impl Holder {
             return Took { have: 0, why: Some(why) };
         }
         w.have += data.len() as u64;
-        let have = w.have;
-        self.show(h);
+        let (have, size) = (w.have, bundle.size);
+        // only what a piece changes
+        let mut s = lock(&self.shown);
+        s.have += data.len() as u64;
+        match &mut s.wants {
+            Some(w) if have < size => w.have = have,
+            w => *w = None,
+        }
         Took { have, why: None }
     }
 
@@ -474,7 +478,9 @@ impl Holder {
                         None if new => return self.show(h),
                         None => return,
                         Some(Ok(())) => {
-                            h.checked.insert(sha, Instant::now());
+                            if let Some(s) = stamp(&self.whole(&sha)) {
+                                h.checked.insert(sha, s);
+                            }
                             At::Here
                         }
                         Some(Err(why)) => At::Failed(why),
@@ -538,7 +544,9 @@ impl Holder {
         let at = match right {
             Ok(r) if r == (bundle.sha256.clone(), bundle.size) => match std::fs::rename(self.part(&bundle.sha256), self.whole(&bundle.sha256)) {
                 Ok(()) => {
-                    h.checked.insert(bundle.sha256.clone(), Instant::now());
+                    if let Some(s) = stamp(&self.whole(&bundle.sha256)) {
+                        h.checked.insert(bundle.sha256.clone(), s);
+                    }
                     At::Here
                 }
                 Err(_) => At::Failed(Why::Disk),
@@ -606,7 +614,7 @@ impl Holder {
             h.later = Some(Instant::now() + LATER);
             Some(At::Here)
         };
-        let fresh = lock(&self.held).checked.get(&e.bundle.sha256).is_some_and(|t| t.elapsed() < STALE);
+        let fresh = lock(&self.held).checked.get(&e.bundle.sha256).is_some_and(|s| s.0 == e.bundle.size && stamp(&file) == Some(*s));
         if !fresh {
             let right = sha256_unless(&file, stop);
             let mut h = lock(&self.held);
@@ -615,7 +623,9 @@ impl Holder {
             }
             match right {
                 Ok(r) if r == (e.bundle.sha256.clone(), e.bundle.size) => {
-                    h.checked.insert(e.bundle.sha256.clone(), Instant::now());
+                    if let Some(s) = stamp(&file) {
+                        h.checked.insert(e.bundle.sha256.clone(), s);
+                    }
                 }
                 // somebody has come
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => return Some(At::Here),

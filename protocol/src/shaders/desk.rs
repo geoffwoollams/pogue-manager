@@ -29,6 +29,12 @@ const MOST_GAMES: u32 = 20_000;
 const EVERY: Duration = Duration::from_secs(1);
 const ANSWER: Duration = Duration::from_secs(20);
 const LATER: Duration = Duration::from_secs(20);
+/// A station whose packs aren't right is left alone for longer each time, up to this.
+const LONGEST: Duration = Duration::from_secs(3600);
+/// A pack that comes slower than this, in bytes a second, makes room for another station's.
+const SLOWEST: u64 = 256 << 10;
+/// So many that didn't come as they should have are remembered of a station.
+const MOST_WRONG: usize = 200;
 
 /// A station, as it was when it last said.
 #[derive(Serialize, Deserialize, Clone, Default, PartialEq)]
@@ -61,6 +67,22 @@ struct Shelf {
     anew: Names,
     /// Seconds since 1970.
     changed: u64,
+    /// The kind of computer it was first given by, and whether it was made ahead there: then it is for other kinds too, where it
+    /// is made ahead as well. Empty: from before that was noted.
+    kind: String,
+    ahead: bool,
+    /// How many bytes of it each station gave, by their keys in hex.
+    gave: BTreeMap<String, u64>,
+}
+impl Shelf {
+    /// Whether it is for a station.
+    fn is_for(&self, fits: &str, at: &Seen) -> bool {
+        self.kind.is_empty() || self.kind == at.kind || self.ahead && at.ahead.contains(fits)
+    }
+    fn empty(&mut self) {
+        (self.pack, self.was, self.from, self.givers, self.kind, self.ahead) = (None, vec![], vec![], Names::new(), String::new(), false);
+        self.gave.clear();
+    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Default, PartialEq)]
@@ -95,6 +117,8 @@ pub(crate) struct Shelves {
     kept: Noted<Kept>,
     /// One station after another.
     fetching: Mutex<()>,
+    /// Another station waits for its turn.
+    asked: std::sync::atomic::AtomicBool,
 }
 
 /// What is remembered between two visits to a station.
@@ -111,6 +135,8 @@ struct Mind {
     not_before: Option<Instant>,
     /// Then there is more to fetch.
     later: Option<Instant>,
+    /// How many came wrong one after another.
+    failed: u32,
 }
 
 fn now() -> u64 {
@@ -126,7 +152,8 @@ fn remember(all: &mut Vec<String>, one: &str) {
 /// Throws away all that this station had a part in, here and at the others: it may be in what they made since, too.
 fn withdraw(k: &mut Kept, key: &str) {
     for (f, s) in k.shelves.iter_mut().filter(|s| s.1.givers.contains(key)) {
-        (s.pack, s.was, s.from, s.givers, s.changed) = (None, vec![], vec![], Names::new(), 0);
+        s.empty();
+        s.changed = 0;
         s.anew = k.stations.iter().filter(|x| x.1.fits.contains(f)).map(|x| x.0.clone()).collect();
     }
 }
@@ -149,6 +176,7 @@ fn tame_list(all: &mut Vec<Shaders>) {
         s.game = crate::clean(&s.game, 200);
         s.title = crate::clean(&s.title, 120);
         s.made = s.made.take().filter(|m| is_sha(&m.0) && (1..=LARGEST_PACK).contains(&m.1));
+        s.lent = s.lent.take().filter(|l| is_sha(l));
         s.bad.retain(|b| is_sha(b));
         s.bad.truncate(10);
     }
@@ -157,7 +185,7 @@ fn tame_list(all: &mut Vec<Shaders>) {
 impl Shelves {
     /// `is_there`: whether a station is still on the list.
     pub fn open(dir: PathBuf, is_there: impl Fn(&str) -> bool) -> std::result::Result<Shelves, String> {
-        let me = Shelves { folder: Folder::open(dir.clone())?, kept: Noted::open(dir.join("shaders.json")), fetching: Mutex::new(()) };
+        let me = Shelves { folder: Folder::open(dir.clone())?, kept: Noted::open(dir.join("shaders.json")), fetching: Mutex::new(()), asked: Default::default() };
         me.kept.change(|k| {
             k.stations.retain(|s, _| is_there(s));
             k.from.retain(|s| is_there(s));
@@ -176,15 +204,19 @@ impl Shelves {
         let left = self.kept.change(|k| {
             let stations = &k.stations;
             k.shelves.retain(|f, _| stations.values().any(|s| s.fits.contains(f)));
-            let mut all: Vec<(u64, String, u64)> = k.shelves.iter().filter_map(|(f, s)| Some((s.changed, f.clone(), s.pack.as_ref()?.1))).collect();
-            all.sort();
-            let mut much: u64 = all.iter().map(|x| x.2).sum();
-            for (_, f, size) in all {
-                if much <= MOST {
-                    break;
+            let mut much: u64 = k.shelves.values().filter_map(|s| Some(s.pack.as_ref()?.1)).sum();
+            while much > MOST {
+                // the station that gave most of it loses what didn't change for longest first: none pushes out what the others gave
+                let mut gave: BTreeMap<&str, u64> = BTreeMap::new();
+                for s in k.shelves.values() {
+                    let Some((_, size)) = &s.pack else { continue };
+                    let by: Vec<&str> = if s.givers.is_empty() { vec![""] } else { s.givers.iter().map(|g| g.as_str()).collect() };
+                    by.iter().for_each(|g| *gave.entry(g).or_default() += size / by.len() as u64);
                 }
-                k.shelves.remove(&f);
-                much -= size;
+                let Some(most) = gave.into_iter().max_by_key(|g| g.1).map(|g| g.0.to_string()) else { break };
+                let of_it = |s: &Shelf| s.pack.is_some() && if most.is_empty() { s.givers.is_empty() } else { s.givers.contains(&most) };
+                let Some(f) = k.shelves.iter().filter(|s| of_it(s.1)).min_by_key(|s| s.1.changed).map(|s| s.0.clone()) else { break };
+                much -= k.shelves.remove(&f).and_then(|s| s.pack).map_or(0, |p| p.1);
             }
             k.shelves.iter().filter(|s| s.1.pack.is_some()).map(|s| s.0.clone()).collect::<Names>()
         });
@@ -206,7 +238,7 @@ impl Shelves {
                 let at = all.values().filter(|x| x.bad.get(&s.fits).is_some_and(|b| b.iter().any(had))).count();
                 if at >= BAD_AT {
                     crate::log(format_args!("{}: it came to a bad end with its shared shaders at {at} stations, and they are thrown away", s.title));
-                    (shelf.pack, shelf.was, shelf.from, shelf.givers) = (None, vec![], vec![], Names::new());
+                    shelf.empty();
                     shelf.drops += 1;
                     shelf.anew = all.iter().filter(|x| x.1.fits.contains(&s.fits)).map(|x| x.0.clone()).collect();
                 }
@@ -253,7 +285,14 @@ impl Shelves {
     /// Whether this is worth fetching: something that wasn't here yet.
     fn wants(&self, key: &Public, s: &Shaders) -> bool {
         let Some((sha, _)) = &s.made else { return false };
-        lock(&self.kept.is).shelves.get(&s.fits).is_none_or(|x| x.drops < MOST_DROPS && !x.from.contains(sha) && !x.was.contains(sha) && !x.anew.contains(&crate::hex(key)))
+        let (key, k) = (crate::hex(key), lock(&self.kept.is));
+        let share = Self::share(&k, &s.fits);
+        k.shelves.get(&s.fits).is_none_or(|x| x.drops < MOST_DROPS && !x.from.contains(sha) && !x.was.contains(sha) && !x.anew.contains(&key) && x.gave.get(&key).is_none_or(|g| *g < share))
+    }
+
+    /// How much of one pack a station may give: the same for each that gives for it.
+    fn share(k: &Kept, fits: &str) -> u64 {
+        LARGEST_PACK / k.from.iter().filter(|g| k.stations.get(*g).is_some_and(|x| x.fits.contains(fits))).count().max(1) as u64
     }
 
     /// For how long it stays there for now, in seconds.
@@ -282,12 +321,24 @@ impl Shelves {
         if new.fits != s.fits {
             return Err("it is for something else".into());
         }
-        let old = lock(&self.kept.is).shelves.get(&s.fits).and_then(|x| x.pack.clone());
+        // only for what the station said fits it, and to no other kind of computer than its own, unless both make it ahead
+        let (kind, ahead, room, old) = {
+            let (key, k) = (crate::hex(key), lock(&self.kept.is));
+            let Some(at) = k.stations.get(&key).filter(|at| at.fits.contains(&s.fits)) else { return Err("it fits nothing there".into()) };
+            let shelf = k.shelves.get(&s.fits);
+            let ahead = at.ahead.contains(&s.fits);
+            if shelf.is_some_and(|x| x.pack.is_some() && !x.kind.is_empty() && x.kind != at.kind && !(x.ahead && ahead)) {
+                return Err("it is for another kind of computer".into());
+            }
+            let gave = shelf.and_then(|x| x.gave.get(&key)).copied().unwrap_or(0);
+            (at.kind.clone(), ahead, Self::share(&k, &s.fits).saturating_sub(gave), shelf.and_then(|x| x.pack.clone()))
+        };
         let have = old.as_ref().and_then(|p| Pack::open_as(&self.folder.path(&s.fits, &p.0), &p.0).map_err(|e| crate::log(format_args!("shaders that were kept here: {e}"))).ok());
         let to = self.folder.new_file();
         let packs: Vec<&Pack> = have.iter().chain([&new]).collect();
-        let w = write(&to, &s.fits, &packs, &[]).map_err(|e| e.to_string())?;
+        let w = write_most(&to, &s.fits, &packs, &[], Some(room)).map_err(|e| e.to_string())?;
         let worth = w.filter(|w| have.as_ref().is_none_or(|h| is_worth(w.more, h.size())));
+        let more = worth.as_ref().map_or(0, |w| if have.is_some() { w.more } else { w.size });
         let done = self.kept.change(|k| {
             // (it was told not to give any meanwhile)
             if !k.from.contains(&crate::hex(key)) {
@@ -300,8 +351,12 @@ impl Shelves {
             (x.game, x.title) = (s.game.clone(), s.title.clone());
             remember(&mut x.from, sha);
             if let Some(w) = worth {
+                if x.pack.is_none() || x.kind.is_empty() {
+                    (x.kind, x.ahead) = (kind, ahead);
+                }
                 remember(&mut x.was, &w.sha256);
                 x.givers.insert(crate::hex(key));
+                *x.gave.entry(crate::hex(key)).or_default() += more;
                 (x.pack, x.changed) = (Some((w.sha256, w.size)), now());
             }
             Ok(())
@@ -316,7 +371,7 @@ impl Shelves {
         let k = lock(&self.kept.is);
         let Some(at) = k.stations.get(&crate::hex(key)) else { return vec![] };
         let mut had = HashSet::new();
-        k.shelves.iter().filter(|(f, _)| at.fits.contains(*f)).filter_map(|(f, s)| {
+        k.shelves.iter().filter(|(f, s)| at.fits.contains(*f) && s.is_for(f, at)).filter_map(|(f, s)| {
             let (sha256, size) = s.pack.clone()?;
             let bad = at.bad.get(f).is_some_and(|b| b.len() > 1 || b.contains(&sha256));
             (!bad && !s.anew.contains(&crate::hex(key)) && had.insert(sha256.clone())).then(|| Stock {
@@ -423,17 +478,21 @@ impl Inner {
 
     fn share(&self, line: &Line, key: &Public, c: &mut Channel, mind: &mut Mind) -> Result<()> {
         let (collect, anew, coming) = (self.shaders.gives(key), self.shaders.anew(key), self.coming(key));
-        let (mut list, mut rev) = (vec![], None);
+        // how many it has said, and those of them that can be right: nothing else is kept meanwhile
+        let (mut list, mut said, mut rev) = (vec![], 0u32, None);
         let status = loop {
-            let a = ask(c, &Request::Shaders { from: list.len() as u32, collect, anew: anew.clone(), coming: coming.clone() })?;
-            let (Some(p), Some(s)) = (a.shaders, a.status.shaders) else { return Err(Error::other("a station doesn't say what fits it")) };
+            let a = ask(c, &Request::Shaders { from: said, collect, anew: anew.clone(), coming: coming.clone() })?;
+            let (Some(mut p), Some(s)) = (a.shaders, a.status.shaders) else { return Err(Error::other("a station doesn't say what fits it")) };
             // it changed in the middle: once more
-            if *rev.get_or_insert(p.rev) != p.rev || p.from as usize != list.len() {
+            if *rev.get_or_insert(p.rev) != p.rev || p.from != said {
                 return Ok(());
             }
             let none = p.list.is_empty();
-            list.extend(p.list);
-            if list.len() as u32 >= p.of.min(MOST_GAMES) {
+            said = said.saturating_add(p.list.len() as u32);
+            tame_list(&mut p.list);
+            let room = (MOST_GAMES as usize).saturating_sub(list.len());
+            list.extend(p.list.into_iter().take(room));
+            if said >= p.of.min(MOST_GAMES) {
                 break s;
             }
             if none {
@@ -460,16 +519,34 @@ impl Inner {
         let (waits, later): (Vec<Shaders>, Vec<Shaders>) = list.into_iter().filter(|s| collect && self.shaders.wants(key, s) && s.made.as_ref().is_some_and(|m| !mind.wrong.contains(&m.0))).partition(|s| self.shaders.stays(s) == 0);
         mind.waits = waits;
         mind.later = later.iter().map(|s| self.shaders.stays(s)).min().map(|n| Instant::now() + Duration::from_secs(n + 1));
-        // one station at a time: what it has stays there
-        let Ok(_one) = self.shaders.fetching.try_lock() else {
-            mind.not_before = Some(Instant::now() + Duration::from_secs(2));
-            return Ok(());
-        };
+        use std::sync::atomic::Ordering::SeqCst;
         while let Some(s) = mind.waits.last().cloned() {
             // another one may have brought the same meanwhile
-            if self.shaders.wants(key, &s) && !self.fetch_shaders(line, c, &s, mind)? {
-                mind.not_before = Some(Instant::now() + LATER);
-                return Ok(());
+            if self.shaders.wants(key, &s) {
+                // one station at a time, and one pack: what it has stays there
+                let Ok(one) = self.shaders.fetching.try_lock() else {
+                    self.shaders.asked.store(true, SeqCst);
+                    mind.not_before = Some(Instant::now() + Duration::from_secs(2));
+                    return Ok(());
+                };
+                let came = self.fetch_shaders(line, c, &s, mind);
+                drop(one);
+                if !came? {
+                    mind.not_before = Some(Instant::now() + LATER);
+                    return Ok(());
+                }
+                mind.waits.pop();
+                // one whose packs aren't right is left alone for longer each time
+                if mind.failed > 0 {
+                    mind.not_before = Some(Instant::now() + (LATER * 2u32.pow(mind.failed.min(10))).min(LONGEST));
+                    return Ok(());
+                }
+                // another station has waited for its turn meanwhile
+                if self.shaders.asked.swap(false, SeqCst) && !mind.waits.is_empty() {
+                    mind.not_before = Some(Instant::now() + Duration::from_secs(3));
+                    return Ok(());
+                }
+                continue;
             }
             mind.waits.pop();
         }
@@ -487,8 +564,10 @@ impl Inner {
         if have > *size {
             have = 0;
         }
+        let by = Instant::now() + Duration::from_secs(60 + (size - have) / SLOWEST);
         while have < *size {
-            if self.closed() || line.place().is_err() || !self.shaders.gives(&c.remote) {
+            // (one that takes its time goes on later where it was)
+            if self.closed() || line.place().is_err() || !self.shaders.gives(&c.remote) || Instant::now() > by {
                 return Ok(false);
             }
             let much = (size - have).min(PIECE_SIZE as u64);
@@ -515,10 +594,17 @@ impl Inner {
         let taken = self.shaders.take(&c.remote, s, &part);
         let _ = std::fs::remove_file(&part);
         match taken {
-            Ok(()) => (self.wake)(),
+            Ok(()) => {
+                mind.failed = 0;
+                (self.wake)()
+            }
             Err(e) => {
                 crate::log(format_args!("{}: its shaders from a station aren't taken: {e}", s.title));
+                if mind.wrong.len() >= MOST_WRONG {
+                    mind.wrong.clear();
+                }
                 mind.wrong.insert(sha.clone());
+                mind.failed += 1;
             }
         }
         Ok(true)
@@ -625,6 +711,46 @@ mod tests {
             }
             assert_eq!(s.wants(&all[2], &made), round < MOST_DROPS);
         }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// What one kind of computer made isn't for another, whatever a station says fits it; and none pushes out what the others gave.
+    #[test]
+    fn each_kind_its_own_and_each_its_share() {
+        let d = dir("kinds");
+        let s = Shelves::open(d.join("s"), |_| true).unwrap();
+        let (a, b, c) = ([1; 32], [2; 32], [3; 32]);
+        let (f, g, h) = (fits(&["a"]), fits(&["b"]), fits(&["c"]));
+        s.heard(&a, &status("x"), &[game(&f), game(&g), game(&h)]);
+        s.heard(&b, &status("y"), &[game(&f), game(&g), game(&h)]);
+        s.heard(&c, &status("x"), &[game(&f)]);
+        s.give(&a, true);
+        s.give(&b, true);
+        let mut n = 0;
+        let mut bring = |from: &Public, fits: &str| {
+            n += 1;
+            let w = write(&d.join("in"), fits, &[], &files(&d, &[(&mesa(n), b"x")])).unwrap().unwrap();
+            s.take(from, &Shaders { made: Some((w.sha256, w.size)), ..game(fits) }, &d.join("in"))
+        };
+        bring(&a, &f).unwrap();
+        assert_eq!((s.stock(&a).len(), s.stock(&b).len(), s.stock(&c).len()), (1, 0, 1));
+        let one = s.stock(&c);
+        assert!(bring(&b, &f).is_err() && s.stock(&c) == one);
+        // what a station doesn't say fits it isn't taken from it
+        assert!(bring(&c, &g).is_err());
+        assert!(lock(&s.kept.is).shelves[&f].gave[&crate::hex(&a)] > 0);
+        // too much: the one that gave most loses its oldest, not the other one its only one, old as it is
+        bring(&a, &g).unwrap();
+        bring(&b, &h).unwrap();
+        s.kept.change(|k| {
+            for (fits, size, changed) in [(&f, 9 << 30, 2), (&g, 9 << 30, 3), (&h, 4 << 30, 1)] {
+                let x = k.shelves.get_mut(fits).unwrap();
+                (x.pack.as_mut().unwrap().1, x.changed) = (size, changed);
+            }
+        });
+        s.clear();
+        let left: Vec<String> = lock(&s.kept.is).shelves.keys().cloned().collect();
+        assert!(left.len() == 2 && left.contains(&g) && left.contains(&h), "{left:?}");
         let _ = std::fs::remove_dir_all(&d);
     }
 

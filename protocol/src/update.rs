@@ -106,6 +106,8 @@ struct Up {
     /// When each desk last said something, by this station's time.
     said: HashMap<Public, u64>,
     had: Vec<String>,
+    /// Those that were compared with their checksums, and how they looked then.
+    compared: HashMap<String, Stamp>,
     /// Another number with each plan, for work that is done without the lock.
     turn: u64,
 }
@@ -183,6 +185,14 @@ pub fn newer(candidate: &str, current: &str) -> bool {
         return candidate != current;
     }
     key(candidate) > key(current)
+}
+
+/// By what a file is known not to have changed since it was compared with its checksum: size, times, number.
+pub(crate) type Stamp = (u64, i64, i64, i64, i64, u64);
+pub(crate) fn stamp(file: &Path) -> Option<Stamp> {
+    use std::os::unix::fs::MetadataExt;
+    let m = file.symlink_metadata().ok().filter(|m| m.is_file())?;
+    Some((m.len(), m.mtime(), m.mtime_nsec(), m.ctime(), m.ctime_nsec(), m.ino()))
 }
 
 /// The free room on a folder's disk, in bytes.
@@ -406,6 +416,7 @@ impl Updater {
         up.have = p.items.iter().map(|i| self.there(i)).collect();
         up.open = None;
         up.later = None;
+        up.compared.clear();
         up.turn += 1;
         let (have, size) = (up.have.iter().sum(), p.items.iter().map(|i| i.size).sum());
         self.show(|s| {
@@ -431,6 +442,7 @@ impl Updater {
         up.plan = None;
         up.open = None;
         up.have.clear();
+        up.compared.clear();
         up.turn += 1;
         self.keep_only(&[]);
         let _ = std::fs::remove_file(self.plan_file());
@@ -509,46 +521,67 @@ impl Updater {
     /// To be called often, from a thread of its own: checks what has come, and installs it. `hold` keeps sessions from
     /// beginning, and says whether it could; `release` lets them again; `ends` whether the program ends.
     pub fn work(&self, is_owner: impl Fn(&Public) -> bool, hold: impl Fn() -> bool, release: impl Fn(), ends: impl Fn() -> bool) {
-        let (plan, turn, later) = {
+        let (plan, turn, later, known) = {
             let up = lock(&self.up);
             let Some(p) = &up.plan else { return };
-            (p.clone(), up.turn, up.later)
+            (p.clone(), up.turn, up.later, up.compared.clone())
         };
         match self.step() {
             Step::Checking => {
-                let r = self.check(&self.to_do(&plan.items));
+                let r = self.check(&self.to_do(&plan.items), &known);
                 let mut up = lock(&self.up);
                 if up.turn == turn {
                     match r {
                         // (told to install or not while it was looked at)
-                        Ok(()) => self.show(|s| s.step = if s.install { Step::Waiting } else { Step::Ready }),
+                        Ok(seen) => {
+                            up.compared = seen;
+                            self.show(|s| s.step = if s.install { Step::Waiting } else { Step::Ready })
+                        }
                         Err((why, i)) => self.lost(&mut up, why, &i),
                     }
                 }
             }
             Step::Waiting if later.is_none_or(|t| Instant::now() > t) && hold() => {
-                // Hashed again, as the files may have waited for hours. That takes a while, and somebody may come meanwhile
+                // Looked at again, as the files may have waited for hours: one that isn't as it was when it was compared is hashed
+                // again. That takes a while, and somebody may come meanwhile
                 release();
                 let items = self.to_do(&plan.items);
-                if let Err((why, i)) = self.check(&items) {
-                    let mut up = lock(&self.up);
-                    if up.turn == turn {
-                        self.lost(&mut up, why, &i);
+                match self.check(&items, &known) {
+                    Err((why, i)) => {
+                        let mut up = lock(&self.up);
+                        if up.turn == turn {
+                            self.lost(&mut up, why, &i);
+                        }
                     }
-                } else if hold() {
-                    self.install(turn, items, is_owner, ends);
-                    release();
+                    Ok(seen) => {
+                        {
+                            let mut up = lock(&self.up);
+                            if up.turn == turn {
+                                up.compared = seen;
+                            }
+                        }
+                        if hold() {
+                            self.install(turn, items, is_owner, ends);
+                            release();
+                        }
+                    }
                 }
             }
             _ => {}
         }
     }
 
-    /// Compares each file with its checksum, and gives those that are right their name.
-    fn check(&self, items: &[Item]) -> Result<(), (Why, Item)> {
+    /// Compares each file with its checksum, and gives those that are right their name. One that still looks as it did when it was
+    /// compared, as `known` has it, isn't read again. How they look now.
+    fn check(&self, items: &[Item], known: &HashMap<String, Stamp>) -> Result<HashMap<String, Stamp>, (Why, Item)> {
+        let mut seen = HashMap::new();
         for i in items {
             let (part, whole) = (self.part_file(i), self.whole_file(i));
             let from = if whole.exists() { &whole } else { &part };
+            if let Some(s) = stamp(&whole).filter(|s| s.0 == i.size && known.get(&i.sha256) == Some(s)) {
+                seen.insert(i.sha256.clone(), s);
+                continue;
+            }
             let go = || -> std::io::Result<bool> {
                 File::open(from)?.sync_all()?;
                 let right = sha256(from)? == (i.sha256.clone(), i.size);
@@ -558,7 +591,7 @@ impl Updater {
                 Ok(right)
             };
             match go() {
-                Ok(true) => {}
+                Ok(true) => drop(stamp(&whole).map(|s| seen.insert(i.sha256.clone(), s))),
                 Ok(false) => return Err((Why::WrongFile, i.clone())),
                 Err(e) => {
                     crate::log(e);
@@ -566,7 +599,7 @@ impl Updater {
                 }
             }
         }
-        Ok(())
+        Ok(seen)
     }
 
     /// One file is no good: the others are kept for another try.
@@ -578,6 +611,7 @@ impl Updater {
         up.plan = None;
         up.open = None;
         up.have.clear();
+        up.compared.clear();
         up.turn += 1;
         self.show(|s| (s.step, s.why, s.part) = (Step::Failed, Some(why), Some(i.part.clone())));
     }
@@ -686,6 +720,23 @@ mod tests {
         assert!(!newer("v0.1.0", "0.1") && !newer("0.1", "0.1.0") && !newer("", "1") && !newer("x", "x"));
         let (a, b) = ("6233afac92fa05f988ffe9ac4c79ba4a783979c0", "1b2f9080d45ea626df84b818bcedf23c6edd635b");
         assert!(newer(a, b) && newer(b, a) && !newer(a, a));
+    }
+
+    /// A file that was compared is only read again when it doesn't look as it did then.
+    #[test]
+    fn compared_again_when_it_changed() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-compared-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let u = Updater::open(Updating { dir: dir.clone(), with: Arc::new(One) }, |_| true).unwrap();
+        let file = vec![3u8; 100];
+        let item = Item { part: "pogue".into(), version: "2".into(), size: 100, sha256: crate::hex(&Sha256::digest(&file)) };
+        std::fs::write(u.part_file(&item), &file).unwrap();
+        let seen = u.check(std::slice::from_ref(&item), &HashMap::new()).unwrap();
+        assert_eq!(seen.get(&item.sha256), stamp(&u.whole_file(&item)).as_ref());
+        assert_eq!(u.check(std::slice::from_ref(&item), &seen).unwrap(), seen);
+        std::fs::write(u.whole_file(&item), vec![4u8; 100]).unwrap();
+        assert_eq!(u.check(std::slice::from_ref(&item), &seen).unwrap_err().0, Why::WrongFile);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

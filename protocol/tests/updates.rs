@@ -684,8 +684,14 @@ fn unpaired_right_before_it_is_installed() {
     b.s().command(&Command::AddTime { secs: 600 }).unwrap();
     b.s().command(&Command::Lock).unwrap();
     until("seen", || b.desk.stations()[0].status.as_ref().unwrap().state == State::Locked);
-    b.give("a", &[b.package("pogue", "2", &large())], true);
+    let p = b.package("pogue", "2", &large());
+    b.give("a", std::slice::from_ref(&p), true);
     b.step(Step::Waiting);
+    // written anew meanwhile: it doesn't look as it did when it was compared
+    fn find(d: &std::path::Path, name: &str) -> Option<PathBuf> {
+        std::fs::read_dir(d).ok()?.flatten().find_map(|f| if f.file_name() == name { Some(f.path()) } else { find(&f.path(), name) })
+    }
+    std::fs::write(find(&b.dir.0, &p.item.sha256).unwrap(), large()).unwrap();
     b.s().command(&Command::EndSession).unwrap();
     std::thread::sleep(Duration::from_millis(350));
     // it is being hashed again: the station can still be used, and its owner can unpair the desk

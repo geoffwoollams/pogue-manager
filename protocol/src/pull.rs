@@ -7,7 +7,6 @@ use crate::keys::Public;
 use crate::message::*;
 use crate::owner::{Console, Inner, Line};
 use crate::sender::{digits, FAST};
-use crate::update::sha256_unless;
 use crate::wire::Channel;
 use crate::{lock, store};
 use serde::{Deserialize, Serialize};
@@ -281,7 +280,8 @@ impl Giver {
         let _ = std::fs::remove_file(&new);
         let progress = |p: u8| lock(&self.has).percent = p.min(100);
         let made = catch_unwind(AssertUnwindSafe(|| self.with.make(&name, &new, &progress, &ends))).unwrap_or(Err(Why::NotInstalled));
-        let made = made.and_then(|()| sha256_unless(&new, &ends).map_err(|_| Why::Disk));
+        // its checksum and those of its pieces, which the desk asks for next, in one reading
+        let made = made.and_then(|()| count_all(&new, &ends).map_err(|_| Why::Disk));
         // somebody came, or it isn't wanted any more
         let given_up = ends();
         unclaim();
@@ -291,11 +291,15 @@ impl Giver {
             _ if !h.make.as_ref().is_some_and(|m| m.0 == by && m.1 == name) => Err(None),
             Err(_) if given_up => Err(None),
             Err(why) => Err(Some(why)),
-            Ok((sha256, size)) => {
+            Ok((sha256, size, sums)) => {
                 let p = Packed { by: crate::hex(&by), made: Made { name: name.clone(), size, sha256 } };
                 std::fs::rename(&new, self.packed()).map_err(|e| e.to_string()).and_then(|()| store::write_json(&self.note(), &p)).map(|()| p).map_err(|e| {
                     crate::log(e);
                     Some(Why::Disk)
+                }).inspect(|p| {
+                    h.sums.retain(|s| s.0 != p.made.sha256);
+                    h.sums.truncate(MOST_COUNTED - 1);
+                    h.sums.insert(0, (p.made.sha256.clone(), Arc::new(sums)));
                 })
             }
         };
@@ -325,6 +329,25 @@ fn count_pieces(path: &Path, size: u64, stop: &dyn Fn() -> bool) -> Result<Vec<u
         out.extend(Sha256::digest(&buf));
     }
     Ok(out)
+}
+
+/// The checksum of a file, its size, and the checksums of its pieces.
+fn count_all(path: &Path, stop: &dyn Fn() -> bool) -> Result<(String, u64, Vec<u8>)> {
+    let mut f = std::fs::File::open(path)?;
+    let (mut all, mut sums, mut size, mut buf) = (Sha256::new(), Vec::new(), 0, Vec::new());
+    loop {
+        if stop() {
+            return Err(ErrorKind::Interrupted.into());
+        }
+        buf.clear();
+        let n = (&mut f).take(CHUNK).read_to_end(&mut buf)?;
+        if n == 0 {
+            return Ok((crate::hex(&all.finalize()), size, sums));
+        }
+        all.update(&buf);
+        sums.extend(Sha256::digest(&buf));
+        size += n as u64;
+    }
 }
 
 /// What can be shown and compared, each thing once.
@@ -409,6 +432,9 @@ struct Job {
     /// What didn't come of the files, by their checksums.
     #[serde(default)]
     files: Vec<(String, Why)>,
+    /// The files are through: their list isn't given again, which would take the place of a game's that is coming.
+    #[serde(default)]
+    filed: bool,
     #[serde(default)]
     done: bool,
 }
@@ -542,10 +568,11 @@ impl Puller {
             return Err(Error::other("it gives nothing"));
         }
         let files: Vec<Give> = job.all.iter().filter(|g| g.kind != GiveKind::Game).cloned().collect();
-        if !files.is_empty() {
+        let filed = lock(&self.job).as_ref().is_some_and(|j| j.id == job.id && j.filed);
+        if !files.is_empty() && !filed {
             let Some(out) = self.fetch(inner, line, &mut c, job, "f", &files)? else { return Ok(()) };
             let not = out.into_iter().filter_map(|(sha, r)| Some((sha, r.err()?))).collect();
-            self.change(&job.id, |j| j.files = not);
+            self.change(&job.id, |j| (j.files, j.filed) = (not, true));
         }
         loop {
             let Some((n, g)) = lock(&self.job).as_ref().filter(|j| j.id == job.id).and_then(|j| Some((j.games.len(), j.next_game()?.clone()))) else { break };
@@ -762,15 +789,18 @@ impl Puller {
                 }
                 std::thread::sleep(TICK);
             }
-            let (mut all, mut rev) = (Vec::new(), None);
+            // how many it has said, and those of them that can be right: nothing else is kept meanwhile
+            let (mut all, mut said, mut rev) = (Vec::new(), 0, None);
             loop {
-                let p = ask(&mut c, &Request::Gives { from: all.len() as u32, anew: false })?.gives.ok_or(ErrorKind::InvalidData)?;
-                if *rev.get_or_insert(p.rev) != p.rev || p.from as usize != all.len() || p.of as usize > MOST_FILES {
+                let p = ask(&mut c, &Request::Gives { from: said as u32, anew: false })?.gives.ok_or(ErrorKind::InvalidData)?;
+                if *rev.get_or_insert(p.rev) != p.rev || p.from as usize != said || p.of as usize > MOST_FILES {
                     return Err(ErrorKind::InvalidData.into());
                 }
                 let last = p.list.is_empty();
-                all.extend(p.list);
-                if last || all.len() >= p.of as usize {
+                said += p.list.len();
+                let room = (MOST_FILES / 2).saturating_sub(all.len());
+                all.extend(tame_list(p.list).into_iter().take(room));
+                if last || said >= p.of as usize {
                     break;
                 }
             }
@@ -866,7 +896,7 @@ impl Console {
         if all.is_empty() || j.as_ref().is_some_and(|j| !j.done) {
             return false;
         }
-        *j = Some(Job { id: crate::hex(&crate::random::<8>()), key: crate::hex(key), name: line.name(), all, games: vec![], files: vec![], done: false });
+        *j = Some(Job { id: crate::hex(&crate::random::<8>()), key: crate::hex(key), name: line.name(), all, games: vec![], files: vec![], filed: false, done: false });
         *lock(&p.shown) = None;
         p.save(&j);
         true

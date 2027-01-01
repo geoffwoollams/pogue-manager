@@ -11,7 +11,7 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::{FileExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 /// Of one game, unless its owner allows more.
 pub const MOST_BYTES: u64 = 1 << 30;
@@ -151,7 +151,7 @@ pub(crate) enum Wrong {
 pub(crate) struct Blobs {
     dir: PathBuf,
     /// Those that were looked at since the program began: a power cut may have left another without all of its content.
-    sure: Mutex<HashSet<String>>,
+    sure: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Blobs {
@@ -161,7 +161,11 @@ impl Blobs {
     }
     /// The same without making the folder.
     pub fn at(dir: PathBuf) -> Blobs {
-        Blobs { dir, sure: Mutex::default() }
+        Blobs { dir, sure: Arc::default() }
+    }
+    /// The same, with what is known of the folder's files already: they aren't read once more to see what they are.
+    pub fn knowing(dir: PathBuf, sure: Arc<Mutex<HashSet<String>>>) -> Blobs {
+        Blobs { dir, sure }
     }
 
     pub fn path(&self, sha: &str) -> PathBuf {

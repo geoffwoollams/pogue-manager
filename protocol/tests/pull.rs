@@ -298,6 +298,43 @@ fn both_are_started_again() {
     assert_eq!(b.p.packed.load(SeqCst), 1);
 }
 
+/// What has come of a game stays when the station is away for a moment, or the desk is started again: also when files were fetched
+/// before it, whose list isn't given a second time.
+#[test]
+fn a_game_goes_on_where_it_was() {
+    let mut b = Bench::new(true);
+    b.has(GiveKind::File, "small", 1000);
+    b.has(GiveKind::Game, "a-game", 120 << 20);
+    let l = b.list();
+    b.pull(l);
+    // the pieces of the game that are noted as here
+    let pieces = |b: &Bench| {
+        let noted = b.dir.0.join("pull/coming").read_dir().unwrap().flatten().find(|f| f.file_name().to_string_lossy().ends_with(".have"));
+        noted.and_then(|f| std::fs::read(f.path()).ok()).map_or(0, |h| h.iter().filter(|x| **x == 1).count())
+    };
+    until("some of the game is there", || b.c().pulling().unwrap().have > 40 << 20);
+    b.s = None;
+    until("it is away", || b.doing() == Doing::Away);
+    let n = pieces(&b);
+    assert!(n >= 9, "{n}");
+    b.start(true);
+    until("it goes on", || {
+        let p = pieces(&b);
+        assert!(p >= n, "it began anew: {p} of {n}");
+        p > n
+    });
+    let n = pieces(&b);
+    b.desk();
+    until("it goes on after that too", || {
+        let p = pieces(&b);
+        assert!(p >= n, "it began anew: {p} of {n}");
+        p > n
+    });
+    assert_eq!(b.done().failed.len(), 0);
+    assert_eq!(b.got(), ["small", "a-game"]);
+    assert_eq!(b.p.packed.load(SeqCst), 1);
+}
+
 #[test]
 fn stopped_by_the_owner() {
     let b = Bench::new(true);

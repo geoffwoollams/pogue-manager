@@ -111,6 +111,43 @@ fn it_wants_the_same_one_for_ever() {
     let _ = std::fs::remove_dir_all(d);
 }
 
+/// The same, but it breaks off each time all of it has come: what it was given before counts all the same.
+#[test]
+fn it_breaks_off_and_wants_it_again() {
+    const SIZE: usize = 300_000;
+    let (got, plan) = (Arc::new(AtomicU64::new(0)), Mutex::new((String::new(), String::new(), 0u64)));
+    let n = got.clone();
+    let (c, d) = against("breaks", move |r| {
+        let mut p = plan.lock().unwrap();
+        let mut a = json!({"settings": [], "games": {"from": 0, "of": 0, "list": []}});
+        match serde_json::from_slice::<Value>(r) {
+            Ok(r) if r["ask"] == "send" => (p.0, p.1) = (r["id"].as_str().unwrap().into(), r["bundles"][0]["sha256"].as_str().unwrap().into()),
+            Ok(_) => {}
+            Err(_) => {
+                let len = r.len() as u64 - 41;
+                n.fetch_add(len, SeqCst);
+                p.2 += len;
+                if p.2 >= SIZE as u64 {
+                    p.2 = 0;
+                    drop(p);
+                    // the connection ends without a word
+                    std::panic::resume_unwind(Box::new(()));
+                }
+                a = json!({"piece": {"have": p.2}});
+            }
+        }
+        (a, json!({"version": 1, "rev": 7, "plan": p.0, "step": "receiving", "wants": {"sha256": p.1, "have": 0}}))
+    });
+    let file = d.join("a.pogue");
+    std::fs::write(&file, vec![5u8; SIZE]).unwrap();
+    let (sum, size) = sha256(&file).unwrap();
+    until("connected", || c.stations()[0].takes_games());
+    c.send_games(&c.stations()[0].key, "a", vec![Load { bundle: Bundle { sha256: sum, size, title: "A".into() }, file }]);
+    until("given up", || c.stations()[0].games_refused == Some(("a".into(), Why::WrongFile)));
+    assert_eq!(got.load(SeqCst), 3 * SIZE as u64);
+    let _ = std::fs::remove_dir_all(d);
+}
+
 /// The setup file is ended while a station takes its time to answer.
 #[test]
 fn too_late_to_be_added() {

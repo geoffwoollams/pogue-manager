@@ -30,6 +30,10 @@ const ANSWER: Duration = Duration::from_secs(5);
 /// Addresses tried in one round beside the last one that was right: anyone can announce stations that don't exist.
 const OTHERS_EACH_ROUND: usize = 4;
 const MOST_WAITING: usize = 20;
+/// A command that was given so often without an answer, and whose time is over, is given up.
+const MOST_GIVEN: u32 = 3;
+/// The list of stations isn't written more often than this for a station that says another name or is somewhere else.
+const WRITE_EVERY: Duration = Duration::from_secs(30);
 /// Reports kept here of one station; more stay there.
 const MOST_REPORTS: usize = 40;
 /// Left free on this computer's disk by reports.
@@ -80,6 +84,8 @@ struct Order {
     by: Moment,
     session: Option<String>,
     what: Command,
+    /// How often it was given.
+    sent: u32,
 }
 
 impl Order {
@@ -146,6 +152,9 @@ pub(crate) struct Now {
     /// The update that the log has as installed.
     noted: String,
     asked: Option<Instant>,
+    /// Its name or address isn't in the list on the disk yet, and when that was last written for it.
+    unsaved: bool,
+    written: Option<Instant>,
 }
 
 /// What a station is told of the others: whom it may ask, how fast, and which files some station lacks.
@@ -358,6 +367,13 @@ struct Fetching {
     after: Option<Instant>,
     /// These couldn't be read there, and are left alone for a while.
     bad: HashMap<String, Instant>,
+    /// How often in a row nothing came of asking.
+    nothing: u32,
+}
+
+/// When to ask a station again that had nothing to fetch, or didn't answer, so many times: less and less often.
+fn fetch_again(nothing: u32) -> Duration {
+    (SOON * (1 << nothing.min(4))).min(LATER)
 }
 
 #[derive(Clone, Debug)]
@@ -402,6 +418,9 @@ pub(crate) struct Inner {
     had: Mutex<Vec<String>>,
     had_file: PathBuf,
     setups_file: PathBuf,
+    /// Locked for the whole of a change to the setup files on the disk, and before `joining`, which isn't held while the disk is
+    /// written.
+    setups_saving: Mutex<()>,
     joining: Mutex<Joining>,
     closed: AtomicBool,
     /// Stations aren't introduced to each other.
@@ -458,6 +477,7 @@ impl Console {
             had_file: dir.join("fetched.json"),
             joining: Mutex::new(Joining { made: store::read_json(&dir.join("setups.json")).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default(), ..Joining::default() }),
             setups_file: dir.join("setups.json"),
+            setups_saving: Mutex::default(),
             closed: AtomicBool::new(false),
             alone: AtomicBool::new(false),
             file,
@@ -822,6 +842,9 @@ fn tame(s: &mut Status) {
     }
     if let Some(c) = &mut s.contents {
         (c.have, c.size, c.done) = (c.have.min(BYTES), c.size.min(BYTES), c.done.min(c.of));
+        c.wants = c.wants.take().filter(|w| crate::files::is_sha(&w.sha256));
+        c.needs.retain(|n| crate::files::is_sha(&n.sha256));
+        c.needs.truncate(64);
     }
     if let Some(n) = &mut s.near {
         n.files.retain(|f| crate::files::is_sha(&f.sha256));
@@ -831,6 +854,8 @@ fn tame(s: &mut Status) {
     }
     if let Some(f) = &mut s.files {
         (f.have, f.size) = (f.have.min(BYTES), f.size.min(BYTES));
+        f.needs.retain(|n| crate::files::is_sha(&n.sha256));
+        f.needs.truncate(64);
     }
     if let Some(p) = &mut s.preparing {
         p.percent = p.percent.map(|n| n.min(100));
@@ -843,6 +868,7 @@ fn tame(s: &mut Status) {
     }
     s.closes_in = s.closes_in.map(|n| n.min(SECS));
     if let Some(x) = &mut s.saves {
+        x.wants = x.wants.take().map(|w| crate::clean(&w, 64)).filter(|w| !w.is_empty());
         x.waiting.retain(|c| crate::cupboard::is_id(c));
         x.waiting.truncate(200);
     }
@@ -1009,7 +1035,7 @@ impl Inner {
             return false;
         }
         let by = Moment { start: s.now.start.clone(), ms: s.now.ms + heard.elapsed().as_millis() as u64 + GOOD_FOR_MS };
-        n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what });
+        n.orders.push_back(Order { id: crate::hex(&crate::random::<16>()), by, session: session.map(String::from), what, sent: 0 });
         line.bell.notify_all();
         true
     }
@@ -1079,7 +1105,7 @@ impl Inner {
 
     fn add(self: &Arc<Self>, kept: Kept) -> Result<(), String> {
         let line = Arc::new(Line {
-            now: Mutex::new(Now { hurry: false, kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new(), given: HashSet::new(), near: Introduced::default(), near_told: Some(Instant::now()) }),
+            now: Mutex::new(Now { hurry: false, kept, link: Link::Looking, status: None, orders: VecDeque::new(), removed: false, parts: None, run: None, refused: None, ended: None, noted: String::new(), asked: None, unsaved: false, written: None, changes: VecDeque::new(), games: None, settings: None, games_run: None, games_refused: None, files_run: None, files_refused: None, not_here: Vec::new(), given: HashSet::new(), near: Introduced::default(), near_told: Some(Instant::now()) }),
             bell: Condvar::new(),
         });
         let (me, l) = (self.clone(), line.clone());
@@ -1132,11 +1158,11 @@ impl Inner {
     }
 
     fn change_setups(&self, f: impl FnOnce(&mut Vec<Made>)) -> Result<(), String> {
-        let mut j = lock(&self.joining);
-        let mut all = j.made.clone();
+        let _saving = lock(&self.setups_saving);
+        let mut all = lock(&self.joining).made.clone();
         f(&mut all);
         store::write_json(&self.setups_file, &all)?;
-        j.made = all;
+        lock(&self.joining).made = all;
         Ok(())
     }
 
@@ -1221,6 +1247,7 @@ impl Inner {
         let mut asked = false;
         let take = |key: &Public, name: &str| {
             let (known, hex) = (self.line(key).is_some(), crate::hex(key));
+            let _saving = lock(&self.setups_saving);
             let mut j = lock(&self.joining);
             // it may have been ended a moment ago
             let Some(i) = j.made.iter().position(|x| x.id == m.id && (known || x.takes(&hex))) else { return false };
@@ -1240,13 +1267,14 @@ impl Inner {
             }
             // it has its place from now on, whatever becomes of this connection: never more than was said, and none twice
             let mut all = j.made.clone();
+            drop(j);
             all[i].places.push(hex.clone());
             all[i].refused.retain(|r| *r != hex);
             if let Err(e) = store::write_json(&self.setups_file, &all) {
                 crate::log(e);
                 return false;
             }
-            j.made = all;
+            lock(&self.joining).made = all;
             true
         };
         let c = wire::join(s, &self.keys, &setup::psk(&m.secret, &self.keys.public), &self.name, by, take).map_err(|e| e.to_string())?;
@@ -1258,19 +1286,19 @@ impl Inner {
         };
         let p: Paired = c.read(by).map_err(|e| e.to_string())?;
         let (key, name) = (c.remote, crate::clean_name(&p.name));
+        // ended while the station took its time
+        if !lock(&self.joining).made.iter().any(|x| x.id == m.id) {
+            return Ok(false);
+        }
+        let known = self.line(&key).is_some();
+        self.keep(Kept { key, name: name.clone(), addr: Some(addr) })?;
         {
             let mut j = lock(&self.joining);
-            // ended while the station took its time
-            if !j.made.iter().any(|x| x.id == m.id) {
-                return Ok(false);
-            }
-            let known = self.line(&key).is_some();
-            self.keep(Kept { key, name: name.clone(), addr: Some(addr) })?;
             j.welcome.remove(&key);
             j.asking.retain(|a| a.key != key);
-            if !known {
-                lock(&self.events).push_back(Event::Joined { key, name, setup: m.id.clone() });
-            }
+        }
+        if !known {
+            lock(&self.events).push_back(Event::Joined { key, name, setup: m.id.clone() });
         }
         (self.wake)();
         Ok(true)
@@ -1302,8 +1330,9 @@ impl Inner {
         let mut wait = Duration::from_millis(500);
         // a station with too many at its door turns this app away too: only one that goes on doing it doesn't know it
         let mut refused: Option<(Instant, u32)> = None;
+        let mut turn = 0;
         loop {
-            let found = self.connect(&line);
+            let found = self.connect(&line, &mut turn);
             if lock(&line.now).removed {
                 return;
             }
@@ -1337,17 +1366,24 @@ impl Inner {
         }
     }
 
-    fn connect(&self, line: &Arc<Line>) -> Result<(Channel, SocketAddr), Link> {
+    /// `turn`: how many of those with its name have had theirs.
+    fn connect(&self, line: &Arc<Line>, turn: &mut usize) -> Result<(Channel, SocketAddr), Link> {
         let kept = lock(&line.now).kept.clone();
         let used = self.used(Some(line));
-        let mut found = self.search.found();
-        // the ones with its name first, the rest in any order
+        let (same, mut found): (Vec<Found>, Vec<Found>) = self.search.found().into_iter().partition(|f| f.name == kept.name);
+        // The ones with its name first, each in its turn: anyone can announce its name, and only its key says which of them it is.
+        // The rest in any order.
+        let mut named: Vec<SocketAddr> = same.into_iter().flat_map(|f| f.addrs).filter(|a| Some(*a) != kept.addr && !used.contains(a)).collect();
+        named.sort();
+        named.dedup();
+        let n = named.len().max(1);
+        named.rotate_left(*turn % n);
+        *turn = (*turn % n).wrapping_add(named.len().min(OTHERS_EACH_ROUND));
         let salt = crate::random::<1>()[0] as usize;
         let n = found.len().max(1);
         found.rotate_left(salt % n);
-        found.sort_by_key(|f| f.name != kept.name);
         let mut try_these: Vec<SocketAddr> = kept.addr.into_iter().collect();
-        for a in found.into_iter().flat_map(|f| f.addrs) {
+        for a in named.into_iter().chain(found.into_iter().flat_map(|f| f.addrs)) {
             if try_these.len() > OTHERS_EACH_ROUND {
                 break;
             }
@@ -1384,7 +1420,10 @@ impl Inner {
                     continue;
                 }
                 let c = TcpStream::connect_timeout(&addr, CONNECT).and_then(|s| wire::talk(s, &me.keys, &key, Instant::now() + ANSWER));
-                let wait = c.and_then(|c| me.fetch(&line, c, f)).unwrap_or(SOON);
+                let wait = c.and_then(|c| me.fetch(&line, c, f)).unwrap_or_else(|_| {
+                    f.nothing = f.nothing.saturating_add(1);
+                    fetch_again(f.nothing)
+                });
                 f.after = Some(Instant::now() + wait);
             }
         }
@@ -1544,6 +1583,7 @@ impl Inner {
             store::write_json(&self.had_file, &*had).unwrap_or_else(crate::log);
         }
         let until = Instant::now() + LONGEST_VISIT;
+        let mut some = false;
         for mut r in list {
             let there = r.id.clone();
             let id = format!("{mine}{there}");
@@ -1605,10 +1645,13 @@ impl Inner {
                     crate::log("a report that isn't one is left out");
                 }
             }
+            some = true;
             c.send(&Request::DropReport { id: there })?;
             c.read::<Answer>(Instant::now() + ANSWER)?;
         }
-        Ok(SOON)
+        // its status says that there are some, and none could be had: a list that is being read, or reports that can't be
+        f.nothing = if some { 0 } else { f.nothing.saturating_add(1) };
+        Ok(fetch_again(f.nothing))
     }
 
     /// Into the log, without waiting for this disk.
@@ -1623,7 +1666,30 @@ impl Inner {
         c.stream.set_write_timeout(Some(ANSWER))?;
         loop {
             // one that was given before and has no answer is given again as it was: the station does it once
-            let order = lock(&line.now).orders.front().cloned();
+            let (order, given_up) = {
+                let mut n = lock(&line.now);
+                // but for one that never had an answer and whose time is over: the station wouldn't begin it now, and those behind
+                // it don't wait for ever
+                let late = |o: &Order| n.status.as_ref().is_none_or(|(s, heard)| s.now.start != o.by.start || s.now.ms.saturating_add(heard.elapsed().as_millis() as u64) > o.by.ms);
+                let given_up = n.orders.front().is_some_and(|o| o.sent >= MOST_GIVEN && late(o)).then(|| n.orders.pop_front()).flatten();
+                if let Some(o) = n.orders.front_mut().filter(|_| given_up.is_none()) {
+                    o.sent += 1;
+                }
+                (n.orders.front().filter(|_| given_up.is_none()).cloned(), given_up)
+            };
+            if let Some(o) = given_up {
+                let name = lock(&line.now).kept.name.clone();
+                crate::log(format_args!("{name}: a command had no answer and is given up"));
+                if let Some(id) = o.whose() {
+                    self.customers.not_placed(&c.remote, id);
+                }
+                if let Command::LogIn { session, lease, .. } = &o.what {
+                    self.accounts.give_up(&lease.purse, session);
+                }
+                lock(&self.events).push_back(Event::Done { key: c.remote, name, what: o.what, refused: Some(Refusal::Late) });
+                (self.wake)();
+                continue;
+            }
             let request = match &order {
                 Some(o) => Request::Do { id: o.id.clone(), by: o.by.clone(), session: o.session.clone(), what: o.what.clone() },
                 None => Request::Status,
@@ -1660,7 +1726,12 @@ impl Inner {
             }
             let (name, changed) = {
                 let mut n = lock(&line.now);
-                let changed = n.kept.addr != Some(addr) || n.kept.name != a.status.name;
+                n.unsaved |= n.kept.addr != Some(addr) || n.kept.name != a.status.name;
+                // a station that says something else each time doesn't have the disk written each time
+                let changed = n.unsaved && n.written.is_none_or(|t| t.elapsed() > WRITE_EVERY);
+                if changed {
+                    (n.unsaved, n.written) = (false, Some(Instant::now()));
+                }
                 n.kept.addr = Some(addr);
                 n.kept.name = a.status.name.clone();
                 n.link = Link::Connected;
@@ -1699,6 +1770,7 @@ impl Inner {
             if changed {
                 if let Err(e) = self.save(|_| ()) {
                     crate::log(e);
+                    lock(&line.now).unsaved = true;
                 }
             }
             if let Some(o) = order {
@@ -1862,6 +1934,8 @@ impl Inner {
             (Ask::Settings(start, rev), Some(a)) => {
                 let mut list = a.settings.unwrap_or_default();
                 list.retain(|s| is_id(&s.name));
+                list.truncate(crate::contents::MOST_SETTINGS);
+                list.iter_mut().for_each(tame_setting);
                 asks.last = Some(Instant::now());
                 lock(&line.now).settings = Some(Known { start, rev, list: Arc::new(list) });
             }
@@ -1890,6 +1964,25 @@ impl Inner {
 
 fn is_id(s: &str) -> bool {
     !s.is_empty() && s.chars().count() <= 200 && !s.chars().any(char::is_control)
+}
+
+/// What a station says a setting is and can be, made safe to show.
+fn tame_setting(s: &mut Setting) {
+    let mut longest = 200;
+    match &mut s.takes {
+        Takes::OneOf(all) => {
+            all.truncate(200);
+            all.iter_mut().for_each(|c| *c = crate::clean(c, 200));
+        }
+        Takes::Text { longest: l } => {
+            *l = (*l).min(4000);
+            longest = *l as usize;
+        }
+        _ => {}
+    }
+    if let Value::Text(t) = &mut s.value {
+        *t = crate::clean(t, longest);
+    }
 }
 
 /// Something for the second connection to a station.

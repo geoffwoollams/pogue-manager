@@ -123,6 +123,9 @@ struct Over {
 const LONGEST_LEASE_MS: u64 = 10 * 366 * 86_400_000;
 /// Sessions that no desk has counted yet.
 const MOST_OVER: usize = 5000;
+/// So many of them are told at once, and the same ones for so long.
+const MOST_TOLD: usize = 50;
+const TOLD_FOR_MS: u64 = 10_000;
 /// So long before a session ends because nobody is there, it is said.
 const IDLE_WARNING_MS: u64 = 60_000;
 /// Time that comes so soon after the end is still for whoever sits there.
@@ -689,8 +692,12 @@ impl Keeper {
             passed_ms: a.passed_ms,
             ago_secs: 0,
         });
-        // the oldest first, and no more than fit into an answer
-        let over = self.s.over.iter().take(50).map(|o| Using {
+        // the oldest first, and no more than fit into an answer. When there are more, it is others every few seconds, and always
+        // the newest: those that no desk here counts don't keep the rest from being told
+        let (all, room) = (self.s.over.len(), MOST_TOLD - 1);
+        let from = if all > MOST_TOLD { (now / TOLD_FOR_MS) as usize % (all - 1).div_ceil(room) * room } else { 0 };
+        let newest = self.s.over.last().filter(|_| all > MOST_TOLD);
+        let over = self.s.over.iter().take(if all > MOST_TOLD { all - 1 } else { all }).skip(from).take(if all > MOST_TOLD { room } else { MOST_TOLD }).chain(newest).map(|o| Using {
             session: o.session.clone(),
             purse: o.purse.clone(),
             used_ms: o.used_ms,
@@ -1493,6 +1500,29 @@ mod tests {
         // a desk that has counted it says so
         b.k.counted(&["bbbbbbbb".into()], b.clock.now());
         assert!(b.k.accounts(b.clock.now()).1.is_empty());
+    }
+
+    #[test]
+    fn sessions_that_nobody_counts_dont_keep_the_others_back() {
+        let mut b = Bench::new("many-over");
+        let id = |n: u32| format!("{n:032x}");
+        for n in 0..120 {
+            assert_eq!(log_in(&mut b, &id(n), lease(1, 1000)), None);
+            b.wait(1);
+            b.go(Command::LogOff);
+        }
+        // as the desk does: it counts its own, and the first hundred are another's
+        let mut told = std::collections::HashSet::new();
+        for _ in 0..4 {
+            let over = b.k.accounts(b.clock.now()).1;
+            assert!(over.len() <= MOST_TOLD && over.last().unwrap().session == id(119));
+            told.extend(over.into_iter().map(|u| u.session));
+            b.wait(10);
+        }
+        assert_eq!(told.len(), 120);
+        let mine: Vec<String> = (100..120).map(id).collect();
+        b.k.counted(&mine, b.clock.now());
+        assert!(!b.k.accounts(b.clock.now()).1.iter().any(|u| mine.contains(&u.session)));
     }
 
     #[test]

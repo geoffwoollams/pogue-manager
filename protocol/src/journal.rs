@@ -62,8 +62,26 @@ struct Former {
     salt: String,
     /// The checksums of the names they had.
     names: HashSet<String>,
+    /// Where each session is in the list, and from when to when any of them may have been: made when it is first asked.
+    #[serde(skip)]
+    at: Option<HashMap<(String, String), usize>>,
+    #[serde(skip)]
+    span: (u64, u64),
 }
 impl Former {
+    /// The session of theirs that this is, at this station.
+    fn session(&mut self, id: &(String, String)) -> Option<&mut (String, String, u64, u64)> {
+        if self.at.is_none() {
+            let mut at = HashMap::new();
+            for (i, s) in self.sessions.iter().enumerate() {
+                at.entry((s.0.clone(), s.1.clone())).or_insert(i);
+            }
+            self.span = (self.sessions.iter().map(|s| s.2.saturating_sub(60_000)).min().unwrap_or(0), self.sessions.iter().map(|s| s.3 + DAY_MS).max().unwrap_or(0));
+            self.at = Some(at);
+        }
+        let i = *self.at.as_ref()?.get(id)?;
+        self.sessions.get_mut(i)
+    }
     fn sum(&self, name: &str) -> String {
         crate::saves::blob_of(format!("{} {name}", self.salt).as_bytes()).sha256
     }
@@ -94,17 +112,18 @@ impl Held {
         if self.former.is_empty() {
             return false;
         }
-        let key = crate::hex(&e.key);
+        let id = (crate::hex(&e.key), e.session.clone());
         let mut in_it = e.what.names();
         for f in &mut self.former {
-            let own = f.sessions.iter_mut().find(|s| !e.session.is_empty() && s.1 == e.session && s.0 == key);
-            let own = own.is_some_and(|s| {
+            let mut later = 0;
+            let own = f.session(&id).filter(|_| !e.session.is_empty()).is_some_and(|s| {
                 if e.when > s.3 + DAY_MS / 24 {
-                    s.3 = e.when;
+                    (s.3, later) = (e.when, e.when + DAY_MS);
                     learned = true;
                 }
                 true
             });
+            f.span.1 = f.span.1.max(later);
             if own {
                 let renamed = if let What::Renamed { from, to, .. } = &e.what { vec![from.clone(), to.clone()] } else { vec![] };
                 for n in renamed.into_iter().chain([e.player.clone()]).filter(|n| !n.is_empty() && n != FORMER && *n != e.station) {
@@ -115,7 +134,7 @@ impl Held {
                     e.player = FORMER.into();
                 }
             }
-            if in_it.is_empty() || !own && !f.sessions.iter().any(|s| (s.2.saturating_sub(60_000)..s.3 + DAY_MS).contains(&e.when)) {
+            if in_it.is_empty() || !own && !((f.span.0..f.span.1).contains(&e.when) && f.sessions.iter().any(|s| (s.2.saturating_sub(60_000)..s.3 + DAY_MS).contains(&e.when))) {
                 continue;
             }
             let theirs: HashSet<String> = in_it.iter().filter(|n| f.names.contains(&f.sum(n))).cloned().collect();
@@ -206,6 +225,8 @@ impl Journal {
         h.former = store::read_large(&self.former_file()).unwrap_or_else(|e| { crate::log(e); None }).unwrap_or_default();
         d.files = std::fs::read_dir(&self.dir).into_iter().flatten().flatten().filter_map(|f| f.file_name().to_str()?.strip_suffix(".log")?.parse().ok()).collect();
         d.files.sort_unstable();
+        // a line that is there twice, as after a write that failed and had got there all the same, counts once
+        let mut told: HashMap<Public, (String, u64)> = HashMap::new();
         for n in &d.files {
             let mut b = Vec::new();
             if let Err(e) = std::fs::File::open(self.file(*n)).and_then(|f| f.take(64 << 20).read_to_end(&mut b)) {
@@ -216,6 +237,10 @@ impl Journal {
                 d.lines += 1;
                 let Ok(l) = serde_json::from_slice::<Line>(l) else { continue };
                 if let Some((era, n)) = l.from {
+                    if told.get(&l.entry.key).is_some_and(|t| t.0 == era && t.1 >= n) {
+                        continue;
+                    }
+                    told.insert(l.entry.key, (era.clone(), n));
                     h.have.insert(l.entry.key, (era, n));
                 }
                 h.all.push(Arc::new(l.entry));
@@ -287,12 +312,16 @@ impl Journal {
     /// names that were theirs. `id`: whose accounts' lines lose it too, whenever they are from. `called`: those that are known. What is only heard later comes without them too.
     pub(crate) fn forget(&self, id: &str, visits: &[crate::customers::Visit], called: [String; 2]) -> Result<HashSet<String>, String> {
         let d = self.ready_disk();
-        let theirs: &HashSet<(Public, String)> = &visits.iter().map(|v| (v.key, v.session.clone())).collect();
+        let mut theirs: HashMap<Public, HashSet<&str>> = HashMap::new();
+        for v in visits {
+            theirs.entry(v.key).or_default().insert(&v.session);
+        }
+        let own = |e: &Entry| theirs.get(&e.key).is_some_and(|s| s.contains(e.session.as_str()));
         let mut names: HashSet<String> = called.into();
-        let mut when: HashMap<&(Public, String), (u64, u64)> = HashMap::new();
+        let mut when: HashMap<(Public, &str), (u64, u64)> = HashMap::new();
         self.read(|all| for e in all {
-            let Some(s) = theirs.get(&(e.key, e.session.clone())) else { continue };
-            let w = when.entry(s).or_insert((e.when, e.when));
+            let Some(s) = theirs.get(&e.key).and_then(|s| s.get(e.session.as_str())) else { continue };
+            let w = when.entry((e.key, *s)).or_insert((e.when, e.when));
             *w = (w.0.min(e.when), w.1.max(e.when));
             names.insert(e.player.clone());
             if let What::Renamed { from, to, .. } = &e.what {
@@ -310,9 +339,9 @@ impl Journal {
             let old = now.saturating_sub(OLDEST_MS);
             // the last one at a station may still go on
             let is_last = |i: usize| !visits[i + 1..].iter().any(|v| v.key == visits[i].key);
-            let last = |i: usize, v: &crate::customers::Visit| if is_last(i) { now } else { when.get(&(v.key, v.session.clone())).map_or(v.when, |w| w.1.max(v.when)) };
+            let last = |i: usize, v: &crate::customers::Visit| if is_last(i) { now } else { when.get(&(v.key, v.session.as_str())).map_or(v.when, |w| w.1.max(v.when)) };
             let sessions = visits.iter().enumerate().map(|(i, v)| (crate::hex(&v.key), v.session.clone(), v.when, last(i, v))).filter(|s| s.3 >= old).collect();
-            let mut f = Former { sessions, salt: crate::hex(&crate::random::<16>()), names: HashSet::new() };
+            let mut f = Former { sessions, salt: crate::hex(&crate::random::<16>()), names: HashSet::new(), at: None, span: (0, 0) };
             f.names = names.iter().map(|n| f.sum(n)).collect();
             h.former.push(f);
             h.former.retain(|f| f.sessions.iter().any(|s| s.3 >= old));
@@ -320,10 +349,19 @@ impl Journal {
             h.former.drain(..more);
             store::write_json(&self.former_file(), &h.former)?;
         }
-        let when: Vec<(u64, u64)> = when.into_values().map(|w| (w.0.saturating_sub(60_000), w.1 + 60_000)).collect();
+        // one after the other, none inside another: each line is looked up, not held against them all
+        let mut all: Vec<(u64, u64)> = when.into_values().map(|w| (w.0.saturating_sub(60_000), w.1 + 60_000)).collect();
+        all.sort_unstable();
+        let mut when: Vec<(u64, u64)> = Vec::new();
+        for w in all {
+            match when.last_mut().filter(|l| w.0 <= l.1) {
+                Some(l) => l.1 = l.1.max(w.1),
+                None => when.push(w),
+            }
+        }
         let new = |e: &Entry| -> Option<Entry> {
-            let own = theirs.contains(&(e.key, e.session.clone()));
-            let near = own || when.iter().any(|w| (w.0..=w.1).contains(&e.when));
+            let own = own(e);
+            let near = own || when.get(when.partition_point(|w| w.1 < e.when)).is_some_and(|w| w.0 <= e.when);
             let what = e.what.without_account(id);
             let player = if own && !e.player.is_empty() { FORMER.into() } else { e.player.clone() };
             let new = Entry { player, what: if near { what.without(&names) } else { what }, ..e.clone() };
@@ -414,8 +452,9 @@ impl Journal {
         }
         let file = self.file(*d.files.last().expect("there is one"));
         let r = std::fs::OpenOptions::new().append(true).create(true).mode(0o600).open(&file).and_then(|mut f| {
-            f.write_all(&b)?;
-            f.sync_data()
+            let was = f.metadata()?.len();
+            // what is there of it goes again, if that can be: it comes once more
+            f.write_all(&b).and_then(|_| f.sync_data()).inspect_err(|_| drop(f.set_len(was)))
         });
         if let Err(e) = r {
             // some of it may be there: the next ones go into another file
@@ -431,8 +470,11 @@ impl Journal {
             }
             insert(&mut h.all, l.entry);
         }
-        let more = h.all.len().saturating_sub(MOST);
-        h.all.drain(..more);
+        // some at a time: each time, all the others are moved
+        if h.all.len() >= MOST + MOST / 100 {
+            let more = h.all.len() - MOST;
+            h.all.drain(..more);
+        }
         self.rev.fetch_add(1, Ordering::SeqCst);
         Ok(())
     }
@@ -536,6 +578,29 @@ mod tests {
         }
         drop(j);
         assert_eq!(open(&dir).ready().former.len(), 9);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A write that failed and was there all the same: what came again after it is there once.
+    #[test]
+    fn lines_that_are_there_twice() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-twice-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let j = open(&dir);
+        let told = |n| Told { n, ago_ms: 0, session: "s".into(), player: "Bo".into(), what: What::Paused };
+        j.take(&[8; 32], "PC", Page { era: "e".into(), list: vec![told(1), told(2)], lost: 0 }, now_ms()).unwrap();
+        j.note(&[8; 32], "PC", now_ms(), What::StationAdded);
+        let file = j.file(1);
+        drop(j);
+        let b = std::fs::read(&file).unwrap();
+        let first: Vec<u8> = b.split_inclusive(|c| *c == b'\n').take(2).flatten().copied().collect();
+        std::fs::write(&file, [b, first].concat()).unwrap();
+        let j = open(&dir);
+        let all = j.ready().all.len();
+        assert_eq!((all, j.has(&[8; 32])), (3, Some(("e".into(), 2))));
+        j.take(&[8; 32], "PC", Page { era: "e".into(), list: vec![told(2), told(3)], lost: 0 }, now_ms()).unwrap();
+        drop(j);
+        assert_eq!(open(&dir).ready().all.len(), 4);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

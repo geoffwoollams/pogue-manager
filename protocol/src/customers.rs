@@ -198,7 +198,26 @@ struct Held {
     placed: Vec<Placed>,
     gone: Vec<Gone>,
     maybe: Vec<Maybe>,
+    /// Whose each session at a station was.
+    whose: HashMap<(Public, String), String>,
 }
+impl Held {
+    fn index(&mut self, id: &str, visits: &[Visit]) {
+        for v in visits {
+            self.whose.entry((v.key, v.session.clone())).or_insert_with(|| id.into());
+        }
+    }
+    fn unindex(&mut self, id: &str, visits: &[Visit]) {
+        for v in visits {
+            let at = (v.key, v.session.clone());
+            if self.whose.get(&at).is_some_and(|w| w == id) {
+                self.whose.remove(&at);
+            }
+        }
+    }
+}
+/// Of so many that are deleted, and that every station has been told of, it is still known.
+const MOST_GONE: usize = 2000;
 
 /// Why a customer wasn't put at a station.
 #[derive(Clone, Debug, PartialEq)]
@@ -225,6 +244,8 @@ pub struct Customers {
     held: Mutex<Held>,
     /// Stations that have something of a customer which can't be fetched for now, up to when: nobody waits for that.
     stuck: Mutex<HashMap<(Public, String), Instant>>,
+    /// Which files of a game's folder have been looked at, by the folder.
+    sure: Mutex<HashMap<PathBuf, Arc<Mutex<HashSet<String>>>>>,
     rev: AtomicU64,
 }
 
@@ -274,7 +295,9 @@ impl Customers {
                 Err(e) => crate::log(format_args!("a customer can't be read, and stays as they are: {e}")),
             }
         }
-        let c = Customers { dir, held: Mutex::new(held), stuck: Mutex::default(), rev: AtomicU64::new(1) };
+        let visits: Vec<(String, Vec<Visit>)> = held.all.iter().map(|(id, o)| (id.clone(), o.person.visits.clone())).collect();
+        visits.iter().for_each(|(id, v)| held.index(id, v));
+        let c = Customers { dir, held: Mutex::new(held), stuck: Mutex::default(), sure: Mutex::default(), rev: AtomicU64::new(1) };
         c.tidy();
         Ok(c)
     }
@@ -348,7 +371,12 @@ impl Customers {
         let mut new = o.person.clone();
         f(&mut new);
         store::write_json(&self.at(id).join("person.json"), &new)?;
-        o.person = new;
+        let was = std::mem::replace(&mut o.person, new).visits;
+        if was != h.all[id].person.visits {
+            let now = h.all[id].person.visits.clone();
+            h.unindex(id, &was);
+            h.index(id, &now);
+        }
         self.changed();
         Ok(())
     }
@@ -386,6 +414,9 @@ impl Customers {
         // from here on they are gone, whatever happens
         let mut gone = h.gone.clone();
         gone.push(Gone { id: id.into(), left: stations });
+        // those of long ago that nobody has to be told of, and of which nothing is left here
+        let mut more = gone.iter().filter(|g| g.left.is_empty()).count().saturating_sub(MOST_GONE);
+        gone.retain(|g| more == 0 || !g.left.is_empty() || self.at(&g.id).exists() || { more -= 1; false });
         store::write_json(&self.dir.join("gone.json"), &gone)?;
         h.gone = gone;
         h.placed.retain(|p| p.customer != id);
@@ -393,8 +424,10 @@ impl Customers {
         self.save_placed(&h);
         store::write_json(&self.dir.join("maybe.json"), &h.maybe).unwrap_or_else(crate::log);
         let visits = h.all.remove(id).map(|o| o.person.visits).unwrap_or_default();
+        h.unindex(id, &visits);
         self.changed();
         drop(h);
+        lock(&self.sure).retain(|d, _| !d.starts_with(self.at(id)));
         // something of theirs may just be coming
         for left in (0..20).rev() {
             match std::fs::remove_dir_all(self.at(id)) {
@@ -410,7 +443,13 @@ impl Customers {
     // --------------------------------------------------------------------------------------------------------------- saves
 
     fn blobs(&self, id: &str, game: &str) -> Result<Arc<Blobs>, String> {
-        Blobs::open(self.at(id).join(folder(game))).map(Arc::new)
+        let dir = self.at(id).join(folder(game));
+        store::folder(&dir)?;
+        Ok(Arc::new(self.blobs_at(dir)))
+    }
+    fn blobs_at(&self, dir: PathBuf) -> Blobs {
+        let sure = lock(&self.sure).entry(dir.clone()).or_default().clone();
+        Blobs::knowing(dir, sure)
     }
     fn busy(&self, id: &str) -> Result<Arc<Mutex<()>>, String> {
         lock(&self.held).all.get(id).map(|o| o.busy.clone()).ok_or("no such customer".into())
@@ -422,6 +461,7 @@ impl Customers {
         let lists: Option<Vec<Blob>> = lock(&self.held).all.get(id).and_then(|o| o.saves.games.iter().find(|g| g.game == game)).map(|g| g.versions.iter().map(|v| v.save.clone()).collect());
         let dir = self.at(id).join(folder(game));
         let Some(lists) = lists else {
+            lock(&self.sure).remove(&dir);
             let _ = std::fs::remove_dir_all(dir);
             return;
         };
@@ -465,7 +505,7 @@ impl Customers {
         }
         let new = Blobs::open(self.at(id).join(gathered(key)))?;
         new.keep_only(&save.files.iter().flat_map(|f| [f.blob.sha256.clone(), format!("{}.part", f.blob.sha256)]).collect());
-        Ok((new, Blobs::at(self.at(id).join(folder(&save.game)))))
+        Ok((new, self.blobs_at(self.at(id).join(folder(&save.game)))))
     }
     /// Nothing is left of it.
     pub(crate) fn gathered(&self, id: &str, key: &Public) {
@@ -753,9 +793,8 @@ impl Customers {
     /// Whether this session at this station was this customer's, so that its saves are theirs.
     pub(crate) fn was_there(&self, id: &str, key: &Public, session: &str) -> bool {
         let mut h = lock(&self.held);
-        let known = |v: &Visit| v.key == *key && v.session == session;
-        if let Some(o) = h.all.values().find(|o| o.person.visits.iter().any(known)) {
-            return o.person.customer.id == id;
+        if let Some(theirs) = h.whose.get(&(*key, session.to_string())) {
+            return theirs == id;
         }
         // or in one of which was never heard whether it began
         let Some(i) = h.maybe.iter().position(|m| m.key == *key && m.customer == id) else { return false };
@@ -775,7 +814,7 @@ impl Customers {
 
     /// The customer whose session it was.
     pub fn whose(&self, key: &Public, session: &str) -> Option<String> {
-        lock(&self.held).all.iter().find(|(_, o)| o.person.visits.iter().any(|v| v.key == *key && v.session == session)).map(|x| x.0.clone())
+        lock(&self.held).whose.get(&(*key, session.to_string())).cloned()
     }
 
     pub(crate) fn is_gone(&self, id: &str) -> bool {

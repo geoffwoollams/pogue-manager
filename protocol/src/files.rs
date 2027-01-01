@@ -4,7 +4,7 @@
 //! What a file is for, and where it belongs, only the program knows.
 use crate::keys::Public;
 use crate::message::*;
-use crate::update::{free, sha256_unless};
+use crate::update::{free, sha256_unless, stamp, Stamp};
 use crate::{lock, store};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -129,6 +129,8 @@ struct Open {
     /// Of each piece; empty when it isn't known yet. A file of one piece has none but its own.
     sums: Vec<[u8; 32]>,
     have: Vec<bool>,
+    /// Where it is noted which pieces are here, for a file of several.
+    bits: Option<File>,
 }
 
 /// A file that is in its place, and is kept a while for other stations. Mostly it is the same file on the disk, by another name.
@@ -181,6 +183,8 @@ struct Held {
     others_lack: HashSet<String>,
     /// All of these is here, and is being compared or put in its place: others can have it meanwhile.
     whole: HashMap<String, Open>,
+    /// Those that were compared with their checksums and wait for the program, and how they looked then.
+    compared: HashMap<String, Stamp>,
     /// Another number with each list, for work that is done without the lock.
     turn: u64,
 }
@@ -346,10 +350,12 @@ impl Keep {
             }
             let left = MOST_NEEDS - pieces_named;
             let missing = (0..o.have.len() as u32).filter(|p| !o.have[*p as usize]);
-            let some: Vec<u32> = match h.around.get(sha) {
+            // (a list may name the same one again with another size)
+            let some: Vec<u32> = match h.around.get(sha).filter(|a| a.len() == o.have.len()) {
                 None => missing.take(left).collect(),
                 Some(around) => {
-                    let mut all: Vec<(u16, u64, u32)> = missing.filter(|p| !h.flying.contains_key(&(sha.clone(), *p))).map(|p| (around[p as usize], self.mix(p), p)).filter(|p| !(helped && p.0 > 0)).collect();
+                    let flying: HashSet<u32> = h.flying.keys().filter(|f| f.0 == *sha).map(|f| f.1).collect();
+                    let mut all: Vec<(u16, u64, u32)> = missing.filter(|p| !flying.contains(p)).map(|p| (around[p as usize], self.mix(p), p)).filter(|p| !(helped && p.0 > 0)).collect();
                     if all.len() > left {
                         all.select_nth_unstable(left);
                         all.truncate(left);
@@ -404,7 +410,19 @@ impl Keep {
             crate::log(&e);
             Why::Disk
         })?;
-        Ok(Open { file, sums, have })
+        // only a help after a break: without it the pieces come again
+        let bits = (of > 1).then(|| self.note(&f.sha256, &have)).flatten();
+        Ok(Open { file, sums, have, bits })
+    }
+
+    /// Writes down which pieces are here, and leaves that open for those that come.
+    fn note(&self, sha: &str, have: &[bool]) -> Option<File> {
+        let file = self.at(sha, ".have");
+        let is: Vec<u8> = have.iter().map(|b| *b as u8).collect();
+        if std::fs::read(&file).ok().as_ref() != Some(&is) {
+            self.replace(&file, &is).ok()?;
+        }
+        std::fs::OpenOptions::new().write(true).open(&file).ok()
     }
 
     fn show(&self, h: &mut Held) {
@@ -519,6 +537,8 @@ impl Keep {
         h.list = Some(List { id, by: *by, all, places });
         h.open.clear();
         h.whole.clear();
+        h.compared.clear();
+        h.around.clear();
         h.flights.clear();
         h.later.clear();
         h.own_known = false;
@@ -657,9 +677,9 @@ impl Keep {
             return Err(why);
         }
         o.have[n as usize] = true;
-        if of > 1 {
+        if let Some(b) = &o.bits {
             // only a help after a break: the whole is compared all the same
-            let _ = self.replace(&self.at(sha, ".have"), &o.have.iter().map(|b| *b as u8).collect::<Vec<_>>());
+            let _ = b.write_all_at(&[1], n as u64);
         }
         if o.have.iter().all(|h| *h) {
             if let Some(o) = h.open.remove(sha).filter(|_| of > 1) {
@@ -836,6 +856,8 @@ impl Keep {
         }
         h.open.clear();
         h.whole.clear();
+        h.compared.clear();
+        h.around.clear();
         h.flights.clear();
         h.later.clear();
         h.own_known = true;
@@ -947,19 +969,26 @@ impl Keep {
 
     /// Gives the program one file. False when there is none.
     fn put(&self, ends: &dyn Fn() -> bool) -> bool {
-        let (turn, n, file, checked) = {
+        let (turn, n, file, checked, known) = {
             let mut h = lock(&self.held);
             h.later.retain(|_, t| Instant::now() < *t);
             let Some(l) = &h.list else { return false };
             let here = |e: &Entry| matches!(e.at, At::Here(_)) && !h.later.contains_key(&e.file.sha256);
             let first = h.asked.iter().filter_map(|a| l.places.get(&a.0).copied()).find(|n| here(&l.all[*n]));
             let Some(n) = first.or_else(|| l.all.iter().position(here)) else { return false };
-            (h.turn, n, l.all[n].file.clone(), l.all[n].at == At::Here(true))
+            (h.turn, n, l.all[n].file.clone(), l.all[n].at == At::Here(true), h.compared.get(&l.all[n].file.sha256).copied())
         };
         let (part, whole) = (self.at(&file.sha256, ".part"), self.at(&file.sha256, ""));
         let gone = || ends() || lock(&self.held).turn != turn;
-        let from = if whole.exists() { &whole } else { &part };
-        let right = if checked { Ok(true) } else { sha256_unless(from, &gone).map(|r| r == (file.sha256.clone(), file.size)) };
+        // what was compared just now is the one that came, not one by its name that was here before
+        let checked = checked && part.symlink_metadata().is_ok_and(|m| m.is_file() && m.len() == file.size);
+        let from = if !checked && whole.exists() { &whole } else { &part };
+        // the program said "later" the last time, and it is still as it was then
+        let same = from == &whole && known.is_some() && stamp(&whole) == known;
+        let right = if checked || same { Ok(true) } else { sha256_unless(from, &gone).map(|r| r == (file.sha256.clone(), file.size)) };
+        // a power cut doesn't leave it by its name with nothing in it
+        let named = || File::open(&part).and_then(|f| f.sync_all()).and_then(|()| std::fs::rename(&part, &whole));
+        let mut seen = None;
         let at = match right {
             _ if gone() => return false,
             Ok(false) => self.again(turn, n, &file, from == &part),
@@ -967,9 +996,10 @@ impl Keep {
                 crate::log(e);
                 At::Failed(Why::Disk)
             }
-            Ok(true) if from == &part && std::fs::rename(&part, &whole).is_err() => At::Failed(Why::Disk),
+            Ok(true) if from == &part && named().inspect_err(|e| crate::log(e)).is_err() => At::Failed(Why::Disk),
             Ok(true) => match {
                 self.keep_for_others(&file, &whole);
+                seen = stamp(&whole);
                 catch_unwind(AssertUnwindSafe(|| self.with.take(&file, &whole)))
             }.unwrap_or_else(|_| Put::Failed("it panicked".into())) {
                 Put::Done => At::In,
@@ -998,8 +1028,12 @@ impl Keep {
             }
             return false;
         }
+        h.compared.remove(&file.sha256);
         if matches!(at, At::Here(_)) {
             h.later.insert(file.sha256.clone(), Instant::now() + LATER);
+            if let Some(s) = seen {
+                h.compared.insert(file.sha256.clone(), s);
+            }
         }
         if let Some(e) = h.list.as_mut().and_then(|l| l.all.get_mut(n)) {
             e.at = at;
@@ -1100,6 +1134,7 @@ impl Keep {
             (l.all, l.places) = (vec![], HashMap::new());
             h.open.clear();
             h.whole.clear();
+            h.compared.clear();
             h.turn += 1;
             self.tidy(h);
             h.list = None;
@@ -1231,6 +1266,91 @@ mod tests {
             assert!(slow.has.load(std::sync::atomic::Ordering::SeqCst) && left.is_empty(), "{case}: {left:?}");
             let _ = std::fs::remove_dir_all(&d);
         }
+    }
+
+    /// Keeps what it was given, and says "later" the first so many times.
+    #[derive(Default)]
+    struct Reads {
+        later: std::sync::atomic::AtomicU32,
+        got: Mutex<Vec<Vec<u8>>>,
+    }
+    impl Files for Reads {
+        fn look(&self, _: &SharedFile) -> Look {
+            Look::Lacking
+        }
+        fn take(&self, _: &SharedFile, path: &Path) -> Put {
+            lock(&self.got).push(std::fs::read(path).unwrap());
+            if self.later.fetch_update(std::sync::atomic::Ordering::SeqCst, std::sync::atomic::Ordering::SeqCst, |n| n.checked_sub(1)).is_ok() { Put::Later } else { Put::Done }
+        }
+    }
+    fn small(case: &str, later: u32) -> (PathBuf, Arc<Reads>, Keep, Vec<u8>, String) {
+        let d = std::env::temp_dir().join(format!("pogue-arcade-keep-{}-{case}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let with = Arc::new(Reads { later: later.into(), ..Reads::default() });
+        let k = Keep::open(Keeping { dir: d.clone(), with: with.clone() }).unwrap();
+        let data = vec![9u8; 1000];
+        let sha = crate::hex(&digest(&data));
+        (d, with, k, data, sha)
+    }
+    fn one(sha: &str, size: u64) -> FileList {
+        let f = SharedFile { sha256: sha.into(), size, name: "made up/a.bin".into(), version: String::new(), kind: FileKind::Published };
+        FileList { id: "one".into(), files: vec![f], from: 0, of: 1, at: Default::default() }
+    }
+    fn comes(k: &Keep, data: &[u8]) {
+        let m = [&[FILE][..], &digest(data), &0u32.to_be_bytes(), &0u32.to_be_bytes(), data].concat();
+        assert_eq!(k.chunk(&[1; 32], &m), Took { have: data.len() as u64, why: None });
+    }
+
+    /// A file by its name that was here before, with something else in it, isn't what the program is given.
+    #[test]
+    fn what_came_is_what_is_given() {
+        let (d, with, k, data, sha) = small("stale", 0);
+        std::fs::write(k.at(&sha, ""), vec![0u8; data.len()]).unwrap();
+        // asked for, so that it isn't looked at first
+        assert!(k.ask(&sha));
+        k.plan(&[1; 32], one(&sha, data.len() as u64), 1, 1).unwrap();
+        k.work(|| false);
+        comes(&k, &data);
+        k.work(|| false);
+        assert_eq!(*lock(&with.got), [data]);
+        assert_eq!(k.asked(&sha), Asked::Done);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// One that waits for the program isn't read again while it is as it was, and is when it isn't.
+    #[test]
+    fn what_changed_while_it_waited_is_compared_again() {
+        let (d, with, k, data, sha) = small("later", 2);
+        k.plan(&[1; 32], one(&sha, data.len() as u64), 1, 1).unwrap();
+        k.work(|| false);
+        comes(&k, &data);
+        k.work(|| false);
+        assert!(lock(&k.held).compared.contains_key(&sha));
+        lock(&k.held).later.clear();
+        k.work(|| false);
+        assert_eq!(lock(&with.got).len(), 2);
+        std::fs::write(k.at(&sha, ""), vec![0u8; data.len()]).unwrap();
+        lock(&k.held).later.clear();
+        k.work(|| false);
+        assert_eq!(*lock(&with.got), [data.clone(), data]);
+        assert!(matches!(k.asked(&sha), Asked::No | Asked::Coming { have: 0, .. }));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A list that names the same file again with another size.
+    #[test]
+    fn another_size_by_the_same_name() {
+        let (d, _, k, _, sha) = small("sizes", 0);
+        k.plan(&[1; 32], one(&sha, 2 * CHUNK), 1, 1).unwrap();
+        k.work(|| false);
+        lock(&k.held).open.get_mut(&sha).unwrap().sums = vec![[0; 32]; 2];
+        k.heard_of(&[2; 32], Some([(sha.clone(), vec![true, true])].into()));
+        assert_eq!(lock(&k.held).around[&sha].len(), 2);
+        k.plan(&[1; 32], FileList { id: "two".into(), ..one(&sha, 3 * CHUNK) }, 2, 2).unwrap();
+        lock(&k.held).around.insert(sha.clone(), vec![1, 1]);
+        k.work(|| false);
+        assert_eq!(k.status().needs.len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

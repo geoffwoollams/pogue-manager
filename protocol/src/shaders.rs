@@ -236,15 +236,32 @@ enum From<'a> {
 
 type Groups<'a> = BTreeMap<&'a str, Vec<(&'a str, From<'a>, u64)>>;
 
-/// Of what is in both the larger one.
-fn larger<'a>(all: &mut Groups<'a>, new: Groups<'a>) {
+/// Of what is in both the larger one. `since`: with which of them each was first there, the number of this one being `n`; `room`: it
+/// adds no more bytes than this to what there is.
+fn larger<'a>(all: &mut Groups<'a>, since: &mut BTreeMap<&'a str, usize>, new: Groups<'a>, n: usize, mut room: Option<u64>) {
     let much = |g: &[(&str, From, u64)]| g.iter().map(|f| f.2).sum::<u64>();
     for (g, files) in new {
+        let old = all.get(g).map(|old| much(old));
         // each of Mesa's says itself what it was made of, and never changes
-        if all.get(g).is_none_or(|old| !g.starts_with("mesa/") && much(&files) > much(old)) {
-            all.insert(g, files);
+        if old.is_some_and(|old| g.starts_with("mesa/") || much(&files) <= old) {
+            continue;
         }
+        let more = much(&files) - old.unwrap_or(0);
+        if let Some(r) = &mut room {
+            if more > *r {
+                continue;
+            }
+            *r -= more;
+        }
+        since.entry(g).or_insert(n);
+        all.insert(g, files);
     }
+}
+
+/// A file that is one, and no link to one.
+fn open_file(path: &Path) -> Result<File> {
+    let f = std::fs::OpenOptions::new().read(true).custom_flags((rustix::fs::OFlags::NOFOLLOW | rustix::fs::OFlags::NONBLOCK).bits() as i32).open(path)?;
+    if f.metadata()?.is_file() { Ok(f) } else { Err(wrong("not such a file")) }
 }
 
 /// A pack that was written, and what it has more than the first one it was made of.
@@ -257,31 +274,40 @@ pub struct Written {
 }
 
 /// Writes one of all that is in `packs` and in `files`, which are places and where they are. Of what is there twice the larger one is
-/// taken: such files only ever grow. What is too much is left out. None: there is nothing.
+/// taken: such files only ever grow. What is too much is left out, what came last first. None: there is nothing.
 pub fn write(to: &Path, fits: &str, packs: &[&Pack], files: &[(String, PathBuf)]) -> Result<Option<Written>> {
+    write_most(to, fits, packs, files, None)
+}
+
+/// The same, where the last of `packs` adds no more than `most` bytes to what the others have.
+pub(crate) fn write_most(to: &Path, fits: &str, packs: &[&Pack], files: &[(String, PathBuf)], most: Option<u64>) -> Result<Option<Written>> {
     let mut all: Groups = BTreeMap::new();
+    let mut since = BTreeMap::new();
     let mut first = 0;
     for (i, p) in packs.iter().enumerate() {
         let mut new: Groups = BTreeMap::new();
         p.list.iter().for_each(|(place, (at, size))| new.entry(group(place)).or_default().push((place.as_str(), From::Pack(p, *at), *size)));
-        larger(&mut all, new);
+        larger(&mut all, &mut since, new, i, most.filter(|_| i + 1 == packs.len()));
         if i == 0 {
             first = p.size();
         }
     }
     let mut new: Groups = BTreeMap::new();
     for (place, path) in files.iter().filter(|f| is_place(&f.0)) {
-        let Ok(mut f) = std::fs::OpenOptions::new().read(true).custom_flags((rustix::fs::OFlags::NOFOLLOW | rustix::fs::OFlags::NONBLOCK).bits() as i32).open(path) else { continue };
-        let Some(m) = f.metadata().ok().filter(|m| m.is_file() && m.len() > 0) else { continue };
+        let Ok(mut f) = open_file(path) else { continue };
+        let Some(m) = f.metadata().ok().filter(|m| m.len() > 0) else { continue };
         let mut b = Vec::new();
         (&mut f).take(8).read_to_end(&mut b)?;
         if begins_right(place, &b) {
             new.entry(group(place)).or_default().push((place.as_str(), From::File(path), m.len()));
         }
     }
-    larger(&mut all, new);
+    larger(&mut all, &mut since, new, packs.len(), None);
+    // what was there first stays when it is too much: nothing that comes later takes its place
+    let mut all: Vec<_> = all.into_iter().map(|(g, files)| (since.get(g).copied().unwrap_or(0), g, files)).collect();
+    all.sort_by_key(|x| (x.0, x.1));
     let (mut much, mut list) = (0, vec![]);
-    for (place, from, size) in all.into_values().filter(|g| {
+    for (place, from, size) in all.into_iter().map(|x| x.2).filter(|g| {
         let n: u64 = g.iter().map(|f| f.2 + f.0.len() as u64 + 32).sum();
         let takes = much + n < LARGEST_PACK - 1024;
         much += if takes { n } else { 0 };
@@ -306,7 +332,7 @@ pub fn write(to: &Path, fits: &str, packs: &[&Pack], files: &[(String, PathBuf)]
             match from {
                 From::Pack(p, at) => p.copy(*at, *size, &mut w)?,
                 // one that became shorter meanwhile: nothing of this is taken
-                From::File(p) => if std::io::copy(&mut File::open(p)?.take(*size), &mut w)? != *size {
+                From::File(p) => if std::io::copy(&mut open_file(p)?.take(*size), &mut w)? != *size {
                     return Err(ErrorKind::UnexpectedEof.into());
                 },
             }
@@ -345,7 +371,12 @@ impl Folder {
         std::fs::read_dir(&self.0).into_iter().flatten().flatten().filter_map(one).collect()
     }
     pub fn get(&self, fits: &str) -> Option<(String, u64)> {
-        self.all().remove(fits)
+        let one = |f: std::fs::DirEntry| {
+            let n = f.file_name();
+            let sha = n.to_str()?.strip_prefix(fits)?.strip_prefix('.').filter(|s| crate::files::is_sha(s))?;
+            Some((sha.to_string(), f.metadata().ok().filter(|m| m.is_file())?.len()))
+        };
+        std::fs::read_dir(&self.0).into_iter().flatten().flatten().filter_map(one).last().filter(|_| crate::files::is_sha(fits))
     }
     /// Takes a finished file in, in place of what there was.
     pub fn put(&self, new: &Path, fits: &str, sha256: &str) -> Result<()> {
@@ -389,6 +420,8 @@ struct Noted<T> {
     file: PathBuf,
     is: Mutex<T>,
     changes: std::sync::atomic::AtomicU64,
+    /// The number of the change that is in the file.
+    saved: Mutex<u64>,
 }
 impl<T: Serialize + serde::de::DeserializeOwned + Default + Clone + PartialEq> Noted<T> {
     fn open(file: PathBuf) -> Noted<T> {
@@ -396,15 +429,25 @@ impl<T: Serialize + serde::de::DeserializeOwned + Default + Clone + PartialEq> N
             crate::log(e);
             None
         });
-        Noted { file, is: Mutex::new(is.unwrap_or_default()), changes: Default::default() }
+        Noted { file, is: Mutex::new(is.unwrap_or_default()), changes: Default::default(), saved: Mutex::default() }
     }
     fn change<R>(&self, f: impl FnOnce(&mut T) -> R) -> R {
         let mut is = crate::lock(&self.is);
         let before = is.clone();
         let r = f(&mut is);
-        if *is != before {
-            store::write_json(&self.file, &*is).unwrap_or_else(crate::log);
-            self.changes.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if *is == before {
+            return r;
+        }
+        let n = self.changes.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+        let new = serde_json::to_vec(&*is).map_err(|e| e.to_string());
+        drop(is);
+        // whoever only reads doesn't wait for the disk. Of two that write, the later one's is what stays in the file
+        let mut saved = crate::lock(&self.saved);
+        if *saved < n {
+            match new.and_then(|b| store::write(&self.file, &b)) {
+                Ok(()) => *saved = n,
+                Err(e) => crate::log(e),
+            }
         }
         r
     }
@@ -474,6 +517,26 @@ pub(crate) mod tests {
         // the same again is the same file
         assert_eq!(write(&d.join("c"), &f, &[&pb], &two).unwrap().unwrap(), Written { more: 0, ..b });
         assert_eq!(write(&d.join("c"), &f, &[], &[]).unwrap(), None);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// What the last one adds is no more than it may, and what was there first stays.
+    #[test]
+    fn no_more_than_its_share() {
+        let d = dir("share");
+        let f = fits(&["x"]);
+        let lut = "dxvk/0123456789abcdef.dxvk.lut";
+        let a = write(&d.join("a"), &f, &[], &files(&d, &[(&mesa(9), b"first"), (lut, b"DXVK1")])).unwrap().unwrap();
+        let b = write(&d.join("b"), &f, &[], &files(&d, &[(&mesa(1), b"second"), (&mesa(2), b"a third that is too much"), (lut, b"DXVK123")])).unwrap().unwrap();
+        let (pa, pb) = (Pack::open_as(&d.join("a"), &a.sha256).unwrap(), Pack::open_as(&d.join("b"), &b.sha256).unwrap());
+        let w = write_most(&d.join("c"), &f, &[&pa, &pb], &[], Some(8)).unwrap().unwrap();
+        assert_eq!(w.more, 6 + 2);
+        let pc = Pack::open_as(&d.join("c"), &w.sha256).unwrap();
+        assert_eq!(pc.places().collect::<Vec<_>>(), [lut, mesa(1).as_str(), mesa(9).as_str()]);
+        assert_eq!(write_most(&d.join("c"), &f, &[&pa, &pb], &[], Some(0)).unwrap().unwrap().more, 0);
+        // a link to a file is no file of a game's
+        std::os::unix::fs::symlink(d.join("a"), d.join("link")).unwrap();
+        assert_eq!(write(&d.join("c"), &f, &[], &[(mesa(3), d.join("link"))]).unwrap(), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 
