@@ -14,8 +14,10 @@ use pogue_arcade_protocol::accounts::login_key;
 use pogue_arcade_protocol::events::FORMER;
 use pogue_arcade_protocol::owner::Till;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap, VecDeque};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::net::IpAddr;
+#[cfg(test)]
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -34,6 +36,27 @@ const MOST_FORMER: usize = 2000;
 struct Former {
     salt: String,
     sums: VecDeque<String>,
+    /// The last lines of the log, once somebody has looked at them: not read again for each look.
+    #[serde(skip)]
+    last: Option<VecDeque<Noted>>,
+}
+
+/// A line of the log: when, from where, whose, what, and what came of it.
+type Noted = (i64, String, String, String, String);
+/// So many of them are kept to be looked at.
+const MOST_NOTED: usize = 200;
+/// A refusal of one kind, for one system at one address, is written down once in this time, and so many of all in it.
+const QUIET: Duration = Duration::from_secs(60);
+const MOST_QUIET: usize = 30;
+
+/// The refusals that were written down lately.
+#[derive(Default)]
+struct Quiet {
+    /// When one of a kind was written last, and how many came since.
+    by: HashMap<(IpAddr, String, &'static str), (Option<Instant>, u32)>,
+    all: VecDeque<Instant>,
+    /// Those that were not, because there were too many of all kinds.
+    more: u32,
 }
 impl Former {
     fn sum(&self, login: &str) -> String {
@@ -123,10 +146,13 @@ impl Default for Kept {
 /// What one system did lately.
 #[derive(Default)]
 struct Lately {
-    /// Its one-time numbers, with the time each was signed at.
-    numbers: HashMap<String, i64>,
-    /// Nothing that was signed before this counts any more: its number may have been forgotten.
+    /// Its one-time numbers, and the same by the time each was signed at.
+    numbers: HashSet<String>,
+    by_time: BTreeSet<(i64, String)>,
+    /// Nothing that was signed before this counts any more: its number has been forgotten.
     floor: i64,
+    /// Nor what was signed before this, as it stood written at the start: its number may have come before that.
+    start: i64,
     /// As it is written down.
     signed_to: i64,
     asked: VecDeque<Instant>,
@@ -146,6 +172,7 @@ pub struct Payments {
     lately: Mutex<BTreeMap<String, Lately>>,
     /// Requests that weren't let in, by address.
     refused: Mutex<HashMap<IpAddr, VecDeque<Instant>>>,
+    quiet: Mutex<Quiet>,
     running: Mutex<Option<Running>>,
     starting: Mutex<()>,
     error: Mutex<Option<String>>,
@@ -192,7 +219,7 @@ impl Payments {
         };
         let former = std::fs::read(dir.join("former.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         Arc::new(Payments {
-            dir, kept: Mutex::new(kept), till, web, lately: Mutex::default(), refused: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), lines: Arc::default(),
+            dir, kept: Mutex::new(kept), till, web, lately: Mutex::default(), refused: Mutex::default(), quiet: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), lines: Arc::default(),
             logging: Mutex::new(former), paying: Mutex::default(), clock: crate::log::now,
         })
     }
@@ -281,7 +308,7 @@ impl Payments {
     fn note(&self, from: IpAddr, system: &str, what: &str, said: &str) {
         use std::io::Write;
         use std::os::unix::fs::OpenOptionsExt;
-        let former = lock(&self.logging);
+        let mut former = lock(&self.logging);
         // one who is back is nobody's former customer
         let gone = |l: &str| former.sums.contains(&former.sum(l)) && self.till.accounts().is_none_or(|a| a.by_login(l).is_none());
         let what = if former.sums.is_empty() { None } else { without(what, gone) }.unwrap_or_else(|| what.into());
@@ -291,10 +318,44 @@ impl Payments {
             let half = old.iter().skip(old.len() / 2).position(|b| *b == b'\n').map_or(old.len(), |n| old.len() / 2 + n + 1);
             let _ = write(&file, &old[half..]);
         }
-        let line = serde_json::json!([(self.clock)(), from.to_string(), system, what, said]).to_string() + "\n";
-        if let Err(e) = std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(&file).and_then(|mut f| f.write_all(line.as_bytes())) {
-            eprintln!("pogue-manager: {}: {e}", file.display());
+        let noted: Noted = ((self.clock)(), from.to_string(), system.into(), what, said.into());
+        let line = serde_json::json!(noted).to_string() + "\n";
+        match std::fs::OpenOptions::new().create(true).append(true).mode(0o600).open(&file).and_then(|mut f| f.write_all(line.as_bytes())) {
+            Ok(()) => {
+                if let Some(l) = &mut former.last {
+                    l.push_back(noted);
+                    let more = l.len().saturating_sub(MOST_NOTED);
+                    l.drain(..more);
+                }
+            }
+            Err(e) => eprintln!("pogue-manager: {}: {e}", file.display()),
         }
+    }
+    /// The same for one that wasn't let in or has to wait: whoever sends many of them doesn't fill the log with them. The next
+    /// line says how many more there were.
+    fn note_refused(&self, from: IpAddr, system: &str, what: &str, why: &'static str) {
+        let said = {
+            let mut q = lock(&self.quiet);
+            let q = &mut *q;
+            while q.all.front().is_some_and(|t| t.elapsed() >= QUIET) {
+                q.all.pop_front();
+            }
+            if q.by.len() >= 1000 {
+                q.by.retain(|_, t| t.0.is_some_and(|t| t.elapsed() < QUIET));
+            }
+            let full = q.all.len() >= MOST_QUIET;
+            let one = q.by.entry((from, system.to_string(), why)).or_default();
+            if one.0.is_some_and(|t| t.elapsed() < QUIET) || full {
+                one.1 += u32::from(!full);
+                q.more += u32::from(full);
+                return;
+            }
+            let more = one.1 + q.more;
+            (*one, q.more) = ((Some(Instant::now()), 0), 0);
+            q.all.push_back(Instant::now());
+            if more > 0 { format!("{why} (and {more} more)") } else { why.into() }
+        };
+        self.note(from, system, what, &said);
     }
     /// A customer who logged in with these is deleted: they go out of the log, and don't come into it again.
     pub(crate) fn forget(&self, logins: &[String]) -> Result<(), String> {
@@ -332,13 +393,22 @@ impl Payments {
                 None => new.extend(l),
             }
         }
-        if changed { write(&file, &new) } else { Ok(()) }
+        if !changed {
+            return Ok(());
+        }
+        former.last = None;
+        write(&file, &new)
     }
-    /// The last lines, the newest first.
-    fn noted(&self, most: usize) -> Vec<(i64, String, String, String, String)> {
-        let _one = lock(&self.logging);
-        let text = std::fs::read(self.dir.join("requests.log")).unwrap_or_default();
-        String::from_utf8_lossy(&text).lines().rev().take(most).filter_map(|l| serde_json::from_str(l).ok()).collect()
+    /// The last lines, the newest first. The file is read once.
+    fn noted(&self, most: usize) -> Vec<Noted> {
+        let mut former = lock(&self.logging);
+        let last = former.last.get_or_insert_with(|| {
+            let text = std::fs::read(self.dir.join("requests.log")).unwrap_or_default();
+            let mut last: VecDeque<Noted> = String::from_utf8_lossy(&text).lines().rev().filter_map(|l| serde_json::from_str(l).ok()).take(MOST_NOTED).collect();
+            last.make_contiguous().reverse();
+            last
+        });
+        last.iter().rev().take(most).cloned().collect()
     }
 
     fn certificate(&self) -> Result<Certificate, String> {
@@ -363,7 +433,7 @@ impl Payments {
                     .with_no_client_auth().with_cert_resolver(certificate.clone());
                 tls.alpn_protocols = vec![b"http/1.1".to_vec()];
                 let port = lock(&me.kept).port;
-                let l = TcpListener::bind(("::", port)).or_else(|_| TcpListener::bind(("0.0.0.0", port))).map_err(|e| e.to_string())?;
+                let l = crate::web::listen(port)?;
                 let port = l.local_addr().map_err(|e| e.to_string())?.port();
                 Ok((l, port, Arc::new(tls), certificate))
             };
@@ -428,7 +498,7 @@ impl Payments {
         if let Some(r) = lock(&self.running).take() {
             r.stop.store(true, Ordering::SeqCst);
             // it waits for somebody to come
-            let _ = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], r.port)), Duration::from_secs(1));
+            crate::web::wake(r.port);
         }
     }
 }

@@ -19,6 +19,7 @@ fn run(name: &str, says: impl Fn(&Value, u32, &Mutex<String>) -> Value + Send + 
     put("net/github.com/r", &data);
     let sum = sha256(&d.join("net/github.com/r")).unwrap().0;
     put("net/raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt", format!("runtime v0.2 {sum} 0 https://github.com/r\n").as_bytes());
+    pogue_manager::sign_folder(&d.join("net"));
     put("app/settings.json", br#"{"language":"en","sound":false}"#);
     let keys = Keys::make().unwrap();
     let hex: String = keys.public.iter().map(|b| format!("{b:02x}")).collect();

@@ -36,12 +36,25 @@ pub struct Coming {
 pub struct Net {
     /// Instead of the internet: a folder, or an address, with "github.com/…" in it.
     instead: Option<String>,
+    /// A program comes from here: never over a plain connection, but from this computer itself.
+    program: bool,
     stop: AtomicBool,
+}
+
+/// Whether a plain address is of this computer itself: nobody else can answer there.
+fn is_here(address: &str) -> bool {
+    let host = address.strip_prefix("http://").unwrap_or(address).split('/').next().unwrap_or("");
+    let name = host.rsplit_once(':').filter(|h| h.1.bytes().all(|b| b.is_ascii_digit())).map_or(host, |h| h.0);
+    matches!(name, "localhost" | "127.0.0.1" | "[::1]")
 }
 
 impl Net {
     pub fn new(instead: Option<String>) -> Net {
-        Net { instead: instead.map(|i| i.trim_end_matches('/').to_string()), stop: AtomicBool::new(false) }
+        Net { instead: instead.map(|i| i.trim_end_matches('/').to_string()), program: false, stop: AtomicBool::new(false) }
+    }
+    /// For this app itself, which is started as it comes.
+    pub fn for_program(instead: Option<String>) -> Net {
+        Net { program: true, ..Net::new(instead) }
     }
     /// Whatever is under way ends soon.
     pub fn stop(&self, stop: bool) {
@@ -59,6 +72,9 @@ impl Net {
         // only a file whose checksum is known comes over a plain connection
         let path = url.strip_prefix("https://").or(url.strip_prefix("http://")).ok_or_else(|| other(&"not an https address"))?; // not translated: for the log and the reason
         let instead = self.instead.as_deref().map(|i| format!("{i}/{path}"));
+        if self.program && self.instead.as_deref().is_some_and(|i| !i.starts_with('/') && !i.starts_with("https://") && !is_here(i)) {
+            return Err(other(&"not an https address")); // not translated: for the log and the reason
+        }
         if let Some(p) = instead.as_ref().filter(|p| p.starts_with('/')) {
             let mut f = std::fs::File::open(p).map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { Failed::Nothing } else { other(&e) })?;
             let size = f.metadata().map_err(|e| other(&e))?.len();
@@ -121,10 +137,22 @@ impl Net {
     /// Fetches a file of at most this size, from where `part` ends if some of it is there. `progress` hears how much has come, and
     /// of how much, 0 when that isn't known. What came isn't compared with anything yet.
     pub fn download(&self, url: &str, part: &Path, most: u64, progress: &mut dyn FnMut(u64, u64)) -> Result<(), String> {
+        let was = part.exists();
+        let out = std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(part).map_err(|e| e.to_string())?;
+        let r = self.download_into(url, out, part, most, progress);
+        // nothing is left of one that never began
+        if r.is_err() && !was && part.metadata().is_ok_and(|m| m.len() == 0) {
+            let _ = std::fs::remove_file(part);
+        }
+        r
+    }
+
+    /// The same into a file that is open: `part` is where it lies.
+    pub fn download_into(&self, url: &str, mut out: std::fs::File, part: &Path, most: u64, progress: &mut dyn FnMut(u64, u64)) -> Result<(), String> {
         let dir = part.parent().unwrap_or(part);
-        let had = std::fs::metadata(part).map(|m| m.len()).unwrap_or(0);
-        let mut c = self.get(url, had).map_err(Failed::text)?;
         let no = |e: &dyn std::fmt::Display| e.to_string();
+        let had = out.metadata().map(|m| m.len()).unwrap_or(0);
+        let mut c = self.get(url, had).map_err(Failed::text)?;
         let size = c.size.unwrap_or(0);
         if size > most {
             let _ = std::fs::remove_file(part);
@@ -138,7 +166,6 @@ impl Net {
             let _ = std::fs::remove_file(part);
             no(&e)
         };
-        let mut out = std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(part).map_err(|e| no(&e))?;
         out.set_len(c.at).and_then(|_| out.seek(SeekFrom::End(0))).map_err(|e| no(&e))?;
         let (mut have, mut buf, mut told) = (c.at, vec![0; 1 << 16], None::<Instant>);
         let mut looked = have;

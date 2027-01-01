@@ -118,7 +118,11 @@ impl OwnFiles {
             self.kept.files.retain(|o| o.sha256 != f.sha256);
             self.kept.files.push(f);
         }
-        self.kept.files.truncate(MOST);
+        // the oldest make room, and their copies go with them
+        let more = self.kept.files.len().saturating_sub(MOST);
+        for f in self.kept.files.drain(..more) {
+            let _ = std::fs::remove_file(self.dir.join(&f.sha256));
+        }
         self.save();
     }
 
@@ -266,9 +270,15 @@ mod tests {
         let f = take(&o.dir, "ps2", &d.join("made up.bin")).unwrap();
         assert!(take(&o.dir, "ps2", &d).is_err() && take(&o.dir, "ps2", &d.join("none")).is_err());
         o.add(vec![f.clone(), f]);
-        let o = OwnFiles::open(d.join("own"));
+        let mut o = OwnFiles::open(d.join("own"));
         let s = o.stock(&[1; 32]);
         assert_eq!((s.len(), s[0].file.name.as_str(), std::fs::read(&s[0].path).unwrap().as_slice()), (1, "ps2/made up.bin", &b"for tests"[..]));
+        // more than it keeps: the newest stay, and nothing is left of the others
+        let first = s[0].path.clone();
+        let many: Vec<Own> = (0..MOST).map(|n| Own { sha256: format!("{n:064}"), size: 1, console: "ps2".into(), name: format!("{n}.bin") }).collect();
+        many.iter().for_each(|f| std::fs::write(o.dir.join(&f.sha256), "x").unwrap());
+        o.add(many);
+        assert!(o.kept.files.len() == MOST && o.kept.files[MOST - 1].name == format!("{}.bin", MOST - 1) && !first.exists() && o.dir.join(format!("{:064}", 0)).exists());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

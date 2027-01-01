@@ -109,7 +109,8 @@ impl Inner {
             std::fs::copy(self.updates.dir.join(sha), to).map_err(|e| crate::pull::unsaved(&e))?;
             if sha256(to).is_ok_and(|s| s.0 == sha) { Ok(()) } else { Err(t!("the copy on this computer is damaged").into()) }
         };
-        match crate::updates::release(&self.net, "pogue", &["pogue-x86_64"]) {
+        let out = crate::updates::release(&self.net, "pogue", &["pogue-x86_64"]).and_then(|r| crate::updates::named(r, &self.net.signed(&self.dir)?, "pogue"));
+        match out {
             Ok((_, sum, _)) if kept.as_ref().is_some_and(|k| k.sha256 == sum) => copy(&sum),
             Ok((_, sum, url)) => {
                 let part = self.dir.join(format!("{sum}.part"));

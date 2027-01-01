@@ -45,6 +45,8 @@ const RENEW: i64 = 30 * 86400;
 const MOST_WRONG: u32 = 8;
 /// When a phone was here last is saved this often.
 const SAVED: i64 = 3600;
+/// A phone that is used gets its cookie again this often.
+const AGAIN: i64 = 86400;
 const COOKIE: &str = "__Host-desk";
 pub const SHORTEST: usize = 8;
 
@@ -85,6 +87,8 @@ pub struct Web {
     invited: Mutex<Option<Invited>>,
     /// The wrong passwords since the last right one, by the SHA-256 of the link or of the cookie.
     wrong: Mutex<HashMap<String, u32>>,
+    /// When each phone was sent its cookie last, by the SHA-256 of that.
+    fresh: Mutex<HashMap<String, i64>>,
     saved: AtomicI64,
     /// Why the phones couldn't be saved the last time.
     unsaved: Mutex<Option<String>>,
@@ -163,6 +167,26 @@ fn same(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0, |d, (x, y)| d | (x ^ y)) == 0
 }
 
+fn cookie(text: &str) -> String {
+    format!("{COOKIE}={text}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={FORGOTTEN}")
+}
+
+/// Listens on a port. One that was closed a moment ago may not be free yet.
+pub(crate) fn listen(port: u16) -> Result<TcpListener, String> {
+    let end = Instant::now() + Duration::from_secs(2);
+    loop {
+        match TcpListener::bind(("::", port)).or_else(|_| TcpListener::bind(("0.0.0.0", port))) {
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && port != 0 && Instant::now() < end => std::thread::sleep(Duration::from_millis(50)),
+            r => return r.map_err(|e| e.to_string()),
+        }
+    }
+}
+/// Comes to a port of this computer, for what waits there for somebody to notice that it is to end.
+pub(crate) fn wake(port: u16) {
+    let to: [SocketAddr; 2] = [([127, 0, 0, 1], port).into(), (Ipv6Addr::LOCALHOST, port).into()];
+    let _ = to.iter().find(|a| TcpStream::connect_timeout(a, Duration::from_secs(1)).is_ok());
+}
+
 /// This computer's address on the way to another. Nothing is sent.
 fn towards(to: SocketAddr) -> Option<IpAddr> {
     let s = UdpSocket::bind(if to.is_ipv4() { "0.0.0.0:0" } else { "[::]:0" }).ok()?;
@@ -180,7 +204,7 @@ impl Web {
         let kept = std::fs::read(dir.join("web.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let code = Code::new(dir.join("code"), Arc::new(SystemClock::default()));
         Arc::new(Web {
-            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), wrong: Mutex::default(), saved: AtomicI64::new(0), unsaved: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(), signed: Mutex::new(i64::MIN / 2),
+            dir, kept: Mutex::new(kept), code, invited: Mutex::default(), wrong: Mutex::default(), fresh: Mutex::default(), saved: AtomicI64::new(0), unsaved: Mutex::default(), running: Mutex::default(), starting: Mutex::default(), error: Mutex::default(), authority: Mutex::default(), signed: Mutex::new(i64::MIN / 2),
             addrs: Mutex::default(), lines: Arc::default(), app: OnceLock::new(),
         })
     }
@@ -346,7 +370,7 @@ impl Web {
         std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
         let a = self.certificate()?;
         let port = lock(&self.kept).port;
-        let l = TcpListener::bind(("::", port)).or_else(|_| TcpListener::bind(("0.0.0.0", port))).map_err(|e| e.to_string())?;
+        let l = listen(port)?;
         let port = l.local_addr().map_err(|e| e.to_string())?.port();
         Ok((l, port, a))
     }
@@ -428,7 +452,7 @@ impl Web {
         if let Some(r) = lock(&self.running).take() {
             r.stop.store(true, Ordering::SeqCst);
             // it waits for somebody to come
-            let _ = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], r.port)), Duration::from_secs(1));
+            wake(r.port);
         }
     }
 }
@@ -586,21 +610,39 @@ impl Web {
         Ok(cookie)
     }
 
+    /// The cookie once more, for a phone that is used: the browser would drop it so long after it was added, and not after it
+    /// was last used. Once a day is enough.
+    fn again(&self, r: &Request, c: &str) -> Option<String> {
+        let now = crate::log::now();
+        let text = r.cookie(COOKIE).filter(|t| t.len() == 64 && t.bytes().all(|b| b.is_ascii_hexdigit()))?;
+        let mut f = lock(&self.fresh);
+        if f.get(c).is_some_and(|t| (0..AGAIN).contains(&(now - t))) {
+            return None;
+        }
+        if f.len() > 2 * MOST_PHONES {
+            let k = lock(&self.kept);
+            f.retain(|s, _| k.phones.iter().any(|p| p.sum == *s));
+        }
+        f.insert(c.into(), now);
+        Some(cookie(text))
+    }
+
     fn answer(&self, r: &Request) -> Response {
         if !self.is_ours(&r.host) {
             return Response::error(421);
         }
         if r.method == "GET" {
+            let has = r.header("if-none-match");
             return match r.path.as_str() {
-                "/" => Response::file("text/html; charset=utf-8", include_bytes!("page.html")),
-                "/page.js" => Response::file("text/javascript; charset=utf-8", include_bytes!("page.js")),
-                "/page.css" => Response::file("text/css; charset=utf-8", include_bytes!("page.css")),
-                "/icon.png" => Response::file("image/png", include_bytes!("../../icon.png")),
+                "/" => Response::file("text/html; charset=utf-8", include_bytes!("page.html"), has),
+                "/page.js" => Response::file("text/javascript; charset=utf-8", include_bytes!("page.js"), has),
+                "/page.css" => Response::file("text/css; charset=utf-8", include_bytes!("page.css"), has),
+                "/icon.png" => Response::file("image/png", include_bytes!("../../icon.png"), has),
                 "/pogue-manager.crt" => match &*lock(&self.authority) {
-                    Some(a) => Response::file("application/x-x509-ca-cert", a.der()),
+                    Some(a) => Response::file("application/x-x509-ca-cert", a.der(), has),
                     None => Response::error(404),
                 },
-                p if p.starts_with("/s/") => Response::file("text/html; charset=utf-8", include_bytes!("page.html")),
+                p if p.starts_with("/s/") => Response::file("text/html; charset=utf-8", include_bytes!("page.html"), has),
                 _ => Response::error(404),
             };
         }
@@ -620,7 +662,10 @@ impl Web {
                 Response::json(&json!({ "state": state, "words": api::words(), "language": crate::i18n::current().code, "right_to_left": crate::i18n::current().right_to_left() }))
             }
             ("join", _) => match self.join(&text("link"), &text("password"), &text("name")) {
-                Ok(c) => Response { cookie: Some(format!("{COOKIE}={c}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age={FORGOTTEN}")), ..Response::json(&json!({})) },
+                Ok(c) => {
+                    lock(&self.fresh).insert(sum(&c), crate::log::now());
+                    Response { cookie: Some(cookie(&c)), ..Response::json(&json!({})) }
+                }
                 Err(e) => failed(e),
             },
             ("wake", Known::Asleep(c) | Known::Yes(c)) => match self.password(c, &text("password")) {
@@ -646,9 +691,9 @@ impl Web {
                 let _ = self.save(&k);
                 Response { cookie: Some(format!("{COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0")), ..Response::json(&json!({})) }
             }
-            (_, Known::Yes(_)) => {
+            (_, Known::Yes(c)) => {
                 let Some((app, ctx)) = self.app.get().and_then(|a| Some((a.0.upgrade()?, a.1.clone()))) else { return Response::error(503) };
-                let r = match what {
+                let done = match what {
                     "link" => Ok(json!({ "station": self.station_of(&text("link")) })),
                     // looked through without keeping the window waiting
                     "log" => {
@@ -667,10 +712,11 @@ impl Web {
                     }
                 };
                 ctx.request_repaint();
-                match r {
+                let a = match done {
                     Ok(v) => Response::json(&v),
                     Err(e) => failed(e),
-                }
+                };
+                Response { cookie: self.again(r, c), ..a }
             }
             _ => Response::error(401),
         }

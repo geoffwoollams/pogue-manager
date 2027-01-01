@@ -191,6 +191,15 @@ pub(crate) fn release(net: &Net, repo: &str, files: &[&str]) -> Result<(String, 
     Ok((version.into(), sum, url))
 }
 
+/// A release only counts when the signed list names its file. One that is out and not signed yet is as good as not out.
+pub(crate) fn named(r: (String, String, String), signed: &crate::signed::List, name: &str) -> Result<(String, String, String), Failed> {
+    if signed.names(name, &r.1) {
+        return Ok(r);
+    }
+    eprintln!("pogue-manager: {name} {}: the signed list doesn't name it", r.0);
+    Err(Failed::Nothing)
+}
+
 impl Inner {
     /// A file that came from a station, and lies in this folder already: it takes the place of what isn't here.
     pub fn adopt(&self, f: Found) {
@@ -218,23 +227,26 @@ impl Inner {
         self.dir.join(sha)
     }
 
-    /// What is out of one group.
-    fn look(&self, group: &str, from: &From) -> Result<Vec<Found>, Failed> {
+    /// What is out of one group, as the signed list has it.
+    fn look(&self, group: &str, from: &From, signed: &crate::signed::List) -> Result<Vec<Found>, Failed> {
         let other = |e: &dyn std::fmt::Display| Failed::Other(e.to_string());
         let raw = |repo: &str, file: &str| format!("https://raw.githubusercontent.com/geoffwoollams/{repo}/main/{file}");
         match from {
             From::Release { repo, files } => {
-                let (version, sha256, url) = release(&self.net, repo, files)?;
+                let (version, sha256, url) = named(release(&self.net, repo, files)?, signed, group)?;
                 Ok(vec![Found { part: group.into(), version, sha256, min: String::new(), from: vec![url] }])
             }
             From::File { repo, file } => {
-                let url = raw(repo, file);
-                let b = self.net.read(&url)?;
-                serde_json::from_slice::<serde::de::IgnoredAny>(&b).map_err(|e| other(&e))?;
-                let sum = hex(&Sha256::digest(&b));
-                Ok(vec![Found { part: group.into(), version: sum[..12].into(), sha256: sum, min: String::new(), from: vec![url] }])
+                let b = signed.list(file)?.as_bytes();
+                serde_json::from_slice::<serde::de::IgnoredAny>(b).map_err(|e| other(&e))?;
+                let sum = hex(&Sha256::digest(b));
+                // it is here already, as it was signed: what the address has by now may be newer
+                if !self.file(&sum).exists() {
+                    crate::write_whole(&self.file(&sum), b).map_err(|e| other(&e))?;
+                }
+                Ok(vec![Found { part: group.into(), version: sum[..12].into(), sha256: sum, min: String::new(), from: vec![raw(repo, file)] }])
             }
-            From::List { repo, file } => Ok(list(group, &String::from_utf8_lossy(&self.net.read(&raw(repo, file))?))),
+            From::List { file, .. } => Ok(list(group, signed.list(file)?)),
         }
     }
 
@@ -243,12 +255,18 @@ impl Inner {
         // of these nothing is out where it was looked: what is here stays, as it may have come from a station
         let mut nothing = BTreeSet::new();
         let end = Instant::now() + LOOK_TIME;
+        let signed = self.net.signed(&self.dir).map_err(|e| {
+            let e = e.text();
+            eprintln!("pogue-manager: updates: {e}");
+            error = Some((String::new(), e));
+        });
         for (g, from) in SOURCES.iter().filter(|(g, _)| groups.contains(*g)) {
+            let Ok(signed) = &signed else { break };
             if Instant::now() > end {
                 error = error.or(Some((String::new(), "it took too long".into())));
                 break;
             }
-            match self.look(g, from) {
+            match self.look(g, from, signed) {
                 Ok(f) => {
                     found.extend(f);
                     done.insert(g.to_string());
@@ -352,7 +370,7 @@ impl Inner {
         if self.net.stopped() {
             return None;
         }
-        let new = self.look(&f.part, from).ok()?.pop().filter(|n| n.sha256 != f.sha256)?;
+        let new = self.look(&f.part, from, &self.net.signed(&self.dir).ok()?).ok()?.pop().filter(|n| n.sha256 != f.sha256)?;
         let mut n = lock(&self.now);
         n.known.found.retain(|o| o.part != f.part);
         n.known.found.push(new.clone());
@@ -717,6 +735,10 @@ mod tests {
             let p = self.0.join(path);
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, data).unwrap();
+            // what stands for the internet has its signed list
+            if path.contains("github") {
+                crate::signed::sign_folder(&self.0);
+            }
         }
     }
     impl Drop for Dir {

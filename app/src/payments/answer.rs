@@ -13,6 +13,10 @@ const REFUSED_FOR: Duration = Duration::from_secs(600);
 /// So many addresses are remembered for that.
 const MOST_PLACES: usize = 10_000;
 
+/// Why one that is signed rightly has to wait: it asks too often, or signed before this app was started the last time.
+const MANY: &str = "too many requests";
+const SOON: &str = "signed before the last start";
+
 /// What a request signs: a line for each.
 pub(super) fn signed(system: &str, method: &str, path: &str, time: &str, number: &str, body: &[u8]) -> String {
     let body: String = Sha256::digest(body).iter().map(|b| format!("{b:02x}")).collect();
@@ -109,17 +113,37 @@ impl Payments {
         let Some(time) = Some(time).filter(|t| t.bytes().all(|b| b.is_ascii_digit())).and_then(|t| t.parse::<i64>().ok()).filter(|t| (now - AWAY..=now + AWAY).contains(t)) else { return not("wrong time") };
         let mut all = lock(&self.lately);
         // after a start, what was signed before may have come already
-        let l = all.entry(s.id.clone()).or_insert_with(|| Lately { floor: s.signed_to, ..Lately::default() });
-        let old = l.numbers.values().copied().filter(|t| !(now - AWAY..=now + AWAY).contains(t)).max();
-        l.floor = l.floor.max(old.unwrap_or(0));
-        let floor = l.floor;
-        l.numbers.retain(|_, t| *t > floor);
-        if time <= floor {
+        let l = all.entry(s.id.clone()).or_insert_with(|| Lately { start: s.signed_to, ..Lately::default() });
+        // those whose time is over are forgotten, and nothing as old as they are counts again; the same for those that are
+        // ahead since the clock was put back
+        loop {
+            let old = match (l.by_time.first(), l.by_time.last()) {
+                (Some(o), _) if o.0 < now - AWAY || o.0 <= l.floor => l.by_time.pop_first(),
+                (_, Some(o)) if o.0 > now + AWAY => l.by_time.pop_last(),
+                _ => break,
+            };
+            if let Some((t, n)) = old {
+                l.floor = l.floor.max(t);
+                l.numbers.remove(&n);
+            }
+        }
+        if time <= l.floor {
             return not("too old");
         }
-        if l.numbers.contains_key(number) {
+        if time <= l.start {
+            return not(SOON);
+        }
+        if l.numbers.contains(number) {
             return not("sent twice");
         }
+        // one that has to wait can come again as it is
+        while l.asked.front().is_some_and(|t| t.elapsed() >= Duration::from_secs(60)) {
+            l.asked.pop_front();
+        }
+        if l.asked.len() >= s.most_a_minute as usize {
+            return not(MANY);
+        }
+        l.asked.push_back(Instant::now());
         // written down first, a minute ahead, so that it isn't for each
         if time > l.signed_to.max(s.signed_to) {
             let to = time + 60;
@@ -129,7 +153,8 @@ impl Payments {
             }
             l.signed_to = to;
         }
-        l.numbers.insert(number.into(), time);
+        l.numbers.insert(number.into());
+        l.by_time.insert((time, number.into()));
         Ok(s)
     }
 
@@ -141,25 +166,19 @@ impl Payments {
         let path: String = r.path.chars().filter(|c| !c.is_control()).take(60).collect();
         let s = match self.whose(r, from) {
             Ok(s) => s,
+            // it is the one with the key, and is only to come again later: that isn't held against its address
+            Err((name, why @ (MANY | SOON))) => {
+                self.note_refused(from, &name, &path, why);
+                return (no(429, "wait"), false);
+            }
             // (whoever signs rightly isn't kept out by others at the same address)
             Err(_) if self.is_out(from, false) => return (no(429, "wait"), false),
             Err((name, why)) => {
                 self.is_out(from, true);
-                self.note(from, &name, &path, why);
+                self.note_refused(from, &name, &path, why);
                 return (no(403, "not_allowed"), false);
             }
         };
-        {
-            let mut all = lock(&self.lately);
-            let asked = &mut all.entry(s.id.clone()).or_default().asked;
-            asked.retain(|t| t.elapsed() < Duration::from_secs(60));
-            if asked.len() >= s.most_a_minute as usize {
-                drop(all);
-                self.note(from, &s.name, &path, "too many requests");
-                return (no(429, "wait"), false);
-            }
-            asked.push_back(Instant::now());
-        }
         let (a, what) = if r.method != "POST" { (no(405, "post_only"), path) } else {
             match serde_json::from_slice::<Value>(&r.body) {
                 Ok(b) if b.is_object() => self.does(&s, &r.path, &b),

@@ -291,8 +291,11 @@ async function settings(id) {
 
 const ticked = new Set();
 let at = '', person = '', find = '', where = '', far = 100;
+// the lines of the log that are here, and how far the log had come then
+let logs = { key: null, rev: '', lines: [], more: false };
+// a page that says what it shows (`token`) isn't put together again while that is what is on the screen
 const pages = {
-  stations: async () => tiles(),
+  stations: async force => { const token = 'stations ' + stamp; return !force && token === done ? null : Object.assign(tiles(), { token }); },
   games: async () => {
     const d = await ask('games');
     for (const t of [...ticked]) if (!d.games.some(g => g.id === t)) ticked.delete(t);
@@ -317,12 +320,20 @@ const pages = {
       f.fetching ? el('div', { class: 'row' }, el('span', {}, f.left), button(W.stop, () => order('files', { what: 'stop' }))) : f.missing ? button(f.missing, () => order('files', { what: 'on', on: true }), 'go', f.looking) : null,
       el('div', { class: 'row' }, button(W.look, () => order('files', { what: 'look' }), '', f.looking)), check(W.keep, f.on, v => order('files', { what: 'on', on: v }))].flat();
   },
-  log: async () => {
-    let lines = [], more = false;
-    for (let skip = 0; skip < far; skip += 100) { const d = await ask('log', { find, id: where, skip }); lines = lines.concat(d.lines); more = d.more; if (!more) break; }
-    return [el('h2', {}, W.log), field(W.search, el('input', { type: 'search', id: 'find', value: find, maxLength: 100, onchange: e => { find = e.target.value; far = 100; draw(true); } })),
+  log: async force => {
+    // only the newest are asked for again, and the older ones when those have changed
+    const key = find + '\n' + where + '\n' + far;
+    const first = await ask('log', { find, id: where, skip: 0, rev: logs.key === key ? logs.rev : '' });
+    if (!first.same) {
+      let lines = first.lines, more = first.more;
+      for (let skip = 100; skip < far && more; skip += 100) { const d = await ask('log', { find, id: where, skip }); lines = lines.concat(d.lines); more = d.more; }
+      logs = { key, rev: first.rev, lines, more };
+    }
+    const { lines, more } = logs, token = 'log ' + stamp + ' ' + logs.rev + ' ' + key;
+    if (!force && token === done) return null;
+    return Object.assign([el('h2', {}, W.log), field(W.search, el('input', { type: 'search', id: 'find', value: find, maxLength: 100, onchange: e => { find = e.target.value; far = 100; draw(true); } })),
       field(W.stations, el('select', { onchange: e => { where = e.target.value; far = 100; draw(true); } }, el('option', { value: '' }, '–'), now.stations.map(s => el('option', { value: s.id, selected: s.id === where }, own(s.name))))),
-      lines.length ? log(lines) : say(W.nothing, 'dim'), more ? button(W.older, () => { far += 100; draw(true); }) : null];
+      lines.length ? log(lines) : say(W.nothing, 'dim'), more ? button(W.older, () => { far += 100; draw(true); }) : null], { token });
   },
   customers: async () => {
     const d = await ask('customers', { find: person });
@@ -357,15 +368,17 @@ async function report(x) {
 // ------------------------------------------------------------------------------------------------------- the frame
 
 function go(v) { view = v; window.scrollTo(0, 0); return draw(true); }
-let drawing = 0;
+let drawing = 0, done = null, stamp = 0, seen = null;
 async function draw(force) {
   // whoever is typing or choosing isn't disturbed
   const a = document.activeElement;
   if (!force && a && main.contains(a) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName)) return;
   const mine = ++drawing;
-  let kids;
-  try { kids = (await pages[view]()).flat(3).filter(Boolean); } catch (e) { return complain(e); }
-  if (mine !== drawing) return;
+  let page;
+  try { page = await pages[view](force); } catch (e) { return complain(e); }
+  if (mine !== drawing || !page) return;
+  const kids = page.flat(3).filter(Boolean);
+  done = page.token || null;
   const next = el('div', {}, kids), text = view + next.innerHTML;
   if (force || text !== shown) {
     const at = a && main.contains(a) ? [...main.querySelectorAll('button, input, select')].indexOf(a) : -1;
@@ -375,9 +388,14 @@ async function draw(force) {
   }
   nav.replaceChildren(...['stations', 'games', 'updates', 'log', 'more'].map(v => button(W[v] + (v === 'more' && now.reports ? ' (' + now.reports + ')' : ''), () => { if (!several) chosen.clear(); return go(v); }, v === view ? 'on' : '')));
 }
+// what the desk said last; it says nothing again that is the same
 async function look() {
-  now = await ask('look');
+  const a = await ask('look', now && seen ? seen : {});
+  if (a.same) return draw(false);
+  now = a;
   came = performance.now();
+  seen = a.rev ? { rev: a.rev, ends: a.ends } : null;
+  stamp++;
   for (const id of [...chosen]) if (!station(id)) chosen.delete(id);
   $('#head').textContent = now.head;
   $('#notices').replaceChildren(...now.notices.map(n => el('div', { class: n.bad ? 'bad' : '' }, n.text)));
@@ -408,6 +426,8 @@ async function begin() {
     history.replaceState(null, '', '/');
     now = await ask('look');
     came = performance.now();
+    seen = now.rev ? { rev: now.rev, ends: now.ends } : null;
+    stamp++;
     minutes = now.minutes;
     nav.hidden = false;
     await go('stations');

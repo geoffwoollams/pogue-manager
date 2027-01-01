@@ -194,6 +194,8 @@ fn nobody_else_is_let_in() {
     // the log has each of them, and no key
     let log = std::fs::read_to_string(r.dir.join("payments/requests.log")).unwrap();
     assert!(log.contains("wrong signature") && log.contains("sent twice") && log.contains("unknown system") && log.contains("wrong time"));
+    // but not one line for each that came
+    assert!(log.matches("unknown system").count() <= 2, "{log}");
     let secret = pogue_arcade_protocol::hex(&shop.key);
     assert!(!log.contains(&secret) && !std::fs::read_to_string(r.dir.join("payments/payments.json")).unwrap().contains(&secret));
 }
@@ -315,8 +317,13 @@ fn numbers_and_the_clock() {
     let early = sign(&s, "POST", "/v1/hello", shifted() + 200, "0123456789abcdeffedcba", "{}");
     assert_eq!((ask(&early), ask(&early)), (200, 403));
     {
+        // (it is told to come again later, as one that signed just before the start would be, and its address isn't blamed)
         let p = open(&r.dir, &r.d, shifted);
-        assert_eq!(p.answer(&http::Request::of("POST", "/v1/hello", &early, b"{}"), "127.0.0.1".parse().unwrap()).0.status, 403);
+        for _ in 0..30 {
+            assert_eq!(p.answer(&http::Request::of("POST", "/v1/hello", &early, b"{}"), "127.0.0.1".parse().unwrap()).0.status, 429);
+        }
+        assert!(lock(&p.refused).is_empty());
+        assert_eq!(p.noted(100).iter().filter(|l| l.4.starts_with("signed before the last start")).count(), 1);
     }
     let first = r.right(&s, "/v1/hello", "{}");
     assert_eq!(ask(&first), 200);
@@ -328,7 +335,19 @@ fn numbers_and_the_clock() {
     // nor does another start
     let p = Payments::open(r.dir.join("payments"), r.d.till(), r.p.web.clone());
     let r2 = http::Request::of("POST", "/v1/hello", &first, b"{}");
-    assert_eq!(p.answer(&r2, "127.0.0.1".parse().unwrap()).0.status, 403);
+    assert_eq!(p.answer(&r2, "127.0.0.1".parse().unwrap()).0.status, 429);
+    // what is over isn't kept, however many there were
+    AHEAD.store(AWAY + 20, Ordering::SeqCst);
+    r.p.change(|k| k.systems[0].most_a_minute = 1000).unwrap();
+    for _ in 0..200 {
+        assert_eq!(ask(&r.right(&s, "/v1/hello", "{}")), 200);
+    }
+    AHEAD.store(4 * AWAY, Ordering::SeqCst);
+    assert_eq!(ask(&r.right(&s, "/v1/hello", "{}")), 200);
+    let all = lock(&r.p.lately);
+    assert_eq!((all[&s.id].numbers.len(), all[&s.id].by_time.len()), (1, 1));
+    drop(all);
+    AHEAD.store(0, Ordering::SeqCst);
 }
 
 #[test]

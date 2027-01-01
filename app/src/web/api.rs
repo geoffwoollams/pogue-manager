@@ -10,6 +10,7 @@ use pogue_arcade_protocol::keys::Public;
 use pogue_arcade_protocol::message::{Change, Command, Secret, Takes, Value as Setting, LONGEST_MESSAGE, MOST_SECS, UNLIMITED};
 use pogue_arcade_protocol::owner::{Link, PairFailed, View};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -86,8 +87,38 @@ fn odd() -> String {
 /// Lines of the log, for a phone that is signed in.
 pub(super) fn log(log: &Journal, station: Option<Public>, b: &Value) -> Value {
     let find: String = text(b, "find").chars().take(100).collect();
+    // how far the log has come, on which day and in which language: a phone that has that already isn't told it all again
+    let rev = format!("{}.{}.{}", crate::happened::changes(log), chrono::Local::now().format("%Y%m%d"), crate::i18n::current().code);
+    if b["rev"].as_str() == Some(&rev) {
+        return json!({ "same": true });
+    }
     let (lines, more) = crate::happened::lines(log, station, &find, b["skip"].as_u64().unwrap_or(0) as usize, LINES);
-    json!({ "lines": lines, "more": more })
+    json!({ "lines": lines, "more": more, "rev": rev })
+}
+
+/// How long the time that is left may be off on a phone that isn't told it again, in seconds.
+const OFF: u64 = 2;
+
+/// What a phone sees of the stations, or only that it is what the phone has: `b` says what that is.
+fn look_again(mut v: Value, b: &Value) -> Value {
+    // the time that is left runs on by itself: when it ends is what stays the same
+    let now = log::now().max(0) as u64;
+    let mut ends = vec![];
+    for s in v["stations"].as_array_mut().into_iter().flatten().filter(|s| s["counts"] == true && s["unlimited"] != true) {
+        ends.push((now + s["left"].as_u64().unwrap_or(0), s["left"].take()));
+    }
+    let rev: String = Sha256::digest(v.to_string())[..8].iter().map(|b| format!("{b:02x}")).collect();
+    let had: Option<Vec<u64>> = b["ends"].as_array().map(|a| a.iter().filter_map(Value::as_u64).collect());
+    if b["rev"].as_str() == Some(&rev) && had.is_some_and(|h| h.len() == ends.len() && h.iter().zip(&ends).all(|(a, b)| a.abs_diff(b.0) <= OFF)) {
+        return json!({ "same": true });
+    }
+    let mut left = ends.iter_mut().map(|e| e.1.take());
+    for s in v["stations"].as_array_mut().into_iter().flatten().filter(|s| s["counts"] == true && s["unlimited"] != true) {
+        s["left"] = left.next().unwrap_or_default();
+    }
+    v["ends"] = ends.iter().map(|e| e.0).collect();
+    v["rev"] = rev.into();
+    v
 }
 
 impl App {
@@ -98,7 +129,7 @@ impl App {
     /// One thing that a phone, `who`, asks for or does. It is signed in.
     pub(super) fn from_phone(&mut self, ctx: &egui::Context, who: &str, what: &str, b: &Value) -> Answer {
         match what {
-            "look" => Ok(self.phone_look()),
+            "look" => Ok(look_again(self.phone_look(), b)),
             "give" => self.phone_give(ctx, b),
             "close_game" => {
                 let (views, others) = self.phone_same(b)?;

@@ -49,7 +49,8 @@ pub enum Dialog {
     Games(crate::station::Sending),
     Station(crate::station::Open),
     Many(crate::station::Many),
-    Settings { first: String, second: String, said: Option<String> },
+    /// `going`: the new code is being set.
+    Settings { first: String, second: String, said: Option<String>, going: Option<Receiver<Result<(), String>>> },
     Phones(crate::web::Open),
 }
 
@@ -58,9 +59,12 @@ impl Dialog {
         Dialog::Pair { address: String::new(), code: String::new(), going: None, said: None }
     }
     pub fn settings() -> Dialog {
-        Dialog::Settings { first: String::new(), second: String::new(), said: None }
+        Dialog::Settings { first: String::new(), second: String::new(), said: None, going: None }
     }
 }
+
+/// How long the time to wait after wrong codes is counted down here before it is looked up again.
+const WAIT_SEEN: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// The app is closed with a code.
 #[derive(Default)]
@@ -68,6 +72,8 @@ pub struct Opening {
     code: String,
     going: Option<Receiver<Result<(), Wrong>>>,
     wrong: bool,
+    /// How many seconds more no code is taken, and when that was looked up.
+    wait: Option<(std::time::Instant, u64)>,
 }
 
 pub(crate) enum After {
@@ -257,7 +263,7 @@ impl App {
                 Dialog::Happened(open) => self.happened_dialog(ui, open),
                 Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
                 Dialog::Phones(open) => self.phones_dialog(ui, open),
-                Dialog::Settings { first, second, said } => self.settings_dialog(ui, first, second, said),
+                Dialog::Settings { first, second, said, going } => self.settings_dialog(ui, first, second, said, going),
             }
         });
         // while a station is being added its answer is waited for
@@ -577,7 +583,7 @@ impl App {
             if ui.add_enabled(n > 0, egui::Button::new(t!("Save as CSV…"))).clicked() {
                 let (csv, ctx) = (self.log.csv(), ui.ctx().clone());
                 self.saving = Some(crate::later(move || {
-                    let r = rfd::FileDialog::new().set_file_name("sessions.csv").add_filter("CSV", &["csv"]).save_file().map(|p| std::fs::write(&p, csv).map(|_| p).map_err(|e| e.to_string()));
+                    let r = rfd::FileDialog::new().set_file_name("sessions.csv").add_filter("CSV", &["csv"]).save_file().map(|p| crate::write_private(&p, csv.as_bytes()).map(|_| p).map_err(|e| e.to_string()));
                     ctx.request_repaint();
                     r
                 }));
@@ -603,7 +609,7 @@ impl App {
         out
     }
 
-    fn settings_dialog(&mut self, ui: &mut Ui, first: &mut String, second: &mut String, said: &mut Option<String>) -> After {
+    fn settings_dialog(&mut self, ui: &mut Ui, first: &mut String, second: &mut String, said: &mut Option<String>, going: &mut Option<Receiver<Result<(), String>>>) -> After {
         ui.label(RichText::new(t!("Settings")).title().size(theme::HEADING));
         ui.add_space(4.0);
         let ctx = ui.ctx().clone();
@@ -660,7 +666,20 @@ impl App {
         }
         ui.add_space(8.0);
         ui.label(RichText::new(t!("A code to open this app")).bold());
-        let set = self.code.is_set();
+        if let Some(r) = going.as_ref().map(|g| g.try_recv()).filter(|r| *r != Err(TryRecvError::Empty)) {
+            *going = None;
+            self.has_code = (std::time::Instant::now(), self.code.is_set());
+            *said = Some(match r {
+                Ok(Ok(())) => {
+                    first.clear();
+                    second.clear();
+                    t!("The code is set.").into()
+                }
+                Ok(Err(error)) => t!("It didn't work: {error}", error),
+                Err(_) => return After::Stay,
+            });
+        }
+        let set = self.has_code.1;
         para(ui, RichText::new(if set { t!("It is asked for each time the app starts, and after you lock it.") } else { t!("Without one, anyone at this computer can give time.") }).color(theme::dim(ui)));
         egui::Grid::new("code").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
             for (label, text) in [(if set { t!("New code") } else { t!("Code for this app") }, &mut *first), (t!("Again"), &mut *second)] {
@@ -670,24 +689,25 @@ impl App {
             }
         });
         ui.horizontal(|ui| {
-            if ui.add_enabled(!first.is_empty(), egui::Button::new(if set { t!("Change the code") } else { t!("Set the code") })).clicked() {
-                *said = Some(if first.chars().count() < 4 {
-                    t!("At least four characters, please.").into()
+            if ui.add_enabled(!first.is_empty() && going.is_none(), egui::Button::new(if set { t!("Change the code") } else { t!("Set the code") })).clicked() {
+                *said = if first.chars().count() < 4 {
+                    Some(t!("At least four characters, please.").into())
                 } else if first != second {
-                    t!("The two aren't the same.").into()
+                    Some(t!("The two aren't the same.").into())
                 } else {
-                    match self.code.set(first) {
-                        Ok(()) => {
-                            first.clear();
-                            second.clear();
-                            t!("The code is set.").into()
-                        }
-                        Err(error) => t!("It didn't work: {error}", error),
-                    }
-                });
+                    // making it hard to guess takes a moment: the window goes on meanwhile
+                    let (code, text, ctx) = (self.code.clone(), first.clone(), ctx.clone());
+                    *going = Some(crate::later(move || {
+                        let r = code.set(&text);
+                        ctx.request_repaint();
+                        r
+                    }));
+                    None
+                };
             }
-            if set && ui.button(t!("Open without a code")).clicked() {
+            if set && ui.add_enabled(going.is_none(), egui::Button::new(t!("Open without a code"))).clicked() {
                 *said = self.code.remove().err().map(|error| t!("It didn't work: {error}", error));
+                self.has_code = (std::time::Instant::now(), self.code.is_set());
             }
         });
         if let Some(s) = said {
@@ -722,11 +742,20 @@ impl App {
                         eprintln!("pogue-manager: the code: {e}");
                     }
                     o.wrong = true;
-                    o.going = None;
+                    (o.going, o.wait) = (None, None);
                 }
-                Err(TryRecvError::Disconnected) => o.going = None,
+                Err(TryRecvError::Disconnected) => (o.going, o.wait) = (None, None),
                 Err(TryRecvError::Empty) => {}
             }
+        }
+        // looked up in its file after each try and now and then, not for every picture; never while a try is looked at, which
+        // would wait for that
+        if o.going.is_none() && o.wait.is_none_or(|w| w.0.elapsed() > WAIT_SEEN) {
+            o.wait = Some((std::time::Instant::now(), self.code.wait()));
+        }
+        let wait = o.wait.map_or(0, |(at, secs)| secs.saturating_sub(at.elapsed().as_secs()));
+        if wait > 0 {
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
         }
         egui::Window::new("closed").title_bar(false).frame(egui::Frame::window(&ctx.style()).inner_margin(theme::DIALOG_PAD)).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
             ui.set_width(300.0);
@@ -735,7 +764,6 @@ impl App {
                 ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(80.0, 80.0)));
                 ui.label(RichText::new(crate::NAME).title().size(theme::HEADING));
                 ui.add_space(6.0);
-                let wait = self.code.wait();
                 let l = ui.label(t!("Type the code to open it"));
                 let ready = o.going.is_none() && wait == 0;
                 let e = ui.add_enabled(ready, egui::TextEdit::singleline(&mut o.code).password(true).desired_width(200.0).char_limit(100).roomy()).labelled_by(l.id);

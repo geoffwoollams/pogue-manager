@@ -57,7 +57,7 @@ fn date_of(day: u32) -> NaiveDate {
 }
 /// The Monday of its week.
 fn monday(day: u32) -> u32 {
-    day - (day + 3) % 7
+    day.saturating_sub((day + 3) % 7)
 }
 pub(crate) fn date(ms: u64) -> String {
     if ms == 0 { "–".into() } else { log::time((ms / 1000) as i64).chars().take(10).collect() }
@@ -83,6 +83,8 @@ fn since(t: &Totals, day: u32) -> u64 {
 pub struct Pick {
     find: String,
     id: Option<String>,
+    /// Those that were found for what was typed, and the state of the list that is from.
+    found: Option<(String, u64, Vec<Customer>)>,
 }
 impl Pick {
     pub fn id(&self) -> Option<&str> {
@@ -131,7 +133,11 @@ fn pick(ui: &mut Ui, all: &Customers, p: &mut Pick, add: bool) {
     if !p.open() {
         return;
     }
-    let found = matching(all, &p.find, OFFERED);
+    // looked for when the name or the list changes, not for every picture
+    if p.found.as_ref().is_none_or(|f| f.0 != p.find || f.1 != all.rev()) {
+        p.found = Some((p.find.clone(), all.rev(), matching(all, &p.find, OFFERED)));
+    }
+    let found = p.found.as_ref().map(|f| f.2.clone()).unwrap_or_default();
     for c in &found {
         let text = format!("{}   {}", c.name, date(c.last));
         if ui.add(egui::Button::new(text).truncate().min_size(egui::vec2(ui.available_width(), theme::HIGH))).clicked() {
@@ -156,6 +162,8 @@ pub struct Keeping {
     pick: Pick,
     /// One that is in the list already.
     known: bool,
+    /// How many have the name that was typed, and the state of the list that is from.
+    same: Option<(String, u64, usize)>,
     told: Option<Instant>,
     said: Option<String>,
     /// They may be at a station that can't be reached.
@@ -164,7 +172,7 @@ pub struct Keeping {
 impl Keeping {
     pub fn of(v: &View) -> Keeping {
         let name = v.status.as_ref().and_then(|s| s.player.as_ref()).map(|p| p.name.clone()).filter(|n| *n != v.name).unwrap_or_default();
-        Keeping { view: v.clone(), name, pick: Pick::default(), known: false, told: None, said: None, anyway: false }
+        Keeping { view: v.clone(), name, pick: Pick::default(), known: false, same: None, told: None, said: None, anyway: false }
     }
 }
 
@@ -258,8 +266,12 @@ impl App {
                 let l = ui.label(t!("Name"));
                 ui.add(egui::TextEdit::singleline(&mut k.name).desired_width(240.0).char_limit(100).roomy()).labelled_by(l.id);
             });
-            let same = matching(self.console.customers(), &k.name, 50).iter().filter(|c| !k.name.trim().is_empty() && c.name.to_lowercase() == k.name.trim().to_lowercase()).count();
-            if same > 0 {
+            let all = self.console.customers();
+            if k.same.as_ref().is_none_or(|s| s.0 != k.name || s.1 != all.rev()) {
+                let same = matching(all, &k.name, 50).iter().filter(|c| !k.name.trim().is_empty() && c.name.to_lowercase() == k.name.trim().to_lowercase()).count();
+                k.same = Some((k.name.clone(), all.rev(), same));
+            }
+            if k.same.as_ref().is_some_and(|s| s.2 > 0) {
                 para(ui, RichText::new(t!("There is a customer with this name already. If it is the same person, choose them from the list.")).color(theme::warn(ui)));
             }
         }
@@ -598,7 +610,7 @@ impl App {
                 let (text, ctx) = (csv(self.console.customers(), &open.stats), ui.ctx().clone());
                 self.saving = Some(crate::later(move || {
                     let r = rfd::FileDialog::new().set_file_name("customers.csv").add_filter("CSV", &["csv"]).save_file();
-                    let r = r.map(|p| std::fs::write(&p, text).map(|_| p).map_err(|e| e.to_string()));
+                    let r = r.map(|p| crate::write_private(&p, text.as_bytes()).map(|_| p).map_err(|e| e.to_string()));
                     ctx.request_repaint();
                     r
                 }));
@@ -1243,6 +1255,8 @@ mod tests {
     fn weeks_and_days() {
         // 1970-01-01 was a Thursday
         assert_eq!((monday(4), monday(10), monday(11)), (4, 4, 11));
+        // a clock that stands at 1970
+        assert_eq!((monday(0), monday(3), monday(5)), (0, 0, 4));
         let day = 20_000;
         let mut t = Totals::default();
         t.days = [(day, 5), (monday(day), 7), (monday(day) - 1, 11), (monday(day) - 77, 13), (monday(day) - 78, 17)].into();

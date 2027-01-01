@@ -518,7 +518,9 @@ pub struct Open {
     key: Option<Public>,
     rows: Vec<Row>,
     looked: Option<(usize, Instant)>,
-    looking: Option<Receiver<Vec<Row>>>,
+    looking: Option<Receiver<(Vec<Row>, HashSet<String>)>>,
+    /// Of the files that are here, those that lie where the Pogue here can be given them: looked up with the rows.
+    found: HashSet<String>,
     /// The kinds, and the games by their ids, that aren't wanted.
     off: HashSet<&'static str>,
     games_off: HashSet<String>,
@@ -754,8 +756,14 @@ impl App {
     }
 
     fn pull_choice(&mut self, ui: &mut Ui, open: &mut Open) {
+        // (taken out for as long as they are shown, rather than copied)
+        let views = std::mem::take(&mut self.stations);
+        self.pull_choice_of(ui, open, &views);
+        self.stations = views;
+    }
+
+    fn pull_choice_of(&mut self, ui: &mut Ui, open: &mut Open, views: &[View]) {
         let ctx = ui.ctx().clone();
-        let views: Vec<View> = self.stations.clone();
         if views.is_empty() {
             para(ui, t!("Add a station first: one that has the games and what they run on."));
             return;
@@ -768,7 +776,7 @@ impl App {
         ui.horizontal(|ui| {
             let l = ui.label(t!("Station"));
             egui::ComboBox::from_id_salt("from").width(240.0).selected_text(&v.name).list(ui, |ui| {
-                for o in &views {
+                for o in views {
                     if ui.selectable_label(o.key == v.key, &o.name).clicked() && o.key != v.key {
                         self.console.forget_gives(&v.key);
                         *open = Open { key: Some(o.key), ..Open::default() };
@@ -824,13 +832,19 @@ impl App {
             let (p, list, ctx) = (self.pulls.places.clone(), list.clone(), ctx.clone());
             open.looking = Some(crate::later(move || {
                 let r = rows(&p, &list, &has);
+                let found = r.iter().filter(|r| r.is == Is::Here && !r.give.sha256.is_empty() && p.find(&r.give.sha256).is_some()).map(|r| r.give.sha256.clone()).collect();
                 ctx.request_repaint();
-                r
+                (r, found)
             }));
         }
-        if let Some(r) = open.looking.as_ref().and_then(|l| l.try_recv().ok()) {
-            (open.rows, open.looking) = (r, None);
-            open.settle();
+        match open.looking.as_ref().map(|l| l.try_recv()) {
+            Some(Ok((rows, found))) => {
+                (open.rows, open.found, open.looking) = (rows, found, None);
+                open.settle();
+            }
+            // it ended without an answer: the next look may have one
+            Some(Err(std::sync::mpsc::TryRecvError::Disconnected)) => open.looking = None,
+            _ => {}
         }
         if open.rows.is_empty() && open.looking.is_some() {
             crate::shade::turning(ui);
@@ -899,7 +913,7 @@ impl App {
             }
         });
         // (a file that is here goes along: the Pogue here may lack it all the same)
-        let wanted: Vec<&Row> = open.rows.iter().filter(|r| !open.off.contains(r.kind) && !(r.kind == "games" && open.games_off.contains(&r.give.name))).filter(|r| r.is == Is::New || r.is == Is::Here && !r.give.sha256.is_empty() && self.pulls.places.find(&r.give.sha256).is_some()).collect();
+        let wanted: Vec<&Row> = open.rows.iter().filter(|r| !open.off.contains(r.kind) && !(r.kind == "games" && open.games_off.contains(&r.give.name))).filter(|r| r.is == Is::New || r.is == Is::Here && open.found.contains(&r.give.sha256)).collect();
         if wanted.iter().any(|r| r.is == Is::New && whole(&r.give)) {
             para(ui, RichText::new(t!("A whole Windows installation is taken as it is, with everything saved in it and its product key.")).color(theme::warn(ui)));
         }

@@ -132,6 +132,8 @@ fn an_evening() {
     // more, for two at once: the one that plays goes on
     click(&mut h, "Choose PC 2");
     click(&mut h, "15");
+    // the minutes that were chosen are there after the next start
+    assert!(std::fs::read_to_string(d.0.join("app/settings.json")).unwrap().contains("\"minutes\": 15"));
     click(&mut h, "Add 15 minutes");
     until(&mut h, "playing", |h| h.query_by_label("PC 2: Playing").is_some());
     assert_eq!((one.status().session.unwrap().given_secs, two.status().session.unwrap().given_secs), (2700, 900));
@@ -164,7 +166,10 @@ fn an_evening() {
     click(&mut h, "Destroy and end");
     until(&mut h, "told", |h| h.query_by_label_contains("another session has begun or ended there").is_some());
     assert_eq!(one.status().state, State::Playing);
-    let log: serde_json::Value = serde_json::from_slice(&std::fs::read(d.0.join("app/sessions.json")).unwrap()).unwrap();
+    // (written a moment after it is known)
+    let sessions = || serde_json::from_slice::<serde_json::Value>(&std::fs::read(d.0.join("app/sessions.json")).unwrap_or_default()).unwrap_or_default();
+    until(&mut h, "written", |_| sessions().as_array().is_some_and(|all| all.iter().filter(|e| e["station"] == "PC 1").count() >= 4));
+    let log = sessions();
     let ones: Vec<_> = log.as_array().unwrap().iter().filter(|e| e["station"] == "PC 1").collect();
     assert_eq!(ones.len(), 4);
     assert!(ones[..3].iter().all(|e| e["over"] == true && e["end"].is_i64()) && ones[3]["over"] == false);
@@ -246,6 +251,7 @@ fn updates_for_all() {
         let p = d.0.join("net").join(path);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, data).unwrap();
+        pogue_manager::sign_folder(&d.0.join("net"));
     };
     let new = "the new runner";
     std::fs::write(d.0.join("sum"), new).unwrap();
@@ -343,6 +349,7 @@ impl Net {
         let p = self.0.join("net").join(path);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, data).unwrap();
+        pogue_manager::sign_folder(&self.0.join("net"));
     }
     fn out(&self, version: &str, data: &[u8]) {
         std::fs::write(self.0.join("sum"), data).unwrap();
@@ -888,8 +895,15 @@ fn files_for_the_stations() {
     let list = format!("# a comment\nframework/One/x64 1.0 {} 0 https://example.org/all.zip#in%20it/x64%20one.appx\nframework/One/x86 1.0 {} 0 https://example.org/gone https://example.org/all.zip#x86.appx\nold.exe 1 {} 0 https://example.org/old\ndosbox-x 1 {} 0 https://example.org/not-this\ncodec/x 1 {} 0 https://example.org/not-this\n",
         sum(&x64), sum(&x86), sum(&old), "1".repeat(64), "2".repeat(64));
     let known = format!(r#"{{"apps":[{{"cover":{{"file":"art/a.png","sha256":"{}"}}}}]}}"#, sum(&picture));
+    // the lists as they are signed
+    let signed = {
+        let net = Net(d.0.clone());
+        net.put(&format!("{raw}/downloads.txt"), list.as_bytes());
+        net.put(&format!("{raw}/knownapps.json"), known.as_bytes());
+        std::fs::read(d.0.join("net").join(raw).join("signed.txt")).unwrap()
+    };
     let (from, asked) = internet([
-        (format!("{raw}/downloads.txt"), list.clone().into_bytes()), (format!("{raw}/knownapps.json"), known.into_bytes()), (format!("{raw}/art/a.png"), picture.clone()),
+        (format!("{raw}/signed.txt"), signed), (format!("{raw}/downloads.txt"), list.clone().into_bytes()), (format!("{raw}/knownapps.json"), known.into_bytes()), (format!("{raw}/art/a.png"), picture.clone()),
         ("example.org/all.zip".into(), z.finish().unwrap().into_inner()), ("example.org/old".into(), old.clone()), ("example.org/not-this".into(), b"no".to_vec()),
     ].into());
     let take = |name: &str| {
@@ -907,7 +921,7 @@ fn files_for_the_stations() {
     click(&mut h, "Updates");
     click(&mut h, "Files for the stations");
     until(&mut h, "it knows what there is", |h| h.query_by_label("Pictures of known games").is_some());
-    assert_eq!(asked.lock().unwrap().len(), 2, "nothing is downloaded before the owner says so");
+    assert_eq!(asked.lock().unwrap().len(), 1, "nothing is downloaded before the owner says so");
     click(&mut h, "Pictures of known games");
     until(&mut h, "its size", |h| h.query_by_label_contains("Download ").is_some());
     let size = h.query_all_by_label_contains("Download ").next().unwrap();
@@ -1630,7 +1644,12 @@ fn credit_and_codes() {
     click(&mut h, "PC 1: Playing");
     click(&mut h, "15");
     click(&mut h, "Add 15 minutes");
+    // the second click of a double click gives nothing more
+    click(&mut h, "Add 15 minutes");
     until(&mut h, "it has more", |_| one.account().is_some_and(|(_, u)| u.limit_ms == 45 * 60_000));
+    std::thread::sleep(Duration::from_millis(1100));
+    h.step();
+    assert_eq!(one.account().unwrap().1.limit_ms, 45 * 60_000);
     click(&mut h, "Log off");
     until(&mut h, "off", |h| h.query_by_label("PC 1: Free").is_some());
     // a customer with a PIN
@@ -1647,7 +1666,10 @@ fn credit_and_codes() {
     click(&mut h, "Pass");
     click(&mut h, "1 week");
     click(&mut h, "Add Pass for 7 days");
+    // nor on their page
+    click(&mut h, "Add Pass for 7 days");
     until(&mut h, "added", |h| h.query_by_label("Added: Pass for 7 days").is_some());
+    assert_eq!(h.query_all_by_label("Not begun yet: Pass for 7 days").count(), 1);
     let log_in = |pin: &str| one.ask_desk(Wish::LogIn { login: Secret("Kim@example.com".into()), pin: Secret(pin.into()), code: None }).unwrap();
     let id = log_in("4321");
     until(&mut h, "refused", |_| one.said(&id) == Some(Said::Wrong));

@@ -238,6 +238,33 @@ fn odd_orders_for_the_log() {
 }
 
 #[test]
+fn nothing_is_said_twice() {
+    let r = rig("same");
+    let c = r.phone();
+    let mut s = r.tls().unwrap();
+    // a phone that is used gets its cookie again, for the browser to keep it longer: not each time
+    r.put(&mut s, "look", &json!({}), &c);
+    let (head, first) = Rig::take(&mut s).unwrap();
+    assert!(head.contains(&format!("Set-Cookie: {COOKIE}={c}; ")) && head.contains(&format!("Max-Age={FORGOTTEN}")) && first["rev"].is_string(), "{head}");
+    r.put(&mut s, "look", &json!({ "rev": first["rev"], "ends": first["ends"] }), &c);
+    let (head, again) = Rig::take(&mut s).unwrap();
+    assert!(!head.contains("Set-Cookie") && again == json!({ "same": true }), "{head} {again}");
+    assert!(r.ask("look", json!({ "rev": "another", "ends": [] }), &c)["stations"].is_array());
+    let log = r.ask("log", json!({}), &c);
+    assert_eq!(r.ask("log", json!({ "rev": log["rev"] }), &c), json!({ "same": true }));
+    // the page's own files are kept by the browser for as long as they are the same
+    let get = |more: &str| {
+        let mut s = r.tls().unwrap();
+        s.write_all(format!("GET /page.js HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n{more}\r\n", r.port).as_bytes()).unwrap();
+        s.flush().unwrap();
+        Rig::take(&mut s).unwrap().0
+    };
+    let head = get("");
+    let tag = head.lines().find_map(|l| l.strip_prefix("ETag: ")).unwrap().to_string();
+    assert!(head.starts_with("HTTP/1.1 200") && get(&format!("If-None-Match: {tag}\r\n")).starts_with("HTTP/1.1 304 ") && get("If-None-Match: \"0\"\r\n").starts_with("HTTP/1.1 200"));
+}
+
+#[test]
 fn nobody_waits_for_ever() {
     let r = rig("all at once");
     let c = r.phone();

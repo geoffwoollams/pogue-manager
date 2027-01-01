@@ -167,7 +167,8 @@ fn contents(file: &Path) -> Result<Vec<Game>, String> {
         return Err(t!("it was made by a newer Pogue").into());
     }
     let clean = |s: &str| pogue_arcade_protocol::clean(s, 200);
-    let games: Vec<Game> = m.games.into_iter().take(1000).map(|g| Game { title: clean(&g.title), kind: if g.kind == "console" { g.console } else { g.kind } }).collect();
+    // (what it runs on is a short word, whatever the file says)
+    let games: Vec<Game> = m.games.into_iter().take(1000).map(|g| Game { title: clean(&g.title), kind: pogue_arcade_protocol::clean(if g.kind == "console" { &g.console } else { &g.kind }, 40) }).collect();
     if games.is_empty() { Err(text(&"no games")) } else { Ok(games) }
 }
 
@@ -207,8 +208,7 @@ impl Games {
     }
 
     fn save(&self) {
-        let new = self.file.with_extension("new");
-        let r = serde_json::to_vec_pretty(&self.kept).map_err(std::io::Error::from).and_then(|b| std::fs::write(&new, b)).and_then(|_| std::fs::rename(&new, &self.file));
+        let r = serde_json::to_vec_pretty(&self.kept).map_err(std::io::Error::from).and_then(|b| crate::write_whole(&self.file, &b));
         if let Err(e) = r {
             eprintln!("pogue-manager: {}: {e}", self.file.display());
         }
@@ -663,6 +663,10 @@ mod tests {
         bundle(&f, r#"{"format":1,"new":{},"games":[{"kind":"console","console":"ps2","title":"One\u202e"},{"kind":"dos","title":"Two","more":1}]}"#);
         let h = look(&f).unwrap();
         assert_eq!((h.title().as_str(), h.games[0].kind.as_str(), h.is_there()), ("One, Two", "ps2", true));
+        // what it runs on is as short and plain as a title
+        bundle(&f, &format!(r#"{{"format":1,"games":[{{"kind":"d\u202eos{}","title":"One"}}]}}"#, "x".repeat(500)));
+        let h = look(&f).unwrap();
+        assert!(h.games[0].kind.starts_with("dosx") && h.games[0].kind.chars().count() <= 40);
         std::fs::write(&f, "another").unwrap();
         assert!(!h.is_there() && look(&f).is_err());
         for bad in [r#"{"format":2,"games":[{"title":"a"}]}"#, r#"{"format":1,"games":[]}"#, "[]"] {

@@ -22,6 +22,10 @@ const BEFORE: usize = 3000;
 const MOST_NAMES: usize = 300;
 /// The lines under the stations.
 const LATEST: usize = 4;
+/// While the log is full, or lines came elsewhere than at its end, an open list is made from the whole of it this often.
+const WHOLE: Duration = Duration::from_secs(10);
+/// So many lines are looked through at a time for a phone: the log is free for what happens in between.
+const AT_A_TIME: usize = 10_000;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Group {
@@ -293,10 +297,20 @@ impl Filter {
         }
         let from = begins(&self.from, false).map_or(0, |t| all.partition_point(|e| e.when < t));
         let to = begins(&self.to, true).map_or(all.len(), |t| all.partition_point(|e| e.when < t));
+        let mut pass = self.passes();
+        all[from.min(to)..to].iter().filter(|e| pass(e)).cloned().collect()
+    }
+
+    /// Whether one passes, asked of one after the other.
+    fn passes(&self) -> impl FnMut(&Entry) -> bool + '_ {
+        let (from, to) = (begins(&self.from, false).unwrap_or(0), begins(&self.to, true).unwrap_or(u64::MAX));
         let words: Vec<String> = self.find.to_lowercase().split_whitespace().map(String::from).collect();
         // what a kind says without its names: the same for all of that kind
         let mut said: HashMap<String, String> = HashMap::new();
-        let mut pass = |e: &Entry| {
+        move |e: &Entry| {
+            if e.when < from || e.when >= to {
+                return false;
+            }
             let (game, others) = about(&e.what);
             let is_new = |w: &What| if let What::Renamed { to, .. } = w { *to == self.player } else { false };
             if self.station.is_some_and(|k| k != e.key)
@@ -327,8 +341,7 @@ impl Filter {
                 }
             };
             words.iter().all(|w| text.contains(w.as_str()))
-        };
-        all[from.min(to)..to].iter().filter(|e| pass(e)).cloned().collect()
+        }
     }
 }
 
@@ -368,6 +381,10 @@ pub struct Open {
     players: Vec<String>,
     games: Vec<String>,
     pub sure: bool,
+    /// How many lines the log had when the list was made, and the last of them.
+    seen: Option<(usize, Arc<Entry>)>,
+    /// When the list was last made from the whole log.
+    whole: Option<Instant>,
 }
 impl Open {
     pub(crate) fn of(&mut self, theirs: Theirs) {
@@ -378,16 +395,60 @@ impl Open {
         Open { filter: Filter { station: Some(v.key), ..Filter::default() }, ..Open::default() }
     }
 
+    /// What came at the log's end since the list was made, with how many lines there are now and the last of them. None when
+    /// that can't be told: the log was emptied, or the list is old enough to be made anew, now that lines may have come
+    /// elsewhere than at the end or the oldest may have gone.
+    fn since(&self, log: &Journal) -> Option<(Vec<Arc<Entry>>, usize, Arc<Entry>)> {
+        let (n, last) = self.seen.as_ref()?;
+        let lately = self.whole.is_some_and(|t| t.elapsed() < WHOLE);
+        log.read(|all| {
+            let at = all.iter().rposition(|e| Arc::ptr_eq(e, last))?;
+            let only_added = all.len() < pogue_arcade_protocol::journal::MOST && at + 1 == *n;
+            (only_added || lately).then(|| (all[at + 1..].to_vec(), all.len(), all.last().cloned().unwrap_or_else(|| last.clone())))
+        })
+    }
+
+    /// A few new lines: they go to the end of the list and into the names to choose from, and the log isn't gone through again.
+    fn add(&mut self, new: &[Arc<Entry>]) {
+        self.list.extend(self.filter.pick(new));
+        let by_name = |v: &mut Vec<String>| v.sort_by_cached_key(|s| s.to_lowercase());
+        for e in new {
+            match self.stations.iter_mut().find(|s| s.0 == e.key) {
+                Some(s) if s.1 == e.station => {}
+                Some(s) => s.1 = e.station.clone(),
+                None => self.stations.push((e.key, e.station.clone())),
+            }
+            if !e.player.is_empty() && e.player != FORMER && self.players.len() < 2 * MOST_NAMES && !self.players.contains(&e.player) {
+                self.players.push(e.player.clone());
+                by_name(&mut self.players);
+            }
+            let game = about(&e.what).0;
+            if !game.is_empty() && self.games.len() < 2 * MOST_NAMES && !self.games.iter().any(|g| g == game) {
+                self.games.push(game.into());
+                by_name(&mut self.games);
+            }
+        }
+        self.stations.sort_by_cached_key(|s| (crate::natural(&s.1), s.0));
+    }
+
     fn make(&mut self, log: &Journal) {
         let (rev, lang) = (log.rev(), crate::i18n::current().code);
+        let mut same = false;
         if let Some((r, f, l, when)) = &self.made {
-            let same = *f == self.filter && *l == lang;
+            same = *f == self.filter && *l == lang;
             if same && (*r == rev || when.elapsed() < Duration::from_millis(400)) {
                 return;
             }
         }
+        if let Some((new, n, last)) = Some(()).filter(|_| same && self.theirs.is_none()).and_then(|_| self.since(log)) {
+            self.add(&new);
+            self.seen = Some((n, last));
+            self.made = Some((rev, self.filter.clone(), lang, Instant::now()));
+            return;
+        }
         // taken out first, so that nothing waits for the search
         let all = log.read(|all| all.to_vec());
+        (self.seen, self.whole) = (all.last().map(|l| (all.len(), l.clone())), Some(Instant::now()));
         let all = self.theirs.as_ref().map(|t| t.of(&all)).unwrap_or(all);
         self.list = self.filter.pick(&all);
         if self.made.as_ref().is_none_or(|m| m.0 != rev) {
@@ -419,8 +480,16 @@ impl Open {
 
 /// One of them, on one line. The whole of it is said when it is pointed at.
 fn row(ui: &mut Ui, e: &Entry, all: &Journal, day: &str, width: f32) {
+    row_of(ui, e, says(e, all), day, width);
+}
+
+/// What it says, with the stations of the others it names.
+fn says(e: &Entry, all: &Journal) -> String {
+    if about(&e.what).1.is_empty() { sentence(e, &[]) } else { all.read(|all| sentence(e, all)) }
+}
+
+fn row_of(ui: &mut Ui, e: &Entry, text: String, day: &str, width: f32) {
     let (_, icon, color) = look(&e.what);
-    let text = if about(&e.what).1.is_empty() { sentence(e, &[]) } else { all.read(|all| sentence(e, all)) };
     crate::fonts::want(ui.ctx(), &text);
     ui.spacing_mut().interact_size.y = LINE;
     ui.horizontal(|ui| {
@@ -460,12 +529,49 @@ fn csv(list: &[Arc<Entry>], all: &[Arc<Entry>]) -> String {
 /// Some of the lines as a phone shows them, the newest first, and whether there are more.
 pub(crate) fn lines(log: &Journal, station: Option<Public>, find: &str, skip: usize, most: usize) -> (Vec<serde_json::Value>, bool) {
     let filter = Filter { station, find: find.into(), ..Filter::default() };
-    // the usual look at the last ones reads no others
-    let all = log.read(|all| if filter.is_empty() { all[all.len().saturating_sub(skip.saturating_add(most).saturating_add(BEFORE))..].to_vec() } else { all.to_vec() });
-    let some = filter.pick(&all);
+    // from the newest back, and no further than what is asked for: the log isn't copied, and the usual look at the last
+    // ones reads no others
+    let want = skip.saturating_add(most).saturating_add(1);
+    let mut pass = filter.passes();
+    let (mut found, mut at): (Vec<Arc<Entry>>, Option<Arc<Entry>>) = (vec![], None);
+    loop {
+        let done = log.read(|all| {
+            // where it had come to: lines may have come or gone meanwhile
+            let end = match &at {
+                None => all.len(),
+                Some(a) => {
+                    let first = all.partition_point(|e| e.when < a.when);
+                    match all[first..].iter().take_while(|e| e.when == a.when).position(|e| Arc::ptr_eq(e, a)) {
+                        Some(i) => first + i,
+                        None => return true,
+                    }
+                }
+            };
+            let start = end.saturating_sub(AT_A_TIME);
+            for e in all[start..end].iter().rev() {
+                if pass(e) {
+                    found.push(e.clone());
+                    if found.len() >= want {
+                        return true;
+                    }
+                }
+            }
+            at = all.get(start).cloned();
+            start == 0
+        });
+        if done {
+            break;
+        }
+    }
+    let more = found.len() >= want;
     let day = today();
-    let out = some.iter().rev().skip(skip).take(most).map(|e| serde_json::json!({ "when": moment(e.when, &day), "icon": look(&e.what).1, "text": sentence(e, &all) })).collect();
-    (out, some.len() > skip.saturating_add(most))
+    let out = log.read(|all| found.iter().skip(skip).take(most).map(|e| serde_json::json!({ "when": moment(e.when, &day), "icon": look(&e.what).1, "text": sentence(e, all) })).collect());
+    (out, more)
+}
+
+/// A number that goes up whenever the log changes: as long as it is the same, the lines are too.
+pub(crate) fn changes(log: &Journal) -> u64 {
+    log.rev()
 }
 
 impl App {
@@ -560,7 +666,7 @@ impl App {
                 let (list, ctx) = (open.list.clone(), ui.ctx().clone());
                 self.saving = Some(crate::later(move || {
                     let r = rfd::FileDialog::new().set_file_name("log.csv").add_filter("CSV", &["csv"]).save_file();
-                    let r = r.map(|p| std::fs::write(&p, csv(&list, &log.read(|all| all.to_vec()))).map(|_| p).map_err(|e| e.to_string()));
+                    let r = r.map(|p| crate::write_private(&p, log.read(|all| csv(&list, all)).as_bytes()).map(|_| p).map_err(|e| e.to_string()));
                     ctx.request_repaint();
                     r
                 }));
@@ -595,19 +701,22 @@ impl App {
             return;
         }
         let log = self.console.log().clone();
-        if self.last.0 != log.rev() {
-            self.last = (log.rev(), log.read(|all| all[all.len().saturating_sub(LATEST)..].to_vec()));
+        // what they say is worked out when the log changes, not for every picture
+        let (rev, day) = (log.rev(), today());
+        let from = (rev, crate::i18n::current().code, day.clone());
+        if self.last.0.as_ref() != Some(&from) {
+            let last = log.read(|all| all[all.len().saturating_sub(LATEST)..].iter().map(|e| (e.clone(), sentence(e, all))).collect());
+            self.last = (Some(from), last);
         }
         if self.last.1.is_empty() {
             return;
         }
-        let day = today();
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(theme::colours(ctx.style().visuals.dark_mode).bar).inner_margin(egui::Margin::symmetric(12, 6));
         let r = egui::TopBottomPanel::bottom("latest").frame(frame).exact_height(LINE * LATEST as f32 + 12.0).show(ctx, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            let width = if self.last.1.iter().all(|e| moment(e.when, &day).len() < 10) { 66.0 } else { 150.0 };
-            for e in self.last.1.iter().rev() {
-                row(ui, e, &log, &day, width);
+            let width = if self.last.1.iter().all(|e| moment(e.0.when, &day).len() < 10) { 66.0 } else { 150.0 };
+            for (e, text) in self.last.1.iter().rev() {
+                row_of(ui, e, text.clone(), &day, width);
             }
         });
         let r = r.response.interact(egui::Sense::click()).on_hover_text(t!("Opens the log"));

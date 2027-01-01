@@ -129,20 +129,27 @@ impl App {
             (self.named, self.player, self.customer, self.no_limit) = ((self.chosen.clone(), this), Default::default(), Default::default(), false);
         }
         ui.label(RichText::new(t!("Minutes")).bold());
+        // kept for the next start: once it is let go or typed, not for every picture of a drag
+        let mut chose = false;
         ui.horizontal_wrapped(|ui| {
             for m in [15, 30, 60] {
                 if ui.add(egui::Button::selectable_min(!self.no_limit && self.settings.minutes == m, m)).clicked() {
+                    chose |= self.settings.minutes != m;
                     (self.settings.minutes, self.no_limit) = (m, false);
                 }
             }
             let d = egui::DragValue::new(&mut self.settings.minutes).range(1..=MOST).speed(0.4).update_while_editing(true);
             let r = ui.add_sized([74.0, theme::HIGH], d).on_hover_text(t!("Any number of minutes: click to type it"));
             self.no_limit &= !r.changed();
+            chose |= r.drag_stopped() || r.lost_focus();
             let b = theme::choice(t!("Unlimited"), self.no_limit).min_size(egui::vec2(52.0, theme::HIGH));
             if ui.add(b).on_hover_text(t!("No time runs out: it goes on until you lock the station, end the session or set a time.")).clicked() {
                 self.no_limit = !self.no_limit;
             }
         });
+        if chose {
+            self.save_settings(&ctx);
+        }
         let n = self.settings.minutes.clamp(1, MOST);
         let secs = if self.no_limit { UNLIMITED } else { n * 60 };
         // time can't be added where there is no limit: there it sets one
@@ -157,11 +164,7 @@ impl App {
             self.who_field(ui, v);
         }
         let on = !there.is_empty();
-        let pause = self.gave.map(|t| std::time::Duration::from_secs(1).saturating_sub(t.elapsed())).filter(|d| !d.is_zero());
-        if let Some(d) = pause {
-            ctx.request_repaint_after(d);
-        }
-        let may_give = !timed.is_empty() && !self.undecided() && pause.is_none() && !there.iter().any(|v| v.waiting);
+        let may_give = !timed.is_empty() && !self.undecided() && !self.just_gave(&ctx) && !there.iter().any(|v| v.waiting);
         let label = if self.no_limit {
             if with_session { t!("Go on without a time limit").into() } else { t!("Start without a time limit").into() }
         } else if sets {

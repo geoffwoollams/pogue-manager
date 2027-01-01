@@ -118,6 +118,20 @@ fn beside(program: &Path) -> PathBuf {
     program.with_file_name(".pogue-manager.new")
 }
 
+/// A new file there that only this user can touch, in the place of what an earlier try left. Whatever else lies there, a link
+/// to another file for one, is neither followed nor written to.
+fn begin(new: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+    if let Ok(m) = std::fs::symlink_metadata(new) {
+        // this user's, by whose this program is while it runs or whose the folder is
+        let whose = |p: &Path| p.metadata().ok().map(|m| m.uid());
+        if m.is_file() && [whose(Path::new("/proc/self")), new.parent().and_then(whose)].contains(&Some(m.uid())) {
+            std::fs::remove_file(new)?;
+        }
+    }
+    std::fs::OpenOptions::new().write(true).create_new(true).mode(0o700).open(new)
+}
+
 /// Whether the program starts, and says that it is this version.
 fn says(program: &Path, version: &str) -> Result<(), String> {
     let end = Instant::now() + Duration::from_secs(20);
@@ -142,8 +156,15 @@ fn says(program: &Path, version: &str) -> Result<(), String> {
 }
 
 impl Inner {
+    /// What is out for this kind of computer, and named by the signed list.
+    fn out(&self) -> Result<(String, String, String), Failed> {
+        let r = release(&self.net, "pogue-manager", &[&format!("pogue-manager-{}", std::env::consts::ARCH)])?;
+        let signed = self.net.signed(self.file.parent().unwrap_or(Path::new(".")))?;
+        crate::updates::named(r, &signed, "pogue-manager")
+    }
+
     fn look(&self) {
-        let r = release(&self.net, "pogue-manager", &[&format!("pogue-manager-{}", std::env::consts::ARCH)]);
+        let r = self.out();
         let mut n = lock(&self.now);
         n.step = Step::Idle;
         match r {
@@ -166,7 +187,7 @@ impl Inner {
     /// What is known of the version somebody said yes to may be old: what is out now. None when that is another version, which
     /// has to be asked about.
     fn still(&self, f: Found) -> Option<Found> {
-        match release(&self.net, "pogue-manager", &[&format!("pogue-manager-{}", std::env::consts::ARCH)]) {
+        match self.out() {
             Ok((version, sha256, from)) => {
                 let now = Found { version, sha256, from };
                 lock(&self.now).known.found = Some(now.clone());
@@ -182,15 +203,17 @@ impl Inner {
         let new = beside(program);
         let all = (|| {
             // nothing of an earlier try is built on
-            let _ = std::fs::remove_file(&new);
-            self.net.download(&f.from, &new, LARGEST, &mut |have, size| {
+            let out = begin(&new).map_err(no)?;
+            let made = out.try_clone().map_err(no)?;
+            self.net.download_into(&f.from, out, &new, LARGEST, &mut |have, size| {
                 lock(&self.now).step = Step::Fetching(have, size);
                 (self.wake)();
             })?;
             if sha256(&new).map_err(no)?.0 != f.sha256 {
                 return Err("what came isn't the file that was published".into()); // not translated: a reason
             }
-            std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755)).map_err(no)?;
+            made.set_permissions(std::fs::Permissions::from_mode(0o755)).map_err(no)?;
+            drop(made);
             says(&new, &f.version)?;
             if self.net.stopped() {
                 return Err("stopped".into()); // not translated: isn't shown
@@ -211,7 +234,7 @@ impl Itself {
             let _ = std::fs::remove_file(beside(p));
         }
         let known = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
-        let inner = Inner { file, program, net: Net::new(instead), now: Mutex::new(Now { known, ..Now::default() }), wake: Box::new(wake) };
+        let inner = Inner { file, program, net: Net::for_program(instead), now: Mutex::new(Now { known, ..Now::default() }), wake: Box::new(wake) };
         Itself { inner: Arc::new(inner), hidden: None, next: Arc::default() }
     }
 
@@ -276,8 +299,10 @@ impl Itself {
             return true;
         }
         let Some(new) = self.inner.program.as_deref().map(beside) else { return false };
-        let can = std::fs::write(&new, "").is_ok();
-        let _ = std::fs::remove_file(new);
+        let can = begin(&new).is_ok();
+        if can {
+            let _ = std::fs::remove_file(new);
+        }
         can
     }
 
@@ -418,6 +443,20 @@ mod tests {
             assert_eq!(me.inner.put_in_place(&f, &program).is_ok(), right, "{what}");
             assert_eq!(std::fs::read_to_string(&program).unwrap(), if right { good } else { "old" }, "{what}");
             assert!(!beside(&program).exists());
+        }
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(program.metadata().unwrap().permissions().mode() & 0o777, 0o755);
+        // a link that somebody laid where the new one is put together isn't written through
+        std::fs::write(d.join("other"), "theirs").unwrap();
+        std::os::unix::fs::symlink(d.join("other"), beside(&program)).unwrap();
+        let f = Found { version: "99.1".into(), sha256: sha256(&program).unwrap().0, from: "https://github.com/f".into() };
+        assert!(begin(&beside(&program)).is_err());
+        assert_eq!(me.inner.put_in_place(&f, &program).ok(), None);
+        assert_eq!((std::fs::read_to_string(d.join("other")).unwrap().as_str(), std::fs::read_to_string(&program).unwrap().as_str()), ("theirs", good));
+        // and this app comes over a plain connection from this computer only
+        for (from, may) in [("http://192.0.2.1:8000", false), ("http://localhost.example.org", false), ("http://127.0.0.1:1", true), ("http://[::1]:1/", true), ("http://localhost:1", true)] {
+            let refused = matches!(Net::for_program(Some(from.into())).get("https://github.com/f", 0), Err(Failed::Other(e)) if e == "not an https address");
+            assert_eq!(!refused, may, "{from}");
         }
         let _ = std::fs::remove_dir_all(d);
     }

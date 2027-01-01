@@ -220,8 +220,8 @@ impl Inner {
     }
 
     fn save(&self, k: &Kept) {
-        let (file, new) = (self.dir.join("files.json"), self.dir.join("files.new"));
-        let r = serde_json::to_vec(k).map_err(std::io::Error::from).and_then(|b| std::fs::write(&new, b)).and_then(|_| std::fs::rename(&new, &file));
+        let file = self.dir.join("files.json");
+        let r = serde_json::to_vec(k).map_err(std::io::Error::from).and_then(|b| crate::write_whole(&file, &b));
         if let Err(e) = r {
             eprintln!("pogue-manager: {}: {e}", file.display());
         }
@@ -232,8 +232,11 @@ impl Inner {
         let sizes: HashMap<&str, u64> = SIZES.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(' ')).filter_map(|(s, n)| Some((s, n.trim().parse().ok()?))).collect();
         let mut items: Vec<Item> = Vec::new();
         let mut error = None;
-        let mut fetch = |name: &str, url: &str| -> Option<(Item, Vec<u8>)> {
-            match self.net.read(url) {
+        let signed = self.net.signed(&self.dir);
+        // a list is what the signed list has of it
+        let listed = |file: &str| signed.as_ref().map_err(|e| crate::net::Failed::Other(match e { crate::net::Failed::Other(e) => e.clone(), crate::net::Failed::Nothing => String::new() })).and_then(|s| s.list(file)).map(|l| l.as_bytes().to_vec());
+        let mut fetch = |name: &str, url: &str, came: Result<Vec<u8>, crate::net::Failed>| -> Option<(Item, Vec<u8>)> {
+            match came {
                 Ok(b) => {
                     let sum = hex(&Sha256::digest(&b));
                     let kept = b.is_empty() || std::fs::write(self.dir.join(format!("{sum}.part")), &b).and_then(|_| std::fs::rename(self.dir.join(format!("{sum}.part")), self.file(&sum))).is_ok();
@@ -246,7 +249,7 @@ impl Inner {
                 }
             }
         };
-        if let Some((i, b)) = fetch("list/downloads.txt", &format!("{RAW}/pogue-data/main/downloads.txt")) {
+        if let Some((i, b)) = fetch("list/downloads.txt", &format!("{RAW}/pogue-data/main/downloads.txt"), listed("downloads.txt")) {
             items.push(i);
             items.extend(read_list(&String::from_utf8_lossy(&b), "", false, &sizes));
         }
@@ -258,7 +261,7 @@ impl Inner {
             if *file == "downloads.txt" || !there {
                 continue;
             }
-            if let Some((i, b)) = fetch(&format!("list/{file}"), &format!("{RAW}/{repo}/main/{file}")) {
+            if let Some((i, b)) = fetch(&format!("list/{file}"), &format!("{RAW}/{repo}/main/{file}"), listed(file)) {
                 items.push(i);
                 // what belongs to the runner comes with the updates
                 items.extend(read_list(&String::from_utf8_lossy(&b), &format!("{console}/"), false, &sizes).into_iter().filter(|i| i.name == "ps3/firmware" || i.name.starts_with("runner/")));
@@ -267,10 +270,10 @@ impl Inner {
         for (console, name, url) in LIVE {
             if consoles.contains(*console) {
                 // it does without them
-                items.extend(self.net.read(url).ok().filter(|b| serde_json::from_slice::<serde::de::IgnoredAny>(b).is_ok()).and_then(|_| fetch(name, url)).map(|f| f.0));
+                items.extend(self.net.read(url).ok().filter(|b| serde_json::from_slice::<serde::de::IgnoredAny>(b).is_ok()).and_then(|b| fetch(name, url, Ok(b))).map(|f| f.0));
             }
         }
-        match self.net.read(&format!("{RAW}/pogue-data/main/knownapps.json")).map(|b| serde_json::from_slice::<serde_json::Value>(&b)) {
+        match listed(crate::signed::KNOWN).map(|b| serde_json::from_slice::<serde_json::Value>(&b)) {
             Ok(Ok(v)) => pictures(&v, &mut items),
             Ok(Err(e)) => error = error.or(Some(e.to_string())),
             Err(e) => error = error.or(Some(e.text())),

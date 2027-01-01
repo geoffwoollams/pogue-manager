@@ -1,5 +1,6 @@
 //! As much of a web server as the page needs: https, requests one after another, and a limit to everything.
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
+use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -35,17 +36,24 @@ pub struct Response {
     pub status: u16,
     pub kind: &'static str,
     pub cookie: Option<String>,
+    /// Says what the body is, for a browser that may keep it: the same as long as the body is.
+    pub tag: Option<String>,
     pub body: Vec<u8>,
 }
 impl Response {
-    pub fn file(kind: &'static str, body: &[u8]) -> Response {
-        Response { status: 200, kind, cookie: None, body: body.to_vec() }
+    /// A file of the program itself. The browser keeps it, and asks each time whether it is still the same.
+    pub fn file(kind: &'static str, body: &[u8], has: Option<&str>) -> Response {
+        let tag: String = Sha256::digest(body)[..8].iter().map(|b| format!("{b:02x}")).collect();
+        if has.is_some_and(|h| h.split(',').any(|h| h.trim().trim_start_matches("W/").trim_matches('"') == tag)) {
+            return Response { status: 304, kind, cookie: None, tag: Some(tag), body: vec![] };
+        }
+        Response { status: 200, kind, cookie: None, tag: Some(tag), body: body.to_vec() }
     }
     pub fn json(v: &serde_json::Value) -> Response {
-        Response { status: 200, kind: "application/json", cookie: None, body: v.to_string().into_bytes() }
+        Response { status: 200, kind: "application/json", cookie: None, tag: None, body: v.to_string().into_bytes() }
     }
     pub fn error(status: u16) -> Response {
-        Response { status, kind: "text/plain", cookie: None, body: status.to_string().into_bytes() }
+        Response { status, kind: "text/plain", cookie: None, tag: None, body: status.to_string().into_bytes() }
     }
 }
 
@@ -121,7 +129,8 @@ fn read(s: &mut impl Read, rest: &mut Vec<u8>) -> Option<Request> {
 
 fn send(s: &mut impl Write, r: &Response, stay: bool) -> std::io::Result<()> {
     let mut head = format!("HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: {}\r\n", r.status, if r.status == 200 { "OK" } else { "No" }, r.kind, r.body.len(), if stay { "keep-alive" } else { "close" });
-    head += "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Resource-Policy: same-origin\r\n";
+    head += &r.tag.as_ref().map_or("Cache-Control: no-store\r\n".into(), |t| format!("Cache-Control: no-cache\r\nETag: \"{t}\"\r\n"));
+    head += "X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Resource-Policy: same-origin\r\n";
     head += "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n";
     if let Some(c) = &r.cookie {
         head += &format!("Set-Cookie: {c}\r\n");

@@ -73,10 +73,10 @@ impl Trouble {
     }
 }
 
-/// Where an installed Pogue is.
+/// Where an installed Pogue is. Never in the folder the app happens to be started in: without a home there is none.
 fn installed() -> PathBuf {
-    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
-    std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home.join(".local/share")).join("pogue/bin/pogue")
+    let set = |v: &str| std::env::var_os(v).map(PathBuf::from).filter(|p| p.is_absolute());
+    set("XDG_DATA_HOME").unwrap_or_else(|| set("HOME").unwrap_or_else(|| "/".into()).join(".local/share")).join("pogue/bin/pogue")
 }
 
 /// Runs it, in English, with what it says a line at a time. `stop` ends it.

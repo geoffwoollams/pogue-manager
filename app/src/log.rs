@@ -6,9 +6,15 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 const MOST: usize = 50_000;
+/// So many more than that before the oldest go, all at once.
+const SLACK: usize = 1000;
+/// What changed is written at once, but not again for this long: the whole list is written each time. What only grows, the
+/// time of a session without a limit, waits longer.
+const SOON: Duration = Duration::from_secs(3);
+const LATER: Duration = Duration::from_secs(60);
 /// So many new ones of one station at once, and then one a minute.
 const AT_ONCE: f64 = 30.0;
 
@@ -34,8 +40,14 @@ pub struct Log {
     new: HashMap<String, (f64, Instant)>,
     /// What each station said last, once it is all in the list.
     said: HashMap<String, Said>,
-    /// Something isn't written yet.
+    /// Something isn't written yet; `changed`: more than the time of a session without a limit.
     unsaved: bool,
+    changed: bool,
+    written: Option<Instant>,
+    /// Where the last entry of each session is, and which ones aren't over, for as many entries as `indexed`.
+    at: HashMap<String, usize>,
+    open: Vec<usize>,
+    indexed: usize,
     saver: Saver,
 }
 
@@ -109,11 +121,27 @@ impl Log {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (vec![], None),
             Err(e) => (vec![], Some(e.to_string())),
         };
-        Log { entries, new: HashMap::new(), said: HashMap::new(), unsaved: false, saver: Saver::start(file, error.is_some(), error) }
+        let mut l = Log { entries, new: HashMap::new(), said: HashMap::new(), unsaved: false, changed: false, written: None, at: HashMap::new(), open: vec![], indexed: 0, saver: Saver::start(file, error.is_some(), error) };
+        l.index();
+        l
+    }
+
+    fn index(&mut self) {
+        self.at = self.entries.iter().enumerate().map(|(i, e)| (e.id.clone(), i)).collect();
+        self.open = (0..self.entries.len()).filter(|i| !self.entries[*i].over).collect();
+        self.indexed = self.entries.len();
+    }
+
+    /// Writes what has waited long enough.
+    fn save_in_time(&mut self) {
+        let waited = |d: Duration| self.written.is_none_or(|t| t.elapsed() >= d);
+        if self.changed && waited(SOON) || self.unsaved && waited(LATER) {
+            self.save();
+        }
     }
 
     fn save(&mut self) {
-        self.unsaved = false;
+        (self.unsaved, self.changed, self.written) = (false, false, Some(Instant::now()));
         if let (Ok(d), Some(to)) = (serde_json::to_vec(&self.entries), &self.saver.to) {
             let _ = to.send(d);
         }
@@ -138,11 +166,15 @@ impl Log {
     pub fn see(&mut self, key: &str, station: &str, s: &Status, now: i64) {
         let same = |a: &Said| a.0 == station && a.1.as_ref().map(|x| (x.0.as_str(), x.1)) == s.session.as_ref().map(|x| (x.id.as_str(), x.given_secs)) && a.2.as_deref() == s.previous.as_ref().map(|p| p.id.as_str());
         if self.said.get(key).is_some_and(same) {
-            return;
+            return self.save_in_time();
+        }
+        if self.indexed != self.entries.len() {
+            self.index();
         }
         let (mut changed, mut whole) = (false, true);
         if let Some(p) = &s.previous {
-            if let Some(e) = self.entries.iter_mut().rev().find(|e| e.id == p.id && !e.over) {
+            if let Some(n) = self.open.iter().rposition(|i| self.entries[*i].id == p.id) {
+                let e = &mut self.entries[self.open.remove(n)];
                 e.end = Some((now - p.ago_secs as i64).max(e.start));
                 e.given_secs = p.given_secs;
                 e.over = true;
@@ -150,18 +182,21 @@ impl Log {
             }
         }
         let here = s.session.as_ref().map(|x| x.id.as_str()).unwrap_or("");
-        for e in self.entries.iter_mut().filter(|e| !e.over && e.key == key && e.id != here) {
-            e.over = true;
-            changed = true;
-        }
+        let entries = &mut self.entries;
+        self.open.retain(|i| {
+            let e = &mut entries[*i];
+            let over = e.key == key && e.id != here;
+            (e.over, changed) = (e.over || over, changed || over);
+            !over
+        });
         if let Some(x) = &s.session {
-            match self.entries.iter().rposition(|e| e.id == x.id) {
+            match self.at.get(&x.id).copied() {
                 Some(i) => {
                     let e = &mut self.entries[i];
                     if e.given_secs != x.given_secs || e.station != station {
-                        // without a limit it grows all the time: once a minute is written, and at the end
+                        // without a limit it grows all the time: that is written once in a while, and at the end
                         self.unsaved = true;
-                        changed |= !s.unlimited || e.given_secs / 60 != x.given_secs / 60 || e.station != station;
+                        changed |= !s.unlimited || e.station != station;
                         e.given_secs = x.given_secs;
                         e.station = station.into();
                     }
@@ -169,10 +204,14 @@ impl Log {
                 None if !self.may(key) => whole = false,
                 None => {
                     self.entries.push(Entry { id: x.id.clone(), station: station.into(), key: key.into(), start: now - x.age_secs as i64, given_secs: x.given_secs, end: None, over: false });
-                    if self.entries.len() > MOST {
+                    self.at.insert(x.id.clone(), self.entries.len() - 1);
+                    self.open.push(self.entries.len() - 1);
+                    self.indexed = self.entries.len();
+                    if self.entries.len() > MOST + SLACK {
                         // it may be one that goes on
-                        self.entries.remove(0);
+                        self.entries.drain(..SLACK);
                         self.said.clear();
+                        self.index();
                     }
                     changed = true;
                 }
@@ -184,14 +223,16 @@ impl Log {
             self.said.remove(key);
         }
         if changed {
-            self.save();
+            (self.unsaved, self.changed) = (true, true);
         }
+        self.save_in_time();
     }
 
     /// Empties it, but for the sessions that go on.
     pub fn clear(&mut self) {
         self.entries.retain(|e| !e.over);
         self.said.clear();
+        self.index();
         self.save();
     }
 
@@ -248,7 +289,7 @@ mod tests {
         let f = std::env::temp_dir().join(format!("pogue-manager-log-unlimited-{}", std::process::id()));
         let _ = std::fs::remove_file(&f);
         let mut l = Log::open(f.clone());
-        for (given, written) in [(5, true), (59, false), (60, true), (119, false)] {
+        for (given, written) in [(5, true), (59, false), (60, false), (119, false)] {
             l.see("k", "PC 1", &Status { unlimited: true, ..status(Some(("a", given, given)), None) }, 1000 + given as i64);
             assert_eq!((l.entries[0].given_secs, !l.unsaved), (given, written));
         }
@@ -264,6 +305,8 @@ mod tests {
         let mut l = Log::open(f.clone());
         l.see("k", "PC 1", &status(Some(("a", 10, 900)), None), 1000);
         l.see("k", "PC 1", &status(Some(("a", 70, 1800)), None), 1060);
+        // (not each change is written by itself: the second one waits a moment, or for the end)
+        assert!(l.unsaved && l.changed);
         // ended while the app was closed
         drop(l);
         let mut l = Log::open(f.clone());

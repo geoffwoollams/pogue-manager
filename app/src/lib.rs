@@ -26,9 +26,14 @@ mod payments;
 mod pull;
 mod shaders;
 mod shared;
+mod signed;
 mod updates;
 mod itself;
 mod web;
+
+#[cfg(debug_assertions)]
+#[doc(hidden)]
+pub use signed::sign_folder;
 
 use crate::theme::Listed;
 use eframe::egui::{self, RichText};
@@ -41,6 +46,7 @@ use pogue_arcade_protocol::owner::{Console, Event, Link, View};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use updates::How;
@@ -110,6 +116,12 @@ pub struct App {
     dir: PathBuf,
     /// When it last went on with everything.
     went_on: Instant,
+    /// A station or something in the background has something new to say.
+    news: Arc<AtomicBool>,
+    /// So many pictures more go on with everything, after somebody did something here.
+    stir: u8,
+    /// Whether a code opens the app, and when that was looked up.
+    has_code: (Instant, bool),
     console: Console,
     settings: Settings,
     log: log::Log,
@@ -153,8 +165,8 @@ pub struct App {
     /// What is being deleted.
     deleting: Vec<std::sync::mpsc::Receiver<Result<(), String>>>,
     worked: u32,
-    /// The last things that happened, and the state of the log they are from.
-    last: (u64, Vec<Arc<pogue_arcade_protocol::journal::Entry>>),
+    /// The last things that happened with what they say, and the state of the log, the language and the day that is from.
+    last: (Option<(u64, &'static str, String)>, Vec<(Arc<pogue_arcade_protocol::journal::Entry>, String)>),
     /// When time was last given: a double click isn't to give it twice.
     gave: Option<Instant>,
     dialog: Option<dialogs::Dialog>,
@@ -192,6 +204,12 @@ pub struct App {
     saved_setup: Option<PathBuf>,
     logo: egui::TextureHandle,
 }
+
+/// It goes on with everything this often, and at once with what is new or was done here: not once for every picture.
+const EVERY: Duration = Duration::from_millis(500);
+
+/// Whether there is a code is looked up in its file again after this.
+const CODE_SEEN: Duration = Duration::from_secs(5);
 
 /// So many seconds before a station closes a session, somebody at the desk is told.
 const CLOSES_SOON: u64 = 120;
@@ -297,9 +315,33 @@ fn hex(k: &Public) -> String {
 }
 
 /// Writes beside the file first, so that what was there stays when the disk is full.
+/// It is on the disk before it takes the other's place: after a power cut there is one of the two, whole.
 fn write_whole(file: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
     let new = file.with_extension("new");
-    std::fs::write(&new, data).and_then(|_| std::fs::rename(&new, file)).inspect_err(|_| drop(std::fs::remove_file(&new)))
+    let written = std::fs::File::create(&new).and_then(|mut f| f.write_all(data).and_then(|_| f.sync_all()));
+    written.and_then(|_| std::fs::rename(&new, file)).inspect_err(|_| drop(std::fs::remove_file(&new)))?;
+    // (the new name too; a disk that can't say so has the file all the same)
+    let _ = file.parent().and_then(|d| std::fs::File::open(d).ok()).map(|d| d.sync_all());
+    Ok(())
+}
+
+/// A file only its owner reads, as what is exported has customers' names in it. One that is there keeps what it allowed.
+fn write_private(file: &Path, data: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    std::fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(file)?.write_all(data)
+}
+
+/// The settings as they were saved. What can't be read is set aside, and isn't lost with the next change.
+fn read_settings(file: &Path) -> Settings {
+    let Ok(b) = std::fs::read(file) else { return Settings::default() };
+    serde_json::from_slice(&b).unwrap_or_else(|e| {
+        let aside = file.with_extension("damaged");
+        eprintln!("pogue-manager: {}: {e}: it is set aside as {}", file.display(), aside.display());
+        let _ = std::fs::rename(file, &aside);
+        Settings::default()
+    })
 }
 
 fn host_name() -> String {
@@ -321,26 +363,34 @@ impl App {
             (None, Some(_)) => reports::To::Nowhere,
             (None, None) => reports::To::Developer,
         };
-        let wake = ctx.clone();
+        let news = Arc::new(AtomicBool::new(true));
+        let (wake, new) = (ctx.clone(), news.clone());
         // what many stations say at nearly the same time is shown in one picture
-        let console = Console::open(dir, &host_name(), Arc::new(move || wake.request_repaint_after(Duration::from_millis(100))))?;
-        let wake = ctx.clone();
+        let console = Console::open(dir, &host_name(), Arc::new(move || {
+            new.store(true, Ordering::SeqCst);
+            wake.request_repaint_after(Duration::from_millis(100));
+        }))?;
+        let told = |ctx: &egui::Context| {
+            let (wake, new) = (ctx.clone(), news.clone());
+            move || {
+                new.store(true, Ordering::SeqCst);
+                wake.request_repaint();
+            }
+        };
         // a test sees nothing of this computer's own
         let local = if updates.is_none() { shared::local() } else { vec![] };
-        let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, move || wake.request_repaint());
+        let shared = shared::Shared::open(&dir.join("files"), updates.clone(), local, told(ctx));
         console.pass_on(shared.passes_on());
         let instead = updates.clone();
         let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
-        let wake = ctx.clone();
         // and never replaces the program that runs it
         let program = if updates.is_none() { itself::program() } else { Some(dir.join("pogue-manager")).filter(|p| p.is_file()) };
-        let itself = itself::Itself::open(dir.join("itself.json"), updates.clone(), program, move || wake.request_repaint());
-        let wake = ctx.clone();
-        let updates = updates::Updates::open(&dir.join("updates"), updates, move || wake.request_repaint());
+        let itself = itself::Itself::open(dir.join("itself.json"), updates.clone(), program, told(ctx));
+        let updates = updates::Updates::open(&dir.join("updates"), updates, told(ctx));
         let own = own::OwnFiles::open(dir.join("files/own"));
         let here = here::Here::new(library.pogue(), dir.join("installing"), instead, updates.inner());
         let pulls = pull::Pulls::open(dir.join("pulled"), library.dir(), dir.join("files/own"), updates.inner(), shared.inner(), &console);
-        let settings: Settings = std::fs::read(dir.join("settings.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
+        let settings = read_settings(&dir.join("settings.json"));
         i18n::set(settings.language.as_deref());
         theme::setup(ctx);
         fonts::setup(ctx);
@@ -350,6 +400,9 @@ impl App {
         let (till, web) = (console.till(), web::Web::open(dir.join("web")));
         Ok(App {
             went_on: Instant::now(),
+            news,
+            stir: 0,
+            has_code: (Instant::now(), code.is_set()),
             console,
             updates,
             itself,
@@ -376,7 +429,7 @@ impl App {
             working: None,
             deleting: vec![],
             worked: 0,
-            last: (0, vec![]),
+            last: (None, vec![]),
             gave: None,
             dialog: None,
             next: None,
@@ -468,7 +521,11 @@ impl App {
     /// Goes on with everything that doesn't need the window.
     fn go_on(&mut self, ctx: &egui::Context) {
         self.went_on = Instant::now();
+        if self.has_code.0.elapsed() > CODE_SEEN {
+            self.has_code = (Instant::now(), self.code.is_set());
+        }
         self.console.stats().local(customers::offset());
+        self.console.accounts().local(customers::offset());
         self.stations = self.console.stations();
         self.stations.sort_by_cached_key(|v| (natural(&v.name), v.key));
         let keys: HashSet<Public> = self.stations.iter().map(|v| v.key).collect();
@@ -588,7 +645,7 @@ impl App {
             self.notice(ctx, true, t!("It didn't work: {error}", error));
         }
         self.notices.retain(|n| n.until > Instant::now());
-        ctx.request_repaint_after(Duration::from_millis(if self.marked.is_empty() { 500 } else { 60 }));
+        ctx.request_repaint_after(EVERY);
     }
 
     /// Looks for updates when it is time to, and goes on with those that were on their way.
@@ -656,7 +713,16 @@ impl App {
 
     pub fn show(&mut self, ctx: &egui::Context) {
         fonts::find(ctx);
-        self.go_on(ctx);
+        // (the pointer only passing by, or a wheel, changes nothing)
+        let did = ctx.input(|i| i.events.iter().any(|e| !matches!(e, egui::Event::PointerMoved(_) | egui::Event::MouseMoved(_) | egui::Event::PointerGone | egui::Event::MouseWheel { .. })));
+        if did {
+            // and the picture after it shows what came of it
+            self.stir = 2;
+        }
+        if self.news.swap(false, Ordering::SeqCst) || self.stir > 0 || self.went_on.elapsed() >= EVERY {
+            self.stir = self.stir.saturating_sub(1);
+            self.go_on(ctx);
+        }
         if self.closed.is_some() {
             self.show_closed(ctx);
         } else {
@@ -685,7 +751,7 @@ impl App {
                 let (playing, free) = (count(&[Kind::Preparing, Kind::NotReady, Kind::Playing, Kind::Soon]), count(&[Kind::Free]));
                 // long words in a small window: the buttons a little closer together
                 let words = [t!("Lock this app"), t!("Settings"), t!("Log"), t!("Updates"), t!("Games"), t!("Customers"), t!("Credit"), t!("Add a station")];
-                let words = &words[usize::from(!self.code.is_set())..];
+                let words = &words[usize::from(!self.has_code.1)..];
                 let n = words.len() as f32;
                 let wide: f32 = words.iter().map(|w| theme::width(ui, RichText::new(*w).text_style(egui::TextStyle::Button))).sum();
                 let s = ui.spacing().clone();
@@ -694,7 +760,7 @@ impl App {
                 let over = (wide + n * 2.0 * s.button_padding.x + n * ui.spacing().item_spacing.x - ui.available_width()).max(0.0);
                 ui.spacing_mut().button_padding.x -= (over / n / 2.0).min(s.button_padding.x - 4.0);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if self.code.is_set() && ui.button(t!("Lock this app")).on_hover_text(t!("Asks for the code to open it again. The stations go on.")).clicked() {
+                    if self.has_code.1 && ui.button(t!("Lock this app")).on_hover_text(t!("Asks for the code to open it again. The stations go on.")).clicked() {
                         self.closed = Some(Default::default());
                     }
                     if ui.button(t!("Settings")).clicked() {
@@ -703,7 +769,7 @@ impl App {
                     if ui.button(t!("Log")).on_hover_text(t!("Everything that happened at the stations")).clicked() {
                         self.dialog = Some(dialogs::Dialog::Happened(Box::default()));
                     }
-                    let new = !self.can_update(&self.stations).is_empty() || self.files_unasked() || self.itself.new().is_some();
+                    let new = self.stations.iter().any(|v| matches!(self.updates.how(v), How::New | How::Failed(..))) || self.files_unasked() || self.itself.new().is_some();
                     let text = RichText::new(t!("Updates"));
                     let r = if new { theme::colored(ui, true, theme::FOCUS, text, egui::Vec2::ZERO) } else { ui.button(text) };
                     if r.on_hover_text(t!("New versions of Pogue and what games need, for all stations")).clicked() {
@@ -834,16 +900,24 @@ impl App {
                     let w = ((width + gap) / columns - gap).min(tile::WIDTH * 1.45);
                     ui.spacing_mut().item_spacing = egui::vec2(gap, gap);
                     self.put_in_order(ui);
-                    let list: Vec<View> = self.shown.iter().filter_map(|k| self.stations.iter().find(|v| v.key == *k)).cloned().collect();
+                    // (taken out for as long as they are shown, rather than copied)
+                    let stations = std::mem::take(&mut self.stations);
+                    let list: Vec<&View> = self.shown.iter().filter_map(|k| stations.iter().find(|v| v.key == *k)).collect();
+                    let mut clicked = vec![];
                     for row in list.chunks(columns as usize) {
                         ui.horizontal(|ui| {
                             for v in row {
                                 let r = tile::show(ui, w, v, crate::customers::at(v).and_then(|c| self.name_of(c)).as_deref(), &self.updates.how(v), &self.about(v), self.chosen.contains(&v.key), self.marked.contains(&v.key));
                                 if r.toggled || r.clicked {
-                                    self.choose(ui, v.key, r.toggled);
+                                    clicked.push((v.key, r.toggled));
                                 }
                             }
                         });
+                    }
+                    drop(list);
+                    self.stations = stations;
+                    for (key, toggled) in clicked {
+                        self.choose(ui, key, toggled);
                     }
                 });
             });
@@ -990,6 +1064,26 @@ mod tests {
         std::fs::create_dir(d.join("settings.new")).unwrap();
         assert!(super::write_whole(&f, b"three").is_err());
         assert_eq!(std::fs::read(&f).unwrap(), b"two");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn settings_that_cant_be_read_are_set_aside() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = std::env::temp_dir().join(format!("pogue-manager-settings-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("settings.json");
+        // none yet, and one of an older version
+        assert_eq!(super::read_settings(&f).minutes, 30);
+        std::fs::write(&f, r#"{"minutes":45,"gone":1}"#).unwrap();
+        assert!(super::read_settings(&f).minutes == 45 && !d.join("settings.damaged").exists());
+        std::fs::write(&f, r#"{"minutes":4"#).unwrap();
+        assert!(super::read_settings(&f).minutes == 30 && !f.exists());
+        assert_eq!(std::fs::read(d.join("settings.damaged")).unwrap(), br#"{"minutes":4"#);
+        // what is exported is the owner's alone
+        super::write_private(&d.join("log.csv"), b"a").unwrap();
+        assert_eq!(std::fs::metadata(d.join("log.csv")).unwrap().permissions().mode() & 0o777, 0o600);
         let _ = std::fs::remove_dir_all(&d);
     }
 

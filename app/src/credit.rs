@@ -204,7 +204,9 @@ impl App {
         ui.add_space(4.0);
         let g = e.amount.gift();
         ui.horizontal_wrapped(|ui| {
-            if theme::colored(ui, true, theme::PLAY, RichText::new(t!("Add {what}", what = gift(&g))).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
+            let may = !self.just_gave(ui.ctx());
+            if theme::colored(ui, may, theme::PLAY, RichText::new(t!("Add {what}", what = gift(&g))).bold(), egui::vec2(140.0, theme::HIGH)).clicked() {
+                self.gave = Some(std::time::Instant::now());
                 let r = self.console.put_on(id, &g, "", None).map(|_| ());
                 e.said = self.on_credit(ui, r);
             }
@@ -286,6 +288,15 @@ impl App {
         self.purse(ui, id, &p, e);
     }
 
+    /// Time or credit was given a moment ago: the second click of a double click isn't to give it twice.
+    pub(crate) fn just_gave(&self, ctx: &egui::Context) -> bool {
+        let pause = self.gave.map(|t| std::time::Duration::from_secs(1).saturating_sub(t.elapsed())).filter(|d| !d.is_zero());
+        if let Some(d) = pause {
+            ctx.request_repaint_after(d);
+        }
+        pause.is_some()
+    }
+
     /// For a station whose session runs on an account or a code: more time goes there.
     pub(crate) fn credit_side(&mut self, ui: &mut Ui, v: &View, secs: Option<u64>, label: &str) {
         let Some(u) = using(v) else { return };
@@ -293,7 +304,9 @@ impl App {
         // as this desk knows it, whatever the station says
         let purse = self.console.accounts().at(&v.key, &u.session);
         let there = purse.is_some();
-        if theme::colored(ui, there, theme::PLAY, RichText::new(label).bold().size(theme::SUBTITLE), wide).clicked() {
+        let may = there && !self.just_gave(ui.ctx());
+        if theme::colored(ui, may, theme::PLAY, RichText::new(label).bold().size(theme::SUBTITLE), wide).clicked() {
+            self.gave = Some(std::time::Instant::now());
             let g = secs.map_or(Gift::Unlimited, |secs| Gift::Credit { secs });
             if let Err(e) = self.console.put_on(&purse.unwrap_or_default(), &g, "", None) {
                 self.notice(&ui.ctx().clone(), true, why_no(&e));
@@ -357,6 +370,8 @@ pub struct Open {
     code: Option<(String, Editing)>,
     dropping: bool,
     payments: crate::payments::Open,
+    /// The rules as they are while a number in them is dragged.
+    rules: Option<Settings>,
 }
 
 /// A number that is one of some, or any other.
@@ -406,7 +421,7 @@ impl App {
 
     fn credit_rules(&mut self, ui: &mut Ui, open: &mut Open) {
         let was = self.console.accounts().settings();
-        let mut s: Settings = was.clone();
+        let mut s: Settings = open.rules.clone().unwrap_or_else(|| was.clone());
         theme::check(ui, &mut s.on, t!("Customers can log in at the stations by themselves"));
         para(ui, RichText::new(t!("With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in.")).color(theme::dim(ui)).size(theme::NOTE));
         ui.add_enabled_ui(s.on, |ui| {
@@ -422,8 +437,15 @@ impl App {
             number(ui, t!("Months until credit expires"), &mut s.months, t!("Never"), &[1, 12, 24, 36].map(|m: u32| (m, m.to_string())), 1200);
             para(ui, RichText::new(t!("Counts for credit that is given from now on.")).color(theme::dim(ui)).size(theme::NOTE));
         });
-        if s != was {
-            open.said = self.console.set_accounts(s).err().map(|error| t!("It couldn't be saved: {error}", error));
+        // a number that is being dragged is saved when it is let go, not for every picture on the way
+        if ui.ctx().dragged_id().is_some() {
+            let kept = open.rules.is_some();
+            open.rules = Some(s).filter(|s| kept || *s != was);
+        } else {
+            open.rules = None;
+            if s != was {
+                open.said = self.console.set_accounts(s).err().map(|error| t!("It couldn't be saved: {error}", error));
+            }
         }
         if let Some(s) = &open.said {
             para(ui, RichText::new(s).color(theme::red(ui)));

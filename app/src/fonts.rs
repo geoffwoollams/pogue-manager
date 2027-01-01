@@ -54,7 +54,7 @@ fn load(file: &str, index: u32) -> Option<egui::FontData> {
 /// Loads what the language shown needs.
 pub fn setup(ctx: &egui::Context) {
     egui::epaint::text::shaping::set_right_to_left(crate::i18n::current().right_to_left());
-    ctx.set_fonts(definitions());
+    ctx.set_fonts(definitions(ctx));
     ctx.all_styles_mut(|s| {
         for (t, f) in [(egui::TextStyle::Button, "medium"), (egui::TextStyle::Heading, "title")] {
             if let Some(x) = s.text_styles.get_mut(&t) {
@@ -64,23 +64,38 @@ pub fn setup(ctx: &egui::Context) {
     });
 }
 
-fn definitions() -> egui::FontDefinitions {
+/// The system's font for a language, once it was asked for: the window doesn't wait for the answer, and has it from the
+/// picture after it on.
+fn cjk(ctx: &egui::Context, lang: &'static Language) -> Option<Arc<egui::FontData>> {
+    let mut n = names();
+    if let Some(known) = n.cjk.get(lang.code) {
+        return known.clone();
+    }
+    // (asked once)
+    n.cjk.insert(lang.code, None);
+    let ctx = ctx.clone();
+    std::thread::spawn(move || {
+        let Some(d) = system_font(lang).and_then(|(file, index)| load(&file, index & 0xffff)) else { return };
+        let mut n = names();
+        n.cjk.insert(lang.code, Some(Arc::new(d)));
+        n.new = true;
+        drop(n);
+        ctx.request_repaint();
+    });
+    None
+}
+
+fn definitions(ctx: &egui::Context) -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
     let lang = crate::i18n::current();
-    let mut extra = None;
-    if lang.cjk {
-        extra = system_font(lang).and_then(|(file, index)| {
-            let d = load(&file, index & 0xffff)?;
-            fonts.font_data.insert("cjk".into(), Arc::new(d));
-            Some("cjk".to_string())
-        });
+    let mut extra = Vec::new();
+    if let Some(d) = Some(lang).filter(|l| l.cjk).and_then(|l| cjk(ctx, l)) {
+        fonts.font_data.insert("cjk".into(), d);
+        extra.push("cjk".to_string());
     }
-    let mut extra: Vec<String> = extra.into_iter().collect();
-    for (i, (file, index)) in names().files.iter().enumerate() {
-        if let Some(d) = load(file, *index) {
-            fonts.font_data.insert(format!("names {i}"), Arc::new(d));
-            extra.push(format!("names {i}"));
-        }
+    for (i, (_, _, d)) in names().files.iter().enumerate() {
+        fonts.font_data.insert(format!("names {i}"), d.clone());
+        extra.push(format!("names {i}"));
     }
     // those of the language shown first: it says how a character of several of them looks
     let mut noto = NOTO.to_vec();
@@ -109,10 +124,16 @@ struct Names {
     seen: HashSet<char>,
     /// Those that no font so far has.
     missing: Vec<char>,
-    /// The one found last is the last.
-    files: Vec<(String, u32)>,
+    /// The one found last is the last. Each as it was read, which isn't done again for every change.
+    files: Vec<(String, u32, Arc<egui::FontData>)>,
     /// Searches that may be made, and since when it is so many.
     looks: Option<(f64, Instant)>,
+    /// Fonts are being looked for, on a thread of their own.
+    looking: bool,
+    /// Some were found that aren't drawn with yet.
+    new: bool,
+    /// The system's font for a language of many characters; None while it is asked for, and when there is none.
+    cjk: std::collections::HashMap<&'static str, Option<Arc<egui::FontData>>>,
 }
 /// No more of the computer's fonts than this: the oldest goes. Nor more searches for one at once, and then one in so many seconds.
 const MOST_FILES: usize = 8;
@@ -142,17 +163,38 @@ pub fn want(ctx: &egui::Context, text: &str) {
     }
 }
 
-/// Finds fonts for what is missing. Called where nothing is being drawn.
+/// Draws with the fonts that were found, and has fonts looked for where some are missing: on a thread of their own, as asking
+/// the system for one takes a while. All that one search finds come in one change. Called where nothing is being drawn.
 pub fn find(ctx: &egui::Context) {
+    let new = {
+        let mut n = names();
+        // (not while no search may be made: what is missing waits)
+        let may = n.looks.is_none_or(|(left, since)| left + since.elapsed().as_secs_f64() / NEXT_LOOK >= 1.0);
+        if !n.missing.is_empty() && !n.looking && may {
+            n.looking = true;
+            let ctx = ctx.clone();
+            std::thread::spawn(move || {
+                look();
+                let mut n = names();
+                n.looking = false;
+                if n.new {
+                    ctx.request_repaint();
+                }
+            });
+        }
+        std::mem::take(&mut n.new)
+    };
+    if new {
+        setup(ctx);
+    }
+}
+
+fn look() {
     let (missing, mut looks) = {
         let mut n = names();
-        if n.missing.is_empty() {
-            return;
-        }
         let (left, since) = n.looks.unwrap_or((MOST_LOOKS, Instant::now()));
         (std::mem::take(&mut n.missing), (left + since.elapsed().as_secs_f64() / NEXT_LOOK).min(MOST_LOOKS))
     };
-    let mut new = false;
     // one of each block of characters: a font that has it has its neighbours
     let mut blocks = HashSet::new();
     let mut later = Vec::new();
@@ -176,27 +218,22 @@ pub fn find(ctx: &egui::Context) {
         });
         let mut all: Vec<_> = all.collect();
         all.sort();
-        if let Some((_, _, file, index)) = all.into_iter().take(5).find(|f| load(&f.2, f.3).is_some()) {
+        if let Some((file, index, d)) = all.into_iter().take(5).find_map(|f| Some((f.2.clone(), f.3, load(&f.2, f.3)?))) {
             let mut n = names();
-            if !n.files.contains(&(file.clone(), index)) {
+            if !n.files.iter().any(|x| x.0 == file && x.1 == index) {
                 if n.files.len() >= MOST_FILES {
                     // what only that one had is looked for again when it is shown
                     n.files.remove(0);
                     n.seen.clear();
                 }
-                n.files.push((file, index));
-                new = true;
+                n.files.push((file, index, Arc::new(d)));
+                n.new = true;
             }
         }
     }
-    {
-        let mut n = names();
-        n.looks = Some((looks, Instant::now()));
-        n.missing.extend(later);
-    }
-    if new {
-        setup(ctx);
-    }
+    let mut n = names();
+    n.looks = Some((looks, Instant::now()));
+    n.missing.extend(later);
 }
 
 pub fn family(name: &'static str) -> FontFamily {

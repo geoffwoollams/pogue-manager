@@ -90,6 +90,14 @@ fn whole(ui: &Ui, text: &str, font: FontId, color: Color32, width: f32) -> std::
     ui.fonts(|f| f.layout_job(job))
 }
 
+/// The time for what blinks, a step at a time: the window isn't drawn anew for every picture of the screen for as long as
+/// nobody looks at a station, which can be all night. Slower still while another window is used.
+fn stepped(ui: &Ui) -> f32 {
+    let every = if ui.input(|i| i.focused) { 0.125 } else { 0.25 };
+    ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(every));
+    ((ui.input(|i| i.time) / every).floor() * every) as f32
+}
+
 pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, games: &str, chosen: bool, marked: bool) -> Clicked {
     let k = kind(v);
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), Sense::click());
@@ -176,12 +184,11 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         }
         if v.waiting {
             // an answer hasn't come yet
-            let t = ui.input(|i| i.time) as f32 * 4.0;
+            let t = stepped(ui) * 4.0;
             for i in 0..3 {
                 let a = 0.35 + 0.6 * (t - i as f32 * 0.8).sin().max(0.0);
                 p.circle_filled(egui::pos2(rect.right() - 40.0 + 10.0 * i as f32, strip.top() - 14.0), 3.0, white.gamma_multiply(a));
             }
-            ui.ctx().request_repaint();
         }
 
         p.rect_filled(dot, CornerRadius::same(5), if chosen { white } else { Color32::from_black_alpha(70) });
@@ -192,7 +199,7 @@ pub fn show(ui: &mut Ui, width: f32, v: &View, theirs: Option<&str>, how: &How, 
         }
         if marked {
             // until somebody looks at it
-            let t = ui.input(|i| i.time) as f32;
+            let t = stepped(ui);
             let a = 0.45 + 0.55 * (t * 4.0).sin().abs();
             p.rect_stroke(rect.expand(1.0), CornerRadius::same(13), Stroke::new(5.0_f32, Color32::from_rgb(255, 214, 64).gamma_multiply(a)), StrokeKind::Outside);
             let c = egui::pos2(rect.right() - 26.0, rect.top() + 100.0);
