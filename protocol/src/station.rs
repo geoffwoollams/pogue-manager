@@ -503,9 +503,12 @@ impl Arcade {
                     Effect::End { session } => {
                         turn(Turn::IsEnding, &session);
                         // also when it has a fault
-                        guarded(|| station.end(&session));
+                        let done = guarded(|| station.end(&session));
                         if let Some(s) = me.upgrade() {
                             s.cupboard.iter().for_each(|c| c.ended(&session));
+                            if done {
+                                lock(&s.keeper).ended(&session, s.clock.now());
+                            }
                         }
                         turn(Turn::HasEnded, &session);
                     }

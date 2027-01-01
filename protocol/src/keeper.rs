@@ -21,6 +21,8 @@ const UNSAVED_MOST_MS: u64 = 60_000;
 const SPARE: usize = 256 * 1024;
 /// The commands remembered.
 const REMEMBERED: usize = 1000;
+/// The sessions remembered whose end the program hasn't carried out.
+const MOST_ENDING: usize = 20;
 /// The longest that a session is kept from closing at once.
 const MOST_OPEN_SECS: u64 = 300;
 /// Before the end, in minutes.
@@ -196,6 +198,9 @@ struct Saved {
     over_ms: u64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     over: Vec<Over>,
+    /// Sessions that are over, which the program hasn't said it is done with, the oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    ending: Vec<String>,
 }
 
 pub struct Keeper {
@@ -238,7 +243,7 @@ impl Keeper {
             crate::log(format_args!("the session couldn't be read, so the station starts locked: {e}"));
             None
         });
-        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, unlimited: false, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0, over: vec![] });
+        let s = kept.unwrap_or(Saved { state: State::Free, session: None, before: None, left_ms: 0, unlimited: false, boot: boot.clone(), at: now, done: VecDeque::new(), over_ms: 0, over: vec![], ending: vec![] });
         let mut k = Keeper { file, s, written: now, unsaved: None, start: new_id(), held: false, prepares, customers: false, then: How::First, how_far: Preparing::default(), close_after_ms: None, open_until: 0, touched: None, warned: false, told: vec![] };
         if k.s.boot != boot {
             let shift = now as i64 - k.s.at as i64;
@@ -273,7 +278,8 @@ impl Keeper {
         }
         k.recount(now);
         k.advance(now);
-        let mut todo = Vec::new();
+        // those whose end was cut off come first: what is left of them is to be kept before another one begins
+        let mut todo: Vec<Effect> = k.s.ending.iter().map(|id| Effect::End { session: id.clone() }).collect();
         if let Some(x) = &k.s.session {
             todo.push(Effect::Begin { session: x.id.clone(), fresh: false });
             // it may have become a customer's just before
@@ -521,6 +527,16 @@ impl Keeper {
         todo
     }
 
+    /// The program carried out the end of this session: what it had to keep of it is kept.
+    pub fn ended(&mut self, session: &str, now: u64) {
+        let was = self.s.ending.len();
+        self.s.ending.retain(|id| id != session);
+        if self.s.ending.len() != was {
+            // not saved: it is tried again, and at worst the end is carried out once more
+            self.save(now);
+        }
+    }
+
     /// Everything that the desk has of the customer is here: the program goes on.
     pub fn came(&mut self, session: &str, now: u64) -> Vec<Effect> {
         let mut todo = self.tick(now);
@@ -593,6 +609,10 @@ impl Keeper {
                 }
             }
             todo.push(Effect::End { session: x.id.clone() });
+            // until the program has carried that out, it is told again after a restart
+            self.s.ending.push(x.id.clone());
+            let more = self.s.ending.len().saturating_sub(MOST_ENDING);
+            self.s.ending.drain(..more);
             self.s.before = Some(Before { id: x.id, given_ms: x.given_ms, stopped: x.stopped });
         }
         (self.s.left_ms, self.s.unlimited) = (0, false);
@@ -1038,6 +1058,42 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.dir);
         }
+    }
+
+    #[test]
+    fn an_end_that_was_cut_off_is_carried_out_again() {
+        let mut b = Bench::new("cut-off");
+        b.go(Command::AddTime { secs: 600 });
+        let first = b.status().session.unwrap().id;
+        b.wait(100);
+        let (_, todo) = b.go(Command::EndSession);
+        assert!(todo.contains(&Effect::End { session: first.clone() }));
+        // the program is gone before it could say so: also after the computer was started again
+        let end = Effect::End { session: first.clone() };
+        assert_eq!(b.again(), [end.clone(), Effect::Lock(State::Free)]);
+        b.clock.restart("other");
+        assert_eq!(b.again(), [end.clone(), Effect::Lock(State::Free)]);
+        // another session meanwhile: the old one's end comes before it, and takes nothing of its time
+        let (_, todo) = b.go(Command::AddTime { secs: 300 });
+        assert!(matches!(&todo[..], [Effect::Begin { fresh: true, .. }, Effect::Unlock]));
+        let second = b.status().session.unwrap();
+        let todo = b.again();
+        assert!(matches!(&todo[..], [e, Effect::Begin { session, fresh: false }, Effect::Unlock] if *e == end && *session == second.id));
+        assert_eq!((b.status().left_secs, b.status().session.unwrap().given_secs), (300, 300));
+        // carried out: it is over, and the other one goes on
+        b.k.ended(&first, b.clock.now());
+        assert!(matches!(&b.again()[..], [Effect::Begin { .. }, Effect::Unlock]));
+        assert_eq!((b.status().session.unwrap().id, b.status().left_secs), (second.id.clone(), 300));
+        // one that follows another at once, and both cut off
+        b.go(Command::NewSession { secs: 60 });
+        let third = b.status().session.unwrap().id;
+        b.go(Command::EndSession);
+        assert_eq!(b.again(), [Effect::End { session: second.id.clone() }, Effect::End { session: third.clone() }, Effect::Lock(State::Free)]);
+        b.k.ended(&third, b.clock.now());
+        b.k.ended(&second.id, b.clock.now());
+        assert_eq!(b.again(), [Effect::Lock(State::Free)]);
+        // nothing of it is written when there is none, so that what was before reads it
+        assert!(!std::fs::read_to_string(b.dir.join("s")).unwrap().contains("ending"));
     }
 
     #[test]
