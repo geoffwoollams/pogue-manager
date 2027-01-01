@@ -435,6 +435,22 @@ impl Stats {
         Ok(())
     }
 
+    /// Calls `f` while nothing here changes.
+    pub(crate) fn still<R>(&self, f: impl FnOnce() -> R) -> R {
+        let _h = lock(&self.held);
+        f()
+    }
+
+    /// Takes what a customer's came to from a copy of their folder.
+    pub(crate) fn bring(&self, customers: &Customers, id: &str, from: &Path) -> Result<(), String> {
+        let Some(t) = store::read_large::<Theirs>(&from.join(FILE))? else { return Ok(()) };
+        let mut h = lock(&self.held);
+        store::write_json(&customers.at_folder(id).ok_or("no such customer")?.join(FILE), &t)?;
+        h.customers.insert(id.into(), t);
+        self.rev.fetch_add(1, Ordering::SeqCst);
+        Ok(())
+    }
+
     /// The customer was deleted.
     pub(crate) fn forget(&self, id: &str) {
         lock(&self.held).customers.remove(id);

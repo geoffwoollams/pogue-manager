@@ -50,8 +50,9 @@ pub enum Dialog {
     Station(crate::station::Open),
     Many(crate::station::Many),
     /// `going`: the new code is being set.
-    Settings { first: String, second: String, said: Option<String>, going: Option<Receiver<Result<(), String>>> },
-    Phones(crate::web::Open),
+    Settings(Box<Settings>),
+    /// A backup is gone back to, or something of it is taken back.
+    Restore(Box<crate::backup::dialog::Restoring>),
 }
 
 impl Dialog {
@@ -59,7 +60,7 @@ impl Dialog {
         Dialog::Pair { address: String::new(), code: String::new(), going: None, said: None }
     }
     pub fn settings() -> Dialog {
-        Dialog::Settings { first: String::new(), second: String::new(), said: None, going: None }
+        Dialog::Settings(Default::default())
     }
 }
 
@@ -149,15 +150,42 @@ pub(crate) fn answers(ui: &mut Ui, yes: &str) -> Option<bool> {
     out
 }
 
+/// The settings as they are open.
+#[derive(Default)]
+pub struct Settings {
+    section: usize,
+    first: String,
+    second: String,
+    said: Option<String>,
+    going: Option<Receiver<Result<(), String>>>,
+    phones: crate::web::Open,
+    backups: crate::backup::dialog::Open,
+}
+impl Settings {
+    pub fn backups() -> Dialog {
+        Dialog::Settings(Box::new(Settings { section: BACKUPS, ..Default::default() }))
+    }
+}
+/// Which of the sections they are.
+const BACKUPS: usize = 4;
+
+fn about(ui: &mut Ui) {
+        // the notices the licence asks for
+        ui.label(RichText::new(format!("{} {}", crate::NAME, env!("CARGO_PKG_VERSION"))).bold()); // not translated: a name
+        para(ui, RichText::new(t!("Free software under the GNU GPL, version 3 or later, without any warranty.")).size(theme::NOTE).color(theme::dim(ui)));
+        para(ui, RichText::new("Based on pogue-manager by Geoff Woollams, https://github.com/geoffwoollams/pogue-manager").size(theme::NOTE).color(theme::dim(ui))); // not translated: the notice as it is
+}
+
 impl App {
     pub(crate) fn show_dialog(&mut self, ctx: &egui::Context) {
         let Some(mut d) = self.dialog.take() else { return };
         let width = match &d {
             Dialog::Happened(_) | Dialog::Customers(_) => (ctx.screen_rect().width() - 80.0).clamp(500.0, 900.0),
             Dialog::Library(_) => 760.0,
-            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Shaders | Dialog::Pull(_) => 640.0,
-            Dialog::Settings { .. } | Dialog::Pair { .. } => 480.0,
-            Dialog::Phones(_) | Dialog::Credit(_) | Dialog::Files => 560.0,
+            Dialog::Updates | Dialog::Reports(_) | Dialog::Games(_) | Dialog::Station(_) | Dialog::Many(_) | Dialog::Own | Dialog::Shaders | Dialog::Pull(_) | Dialog::Restore(_) => 640.0,
+            Dialog::Settings(_) => 860.0,
+            Dialog::Pair { .. } => 480.0,
+            Dialog::Credit(_) | Dialog::Files => 560.0,
             Dialog::Played { .. } => 640.0,
             _ => 440.0,
         };
@@ -262,19 +290,25 @@ impl App {
                 Dialog::Many(open) => self.many_dialog(ui, open),
                 Dialog::Happened(open) => self.happened_dialog(ui, open),
                 Dialog::Rename { view, name, fixed } => self.rename_dialog(ui, view, name, fixed),
-                Dialog::Phones(open) => self.phones_dialog(ui, open),
-                Dialog::Settings { first, second, said, going } => self.settings_dialog(ui, first, second, said, going),
+                Dialog::Restore(open) => self.restore_dialog(ui, open),
+                Dialog::Settings(open) => self.settings_dialog(ui, open),
             }
         });
         // while a station is being added its answer is waited for
-        let busy = matches!(&d, Dialog::Pair { going: Some(_), .. });
+        let busy = matches!(&d, Dialog::Pair { going: Some(_), .. }) || matches!(&d, Dialog::Restore(r) if r.busy());
         if matches!(m.inner, After::Stay) && (busy || !m.should_close()) {
             self.dialog = Some(d);
         } else if matches!(d, Dialog::New { .. }) {
             (self.player, self.customer) = Default::default();
+        } else if let Dialog::Customers(open) = &mut d {
+            if !self.leave_customers(ctx, open) {
+                self.dialog = Some(d);
+            }
         }
         if let Some(next) = self.next.take() {
-            self.dialog = Some(next);
+            if let Some(Dialog::Customers(mut open)) = self.dialog.replace(next) {
+                self.leave_customers(ctx, &mut open);
+            }
         }
     }
 
@@ -609,9 +643,66 @@ impl App {
         out
     }
 
-    fn settings_dialog(&mut self, ui: &mut Ui, first: &mut String, second: &mut String, said: &mut Option<String>, going: &mut Option<Receiver<Result<(), String>>>) -> After {
-        ui.label(RichText::new(t!("Settings")).title().size(theme::HEADING));
+    /// The sections on the left, the one that is chosen on the right: as in Pogue.
+    fn settings_dialog(&mut self, ui: &mut Ui, open: &mut Settings) -> After {
+        let names = [("⚙", t!("General")), ("⟳", t!("Updates")), ("🔒", t!("Security")), ("📱", t!("Phones")), ("💾", t!("Backups")), ("ℹ", t!("About"))];
+        let close = ui.horizontal(|ui| {
+            ui.label(RichText::new(t!("Settings")).title().size(theme::HEADING));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.button(RichText::new("×").size(theme::HEADING)).on_hover_text(t!("Close")).clicked()).inner
+        }).inner;
+        let (back, on) = ui.input_mut(|i| (i.consume_key(egui::Modifiers::COMMAND, egui::Key::PageUp), i.consume_key(egui::Modifiers::COMMAND, egui::Key::PageDown)));
+        if back || on {
+            open.section = (open.section + if on { 1 } else { names.len() - 1 }) % names.len();
+        }
+        let height = (theme::room(ui.ctx()).y - 2.0 * theme::HIGH - 3.0 * ui.spacing().item_spacing.y - 4.0).clamp(160.0, 560.0);
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
+        // as wide as the longest of their names
+        let font = egui::FontId::new(theme::LARGE, egui::TextStyle::Button.resolve(ui.style()).family);
+        let wide = |ui: &Ui, text: &str| ui.painter().layout_no_wrap(text.into(), font.clone(), egui::Color32::WHITE).size().x.ceil();
+        let icons = names.iter().map(|n| wide(ui, n.0)).fold(0.0, f32::max);
+        let pad = 14.0;
+        let list = (icons + 10.0 + names.iter().map(|n| wide(ui, n.1)).fold(0.0, f32::max) + 2.0 * pad + 1.0).clamp(170.0, 270.0);
+        ui.painter().vline(rect.min.x + list + 12.0, rect.y_range(), ui.visuals().widgets.noninteractive.bg_stroke);
+        let mut left = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(rect.min, egui::vec2(list, height))).layout(egui::Layout::top_down(egui::Align::Min)));
+        left.spacing_mut().item_spacing.y = 4.0;
+        for (n, (icon, name)) in names.into_iter().enumerate() {
+            let chosen = n == open.section;
+            let r = left.scope(|ui| {
+                if !chosen {
+                    ui.visuals_mut().widgets.inactive.weak_bg_fill = egui::Color32::TRANSPARENT;
+                }
+                ui.add(theme::choice("", chosen).min_size(egui::vec2(list, (height / names.len() as f32 - 4.0).min(42.0))))
+            }).inner;
+            r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, chosen, name));
+            let color = if chosen { left.visuals().selection.stroke.color } else { left.style().interact(&r).text_color() };
+            let (x, y) = (r.rect.left() + pad, r.rect.center().y);
+            // (their pictures aren't all as wide: each is in the middle of a column, and the names begin at one line)
+            left.painter().text(egui::pos2(x + icons / 2.0, y), egui::Align2::CENTER_CENTER, icon, font.clone(), color);
+            let mut text = egui::text::LayoutJob::simple_singleline(name.into(), font.clone(), color);
+            text.wrap = egui::text::TextWrapping::truncate_at_width(r.rect.right() - x - icons - 10.0 - pad);
+            let text = left.fonts(|f| f.layout_job(text));
+            left.painter().galley(egui::pos2(x + icons + 10.0, y - text.size().y / 2.0), text, color);
+            if r.clicked() {
+                open.section = n;
+            }
+        }
+        let mut right = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(egui::pos2(rect.min.x + list + 32.0, rect.min.y), rect.max)).layout(egui::Layout::top_down(egui::Align::Min)));
+        egui::ScrollArea::vertical().id_salt(("settings", open.section)).drag_to_scroll(false).max_height(height).auto_shrink([false, false]).show(&mut right, |ui| {
+            ui.set_max_width(ui.available_width() - 8.0);
+            match open.section {
+                0 => self.general_settings(ui),
+                1 => self.update_settings(ui),
+                2 => self.code_settings(ui, open),
+                3 => self.phone_settings(ui, &mut open.phones),
+                BACKUPS => self.backup_settings(ui, &mut open.backups),
+                _ => about(ui),
+            }
+        });
         ui.add_space(4.0);
+        if ui.button(t!("Close")).clicked() || close { After::Close } else { After::Stay }
+    }
+
+    fn general_settings(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
         ui.horizontal(|ui| {
             ui.label(t!("Language"));
@@ -637,19 +728,6 @@ impl App {
                 crate::sound::play(&self.dir);
             }
         }
-        ui.horizontal(|ui| {
-            let l = ui.label(t!("Look for updates"));
-            let before = self.settings.look;
-            egui::ComboBox::from_id_salt("look").selected_text(before.text()).width(220.0).list(ui, |ui| {
-                for o in crate::itself::Often::ALL {
-                    ui.selectable_value(&mut self.settings.look, o, o.text());
-                }
-            }).response.labelled_by(l.id);
-            if self.settings.look != before {
-                self.save_settings(&ctx);
-            }
-        });
-        para(ui, RichText::new(t!("For this app and for the stations. This app is only updated after you say yes.")).size(theme::NOTE).color(theme::dim(ui)));
         if self.stations.iter().any(crate::games::closes_itself) {
             ui.add_space(8.0);
             ui.label(RichText::new(t!("When the time is over")).bold());
@@ -664,7 +742,28 @@ impl App {
             });
             para(ui, RichText::new(t!("Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings.")).color(theme::dim(ui)));
         }
-        ui.add_space(8.0);
+    }
+
+    fn update_settings(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        ui.horizontal(|ui| {
+            let l = ui.label(t!("Look for updates"));
+            let before = self.settings.look;
+            egui::ComboBox::from_id_salt("look").selected_text(before.text()).width(220.0).list(ui, |ui| {
+                for o in crate::itself::Often::ALL {
+                    ui.selectable_value(&mut self.settings.look, o, o.text());
+                }
+            }).response.labelled_by(l.id);
+            if self.settings.look != before {
+                self.save_settings(&ctx);
+            }
+        });
+        para(ui, RichText::new(t!("For this app and for the stations. This app is only updated after you say yes.")).size(theme::NOTE).color(theme::dim(ui)));
+    }
+
+    fn code_settings(&mut self, ui: &mut Ui, open: &mut Settings) {
+        let ctx = ui.ctx().clone();
+        let Settings { first, second, said, going, .. } = open;
         ui.label(RichText::new(t!("A code to open this app")).bold());
         if let Some(r) = going.as_ref().map(|g| g.try_recv()).filter(|r| *r != Err(TryRecvError::Empty)) {
             *going = None;
@@ -676,7 +775,7 @@ impl App {
                     t!("The code is set.").into()
                 }
                 Ok(Err(error)) => t!("It didn't work: {error}", error),
-                Err(_) => return After::Stay,
+                Err(_) => return,
             });
         }
         let set = self.has_code.1;
@@ -713,21 +812,6 @@ impl App {
         if let Some(s) = said {
             ui.label(s.as_str());
         }
-        ui.add_space(8.0);
-        ui.label(RichText::new(t!("From a phone")).bold());
-        para(ui, RichText::new(t!("A page for phones that does what this app does. It is off until you turn it on.")).color(theme::dim(ui)));
-        if ui.button(t!("Phones…")).clicked() {
-            self.next = Some(Dialog::Phones(Default::default()));
-            return After::Close;
-        }
-        ui.add_space(8.0);
-        ui.separator();
-        // the notices the licence asks for
-        ui.label(RichText::new(format!("{} {}", crate::NAME, env!("CARGO_PKG_VERSION"))).color(theme::dim(ui))); // not translated: a name
-        para(ui, RichText::new(t!("Free software under the GNU GPL, version 3 or later, without any warranty.")).size(theme::SMALL).color(theme::dim(ui)));
-        para(ui, RichText::new("Based on pogue-manager by Geoff Woollams, https://github.com/geoffwoollams/pogue-manager").size(theme::SMALL).color(theme::dim(ui))); // not translated: the notice as it is
-        ui.add_space(6.0);
-        if ui.button(t!("Close")).clicked() { After::Close } else { After::Stay }
     }
 
     pub(crate) fn show_closed(&mut self, ctx: &egui::Context) {

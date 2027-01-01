@@ -1604,6 +1604,61 @@ impl Accounts {
         }
     }
 
+    /// Calls `f` while nothing here changes, with all of it on the disk.
+    pub(crate) fn still<R>(&self, f: impl FnOnce() -> R) -> R {
+        let mut h = lock(&self.held);
+        for id in h.dirty.clone() {
+            self.write_this(&mut h, &id).unwrap_or_else(crate::log);
+        }
+        f()
+    }
+
+    /// Gives a customer's account what it had in a copy of its file, made earlier: what somebody logs in with (`login`), and what
+    /// was on it (`credit`) in the place of what is on it now. Payments counted since stay counted. False: somebody else logs in
+    /// with that name now, so that was left as it is.
+    pub fn bring_back(&self, old: &[u8], id: &str, login: bool, credit: bool) -> Result<bool, No> {
+        let old: Purse = serde_json::from_slice(old).map_err(|e| No::File(e.to_string()))?;
+        if !crate::cupboard::is_id(id) || old.code.is_some() {
+            return Err(No::Unknown);
+        }
+        let now = self.now();
+        let mut h = lock(&self.held);
+        if h.damaged.contains(id) {
+            return Err(No::File(format!("{} can't be read", self.file(id).display())));
+        }
+        let key = login_key(&old.login);
+        let free = old.login.is_empty() || !h.all.values().any(|p| p.id != id && !p.login.is_empty() && login_key(&p.login) == key);
+        let mut p = h.all.get(id).cloned().unwrap_or_else(|| Purse {
+            id: id.into(), made: old.made, references: old.references.clone(), referenced: old.referenced.clone(), codes: old.codes.clone(),
+            changes: old.changes.clone(), ..Purse::default()
+        });
+        if login {
+            if free {
+                (p.login, p.pin) = (old.login.clone(), old.pin.clone());
+            }
+            (p.many, p.closed_off) = (old.many, old.closed_off);
+        }
+        if credit {
+            // what a session uses is taken off what is there
+            if !p.open.is_empty() {
+                return Err(No::File("somebody plays on it".into()));
+            }
+            let gifts = |p: &Purse| {
+                let credit = Some(Gift::Credit { secs: p.credit_ms(now) / 1000 }).filter(Gift::is_right);
+                let passes = p.passes.iter().filter(|x| x.ends == 0 || x.end(now) > now).map(|x| Gift::Pass { secs: x.secs });
+                credit.into_iter().chain(passes).chain(p.unlimited.then_some(Gift::Unlimited)).collect::<Vec<_>>()
+            };
+            let (had, has) = (gifts(&p), gifts(&old));
+            (p.lots, p.passes, p.unlimited) = (old.lots, old.passes, old.unlimited);
+            if had != has {
+                had.into_iter().for_each(|g| p.write_down(now, Changed::Taken(g), ""));
+                has.into_iter().for_each(|g| p.write_down(now, Changed::Added(g), ""));
+            }
+        }
+        self.write(&mut h, p).map_err(No::File)?;
+        Ok(free || !login)
+    }
+
     pub(crate) fn tidy_now_and_then(&self) {
         self.look_at_clock();
         let mut t = lock(&self.tidied);

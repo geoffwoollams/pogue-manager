@@ -4,230 +4,251 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 day"
 msgstr "1 день"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 hour"
 msgstr "1 час"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 week"
 msgstr "1 неделя"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "30 days"
 msgstr "30 дней"
 
-#: src/credit.rs:262
+#: src/credit.rs:265
 msgid "4 digits or more"
 msgstr "Не менее 4 цифр"
 
-#: src/credit.rs:69
+#: src/credit.rs:70
 msgid "A PIN has {from} to {to} digits."
 msgstr "PIN состоит из {from}–{to} цифр."
 
-#: src/here.rs:309
+#: src/here.rs:310
 msgid "A Pogue program, or its offline installer"
 msgstr "Программа Pogue или её автономный установщик"
 
-#: src/credit.rs:70
+#: src/backup/dialog.rs:106
+msgid "A backup has the customers with their saves and credit, the log, the stations, and all settings. Games, shaders and downloads aren't in it."
+msgstr "В резервной копии есть клиенты с их сохранениями и оплаченным временем, журнал, станции и все настройки. Игры, шейдеры и загрузки в неё не входят."
+
+#: src/backup/dialog.rs:153
+#: src/backup/mod.rs:412
+msgid "A backup is being made…"
+msgstr "Создание резервной копии…"
+
+#: src/itself.rs:386
+msgid "A backup is made first. Then the new version is downloaded."
+msgstr "Сначала будет создана резервная копия. Затем будет скачана новая версия."
+
+#: src/credit.rs:71
 msgid "A code has 4 to 40 letters and digits."
 msgstr "Код состоит из 4–40 букв и цифр."
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:767
 msgid "A code to open this app"
 msgstr "Код для открытия этого приложения"
 
-#: src/library.rs:435
+#: src/library.rs:436
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
 msgstr "Для станций делается копия каждой игры. Ваши сохранения, имена и время игры в неё не входят, кроме сохранений, которые игра держит в собственной папке, как многие игры для DOS и Windows 3.x."
 
-#: src/customers.rs:717
+#: src/customers.rs:742
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr "Копия, сохранённая здесь или в другом Pogue Manager. То, что есть здесь, останется как прежняя версия."
 
-#: src/updates.rs:498
+#: src/updates.rs:516
 msgid "A file arrived damaged. Try again."
 msgstr "Файл пришёл повреждённым. Попробуйте ещё раз."
 
-#: src/happened.rs:128
 #: src/happened.rs:133
-#: src/happened.rs:150
-#: src/happened.rs:153
-#: src/happened.rs:452
-#: src/payments/dialog.rs:146
+#: src/happened.rs:138
+#: src/happened.rs:155
+#: src/happened.rs:158
+#: src/happened.rs:522
+#: src/payments/dialog.rs:147
 msgid "A former customer"
 msgstr "Бывший клиент"
 
-#: src/shared.rs:668
+#: src/shared.rs:671
 msgid "A game waits for a file"
 msgstr "Игра ждёт файл"
 
-#: src/happened.rs:217
+#: src/happened.rs:222
 msgid "A message was sent to {station}"
 msgstr "На {station} отправлено сообщение"
 
-#: src/web/api.rs:25
+#: src/web/api.rs:26
 msgid "A name for this phone"
 msgstr "Имя для этого телефона"
 
-#: src/station.rs:729
+#: src/station.rs:736
 msgid "A new setup file"
 msgstr "Новый файл настройки"
 
-#: src/dialogs.rs:697
-msgid "A page for phones that does what this app does. It is off until you turn it on."
-msgstr "Страница для телефонов, которая умеет то же, что и это приложение. Она выключена, пока вы её не включите."
-
-#: src/credit.rs:178
-#: src/credit.rs:582
+#: src/credit.rs:179
+#: src/credit.rs:605
 msgid "A pass runs until {time}"
 msgstr "Абонемент действует до {time}"
 
-#: src/credit.rs:142
+#: src/credit.rs:143
 msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
 msgstr "Абонемент начинается с первого входа и дальше идёт по календарю, даже если клиент не играет. Пока он не закончился, входить можно сколько угодно раз. Он используется раньше оплаченного времени."
 
-#: src/web/dialog.rs:230
+#: src/web/dialog.rs:219
 msgid "A phone"
 msgstr "Телефон"
 
-#: src/happened.rs:190
+#: src/happened.rs:195
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] "На {station} начался сеанс: {n} минута"
 msgstr[1] "На {station} начался сеанс: {n} минуты"
 msgstr[2] "На {station} начался сеанс: {n} минут"
 
-#: src/happened.rs:188
+#: src/happened.rs:193
 msgid "A session without a time limit began at {station}"
 msgstr "На {station} начался сеанс без ограничения времени"
 
-#: src/dialogs.rs:627
+#: src/dialogs.rs:725
 msgid "A sound when a station's time is up"
 msgstr "Звук, когда время станции вышло"
 
-#: src/payments/dialog.rs:85
+#: src/backup/dialog.rs:716
+msgid "A station gets the settings that it had then, as soon as it can be reached. Its games stay."
+msgstr "Станция получит настройки, которые были у неё тогда, как только с ней будет связь. Её игры останутся."
+
+#: src/backup/dialog.rs:555
+msgid "A station's settings"
+msgstr "Настройки станции"
+
+#: src/payments/dialog.rs:86
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "Например, касса или сайт, который принимает оплату и добавляет время на учётную запись клиента здесь. Каждая система получает свой ключ и может только то, что вы ей разрешите. Ни одна из них не может убавить оплаченное время или увидеть PIN."
 
-#: src/pull.rs:902
+#: src/pull.rs:918
 msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
 msgstr "Полная установка Windows берётся как есть, со всем, что в ней сохранено, и с её ключом продукта."
 
-#: src/happened.rs:185
+#: src/happened.rs:190
 msgid "A wrong code was typed at {station}"
 msgstr "На {station} введён неверный код"
 
-#: src/station.rs:116
+#: src/dialogs.rs:648
+msgid "About"
+msgstr "О программе"
+
+#: src/station.rs:117
 msgid "About keeping saves"
 msgstr "О хранении сохранений"
 
-#: src/dialogs.rs:342
-#: src/station.rs:691
-#: src/web/api.rs:25
-#: src/web/api.rs:51
+#: src/dialogs.rs:380
+#: src/station.rs:698
+#: src/web/api.rs:26
+#: src/web/api.rs:52
 msgid "Add"
 msgstr "Добавить"
 
-#: src/customers.rs:511
+#: src/customers.rs:535
 msgid "Add a customer"
 msgstr "Добавить клиента"
 
-#: src/web/dialog.rs:183
+#: src/web/dialog.rs:172
 msgid "Add a phone"
 msgstr "Добавить телефон"
 
-#: src/dialogs.rs:278
-#: src/lib.rs:679
-#: src/lib.rs:714
-#: src/lib.rs:778
-#: src/web/api.rs:40
+#: src/dialogs.rs:316
+#: src/lib.rs:760
+#: src/lib.rs:795
+#: src/lib.rs:862
+#: src/web/api.rs:41
 msgid "Add a station"
 msgstr "Добавить станцию"
 
-#: src/pull.rs:759
+#: src/pull.rs:768
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "Сначала добавьте станцию, на которой есть игры и всё, что им нужно для работы."
 
-#: src/payments/dialog.rs:105
+#: src/payments/dialog.rs:106
 msgid "Add a system…"
 msgstr "Добавить систему…"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Add credit"
 msgstr "Добавлять оплаченное время"
 
-#: src/station.rs:94
+#: src/station.rs:95
 msgid "Add friends"
 msgstr "Добавить друзей"
 
-#: src/station.rs:245
+#: src/station.rs:249
 msgid "Add from Pogue on this computer…"
 msgstr "Добавить из Pogue на этом компьютере…"
 
-#: src/station.rs:237
-#: src/station.rs:723
+#: src/station.rs:241
+#: src/station.rs:730
 msgid "Add games…"
 msgstr "Добавить игры…"
 
-#: src/payments/dialog.rs:207
+#: src/payments/dialog.rs:208
 msgid "Add it and show its key"
 msgstr "Добавить и показать ключ"
 
-#: src/payments/dialog.rs:165
+#: src/payments/dialog.rs:166
 msgid "Add passes"
 msgstr "Добавлять абонементы"
 
-#: src/web/api.rs:30
+#: src/web/api.rs:31
 msgid "Add time"
 msgstr "Добавить время"
 
-#: src/customers.rs:143
+#: src/customers.rs:150
 msgid "Add {name} as a customer"
 msgstr "Добавить клиента: {name}"
 
-#: src/library.rs:499
+#: src/library.rs:500
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
 msgstr[0] "Добавить {n} игру"
 msgstr[1] "Добавить {n} игры"
 msgstr[2] "Добавить {n} игр"
 
-#: src/sidebar.rs:167
-#: src/sidebar.rs:169
+#: src/sidebar.rs:172
+#: src/sidebar.rs:174
 msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "Добавить {n} минуту"
 msgstr[1] "Добавить {n} минуты"
 msgstr[2] "Добавить {n} минут"
 
-#: src/credit.rs:206
+#: src/credit.rs:208
 msgid "Add {what}"
 msgstr "Добавить: {what}"
 
-#: src/library.rs:529
+#: src/library.rs:530
 msgid "Added"
 msgstr "Добавлено"
 
-#: src/credit.rs:568
+#: src/credit.rs:591
 msgid "Added: {what}"
 msgstr "Добавлено: {what}"
 
-#: src/dialogs.rs:324
-#: src/sidebar.rs:89
-#: src/web/api.rs:35
-#: src/web/dialog.rs:191
+#: src/dialogs.rs:362
+#: src/sidebar.rs:91
+#: src/web/api.rs:36
+#: src/web/dialog.rs:180
 msgid "Address"
 msgstr "Адрес"
 
-#: src/payments/dialog.rs:110
+#: src/payments/dialog.rs:111
 msgid "Address and certificate"
 msgstr "Адрес и сертификат"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "After a restart"
 msgstr "После перезапуска"
 
@@ -235,161 +256,210 @@ msgstr "После перезапуска"
 msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
 msgstr "После обновления видеодрайвера всё подготовленное раньше удаляется само и снова становится общим, когда одна из отмеченных станций подготовит это заново."
 
-#: src/dialogs.rs:665
-#: src/station.rs:633
-#: src/web/api.rs:37
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/dialogs.rs:784
+#: src/station.rs:640
+#: src/web/api.rs:38
+#: src/web/dialog.rs:120
 msgid "Again"
 msgstr "Ещё раз"
 
-#: src/credit.rs:443
+#: src/credit.rs:466
 msgid "All codes"
 msgstr "Все коды"
 
-#: src/customers.rs:629
+#: src/backup/dialog.rs:662
+#: src/customers.rs:653
 msgid "All customers"
 msgstr "Все клиенты"
 
-#: src/happened.rs:504
+#: src/happened.rs:611
 msgid "All games"
 msgstr "Все игры"
 
-#: src/dialogs.rs:213
-#: src/web/api.rs:55
+#: src/dialogs.rs:247
+#: src/web/api.rs:56
 msgid "All of them"
 msgstr "Все"
 
-#: src/station.rs:568
+#: src/station.rs:575
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "Все эти настройки, кроме имени и тега игрока. Выключенная станция получит их, когда снова будет на связи."
 
-#: src/happened.rs:503
+#: src/happened.rs:610
 msgid "All players"
 msgstr "Все игроки"
 
-#: src/happened.rs:495
+#: src/happened.rs:602
 msgid "All stations"
 msgstr "Все станции"
 
-#: src/station.rs:573
+#: src/station.rs:580
 msgid "All stations get these settings."
 msgstr "Все станции получат эти настройки."
 
-#: src/payments/dialog.rs:157
+#: src/payments/dialog.rs:158
 msgid "All systems"
 msgstr "Все системы"
 
-#: src/customers.rs:963
+#: src/customers.rs:1046
 msgid "All {n} games"
 msgstr "Все игры ({n})"
 
-#: src/credit.rs:412
+#: src/credit.rs:428
 msgid "Allow customers to create their own accounts"
 msgstr "Разрешать клиентам самим создавать учётные записи"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "Соединение всегда зашифровано. С собственным сертификатом этот компьютер доступен из вашей сети. Для сайта в интернете укажите сертификат на имя этого компьютера в интернете и настройте на роутере переадресацию порта. Системам, которые всегда обращаются с одного и того же адреса, лучше разрешить доступ только с него."
 
-#: src/credit.rs:394
+#: src/credit.rs:410
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "Не удаётся прочитать учётную запись, в ней ничего не меняется: {file}"
 
-#: src/credit.rs:67
+#: src/credit.rs:68
 msgid "An email address or username has 3 to 100 characters and no spaces."
 msgstr "В адресе эл. почты или имени пользователя должно быть от 3 до 100 символов без пробелов."
 
-#: src/updates.rs:502
+#: src/updates.rs:520
 msgid "Another desk is updating this station."
 msgstr "Эту станцию обновляют с другой стойки."
 
-#: src/web/dialog.rs:119
+#: src/backup/dialog.rs:228
+msgid "Another drive, or a folder on another computer: each backup goes to both."
+msgstr "Другой диск или папка на другом компьютере: каждая копия сохраняется в обе папки."
+
+#: src/backup/dialog.rs:217
+msgid "Another folder…"
+msgstr "Другая папка…"
+
+#: src/web/dialog.rs:117
 msgid "Another one signs all phones out."
 msgstr "Смена пароля отключит все телефоны."
 
-#: src/sidebar.rs:137
+#: src/sidebar.rs:142
 msgid "Any number of minutes: click to type it"
 msgstr "Любое число минут: нажмите, чтобы ввести"
 
-#: src/station.rs:83
+#: src/customers.rs:840
+msgid "Anything worth knowing about them. Only seen here, and saved as you type."
+msgstr "Всё, что стоит знать об этом клиенте. Видно только здесь и сохраняется по мере ввода."
+
+#: src/station.rs:84
 msgid "Appearance"
 msgstr "Внешний вид"
 
-#: src/station.rs:142
+#: src/station.rs:145
 msgid "Ask at the desk to play."
 msgstr "Чтобы поиграть, обратитесь к администратору."
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Ask each visitor for a name"
 msgstr "Спрашивать имя у каждого посетителя"
 
-#: src/station.rs:743
+#: src/station.rs:750
 msgid "Ask me before each station is added"
 msgstr "Спрашивать меня перед добавлением каждой станции"
 
-#: src/library.rs:467
+#: src/library.rs:468
 msgid "Asking Pogue for its games…"
 msgstr "Запрос списка игр у Pogue…"
 
-#: src/pull.rs:810
+#: src/pull.rs:819
 msgid "Asking the station what it has…"
 msgstr "Запрос к станции о том, что на ней есть…"
 
-#: src/lib.rs:689
+#: src/lib.rs:770
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "Чтобы открыть его снова, понадобится код. Станции продолжают работать."
 
-#: src/dialogs.rs:674
-#: src/station.rs:655
-#: src/web/api.rs:38
-#: src/web/api.rs:483
+#: src/backup/dialog.rs:198
+msgid "At"
+msgstr "В"
+
+#: src/dialogs.rs:793
+#: src/station.rs:662
+#: src/web/api.rs:39
+#: src/web/api.rs:523
 msgid "At least four characters, please."
 msgstr "Не менее четырёх символов."
 
-#: src/web/dialog.rs:138
+#: src/backup/dialog.rs:286
+#: src/web/dialog.rs:136
 msgid "At least {n} character, please."
 msgid_plural "At least {n} characters, please."
 msgstr[0] "Не менее {n} символа."
 msgstr[1] "Не менее {n} символов."
 msgstr[2] "Не менее {n} символов."
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "At most"
 msgstr "Не более"
 
-#: src/dialogs.rs:279
-#: src/web/api.rs:40
+#: src/dialogs.rs:317
+#: src/web/api.rs:41
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "На станции откройте режим клуба в настройках Pogue и включите показ кода. Выберите станцию здесь и введите код."
 
-#: src/credit.rs:274
+#: src/credit.rs:277
 msgid "At two stations their time is used twice as fast, and so on."
 msgstr "При входе на двух станциях время расходуется вдвое быстрее, на трёх — втрое и так далее."
 
-#: src/station.rs:162
+#: src/station.rs:166
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: src/library.rs:513
-#: src/pull.rs:663
+#: src/backup/mod.rs:191
+msgid "Automatic backups are off."
+msgstr "Автоматическое резервное копирование выключено."
+
+#: src/library.rs:514
+#: src/pull.rs:666
 msgid "Back to the games"
 msgstr "Назад к играм"
 
-#: src/sidebar.rs:71
+#: src/backup/dialog.rs:188
+msgid "Back up automatically every day"
+msgstr "Автоматически создавать резервную копию каждый день"
+
+#: src/backup/dialog.rs:261
+msgid "Back up before this app is updated"
+msgstr "Создавать резервную копию перед обновлением этого приложения"
+
+#: src/backup/dialog.rs:158
+#: src/web/api.rs:58
+msgid "Back up now"
+msgstr "Создать копию сейчас"
+
+#: src/backup/dialog.rs:299
+msgid "Back up without a password"
+msgstr "Создавать копии без пароля"
+
+#: src/dialogs.rs:648
+#: src/web/api.rs:58
+msgid "Backups"
+msgstr "Резервные копии"
+
+#: src/backup/mod.rs:389
+msgid "Backups…"
+msgstr "Резервные копии…"
+
+#: src/sidebar.rs:73
 msgid "Began"
 msgstr "Начало"
 
-#: src/dialogs.rs:162
-#: src/web/api.rs:31
+#: src/dialogs.rs:196
+#: src/web/api.rs:32
 msgid "Begin a new session?"
 msgstr "Начать новый сеанс?"
 
-#: src/dialogs.rs:174
-#: src/web/api.rs:50
+#: src/dialogs.rs:208
+#: src/web/api.rs:51
 msgid "Begin it"
 msgstr "Начать"
 
-#: src/sidebar.rs:116
+#: src/sidebar.rs:118
 msgid "Begins without what is missing."
 msgstr "Сеанс начнётся без того, чего не хватает."
 
@@ -397,107 +467,120 @@ msgstr "Сеанс начнётся без того, чего не хватае�
 msgid "Being set up: {n} of {all} done"
 msgstr "Настройка: готово {n} из {all}"
 
-#: src/sidebar.rs:270
+#: src/sidebar.rs:275
 msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
 msgstr "Обновляет среду для игр, чтобы посетителям не приходилось ждать. После обновления станции делают это сами."
 
-#: src/station.rs:93
+#: src/station.rs:94
 msgid "Buy content"
 msgstr "Покупать контент"
 
-#: src/credit.rs:274
+#: src/credit.rs:277
 msgid "Can be logged in at several stations at once"
 msgstr "Разрешать вход на нескольких станциях одновременно"
 
-#: src/credit.rs:279
+#: src/credit.rs:282
 msgid "Can't log in for now"
 msgstr "Временно запретить вход"
 
-#: src/customers.rs:285
-#: src/dialogs.rs:132
-#: src/dialogs.rs:347
-#: src/dialogs.rs:531
-#: src/dialogs.rs:590
-#: src/happened.rs:576
-#: src/reports.rs:295
-#: src/station.rs:501
-#: src/web/api.rs:25
+#: src/customers.rs:298
+#: src/dialogs.rs:142
+#: src/dialogs.rs:385
+#: src/dialogs.rs:571
+#: src/dialogs.rs:631
+#: src/happened.rs:683
+#: src/reports.rs:296
+#: src/station.rs:508
+#: src/web/api.rs:26
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "Certificate (a .pem file)"
 msgstr "Сертификат (файл .pem)"
 
-#: src/dialogs.rs:672
+#: src/dialogs.rs:791
 msgid "Change the code"
 msgstr "Изменить код"
 
-#: src/web/dialog.rs:151
+#: src/backup/dialog.rs:284
+#: src/web/dialog.rs:149
 msgid "Change the password"
 msgstr "Изменить пароль"
 
-#: src/library.rs:528
+#: src/library.rs:529
 msgid "Changed since you added it"
 msgstr "Изменилась с тех пор, как вы её добавили"
 
-#: src/station.rs:90
+#: src/station.rs:91
 msgid "Chat with other players"
 msgstr "Общаться с другими игроками"
 
-#: src/updates.rs:483
+#: src/updates.rs:501
 msgid "Checking the update"
 msgstr "Проверка обновления"
 
-#: src/pull.rs:750
+#: src/pull.rs:753
 msgid "Checking what came…"
 msgstr "Проверка полученного…"
 
-#: src/pull.rs:45
+#: src/pull.rs:46
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "Китайский, японский и корейский текст"
 
-#: src/sidebar.rs:185
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:513
+msgid "Choose a backup. You say next what of it you want back."
+msgstr "Выберите резервную копию. Затем вы укажете, что из неё вернуть."
+
+#: src/sidebar.rs:190
+#: src/web/api.rs:48
 msgid "Choose a customer, or leave the name empty."
 msgstr "Выберите клиента или оставьте имя пустым."
 
-#: src/own.rs:187
+#: src/own.rs:193
 msgid "Choose a file…"
 msgstr "Выбрать файл…"
 
-#: src/customers.rs:837
+#: src/backup/mod.rs:213
+msgid "Choose a folder outside of this app's own."
+msgstr "Выберите папку вне папки самого приложения."
+
+#: src/backup/dialog.rs:217
+msgid "Choose a folder…"
+msgstr "Выбрать папку…"
+
+#: src/customers.rs:920
 msgid "Choose a picture…"
 msgstr "Выбрать картинку…"
 
-#: src/sidebar.rs:27
+#: src/sidebar.rs:29
 msgid "Choose a station"
 msgstr "Выберите станцию"
 
-#: src/lib.rs:800
-#: src/web/api.rs:28
+#: src/lib.rs:884
+#: src/web/api.rs:29
 msgid "Choose all"
 msgstr "Выбрать все"
 
-#: src/lib.rs:803
+#: src/lib.rs:887
 msgid "Choose none"
 msgstr "Снять выбор"
 
-#: src/reports.rs:270
+#: src/reports.rs:271
 msgid "Choose one to read it."
 msgstr "Выберите отчёт, чтобы прочитать его."
 
-#: src/web/api.rs:28
+#: src/web/api.rs:29
 msgid "Choose several"
 msgstr "Выбрать несколько"
 
-#: src/lib.rs:810
-#: src/web/api.rs:30
+#: src/lib.rs:894
+#: src/web/api.rs:31
 msgid "Choose those whose time is up"
 msgstr "Выбрать те, где время вышло"
 
-#: src/tile.rs:100
+#: src/tile.rs:108
 msgid "Choose {name}"
 msgstr "Выбрать: {name}"
 
@@ -505,64 +588,67 @@ msgstr "Выбрать: {name}"
 msgid "Classic adventures"
 msgstr "Классические квесты"
 
-#: src/customers.rs:668
+#: src/customers.rs:692
 msgid "Clear it"
 msgstr "Стереть"
 
-#: src/customers.rs:678
+#: src/customers.rs:702
 msgid "Clear their stats…"
 msgstr "Стереть статистику…"
 
-#: src/sidebar.rs:28
+#: src/sidebar.rs:30
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "Нажмите на станцию, чтобы дать ей время. Отметьте флажками несколько станций, чтобы выбрать их сразу."
 
-#: src/credit.rs:403
-#: src/customers.rs:606
-#: src/customers.rs:691
-#: src/customers.rs:900
-#: src/dialogs.rs:482
-#: src/dialogs.rs:597
-#: src/dialogs.rs:709
-#: src/happened.rs:583
-#: src/own.rs:247
-#: src/pull.rs:660
-#: src/reports.rs:301
-#: src/shared.rs:885
-#: src/station.rs:332
-#: src/station.rs:402
-#: src/station.rs:443
-#: src/station.rs:795
-#: src/web/api.rs:25
-#: src/web/dialog.rs:169
+#: src/backup/dialog.rs:485
+#: src/backup/dialog.rs:569
+#: src/credit.rs:419
+#: src/customers.rs:630
+#: src/customers.rs:716
+#: src/customers.rs:983
+#: src/dialogs.rs:522
+#: src/dialogs.rs:638
+#: src/dialogs.rs:651
+#: src/dialogs.rs:702
+#: src/happened.rs:690
+#: src/own.rs:254
+#: src/pull.rs:663
+#: src/reports.rs:302
+#: src/shaders.rs:78
+#: src/shared.rs:890
+#: src/station.rs:336
+#: src/station.rs:407
+#: src/station.rs:449
+#: src/station.rs:802
+#: src/web/api.rs:26
 msgid "Close"
 msgstr "Закрыть"
 
-#: src/credit.rs:194
-#: src/sidebar.rs:234
-#: src/web/api.rs:51
+#: src/credit.rs:195
+#: src/sidebar.rs:239
+#: src/web/api.rs:52
 msgid "Closes the games there. What wasn't used stays."
 msgstr "Закрывает там игры. Неиспользованное остаётся."
 
-#: src/sidebar.rs:213
+#: src/sidebar.rs:218
 msgid "Closes the games, destroys what the visitor saved, and leaves the station locked and free."
 msgstr "Закрывает игры, уничтожает сохранённое посетителем и оставляет станцию заблокированной и свободной."
 
-#: src/sidebar.rs:227
+#: src/sidebar.rs:232
 msgid "Closing the game…"
 msgstr "Игра закрывается…"
 
-#: src/credit.rs:494
-#: src/dialogs.rs:327
-#: src/web/api.rs:35
+#: src/credit.rs:517
+#: src/dialogs.rs:365
+#: src/web/api.rs:36
 msgid "Code"
 msgstr "Код"
 
-#: src/dialogs.rs:665
+#: src/dialogs.rs:784
 msgid "Code for this app"
 msgstr "Код этого приложения"
 
-#: src/credit.rs:541
+#: src/credit.rs:564
 msgid "Codes"
 msgstr "Коды"
 
@@ -570,224 +656,250 @@ msgstr "Коды"
 msgid "Connecting…"
 msgstr "Подключение…"
 
-#: src/own.rs:155
-#: src/pull.rs:44
+#: src/own.rs:160
+#: src/pull.rs:45
 msgid "Console files"
 msgstr "Файлы консолей"
 
-#: src/shared.rs:891
+#: src/shared.rs:896
 msgid "Console files…"
 msgstr "Файлы консолей…"
 
-#: src/station.rs:163
+#: src/station.rs:167
 msgid "Console's own (fastest)"
 msgstr "Родное для консоли (самое быстрое)"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "Игры консолей используют энергосберегающую видеокарту"
 
-#: src/credit.rs:416
+#: src/credit.rs:432
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "Контроллеры тоже учитываются. За минуту до выхода на экране появится предупреждение."
 
-#: src/customers.rs:870
+#: src/customers.rs:953
 msgid "Controllers, sound and more"
 msgstr "Контроллеры, звук и прочее"
 
-#: src/credit.rs:446
-#: src/credit.rs:530
-#: src/payments/dialog.rs:63
-#: src/station.rs:766
+#: src/credit.rs:469
+#: src/credit.rs:553
+#: src/payments/dialog.rs:64
+#: src/station.rs:773
 msgid "Copy"
 msgstr "Копировать"
 
-#: src/payments/dialog.rs:128
+#: src/payments/dialog.rs:129
 msgid "Copy the certificate"
 msgstr "Копировать сертификат"
 
-#: src/credit.rs:422
+#: src/credit.rs:438
 msgid "Counts for credit that is given from now on."
 msgstr "Действует для времени, которое добавят с этого момента."
 
-#: src/customers.rs:763
+#: src/customers.rs:788
 msgid "Counts now"
 msgstr "Действует сейчас"
 
 #: src/reports.rs:218
-#: src/web/api.rs:45
+#: src/web/api.rs:46
 msgid "Crash reports"
 msgstr "Отчёты о сбоях"
 
-#: src/customers.rs:435
-#: src/customers.rs:918
+#: src/customers.rs:454
+#: src/customers.rs:1001
 msgid "Crashes"
 msgstr "Сбои"
 
-#: src/payments/dialog.rs:167
+#: src/payments/dialog.rs:168
 msgid "Create accounts"
 msgstr "Создавать учётные записи"
 
-#: src/credit.rs:107
-#: src/customers.rs:643
-#: src/lib.rs:679
-#: src/lib.rs:711
-#: src/web/api.rs:51
+#: src/credit.rs:108
+#: src/customers.rs:667
+#: src/lib.rs:760
+#: src/lib.rs:792
+#: src/web/api.rs:52
 msgid "Credit"
 msgstr "Оплаченное время"
 
-#: src/credit.rs:378
+#: src/credit.rs:394
 msgid "Credit and codes"
 msgstr "Оплаченное время и коды"
 
-#: src/credit.rs:251
+#: src/credit.rs:254
 msgid "Credit and codes…"
 msgstr "Оплаченное время и коды…"
 
-#: src/happened.rs:242
+#: src/backup/dialog.rs:675
+msgid "Credit as it was then: {credit}"
+msgstr "Оплаченное время на тот момент: {credit}"
+
+#: src/happened.rs:247
 msgid "Credit was taken from {name}: {time}"
 msgstr "{name}: убрано оплаченное время ({time})"
 
-#: src/customers.rs:116
-#: src/customers.rs:126
-#: src/sidebar.rs:62
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:575
+msgid "Credit, saves and the log go back to that day. What was played, paid or saved since is missing."
+msgstr "Оплаченное время, сохранения и журнал вернутся к тому дню. Всё, что с тех пор сыграно, оплачено или сохранено, пропадёт."
+
+#: src/customers.rs:119
+#: src/customers.rs:129
+#: src/sidebar.rs:64
+#: src/web/api.rs:48
 msgid "Customer"
 msgstr "Клиент"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Customer since"
 msgstr "Клиент с"
 
-#: src/customers.rs:500
-#: src/lib.rs:679
-#: src/lib.rs:707
-#: src/lib.rs:707
-#: src/web/api.rs:47
+#: src/customers.rs:524
+#: src/lib.rs:760
+#: src/lib.rs:788
+#: src/lib.rs:788
+#: src/web/api.rs:48
 msgid "Customers"
 msgstr "Клиенты"
 
-#: src/happened.rs:43
+#: src/happened.rs:48
 msgid "Customers and their saves"
 msgstr "Клиенты и их сохранения"
 
-#: src/credit.rs:409
+#: src/credit.rs:425
 msgid "Customers can log in at the stations by themselves"
 msgstr "Клиенты могут сами входить на станциях"
 
-#: src/credit.rs:250
+#: src/credit.rs:253
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "Клиенты пока не могут входить на станциях: разрешите это в разделе «Оплаченное время и коды»."
 
-#: src/lib.rs:711
+#: src/lib.rs:792
 msgid "Customers log in by themselves and play on their credit, or with a guest code"
 msgstr "Клиенты сами входят и играют за счёт оплаченного времени или по гостевому коду"
+
+#: src/backup/dialog.rs:576
+msgid "Customers who were deleted since are back."
+msgstr "Клиенты, удалённые с тех пор, вернутся."
 
 #: src/updates.rs:68
 msgid "DOS games"
 msgstr "Игры для DOS"
 
-#: src/station.rs:158
+#: src/station.rs:161
 msgid "Dark"
 msgstr "Тёмная"
 
-#: src/payments/dialog.rs:174
+#: src/payments/dialog.rs:175
 msgid "Days of the longest pass"
 msgstr "Самый длинный абонемент, дней"
 
-#: src/station.rs:99
+#: src/backup/dialog.rs:251
+msgid "Days to keep, with the last backup of each"
+msgstr "Сколько дней хранить копии (последнюю за каждый день)"
+
+#: src/station.rs:100
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "По умолчанию запускать игры win32 через раннер GE-Proton"
 
-#: src/credit.rs:463
-#: src/customers.rs:774
-#: src/customers.rs:877
-#: src/reports.rs:282
-#: src/web/api.rs:46
+#: src/backup/dialog.rs:136
+#: src/credit.rs:486
+#: src/customers.rs:799
+#: src/customers.rs:960
+#: src/reports.rs:283
+#: src/web/api.rs:47
 msgid "Delete"
 msgstr "Удалить"
 
-#: src/reports.rs:287
+#: src/reports.rs:288
 msgid "Delete all reports?"
 msgstr "Удалить все отчёты?"
 
-#: src/reports.rs:298
+#: src/reports.rs:299
 msgid "Delete all…"
 msgstr "Удалить все…"
 
-#: src/customers.rs:773
+#: src/customers.rs:798
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "Удалить всё, что {name} хранит в игре {game}, включая прежние сохранения? Это нельзя отменить."
 
-#: src/credit.rs:462
+#: src/backup/dialog.rs:248
+msgid "Delete old backups automatically"
+msgstr "Автоматически удалять старые резервные копии"
+
+#: src/credit.rs:485
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "Удалить код {code}? Им больше никто не сможет воспользоваться, а то, что на нём осталось, пропадёт."
 
-#: src/reports.rs:288
+#: src/reports.rs:289
 msgid "Delete them"
 msgstr "Удалить их"
 
-#: src/credit.rs:474
-#: src/web/api.rs:54
+#: src/credit.rs:497
+#: src/web/api.rs:55
 msgid "Delete this code…"
 msgstr "Удалить этот код…"
 
-#: src/customers.rs:885
+#: src/customers.rs:968
 msgid "Delete this customer…"
 msgstr "Удалить этого клиента…"
 
-#: src/customers.rs:875
+#: src/backup/dialog.rs:135
+msgid "Delete what was here before the restore of {time}? This can't be undone."
+msgstr "Удалить то, что было здесь перед восстановлением, выполненным {time}? Это нельзя отменить."
+
+#: src/customers.rs:958
 msgid "Delete {name}?"
 msgstr "Удалить: {name}?"
 
-#: src/customers.rs:789
+#: src/backup/dialog.rs:123
+#: src/customers.rs:814
 msgid "Delete…"
 msgstr "Удалить…"
 
-#: src/dialogs.rs:174
-#: src/web/api.rs:31
+#: src/dialogs.rs:208
+#: src/web/api.rs:32
 msgid "Destroy and begin"
 msgstr "Уничтожить и начать"
 
-#: src/dialogs.rs:194
-#: src/web/api.rs:32
+#: src/dialogs.rs:228
+#: src/web/api.rs:33
 msgid "Destroy and end"
 msgstr "Уничтожить и завершить"
 
-#: src/customers.rs:643
+#: src/customers.rs:667
 msgid "Details"
 msgstr "Сведения"
 
-#: src/customers.rs:224
-#: src/customers.rs:272
-#: src/web/api.rs:49
+#: src/customers.rs:233
+#: src/customers.rs:285
+#: src/web/api.rs:50
 msgid "Do it all the same"
 msgstr "Всё равно сделать"
 
-#: src/customers.rs:221
+#: src/customers.rs:230
 msgid "Do it all the same?"
 msgstr "Всё равно сделать?"
 
-#: src/station.rs:692
-#: src/web/api.rs:41
+#: src/station.rs:699
+#: src/web/api.rs:42
 msgid "Don't add it"
 msgstr "Не добавлять"
 
-#: src/happened.rs:42
+#: src/happened.rs:47
 msgid "Done from the desk"
 msgstr "Действия администратора"
 
-#: src/dialogs.rs:440
-#: src/web/api.rs:43
+#: src/dialogs.rs:479
+#: src/web/api.rs:44
 msgid "Download"
 msgstr "Скачать"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "Скачивать недостающий файл самостоятельно, если эта стойка не отвечает"
 
-#: src/shared.rs:835
-#: src/shared.rs:926
+#: src/shared.rs:839
+#: src/shared.rs:935
 msgid "Download {size}"
 msgstr "Скачать {size}"
 
@@ -795,59 +907,63 @@ msgstr "Скачать {size}"
 msgid "Driver {version}"
 msgstr "Драйвер {version}"
 
-#: src/dialogs.rs:363
+#: src/dialogs.rs:401
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "Каждый файл скачивается один раз, на этот компьютер, а станции получают его отсюда."
 
-#: src/credit.rs:258
-#: src/web/api.rs:52
+#: src/credit.rs:261
+#: src/web/api.rs:53
 msgid "Email address or username"
 msgstr "Адрес эл. почты или имя пользователя"
 
-#: src/dialogs.rs:586
-#: src/happened.rs:570
+#: src/dialogs.rs:627
+#: src/happened.rs:677
 msgid "Empty it"
 msgstr "Очистить"
 
-#: src/dialogs.rs:585
+#: src/dialogs.rs:626
 msgid "Empty the list?"
 msgstr "Очистить список?"
 
-#: src/dialogs.rs:593
+#: src/dialogs.rs:634
 msgid "Empty the list…"
 msgstr "Очистить список…"
 
-#: src/happened.rs:579
+#: src/happened.rs:686
 msgid "Empty the log…"
 msgstr "Очистить журнал…"
 
-#: src/happened.rs:569
+#: src/happened.rs:676
 msgid "Empty the whole log?"
 msgstr "Очистить весь журнал?"
 
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "End"
 msgstr "Конец"
 
-#: src/dialogs.rs:194
-#: src/station.rs:784
-#: src/web/api.rs:41
-#: src/web/api.rs:50
+#: src/backup/dialog.rs:582
+msgid "End all sessions first. What is here now is kept, and you can go back to it under Backups. The app closes and opens again."
+msgstr "Сначала завершите все сеансы. То, что есть здесь сейчас, сохранится, и к нему можно будет вернуться в окне «Резервные копии». Приложение закроется и откроется снова."
+
+#: src/dialogs.rs:228
+#: src/station.rs:791
+#: src/web/api.rs:42
+#: src/web/api.rs:51
 msgid "End it"
 msgstr "Завершить"
 
-#: src/sidebar.rs:213
-#: src/web/api.rs:31
+#: src/sidebar.rs:218
+#: src/web/api.rs:32
 msgid "End session…"
 msgstr "Завершить сеанс…"
 
-#: src/dialogs.rs:186
-#: src/web/api.rs:31
+#: src/dialogs.rs:220
+#: src/web/api.rs:32
 msgid "End the session?"
 msgstr "Завершить сеанс?"
 
-#: src/station.rs:783
+#: src/station.rs:790
 msgid "Ended"
 msgstr "Завершён"
 
@@ -859,101 +975,110 @@ msgstr "Каждый день"
 msgid "Every week"
 msgstr "Каждую неделю"
 
-#: src/credit.rs:491
+#: src/credit.rs:514
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "Каждый, кто его использует, получает всё указанное целиком; одновременно может сколько угодно людей."
 
-#: src/credit.rs:455
+#: src/credit.rs:478
 msgid "Everybody who uses it gets: {what}"
 msgstr "Каждый, кто его использует, получает: {what}"
 
-#: src/happened.rs:475
-#: src/happened.rs:505
-#: src/happened.rs:506
-#: src/pull.rs:844
-#: src/shared.rs:778
+#: src/backup/dialog.rs:555
+#: src/happened.rs:582
+#: src/happened.rs:612
+#: src/happened.rs:613
+#: src/pull.rs:859
+#: src/shared.rs:782
 msgid "Everything"
 msgstr "Всё"
 
-#: src/lib.rs:695
+#: src/backup/dialog.rs:573
+msgid "Everything in this app becomes as it was then:"
+msgstr "Всё в этом приложении станет таким, каким было тогда:"
+
+#: src/lib.rs:776
 msgid "Everything that happened at the stations"
 msgstr "Всё, что происходило на станциях"
 
-#: src/pull.rs:711
+#: src/pull.rs:714
 msgid "Everything you chose is here."
 msgstr "Всё, что вы выбрали, здесь."
 
-#: src/credit.rs:57
+#: src/credit.rs:58
 msgid "Expired"
 msgstr "Истёк"
 
-#: src/customers.rs:435
-#: src/customers.rs:525
+#: src/customers.rs:454
+#: src/customers.rs:549
 msgid "Favourite game"
 msgstr "Любимая игра"
 
-#: src/station.rs:97
+#: src/station.rs:98
 msgid "Fetch tile updates from the web"
 msgstr "Получать обновления плиток из интернета"
 
-#: src/customers.rs:319
+#: src/customers.rs:332
 msgid "Fetching what they saved…"
 msgstr "Получение сохранений…"
 
-#: src/shared.rs:850
+#: src/shared.rs:854
 msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
 msgstr "Так файлы и игры быстрее попадают на многие станции. Станция, за которой играют, не участвует."
 
-#: src/shared.rs:669
+#: src/shared.rs:672
 msgid "Files for games are coming: {percent} %"
 msgstr "Файлы для игр загружаются: {percent} %"
 
-#: src/dialogs.rs:485
-#: src/shared.rs:765
-#: src/web/api.rs:44
+#: src/dialogs.rs:525
+#: src/shared.rs:769
+#: src/web/api.rs:45
 msgid "Files for the stations"
 msgstr "Файлы для станций"
 
-#: src/customers.rs:435
-#: src/customers.rs:916
+#: src/customers.rs:454
+#: src/customers.rs:999
 msgid "First visit"
 msgstr "Первый визит"
 
-#: src/station.rs:156
+#: src/backup/dialog.rs:216
+msgid "Folder"
+msgstr "Папка"
+
+#: src/station.rs:159
 msgid "Follow the desktop"
 msgstr "Как на рабочем столе"
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "For a game that hangs. The session and its time go on."
 msgstr "Для зависшей игры. Сеанс и его время продолжаются."
 
-#: src/own.rs:213
+#: src/own.rs:219
 msgid "For all stations"
 msgstr "Для всех станций"
 
-#: src/credit.rs:485
-#: src/web/api.rs:53
+#: src/credit.rs:508
+#: src/web/api.rs:54
 msgid "For many people"
 msgstr "Для многих людей"
 
-#: src/credit.rs:485
-#: src/web/api.rs:53
+#: src/credit.rs:508
+#: src/web/api.rs:54
 msgid "For one place at a time"
 msgstr "На одной станции за раз"
 
-#: src/sidebar.rs:195
+#: src/sidebar.rs:200
 msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
 msgstr "Для следующего посетителя: закрывает игры и уничтожает всё, что сохранил последний посетитель."
 
-#: src/sidebar.rs:195
+#: src/sidebar.rs:200
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "Для следующего посетителя: закрывает игры. Сохранения клиента остаются на этом компьютере."
 
-#: src/payments/dialog.rs:128
+#: src/payments/dialog.rs:129
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "По нему системы узнают этот компьютер. Он не секретный."
 
-#: src/dialogs.rs:645
+#: src/dialogs.rs:761
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "Для этого приложения и для станций. Само приложение обновляется только после вашего согласия."
 
@@ -964,27 +1089,27 @@ msgstr[0] "Для {n} игры, {size}"
 msgstr[1] "Для {n} игр, {size}"
 msgstr[2] "Для {n} игр, {size}"
 
-#: src/dialogs.rs:216
-#: src/web/api.rs:55
+#: src/dialogs.rs:250
+#: src/web/api.rs:56
 msgid "Force close"
 msgstr "Закрыть принудительно"
 
-#: src/dialogs.rs:204
-#: src/web/api.rs:55
+#: src/dialogs.rs:238
+#: src/web/api.rs:56
 msgid "Force close the game?"
 msgstr "Закрыть игру принудительно?"
 
-#: src/sidebar.rs:227
-#: src/web/api.rs:55
+#: src/sidebar.rs:232
+#: src/web/api.rs:56
 msgid "Force close the game…"
 msgstr "Закрыть игру принудительно…"
 
-#: src/customers.rs:667
+#: src/customers.rs:691
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "Стереть статистику клиента {name}? Сохранения и журнал останутся."
 
-#: src/dialogs.rs:309
-#: src/web/api.rs:40
+#: src/dialogs.rs:347
+#: src/web/api.rs:41
 msgid "Found on the network"
 msgstr "Найдено в сети"
 
@@ -992,46 +1117,47 @@ msgstr "Найдено в сети"
 msgid "Free"
 msgstr "Свободна"
 
-#: src/dialogs.rs:706
+#: src/dialogs.rs:175
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "Свободная программа по лицензии GNU GPL версии 3 или новее, без каких-либо гарантий."
 
-#: src/happened.rs:515
+#: src/happened.rs:622
 msgid "From"
 msgstr "С"
 
-#: src/customers.rs:759
+#: src/customers.rs:784
 msgid "From a file"
 msgstr "Из файла"
 
-#: src/here.rs:309
+#: src/backup/dialog.rs:533
+#: src/here.rs:310
 msgid "From a file…"
 msgstr "Из файла…"
 
-#: src/dialogs.rs:696
-msgid "From a phone"
-msgstr "С телефона"
-
-#: src/here.rs:317
+#: src/here.rs:318
 msgid "From a station…"
 msgstr "Со станции…"
+
+#: src/backup/dialog.rs:118
+msgid "From before a restore"
+msgstr "Состояние до восстановления"
 
 #: src/reports.rs:219
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "Об играх, в которых на станции произошёл сбой или которые не запустились. Разработчику Pogue ничего не отправляется, пока вы не отправите это сами."
 
-#: src/customers.rs:247
-#: src/web/api.rs:49
+#: src/customers.rs:256
+#: src/web/api.rs:50
 msgid "From the list"
 msgstr "Из списка"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/order.rs:40
 #: src/reports.rs:234
-#: src/sidebar.rs:73
-#: src/station.rs:177
-#: src/web/api.rs:29
-#: src/web/api.rs:35
+#: src/sidebar.rs:75
+#: src/station.rs:181
+#: src/web/api.rs:30
+#: src/web/api.rs:36
 msgid "Game"
 msgstr "Игра"
 
@@ -1039,29 +1165,29 @@ msgstr "Игра"
 msgid "GameCube and Wii"
 msgstr "GameCube и Wii"
 
-#: src/customers.rs:435
-#: src/customers.rs:820
-#: src/station.rs:87
+#: src/customers.rs:454
+#: src/customers.rs:906
+#: src/station.rs:88
 msgid "Gamertag"
 msgstr "Тег игрока"
 
-#: src/lib.rs:679
-#: src/lib.rs:704
-#: src/pull.rs:43
-#: src/sidebar.rs:82
-#: src/sidebar.rs:86
-#: src/station.rs:224
-#: src/station.rs:405
-#: src/web/api.rs:24
+#: src/lib.rs:760
+#: src/lib.rs:785
+#: src/pull.rs:44
+#: src/sidebar.rs:84
+#: src/sidebar.rs:88
+#: src/station.rs:228
+#: src/station.rs:410
+#: src/web/api.rs:25
 msgid "Games"
 msgstr "Игры"
 
-#: src/sidebar.rs:254
-#: src/web/api.rs:35
+#: src/sidebar.rs:259
+#: src/web/api.rs:36
 msgid "Games and settings…"
 msgstr "Игры и настройки…"
 
-#: src/pull.rs:644
+#: src/pull.rs:647
 msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
 msgstr "Игры и то, что им нужно для работы, для Pogue на этом компьютере и для других станций. Интернет не нужен. Имена игроков, время игры и сохранения не переносятся, кроме сохранений, которые игра держит в собственной папке, как многие игры для DOS и Windows 3.x."
 
@@ -1073,11 +1199,11 @@ msgstr "Игры устанавливаются"
 msgid "Games are coming: {percent} %"
 msgstr "Игры загружаются: {percent} %"
 
-#: src/pull.rs:913
+#: src/pull.rs:929
 msgid "Games are in no list, so they can't be compared."
 msgstr "Игр нет ни в одном списке, поэтому сверить их нельзя."
 
-#: src/station.rs:207
+#: src/station.rs:211
 msgid "Games are made ready once it is free"
 msgstr "Игры будут подготовлены, когда станция освободится"
 
@@ -1085,19 +1211,19 @@ msgstr "Игры будут подготовлены, когда станция 
 msgid "Games come at {time}"
 msgstr "Отправка игр в {time}"
 
-#: src/library.rs:434
+#: src/library.rs:435
 msgid "Games from Pogue on this computer"
 msgstr "Игры из Pogue на этом компьютере"
 
-#: src/lib.rs:704
+#: src/lib.rs:785
 msgid "Games on this computer, to send to the stations"
 msgstr "Игры на этом компьютере, которые можно отправить на станции"
 
-#: src/happened.rs:38
+#: src/happened.rs:43
 msgid "Games played"
 msgstr "Запуски игр"
 
-#: src/station.rs:325
+#: src/station.rs:329
 msgid "Games that are installed already stay."
 msgstr "Уже установленные игры останутся."
 
@@ -1113,16 +1239,20 @@ msgstr "Игры ждут загрузки среды для них"
 msgid "Games wait until it is free"
 msgstr "Игры ждут, пока станция освободится"
 
-#: src/station.rs:249
+#: src/station.rs:253
 msgid "Games, and everything they run on"
 msgstr "Игры и всё, что им нужно для работы"
 
-#: src/station.rs:714
+#: src/station.rs:721
 msgid "Games:"
 msgstr "Игры:"
 
-#: src/sidebar.rs:270
-#: src/web/api.rs:33
+#: src/dialogs.rs:648
+msgid "General"
+msgstr "Общие"
+
+#: src/sidebar.rs:275
+#: src/web/api.rs:34
 msgid "Get games ready"
 msgstr "Подготовить игры"
 
@@ -1138,63 +1268,79 @@ msgstr "Подготовка: {percent} %"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "Подготовка: {percent} %, осталось {time}"
 
-#: src/station.rs:208
+#: src/station.rs:212
 msgid "Getting the games ready: {done} of {all}"
 msgstr "Подготовка игр: {done} из {all}"
 
-#: src/here.rs:358
+#: src/here.rs:359
 msgid "Give each its own prefix"
 msgstr "Давать каждой свой префикс"
 
-#: src/payments/mod.rs:255
+#: src/payments/mod.rs:282
 msgid "Give it a name that isn't used yet."
 msgstr "Выберите имя, которое ещё не используется."
 
-#: src/customers.rs:765
+#: src/backup/dialog.rs:732
+msgid "Give it these settings"
+msgstr "Применить эти настройки"
+
+#: src/backup/dialog.rs:136
+msgid "Go back to it"
+msgstr "Вернуть как было"
+
+#: src/backup/dialog.rs:123
+msgid "Go back to it…"
+msgstr "Вернуть как было…"
+
+#: src/customers.rs:790
 msgid "Go back to this one"
 msgstr "Вернуться к этой версии"
 
-#: src/customers.rs:765
+#: src/backup/dialog.rs:135
+msgid "Go back to what was here before the restore of {time}? What is here now is kept in the same way. The app closes and opens again."
+msgstr "Вернуть то, что было здесь перед восстановлением, выполненным {time}? То, что есть здесь сейчас, сохранится таким же образом. Приложение закроется и откроется снова."
+
+#: src/customers.rs:790
 msgid "Go on with this one"
 msgstr "Продолжить с этой версией"
 
-#: src/sidebar.rs:164
 #: src/sidebar.rs:169
-#: src/web/api.rs:30
+#: src/sidebar.rs:174
+#: src/web/api.rs:31
 msgid "Go on without a time limit"
 msgstr "Продолжить без ограничения времени"
 
-#: src/sidebar.rs:210
+#: src/sidebar.rs:215
 msgid "Goes on with the time that is left."
 msgstr "Продолжает с оставшимся временем."
 
-#: src/pull.rs:745
+#: src/pull.rs:748
 msgid "Going into Pogue on this computer…"
 msgstr "Добавление в Pogue на этом компьютере…"
 
-#: src/station.rs:731
+#: src/station.rs:738
 msgid "Good for"
 msgstr "Действует"
 
-#: src/credit.rs:498
-#: src/web/api.rs:53
+#: src/credit.rs:521
+#: src/web/api.rs:54
 msgid "Good for days (0: for ever)"
 msgstr "Сколько дней действует (0: бессрочно)"
 
-#: src/web/dialog.rs:213
+#: src/web/dialog.rs:202
 msgid "Good for {time}"
 msgstr "Действует ещё {time}"
 
-#: src/credit.rs:451
+#: src/credit.rs:474
 msgid "Good until {date}"
 msgstr "Действует до {date}"
 
-#: src/credit.rs:380
-#: src/web/api.rs:52
+#: src/credit.rs:396
+#: src/web/api.rs:53
 msgid "Guest codes"
 msgstr "Гостевые коды"
 
-#: src/shared.rs:915
+#: src/shared.rs:924
 msgid "Has everything"
 msgstr "Есть всё"
 
@@ -1202,96 +1348,104 @@ msgstr "Есть всё"
 msgid "Has to be added again"
 msgstr "Нужно добавить заново"
 
-#: src/shared.rs:915
+#: src/shared.rs:924
 msgid "Has what is here so far"
 msgstr "Есть всё, что пока имеется здесь"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "Heading"
 msgstr "Заголовок"
 
-#: src/pull.rs:866
-#: src/shared.rs:798
-#: src/shared.rs:928
+#: src/pull.rs:882
+#: src/shared.rs:802
+#: src/shared.rs:937
 msgid "Here"
 msgstr "Здесь"
 
-#: src/credit.rs:236
-#: src/web/api.rs:53
+#: src/credit.rs:239
+#: src/web/api.rs:54
 msgid "History"
 msgstr "История"
 
-#: src/credit.rs:136
+#: src/credit.rs:137
 msgid "Hours"
 msgstr "Часы"
 
-#: src/payments/dialog.rs:172
+#: src/payments/dialog.rs:173
 msgid "Hours of credit in a day"
 msgstr "Часов оплаченного времени в день"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Hours of credit in one payment"
 msgstr "Часов оплаченного времени за один платёж"
 
-#: src/station.rs:132
+#: src/station.rs:135
 msgid "How games run"
 msgstr "Как запускаются игры"
 
-#: src/payments/dialog.rs:72
+#: src/payments/dialog.rs:73
 msgid "I have copied it"
 msgstr "Ключ скопирован"
 
-#: src/pull.rs:915
+#: src/backup/dialog.rs:578
+msgid "If another computer was the desk until now, close Pogue Manager there and don't use it again: both would give out the same credit."
+msgstr "Если до сих пор стойкой был другой компьютер, закройте на нём Pogue Manager и больше им там не пользуйтесь: иначе оба компьютера будут выдавать одно и то же оплаченное время."
+
+#: src/pull.rs:931
 msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
 msgstr "Если на этой станции кто-то что-то подменил, это может попасть на этот компьютер и на другие станции."
 
-#: src/customers.rs:223
+#: src/customers.rs:232
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
 msgstr "Если играть здесь сейчас, игра начнётся с того, что есть на этом компьютере. Ничего не пропадёт: то, что придёт оттуда позже, сохранится рядом, и вы выберете, что действует."
 
-#: src/here.rs:350
+#: src/here.rs:351
 msgid "In this Pogue, Windows games share one prefix, so a part of a game can stay behind when it is sent. Games you add from now on can each get their own."
 msgstr "В этом Pogue у игр для Windows общий префикс, поэтому при отправке часть игры может остаться на месте. Игры, которые вы добавите с этого момента, могут получать каждая свой."
 
-#: src/here.rs:305
+#: src/backup/dialog.rs:262
+msgid "Include your own files for consoles' games"
+msgstr "Добавлять в копию собственные файлы для игр консолей"
+
+#: src/here.rs:306
 msgid "Install Pogue"
 msgstr "Установить Pogue"
 
-#: src/dialogs.rs:463
-#: src/web/api.rs:44
+#: src/dialogs.rs:503
+#: src/web/api.rs:45
 msgid "Install as soon as a station is free"
 msgstr "Устанавливать, как только станция освободится"
 
-#: src/here.rs:300
+#: src/here.rs:301
 msgid "Install it to add and try games here before you send them to the stations. It isn't a station itself, and nothing in it is locked."
 msgstr "Установите его, чтобы добавлять и пробовать игры здесь, прежде чем отправлять их на станции. Сам он не станция, и ничего в нём не заблокировано."
 
-#: src/updates.rs:487
+#: src/updates.rs:505
 msgid "Installing the update…"
 msgstr "Обновление устанавливается…"
 
-#: src/sidebar.rs:284
+#: src/sidebar.rs:289
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "Устанавливает новое, не мешая тем, кто играет."
 
-#: src/station.rs:159
+#: src/station.rs:162
 msgid "Internet"
 msgstr "Интернет"
 
-#: src/station.rs:162
+#: src/station.rs:163
 msgid "Internet only, no local"
 msgstr "Только интернет, ничего локального"
 
-#: src/customers.rs:638
-#: src/web/api.rs:124
+#: src/customers.rs:662
+#: src/web/api.rs:155
 msgid "Is at {station} now"
 msgstr "Сейчас на {station}"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "It can"
 msgstr "Разрешения"
 
-#: src/updates.rs:500
+#: src/updates.rs:518
 msgid "It couldn't be installed. The old version is still there."
 msgstr "Не удалось установить. Старая версия осталась на месте."
 
@@ -1299,84 +1453,92 @@ msgstr "Не удалось установить. Старая версия ос
 msgid "It couldn't be made ready"
 msgstr "Не удалось подготовить"
 
-#: src/credit.rs:74
-#: src/credit.rs:425
-#: src/customers.rs:832
-#: src/lib.rs:565
-#: src/lib.rs:747
-#: src/payments/dialog.rs:83
-#: src/payments/dialog.rs:135
-#: src/payments/dialog.rs:199
-#: src/station.rs:817
-#: src/web/dialog.rs:93
+#: src/credit.rs:75
+#: src/credit.rs:447
+#: src/customers.rs:864
+#: src/customers.rs:915
+#: src/lib.rs:631
+#: src/lib.rs:832
+#: src/payments/dialog.rs:84
+#: src/payments/dialog.rs:136
+#: src/payments/dialog.rs:200
+#: src/station.rs:824
+#: src/web/dialog.rs:91
 msgid "It couldn't be saved: {error}"
 msgstr "Не удалось сохранить: {error}"
 
-#: src/reports.rs:242
-#: src/web/api.rs:285
+#: src/reports.rs:243
+#: src/web/api.rs:325
 msgid "It crashed"
 msgstr "Сбой"
 
-#: src/reports.rs:242
-#: src/web/api.rs:285
+#: src/reports.rs:243
+#: src/web/api.rs:325
 msgid "It didn't start"
 msgstr "Не запустилась"
 
-#: src/credit.rs:468
-#: src/credit.rs:632
-#: src/customers.rs:184
-#: src/customers.rs:517
-#: src/customers.rs:671
-#: src/customers.rs:703
-#: src/dialogs.rs:383
-#: src/dialogs.rs:684
-#: src/dialogs.rs:689
-#: src/happened.rs:572
-#: src/here.rs:330
-#: src/here.rs:355
-#: src/itself.rs:363
-#: src/lib.rs:573
-#: src/lib.rs:586
-#: src/payments/dialog.rs:131
-#: src/shared.rs:813
-#: src/shared.rs:925
-#: src/station.rs:694
-#: src/station.rs:786
-#: src/web/api.rs:189
-#: src/web/api.rs:198
-#: src/web/api.rs:510
-#: src/web/api.rs:526
-#: src/web/dialog.rs:142
-#: src/web/mod.rs:545
+#: src/backup/dialog.rs:83
+#: src/backup/dialog.rs:98
+#: src/backup/dialog.rs:139
+#: src/backup/dialog.rs:223
+#: src/backup/dialog.rs:437
+#: src/backup/dialog.rs:452
+#: src/backup/dialog.rs:495
+#: src/credit.rs:491
+#: src/credit.rs:655
+#: src/customers.rs:193
+#: src/customers.rs:541
+#: src/customers.rs:695
+#: src/customers.rs:728
+#: src/dialogs.rs:421
+#: src/dialogs.rs:777
+#: src/dialogs.rs:808
+#: src/happened.rs:679
+#: src/here.rs:331
+#: src/here.rs:356
+#: src/itself.rs:392
+#: src/lib.rs:639
+#: src/lib.rs:652
+#: src/payments/dialog.rs:132
+#: src/shared.rs:817
+#: src/shared.rs:934
+#: src/station.rs:701
+#: src/station.rs:793
+#: src/web/api.rs:220
+#: src/web/api.rs:229
+#: src/web/api.rs:550
+#: src/web/api.rs:566
+#: src/web/dialog.rs:140
+#: src/web/mod.rs:569
 msgid "It didn't work: {error}"
 msgstr "Не получилось: {error}"
 
-#: src/own.rs:143
+#: src/own.rs:148
 msgid "It doesn't recognise {file}"
 msgstr "Станция не распознаёт {file}"
 
-#: src/station.rs:418
+#: src/station.rs:424
 msgid "It gets the settings, games and files that {name} has."
 msgstr "Она получит настройки, игры и файлы, которые есть у станции {name}."
 
-#: src/pull.rs:729
+#: src/pull.rs:732
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "Это попадёт в Pogue на этом компьютере, как только Pogue будет готов."
 
-#: src/pull.rs:689
+#: src/pull.rs:692
 msgid "It goes on once nobody plays there."
 msgstr "Продолжится, как только там никто не будет играть."
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:782
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "Он запрашивается при каждом запуске приложения и после его блокировки."
 
-#: src/station.rs:495
-#: src/web/api.rs:36
+#: src/station.rs:502
+#: src/web/api.rs:37
 msgid "It is removed once nobody plays there."
 msgstr "Она будет удалена, как только там никто не будет играть."
 
-#: src/credit.rs:66
+#: src/credit.rs:67
 msgid "It isn't there any more."
 msgstr "Этого больше нет."
 
@@ -1384,111 +1546,130 @@ msgstr "Этого больше нет."
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "Ей нужно что-то от этого приложения, но связаться с ним не удалось."
 
-#: src/station.rs:144
+#: src/backup/dialog.rs:677
+msgid "It takes the place of what they have now: {credit}"
+msgstr "Заменит то, что есть у клиента сейчас: {credit}"
+
+#: src/station.rs:147
 msgid "It was locked from the desk."
 msgstr "Его заблокировал администратор."
 
-#: src/web/dialog.rs:218
+#: src/backup/mod.rs:338
+#: src/backup/mod.rs:352
+msgid "It was stopped."
+msgstr "Процесс прерван."
+
+#: src/backup/dialog.rs:437
+#: src/backup/dialog.rs:438
+msgid "It was stopped. Nothing was changed."
+msgstr "Процесс прерван. Ничего не изменено."
+
+#: src/web/dialog.rs:207
 msgid "It was used, or its time is over."
 msgstr "Код использован, или его время вышло."
 
-#: src/station.rs:383
+#: src/station.rs:388
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "Pogue там слишком старый для этого. Сначала обновите его."
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "Its key (a .pem file)"
 msgstr "Его ключ (файл .pem)"
 
-#: src/station.rs:89
+#: src/station.rs:90
 msgid "Join parties"
 msgstr "Присоединяться к группам"
 
-#: src/customers.rs:272
-#: src/web/api.rs:49
+#: src/customers.rs:285
+#: src/web/api.rs:50
 msgid "Keep"
 msgstr "Сохранить"
 
-#: src/customers.rs:242
+#: src/customers.rs:251
 msgid "Keep as a customer"
 msgstr "Сохранить как клиента"
 
-#: src/dialogs.rs:121
-#: src/sidebar.rs:198
-#: src/web/api.rs:48
+#: src/dialogs.rs:131
+#: src/sidebar.rs:203
+#: src/web/api.rs:49
 msgid "Keep as a customer…"
 msgstr "Сохранить как клиента…"
 
-#: src/shared.rs:844
-#: src/web/api.rs:44
+#: src/shared.rs:848
+#: src/web/api.rs:45
 msgid "Keep them up to date and give them to every station"
 msgstr "Обновлять их и передавать каждой станции"
 
-#: src/dialogs.rs:539
-#: src/happened.rs:484
+#: src/dialogs.rs:579
+#: src/happened.rs:591
 msgid "Kept on this computer only."
 msgstr "Хранятся только на этом компьютере."
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:61
 msgid "Key"
 msgstr "Ключ"
 
-#: src/pull.rs:46
+#: src/pull.rs:47
 msgid "Known games: the list and the pictures"
 msgstr "Известные игры: список и картинки"
 
-#: src/dialogs.rs:610
-#: src/station.rs:82
+#: src/dialogs.rs:708
+#: src/station.rs:83
 msgid "Language"
 msgstr "Язык"
 
-#: src/dialogs.rs:371
-#: src/web/api.rs:508
+#: src/backup/dialog.rs:237
+#: src/backup/mod.rs:189
+msgid "Last backup: {time}, {size}"
+msgstr "Последняя резервная копия: {time}, {size}"
+
+#: src/dialogs.rs:409
+#: src/web/api.rs:548
 msgid "Last looked: {time}"
 msgstr "Последняя проверка: {time}"
 
-#: src/customers.rs:435
-#: src/customers.rs:525
-#: src/customers.rs:917
-#: src/customers.rs:1149
+#: src/customers.rs:454
+#: src/customers.rs:549
+#: src/customers.rs:1000
+#: src/customers.rs:1232
 msgid "Last visit"
 msgstr "Последний визит"
 
-#: src/payments/dialog.rs:187
+#: src/payments/dialog.rs:188
 msgid "Leave it empty for any address."
 msgstr "Оставьте пустым, чтобы разрешить любые адреса."
 
-#: src/station.rs:542
+#: src/station.rs:549
 msgid "Leave one empty for Pogue's own text."
 msgstr "Если оставить поле пустым, будет текст Pogue."
 
-#: src/shared.rs:862
+#: src/shared.rs:866
 msgid "Left out, because what they sent other stations wasn't right: {names}"
 msgstr "Исключены, потому что отправили другим станциям неверные данные: {names}"
 
-#: src/credit.rs:60
+#: src/credit.rs:61
 msgid "Left: {time}"
 msgstr "Осталось: {time}"
 
-#: src/station.rs:157
+#: src/station.rs:160
 msgid "Light"
 msgstr "Светлая"
 
-#: src/station.rs:84
+#: src/station.rs:85
 msgid "Live tiles"
 msgstr "Живые плитки"
 
-#: src/station.rs:160
+#: src/station.rs:164
 msgid "Local network only"
 msgstr "Только локальная сеть"
 
-#: src/sidebar.rs:205
-#: src/web/api.rs:33
+#: src/sidebar.rs:210
+#: src/web/api.rs:34
 msgid "Lock"
 msgstr "Заблокировать"
 
-#: src/lib.rs:679
-#: src/lib.rs:689
+#: src/lib.rs:760
+#: src/lib.rs:770
 msgid "Lock this app"
 msgstr "Заблокировать приложение"
 
@@ -1500,219 +1681,228 @@ msgstr "Заблокирована"
 msgid "Locked: the computer was restarted"
 msgstr "Заблокирована: компьютер перезапущен"
 
-#: src/customers.rs:643
-#: src/happened.rs:473
-#: src/lib.rs:679
-#: src/lib.rs:695
-#: src/lib.rs:747
-#: src/web/api.rs:24
+#: src/customers.rs:667
+#: src/happened.rs:580
+#: src/lib.rs:760
+#: src/lib.rs:776
+#: src/lib.rs:832
+#: src/web/api.rs:25
 msgid "Log"
 msgstr "Журнал"
 
-#: src/credit.rs:194
-#: src/credit.rs:308
-#: src/sidebar.rs:234
-#: src/web/api.rs:51
+#: src/credit.rs:195
+#: src/credit.rs:322
+#: src/sidebar.rs:239
+#: src/web/api.rs:52
 msgid "Log off"
 msgstr "Выполнить выход"
 
-#: src/credit.rs:305
+#: src/credit.rs:319
 msgid "Log them off all the same?"
 msgstr "Всё равно выполнить выход?"
 
-#: src/credit.rs:191
-#: src/credit.rs:585
+#: src/credit.rs:192
+#: src/credit.rs:608
 msgid "Logged in at {station}"
 msgstr "Выполнен вход на {station}"
 
-#: src/credit.rs:380
+#: src/credit.rs:396
 msgid "Logging in"
 msgstr "Вход"
 
-#: src/sidebar.rs:265
+#: src/sidebar.rs:270
 msgid "Log…"
 msgstr "Журнал…"
 
-#: src/here.rs:338
-#: src/library.rs:508
-#: src/pull.rs:777
+#: src/here.rs:339
+#: src/library.rs:509
+#: src/pull.rs:786
 msgid "Look again"
 msgstr "Проверить ещё раз"
 
-#: src/dialogs.rs:634
+#: src/dialogs.rs:750
 msgid "Look for updates"
 msgstr "Искать обновления"
 
-#: src/dialogs.rs:373
-#: src/shared.rs:888
-#: src/web/api.rs:43
+#: src/dialogs.rs:411
+#: src/shared.rs:893
+#: src/web/api.rs:44
 msgid "Look now"
 msgstr "Проверить сейчас"
 
-#: src/dialogs.rs:306
+#: src/dialogs.rs:344
 msgid "Looking for stations on the network…"
 msgstr "Поиск станций в сети…"
 
-#: src/dialogs.rs:369
+#: src/dialogs.rs:407
 msgid "Looking for updates…"
 msgstr "Поиск обновлений…"
 
-#: src/shared.rs:787
+#: src/shared.rs:791
 msgid "Looking what there is…"
 msgstr "Проверка, что доступно…"
 
-#: src/shared.rs:825
+#: src/shared.rs:829
 msgid "Looking what this computer has already…"
 msgstr "Проверка, что уже есть на этом компьютере…"
 
-#: src/credit.rs:495
-#: src/web/api.rs:52
+#: src/credit.rs:518
+#: src/web/api.rs:53
 msgid "Made up for you"
 msgstr "Создаётся автоматически"
 
-#: src/credit.rs:512
-#: src/web/api.rs:52
+#: src/credit.rs:535
+#: src/web/api.rs:53
 msgid "Make the code"
 msgstr "Создать код"
 
-#: src/library.rs:505
+#: src/library.rs:506
 msgid "Make {n} changed game again"
 msgid_plural "Make {n} changed games again"
 msgstr[0] "Сделать заново {n} изменённую игру"
 msgstr[1] "Сделать заново {n} изменённые игры"
 msgstr[2] "Сделать заново {n} изменённых игр"
 
-#: src/sidebar.rs:244
-#: src/web/api.rs:33
+#: src/sidebar.rs:249
+#: src/web/api.rs:34
 msgid "Message"
 msgstr "Сообщение"
 
-#: src/credit.rs:123
-#: src/sidebar.rs:129
-#: src/web/api.rs:30
+#: src/credit.rs:124
+#: src/sidebar.rs:131
+#: src/web/api.rs:31
 msgid "Minutes"
 msgstr "Минуты"
 
-#: src/customers.rs:435
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/customers.rs:454
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "Minutes given"
 msgstr "Дано минут"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Minutes played"
 msgstr "Минут в игре"
 
-#: src/dialogs.rs:649
-#: src/station.rs:108
+#: src/dialogs.rs:734
+#: src/station.rs:109
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "Через сколько минут закрывать сеанс, время которого вышло (0: никогда)"
 
-#: src/credit.rs:418
+#: src/credit.rs:434
 msgid "Minutes until log-off during a break"
 msgstr "Через сколько минут перерыва выполнять выход"
 
-#: src/credit.rs:415
+#: src/credit.rs:431
 msgid "Minutes until log-off when nobody touches anything"
 msgstr "Через сколько минут бездействия выполнять выход"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Minutes used"
 msgstr "Использовано минут"
 
-#: src/credit.rs:421
+#: src/credit.rs:437
 msgid "Months until credit expires"
 msgstr "Через сколько месяцев сгорает оплаченное время"
 
-#: src/web/api.rs:24
+#: src/web/api.rs:25
 msgid "More"
 msgstr "Ещё"
 
-#: src/credit.rs:503
+#: src/credit.rs:526
 msgid "Most uses (0: any number)"
 msgstr "Сколько раз можно использовать (0: без ограничения)"
 
-#: src/customers.rs:257
-#: src/customers.rs:435
-#: src/customers.rs:507
-#: src/customers.rs:525
-#: src/customers.rs:817
-#: src/dialogs.rs:516
+#: src/customers.rs:266
+#: src/customers.rs:454
+#: src/customers.rs:531
+#: src/customers.rs:549
+#: src/customers.rs:903
+#: src/dialogs.rs:556
 #: src/order.rs:36
-#: src/payments/dialog.rs:159
-#: src/station.rs:531
-#: src/web/api.rs:29
-#: src/web/api.rs:34
+#: src/payments/dialog.rs:160
+#: src/station.rs:538
+#: src/web/api.rs:30
+#: src/web/api.rs:35
 msgid "Name"
 msgstr "Имя"
 
-#: src/dialogs.rs:502
-#: src/web/api.rs:34
+#: src/dialogs.rs:542
+#: src/web/api.rs:35
 msgid "Name (optional)"
 msgstr "Имя (необязательно)"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:61
 msgid "Name to log in with"
 msgstr "Имя для входа"
 
-#: src/station.rs:100
+#: src/backup/dialog.rs:672
+msgid "Name, notes, picture and settings, and what they log in with"
+msgstr "Имя, заметки, картинка, настройки и данные для входа"
+
+#: src/station.rs:101
 msgid "Network for games"
 msgstr "Сеть для игр"
 
-#: src/credit.rs:415
-#: src/credit.rs:418
-#: src/credit.rs:421
+#: src/credit.rs:431
+#: src/credit.rs:434
+#: src/credit.rs:437
 msgid "Never"
 msgstr "Никогда"
 
-#: src/dialogs.rs:416
+#: src/dialogs.rs:454
 msgid "New"
 msgstr "Новое"
 
-#: src/payments/dialog.rs:181
+#: src/payments/dialog.rs:182
 msgid "New accounts in a day"
 msgstr "Новых учётных записей в день"
 
-#: src/dialogs.rs:665
-#: src/station.rs:633
-#: src/web/api.rs:37
+#: src/backup/dialog.rs:272
+msgid "New backups can only be opened with it. Nobody can help you if you forget it. Older backups keep the password they were made with."
+msgstr "Новые резервные копии можно будет открыть только с ним. Если вы его забудете, никто не сможет помочь. У более ранних копий остаётся пароль, с которым они созданы."
+
+#: src/dialogs.rs:784
+#: src/station.rs:640
+#: src/web/api.rs:38
 msgid "New code"
 msgstr "Новый код"
 
-#: src/credit.rs:483
-#: src/web/api.rs:52
+#: src/credit.rs:506
+#: src/web/api.rs:53
 msgid "New guest code"
 msgstr "Новый гостевой код"
 
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/web/dialog.rs:120
 msgid "New password"
 msgstr "Новый пароль"
 
-#: src/sidebar.rs:191
+#: src/sidebar.rs:196
 msgid "New session without a time limit…"
 msgstr "Новый сеанс без ограничения времени…"
 
-#: src/sidebar.rs:191
+#: src/sidebar.rs:196
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "Новый сеанс: {n} минута…"
 msgstr[1] "Новый сеанс: {n} минуты…"
 msgstr[2] "Новый сеанс: {n} минут…"
 
-#: src/web/api.rs:31
+#: src/web/api.rs:32
 msgid "New session…"
 msgstr "Новый сеанс…"
 
-#: src/station.rs:578
+#: src/station.rs:585
 msgid "New stations get these settings."
 msgstr "Новые станции получат эти настройки."
 
-#: src/lib.rs:701
+#: src/lib.rs:782
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "Новые версии Pogue и всего, что нужно играм, для всех станций"
 
-#: src/customers.rs:128
-#: src/web/api.rs:47
+#: src/customers.rs:131
+#: src/web/api.rs:48
 msgid "New visitor"
 msgstr "Новый посетитель"
 
@@ -1720,35 +1910,40 @@ msgstr "Новый посетитель"
 msgid "Nintendo and Sega"
 msgstr "Nintendo и Sega"
 
-#: src/credit.rs:538
-#: src/web/api.rs:52
+#: src/backup/mod.rs:190
+msgid "No backup has been made yet."
+msgstr "Резервных копий ещё не было."
+
+#: src/credit.rs:561
+#: src/web/api.rs:53
 msgid "No codes yet"
 msgstr "Кодов пока нет"
 
-#: src/customers.rs:141
-#: src/customers.rs:561
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:618
+#: src/customers.rs:148
+#: src/customers.rs:585
+#: src/web/api.rs:48
 msgid "No customer has that name"
 msgstr "Клиента с таким именем нет"
 
-#: src/customers.rs:561
+#: src/customers.rs:585
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "Клиентов пока нет. Добавьте клиента здесь или выберите «Сохранить как клиента…», пока посетитель играет."
 
-#: src/station.rs:345
-#: src/web/api.rs:43
+#: src/station.rs:349
+#: src/web/api.rs:44
 msgid "No games here yet"
 msgstr "Здесь пока нет игр"
 
-#: src/station.rs:161
+#: src/station.rs:165
 msgid "No network"
 msgstr "Без сети"
 
-#: src/customers.rs:847
+#: src/customers.rs:930
 msgid "No picture"
 msgstr "Без картинки"
 
-#: src/dialogs.rs:544
+#: src/dialogs.rs:584
 msgid "No sessions yet"
 msgstr "Сеансов пока нет"
 
@@ -1756,42 +1951,46 @@ msgstr "Сеансов пока нет"
 msgid "No station has said yet which graphics card it has."
 msgstr "Ни одна станция ещё не сообщила, какая у неё видеокарта."
 
-#: src/lib.rs:775
-#: src/web/api.rs:28
+#: src/lib.rs:859
+#: src/web/api.rs:29
 msgid "No stations yet"
 msgstr "Станций пока нет"
 
-#: src/credit.rs:144
+#: src/credit.rs:145
 msgid "No time runs out until you take this away again."
 msgstr "Время не расходуется, пока вы это не уберёте."
 
-#: src/sidebar.rs:140
+#: src/sidebar.rs:146
 msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
 msgstr "Время не кончается: сеанс идёт, пока вы не заблокируете станцию, не завершите его или не зададите время."
 
-#: src/web/api.rs:54
+#: src/web/api.rs:55
 msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "Им больше никто не сможет воспользоваться, а то, что на нём осталось, пропадёт."
 
-#: src/dialogs.rs:467
-#: src/station.rs:291
+#: src/dialogs.rs:507
+#: src/station.rs:295
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "Играющим это не мешает: станция с посетителем получает файлы медленно и устанавливает их после окончания сеанса."
 
-#: src/web/dialog.rs:101
+#: src/backup/dialog.rs:728
+msgid "None of the stations here is in this backup."
+msgstr "В этой резервной копии нет ни одной из здешних станций."
+
+#: src/web/dialog.rs:99
 msgid "None yet"
 msgstr "Пока нет"
 
-#: src/credit.rs:183
-#: src/credit.rs:584
+#: src/credit.rs:184
+#: src/credit.rs:607
 msgid "Not begun yet: {pass}"
 msgstr "Ещё не начат: {pass}"
 
-#: src/dialogs.rs:426
+#: src/dialogs.rs:465
 msgid "Not downloaded yet"
 msgstr "Ещё не скачано"
 
-#: src/itself.rs:371
+#: src/itself.rs:405
 msgid "Not now"
 msgstr "Не сейчас"
 
@@ -1799,91 +1998,96 @@ msgstr "Не сейчас"
 msgid "Not reachable"
 msgstr "Нет связи"
 
-#: src/lib.rs:462
-#: src/station.rs:516
-#: src/web/api.rs:489
+#: src/lib.rs:523
+#: src/station.rs:523
+#: src/web/api.rs:529
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "Нет связи, поэтому там ничего не сделано: {names}"
 
-#: src/sidebar.rs:94
+#: src/sidebar.rs:96
 msgid "Not ready to be played: {names}"
 msgstr "Ещё не готовы к игре: {names}"
 
-#: src/payments/dialog.rs:101
+#: src/payments/dialog.rs:102
 msgid "Not used yet"
 msgstr "Ещё не использовалась"
 
-#: src/customers.rs:823
-msgid "Note"
-msgstr "Заметка"
+#: src/customers.rs:667
+msgid "Notes"
+msgstr "Заметки"
 
-#: src/web/api.rs:523
+#: src/web/api.rs:563
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "По этому адресу никто не отвечает. Включена ли станция и режим клуба на ней?"
 
-#: src/happened.rs:537
+#: src/happened.rs:644
 msgid "Nothing has happened yet"
 msgstr "Пока ничего не произошло"
 
-#: src/station.rs:784
+#: src/station.rs:791
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "С ним больше ничего нельзя добавить. Уже добавленные станции останутся."
 
-#: src/customers.rs:741
+#: src/customers.rs:766
 msgid "Nothing is kept of them yet."
 msgstr "Пока ничего не сохранено."
 
-#: src/happened.rs:537
-#: src/web/api.rs:45
+#: src/happened.rs:644
+#: src/web/api.rs:46
 msgid "Nothing like that is in the log"
 msgstr "В журнале ничего такого нет"
 
-#: src/customers.rs:864
-#: src/customers.rs:950
-#: src/own.rs:146
-#: src/own.rs:160
-#: src/payments/dialog.rs:143
-#: src/shared.rs:908
+#: src/customers.rs:947
+#: src/customers.rs:1033
+#: src/own.rs:151
+#: src/own.rs:165
+#: src/payments/dialog.rs:144
+#: src/shaders.rs:50
+#: src/shared.rs:917
 msgid "Nothing yet"
 msgstr "Пока ничего"
 
-#: src/customers.rs:856
+#: src/customers.rs:939
 msgid "Off"
 msgstr "Выкл."
 
-#: src/web/api.rs:45
+#: src/web/api.rs:46
 msgid "Older"
 msgstr "Более ранние"
 
-#: src/customers.rs:856
+#: src/customers.rs:939
 msgid "On"
 msgstr "Вкл."
 
-#: src/station.rs:760
+#: src/station.rs:767
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "На каждый новый компьютер поместите Pogue и этот файл и выполните там эту команду один раз в учётной записи, которой пользуются посетители. Имя выберите сами; без него берётся имя компьютера."
 
-#: src/station.rs:740
+#: src/backup/dialog.rs:555
+msgid "One customer"
+msgstr "Один клиент"
+
+#: src/backup/dialog.rs:260
+msgid "Only backups in the folders above are deleted, and never the newest. A backup you saved to a file stays."
+msgstr "Удаляются только копии в папках выше, но никогда не самая новая. Копия, которую вы сохранили в файл, останется."
+
+#: src/station.rs:747
 msgid "Only for this many stations:"
 msgstr "Только для такого числа станций:"
 
-#: src/own.rs:216
+#: src/own.rs:222
 msgid "Only for those I tick"
 msgstr "Только для отмеченных"
 
-#: src/payments/dialog.rs:185
+#: src/payments/dialog.rs:186
 msgid "Only from these addresses"
 msgstr "Только с этих адресов"
 
-#: src/customers.rs:824
-msgid "Only seen here"
-msgstr "Видно только здесь"
-
-#: src/customers.rs:963
+#: src/customers.rs:1046
 msgid "Only the top games"
 msgstr "Только самые популярные игры"
 
-#: src/shared.rs:779
+#: src/shared.rs:783
 msgid "Only what my games need"
 msgstr "Только то, что нужно моим играм"
 
@@ -1891,21 +2095,26 @@ msgstr "Только то, что нужно моим играм"
 msgid "Only when I ask"
 msgstr "Только по моей просьбе"
 
-#: src/credit.rs:506
-#: src/web/api.rs:53
+#: src/backup/dialog.rs:209
+msgid "Only while this app is open. One that was missed is made soon after the next start."
+msgstr "Только пока это приложение открыто. Пропущенная копия будет создана вскоре после следующего запуска."
+
+#: src/credit.rs:529
+#: src/web/api.rs:54
 msgid "Only with an account, and once for each"
 msgstr "Только с учётной записью, для каждой один раз"
 
-#: src/dialogs.rs:746
-#: src/web/api.rs:25
+#: src/backup/dialog.rs:478
+#: src/dialogs.rs:859
+#: src/web/api.rs:26
 msgid "Open"
 msgstr "Открыть"
 
-#: src/dialogs.rs:688
+#: src/dialogs.rs:807
 msgid "Open without a code"
 msgstr "Открывать без кода"
 
-#: src/happened.rs:612
+#: src/happened.rs:722
 msgid "Opens the log"
 msgstr "Открывает журнал"
 
@@ -1913,69 +2122,74 @@ msgstr "Открывает журнал"
 msgid "Other runners for Windows games"
 msgstr "Другие раннеры для игр Windows"
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:555
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "Это имя видят другие при совместной игре, и оно попадает в журнал. Открытые игры получат его при следующем запуске."
 
-#: src/customers.rs:643
+#: src/customers.rs:667
 msgid "Overview"
 msgstr "Обзор"
 
-#: src/credit.rs:107
-#: src/web/api.rs:51
+#: src/backup/pack.rs:461
+msgid "Parts of this backup are missing. An automatic backup needs the folder “kept” that was beside it."
+msgstr "Не хватает частей этой резервной копии. Автоматической копии нужна папка «kept», которая была рядом с ней."
+
+#: src/credit.rs:108
+#: src/web/api.rs:52
 msgid "Pass"
 msgstr "Абонемент"
 
-#: src/credit.rs:41
+#: src/credit.rs:42
 msgid "Pass for {time}"
 msgstr "Абонемент на {time}"
 
-#: src/payments/dialog.rs:180
+#: src/payments/dialog.rs:181
 msgid "Passes in a day"
 msgstr "Абонементов в день"
 
-#: src/web/api.rs:25
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/web/api.rs:26
+#: src/web/dialog.rs:120
 msgid "Password"
 msgstr "Пароль"
 
-#: src/web/dialog.rs:117
+#: src/backup/dialog.rs:270
+msgid "Password for backups"
+msgstr "Пароль для резервных копий"
+
+#: src/web/dialog.rs:115
 msgid "Password for phones"
 msgstr "Пароль для телефонов"
 
-#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:83
 msgid "Payment systems and websites can add credit"
 msgstr "Платёжные системы и сайты могут добавлять оплаченное время"
 
-#: src/payments/dialog.rs:87
+#: src/payments/dialog.rs:88
 msgid "Payment systems can't reach this computer: {error}"
 msgstr "Платёжные системы не могут подключиться к этому компьютеру: {error}"
 
-#: src/credit.rs:380
+#: src/credit.rs:396
 msgid "Payments and websites"
 msgstr "Платежи и сайты"
 
-#: src/payments/dialog.rs:173
+#: src/payments/dialog.rs:174
 msgid "Payments in a day"
 msgstr "Платежей в день"
 
-#: src/web/dialog.rs:76
+#: src/dialogs.rs:648
 msgid "Phones"
 msgstr "Телефоны"
 
-#: src/web/dialog.rs:84
+#: src/web/dialog.rs:82
 msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
 msgstr "Телефоны и другие компьютеры в вашей сети смогут открыть страницу, которая умеет то же, что и это приложение. Каждый телефон нужно добавить здесь, и ему нужен пароль. Посетители, которые наткнутся на страницу, ничего не смогут с ней сделать."
 
-#: src/web/dialog.rs:99
+#: src/web/dialog.rs:97
 msgid "Phones that were added"
 msgstr "Добавленные телефоны"
 
-#: src/dialogs.rs:698
-msgid "Phones…"
-msgstr "Телефоны…"
-
-#: src/customers.rs:841
+#: src/customers.rs:924
 msgid "Pictures"
 msgstr "Картинки"
 
@@ -1983,31 +2197,31 @@ msgstr "Картинки"
 msgid "Pictures of known games"
 msgstr "Картинки известных игр"
 
-#: src/station.rs:88
+#: src/station.rs:89
 msgid "Play multiplayer games"
 msgstr "Играть в сетевые игры"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3: «круг» подтверждает, а «крестик» возвращает назад"
 
-#: src/sidebar.rs:262
+#: src/sidebar.rs:267
 msgid "Played here…"
 msgstr "Игры на этой станции…"
 
-#: src/customers.rs:944
+#: src/customers.rs:1027
 msgid "Played in the last twelve weeks"
 msgstr "Время в игре за последние двенадцать недель"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/order.rs:39
-#: src/sidebar.rs:65
-#: src/web/api.rs:29
-#: src/web/api.rs:34
+#: src/sidebar.rs:67
+#: src/web/api.rs:30
+#: src/web/api.rs:35
 msgid "Player"
 msgstr "Игрок"
 
-#: src/station.rs:130
+#: src/station.rs:133
 msgid "Players"
 msgstr "Игроки"
 
@@ -2015,321 +2229,357 @@ msgstr "Игроки"
 msgid "Playing"
 msgstr "Идёт игра"
 
-#: src/happened.rs:39
+#: src/happened.rs:44
 msgid "Playing together"
 msgstr "Совместная игра"
 
-#: src/customers.rs:924
+#: src/customers.rs:1007
 msgid "Plays most with"
 msgstr "Чаще всего играет с"
 
-#: src/library.rs:70
+#: src/library.rs:71
 msgid "Pogue couldn't do it: {error}"
 msgstr "Pogue не удалось это сделать: {error}"
 
-#: src/library.rs:470
+#: src/library.rs:471
 msgid "Pogue has no games here."
 msgstr "Здесь у Pogue нет игр."
 
-#: src/here.rs:326
+#: src/here.rs:327
 msgid "Pogue is being installed…"
 msgstr "Pogue устанавливается…"
 
-#: src/here.rs:347
+#: src/here.rs:348
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Pogue установлен. Запустите его, чтобы добавить и попробовать игры, а затем отправьте их на станции отсюда."
 
-#: src/pull.rs:223
+#: src/pull.rs:224
 msgid "Pogue on this computer can't use it"
 msgstr "Pogue на этом компьютере не может его использовать"
 
-#: src/own.rs:130
+#: src/own.rs:135
 msgid "Pogue on this computer has none."
 msgstr "У Pogue на этом компьютере их нет."
 
-#: src/happened.rs:183
+#: src/happened.rs:188
 msgid "Pogue started at {station}"
 msgstr "Pogue запущен на {station}"
 
-#: src/pull.rs:876
+#: src/pull.rs:892
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "У Pogue там это есть только в распакованном виде, или игру нельзя упаковать. То, что он скачает с этого момента, он сможет передать."
 
-#: src/happened.rs:184
+#: src/happened.rs:189
 msgid "Pogue was closed at {station}"
 msgstr "Pogue закрыт на {station}"
 
-#: src/station.rs:709
+#: src/station.rs:716
 msgid "Pogue's own settings instead"
 msgstr "Вернуть собственные настройки Pogue"
 
-#: src/payments/dialog.rs:118
-#: src/web/dialog.rs:128
+#: src/payments/dialog.rs:119
+#: src/web/dialog.rs:126
 msgid "Port"
 msgstr "Порт"
 
-#: src/station.rs:255
+#: src/station.rs:259
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "Читается {n} файл…"
 msgstr[1] "Читаются {n} файла…"
 msgstr[2] "Читаются {n} файлов…"
 
-#: src/updates.rs:482
+#: src/updates.rs:500
 msgid "Receiving the update: {percent} %"
 msgstr "Получение обновления: {percent} %"
 
-#: src/station.rs:85
+#: src/station.rs:86
 msgid "Reduce motion"
 msgstr "Меньше анимации"
 
-#: src/payments/dialog.rs:194
+#: src/payments/dialog.rs:195
 msgid "Remove"
 msgstr "Удалить"
 
-#: src/station.rs:497
-#: src/web/api.rs:36
+#: src/station.rs:504
+#: src/web/api.rs:37
 msgid "Remove it"
 msgstr "Удалить"
 
-#: src/station.rs:494
+#: src/station.rs:501
 msgid "Remove {title} from this station?"
 msgstr "Удалить {title} с этой станции?"
 
-#: src/station.rs:486
-#: src/web/api.rs:36
+#: src/station.rs:493
+#: src/web/api.rs:37
 msgid "Remove…"
 msgstr "Удалить…"
 
-#: src/dialogs.rs:527
-#: src/web/api.rs:34
+#: src/dialogs.rs:567
+#: src/web/api.rs:35
 msgid "Rename"
 msgstr "Переименовать"
 
-#: src/dialogs.rs:513
+#: src/dialogs.rs:553
 msgid "Rename the player"
 msgstr "Переименовать игрока"
 
-#: src/sidebar.rs:218
-#: src/web/api.rs:34
+#: src/sidebar.rs:223
+#: src/web/api.rs:35
 msgid "Rename the player…"
 msgstr "Переименовать игрока…"
 
-#: src/payments/dialog.rs:140
+#: src/payments/dialog.rs:141
 msgid "Requests"
 msgstr "Запросы"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Requests in a minute"
 msgstr "Запросов в минуту"
 
-#: src/station.rs:131
+#: src/station.rs:134
 msgid "Resolution of the consoles' games"
 msgstr "Разрешение игр для консолей"
 
-#: src/customers.rs:732
+#: src/backup/dialog.rs:396
+msgid "Restore a backup"
+msgstr "Восстановление из резервной копии"
+
+#: src/backup/dialog.rs:404
+#: src/backup/dialog.rs:588
+msgid "Restore everything"
+msgstr "Восстановить всё"
+
+#: src/backup/dialog.rs:703
+msgid "Restore this customer"
+msgstr "Восстановить этого клиента"
+
+#: src/backup/dialog.rs:170
+msgid "Restore…"
+msgstr "Восстановить…"
+
+#: src/customers.rs:757
 msgid "Room for the saves of each game, in MB"
 msgstr "Место для сохранений каждой игры, МБ"
 
-#: src/customers.rs:919
-#: src/customers.rs:1153
+#: src/customers.rs:1002
+#: src/customers.rs:1236
 msgid "Room of the saves"
 msgstr "Место для сохранений"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Room of the saves in MB"
 msgstr "Место для сохранений, МБ"
 
-#: src/credit.rs:266
-#: src/customers.rs:829
-#: src/payments/dialog.rs:134
-#: src/payments/dialog.rs:207
-#: src/station.rs:558
-#: src/web/api.rs:52
+#: src/credit.rs:269
+#: src/customers.rs:912
+#: src/payments/dialog.rs:135
+#: src/payments/dialog.rs:208
+#: src/station.rs:565
+#: src/web/api.rs:53
 msgid "Save"
 msgstr "Сохранить"
 
-#: src/customers.rs:707
+#: src/backup/dialog.rs:161
+msgid "Save a backup to a file…"
+msgstr "Сохранить резервную копию в файл…"
+
+#: src/customers.rs:732
 msgid "Save a copy to a file…"
 msgstr "Сохранить копию в файл…"
 
-#: src/station.rs:683
+#: src/station.rs:690
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "Сохраните файл настройки и передайте его каждому новому компьютеру, например скриптом. Компьютеры сами добавятся сюда без кода и получат с этого компьютера всё, что им нужно."
 
-#: src/customers.rs:596
-#: src/dialogs.rs:576
-#: src/happened.rs:558
+#: src/customers.rs:620
+#: src/dialogs.rs:617
+#: src/happened.rs:665
 msgid "Save as CSV…"
 msgstr "Сохранить в CSV…"
 
-#: src/station.rs:745
+#: src/station.rs:752
 msgid "Save the setup file…"
 msgstr "Сохранить файл настройки…"
 
-#: src/lib.rs:564
-#: src/station.rs:759
+#: src/backup/mod.rs:366
+#: src/lib.rs:630
+#: src/station.rs:766
 msgid "Saved as {file}"
 msgstr "Сохранено: {file}"
 
-#: src/customers.rs:525
-#: src/customers.rs:643
+#: src/backup/dialog.rs:682
+#: src/customers.rs:549
+#: src/customers.rs:667
 msgid "Saves"
 msgstr "Сохранения"
 
-#: src/happened.rs:558
+#: src/happened.rs:665
 msgid "Saves what is shown here."
 msgstr "Сохраняет то, что здесь показано."
 
-#: src/web/dialog.rs:211
+#: src/web/dialog.rs:200
 msgid "Scan this with the phone's camera, and type the password there. The code is good for one phone."
 msgstr "Отсканируйте это камерой телефона и введите там пароль. Код годится для одного телефона."
 
-#: src/customers.rs:504
-#: src/happened.rs:513
-#: src/library.rs:475
-#: src/web/api.rs:45
+#: src/backup/dialog.rs:609
+#: src/customers.rs:528
+#: src/happened.rs:620
+#: src/library.rs:476
+#: src/web/api.rs:46
 msgid "Search"
 msgstr "Поиск"
 
-#: src/station.rs:92
+#: src/backup/dialog.rs:216
+msgid "Second folder"
+msgstr "Вторая папка"
+
+#: src/dialogs.rs:648
+msgid "Security"
+msgstr "Безопасность"
+
+#: src/station.rs:93
 msgid "See content other players made"
 msgstr "Видеть контент, созданный другими игроками"
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "See how much credit an account has"
 msgstr "Видеть, сколько оплаченного времени на учётной записи"
 
-#: src/station.rs:95
+#: src/station.rs:96
 msgid "See other players' profiles"
 msgstr "Видеть профили других игроков"
 
-#: src/web/api.rs:42
+#: src/web/api.rs:43
 msgid "Send"
 msgstr "Отправить"
 
-#: src/sidebar.rs:275
-#: src/station.rs:507
-#: src/web/api.rs:42
+#: src/sidebar.rs:280
+#: src/station.rs:514
+#: src/web/api.rs:43
 msgid "Send games…"
 msgstr "Отправить игры…"
 
-#: src/sidebar.rs:246
-#: src/web/api.rs:33
+#: src/sidebar.rs:251
+#: src/web/api.rs:34
 msgid "Send the message"
 msgstr "Отправить сообщение"
 
-#: src/station.rs:299
-#: src/web/api.rs:42
+#: src/station.rs:303
+#: src/web/api.rs:43
 msgid "Send them at"
 msgstr "Отправить в"
 
-#: src/station.rs:296
-#: src/web/api.rs:42
+#: src/station.rs:300
+#: src/web/api.rs:43
 msgid "Send them now"
 msgstr "Отправить сейчас"
 
-#: src/reports.rs:278
-#: src/web/api.rs:46
+#: src/reports.rs:279
+#: src/web/api.rs:47
 msgid "Send to Pogue's developer"
 msgstr "Отправить разработчику Pogue"
 
-#: src/station.rs:314
+#: src/station.rs:318
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "Отправить на {n} станцию"
 msgstr[1] "Отправить на {n} станции"
 msgstr[2] "Отправить на {n} станций"
 
-#: src/reports.rs:278
+#: src/reports.rs:279
 msgid "Sending…"
 msgstr "Отправка…"
 
-#: src/happened.rs:475
+#: src/happened.rs:582
 msgid "Sessions"
 msgstr "Сеансы"
 
-#: src/happened.rs:40
+#: src/happened.rs:45
 msgid "Sessions and time"
 msgstr "Сеансы и время"
 
-#: src/station.rs:568
+#: src/station.rs:575
 msgid "Set all stations like this"
 msgstr "Настроить так все станции"
 
-#: src/dialogs.rs:652
+#: src/dialogs.rs:737
 msgid "Set it at all stations"
 msgstr "Задать для всех станций"
 
-#: src/station.rs:647
+#: src/station.rs:654
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "Задать на {n} подключённой станции"
 msgstr[1] "Задать на всех {n} подключённых станциях"
 msgstr[2] "Задать на всех {n} подключённых станциях"
 
-#: src/station.rs:413
-#: src/web/api.rs:37
+#: src/station.rs:418
+#: src/web/api.rs:38
 msgid "Set it up like…"
 msgstr "Настроить как…"
 
-#: src/dialogs.rs:672
-#: src/station.rs:644
-#: src/web/api.rs:37
+#: src/dialogs.rs:791
+#: src/station.rs:651
+#: src/web/api.rs:38
 msgid "Set the code"
 msgstr "Задать код"
 
-#: src/web/api.rs:30
+#: src/backup/dialog.rs:284
+msgid "Set the password"
+msgstr "Задать пароль"
+
+#: src/web/api.rs:31
 msgid "Set the time left"
 msgstr "Задать оставшееся время"
 
-#: src/sidebar.rs:166
-#: src/sidebar.rs:237
+#: src/sidebar.rs:171
+#: src/sidebar.rs:242
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "Оставить {n} минуту"
 msgstr[1] "Оставить {n} минуты"
 msgstr[2] "Оставить {n} минут"
 
-#: src/station.rs:682
+#: src/station.rs:689
 msgid "Set up many at once"
 msgstr "Массовая настройка"
 
-#: src/dialogs.rs:337
-#: src/lib.rs:782
+#: src/dialogs.rs:375
+#: src/lib.rs:866
 msgid "Set up many at once…"
 msgstr "Массовая настройка…"
 
-#: src/dialogs.rs:606
-#: src/lib.rs:679
-#: src/lib.rs:692
-#: src/station.rs:405
-#: src/web/api.rs:35
+#: src/dialogs.rs:650
+#: src/lib.rs:760
+#: src/lib.rs:773
+#: src/station.rs:410
+#: src/web/api.rs:36
 msgid "Settings"
 msgstr "Настройки"
 
-#: src/happened.rs:220
+#: src/happened.rs:225
 msgid "Settings of {station} were changed: {names}"
 msgstr "Изменены настройки {station}: {names}"
 
-#: src/station.rs:705
+#: src/station.rs:712
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "Настройки: собственные настройки Pogue. Чтобы выбрать другие, настройте одну станцию, откройте здесь её настройки и нажмите «Использовать для новых станций»."
 
-#: src/station.rs:708
+#: src/station.rs:715
 msgid "Settings: as at {name}"
 msgstr "Настройки: как на {name}"
 
-#: src/station.rs:774
-#: src/web/api.rs:41
+#: src/station.rs:781
+#: src/web/api.rs:42
 msgid "Setup files"
 msgstr "Файлы настройки"
 
-#: src/station.rs:104
+#: src/station.rs:105
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "Несколько игроков также в играх для Xbox 360 и PlayStation 3"
 
-#: src/station.rs:96
+#: src/station.rs:97
 msgid "Share and broadcast"
 msgstr "Делиться и транслировать"
 
@@ -2337,89 +2587,97 @@ msgstr "Делиться и транслировать"
 msgid "Shared shaders"
 msgstr "Общие шейдеры"
 
-#: src/shared.rs:897
+#: src/shared.rs:900
 msgid "Shared shaders…"
 msgstr "Общие шейдеры…"
 
-#: src/library.rs:530
+#: src/library.rs:531
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "Префикс у неё общий: то, что её установщик положил в другое место, не попадёт в копию"
 
-#: src/web/dialog.rs:220
+#: src/web/dialog.rs:209
 msgid "Show a code for a phone"
 msgstr "Показать код для телефона"
 
-#: src/happened.rs:525
+#: src/happened.rs:632
 msgid "Show all"
 msgstr "Показать всё"
 
-#: src/station.rs:98
+#: src/station.rs:99
 msgid "Show an icon beside the clock"
 msgstr "Показывать значок рядом с часами"
 
-#: src/happened.rs:553
+#: src/happened.rs:660
 msgid "Show the latest under the stations"
 msgstr "Показывать последние события под станциями"
 
-#: src/sidebar.rs:245
-#: src/web/api.rs:33
+#: src/sidebar.rs:250
+#: src/web/api.rs:34
 msgid "Shown on the station's screen"
 msgstr "Появится на экране станции"
 
-#: src/web/dialog.rs:112
+#: src/web/dialog.rs:110
 msgid "Sign all of them out"
 msgstr "Отключить все"
 
-#: src/web/dialog.rs:107
+#: src/web/dialog.rs:105
 msgid "Sign out"
 msgstr "Отключить"
 
-#: src/web/api.rs:57
+#: src/web/api.rs:58
 msgid "Sign this phone out"
 msgstr "Отключить этот телефон"
 
-#: src/own.rs:156
+#: src/own.rs:161
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "Играм для некоторых консолей нужны файлы самой консоли, например её BIOS. Добавьте сюда свои, и станции их получат. Каждая станция проверяет их перед использованием."
 
-#: src/customers.rs:117
+#: src/customers.rs:120
 msgid "Somebody else"
 msgstr "Кто-то другой"
 
-#: src/credit.rs:68
+#: src/credit.rs:69
 msgid "Somebody else has this email address or username."
 msgstr "Этот адрес эл. почты или имя пользователя уже у кого-то другого."
 
-#: src/happened.rs:234
+#: src/backup/dialog.rs:448
+msgid "Somebody else logs in now with the name that {name} had. Give {name} another one."
+msgstr "С именем, которое было у клиента {name}, теперь входит кто-то другой. Задайте этому клиенту другое имя для входа."
+
+#: src/happened.rs:239
 msgid "Somebody logged in at {station}"
 msgstr "На {station} выполнен вход"
 
-#: src/happened.rs:236
+#: src/happened.rs:241
 msgid "Somebody logged off at {station}"
 msgstr "На {station} выполнен выход"
 
-#: src/credit.rs:307
+#: src/credit.rs:321
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "Там могут продолжать играть, пока не закончится выданное оплаченное время. То, что будет израсходовано, спишется с него, как только связь со станцией восстановится."
 
-#: src/customers.rs:247
-#: src/web/api.rs:49
+#: src/customers.rs:256
+#: src/web/api.rs:50
 msgid "Somebody new"
 msgstr "Кто-то новый"
 
-#: src/pull.rs:800
+#: src/pull.rs:809
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "Там играют. Запросить список можно будет, когда станция освободится."
 
-#: src/happened.rs:246
+#: src/happened.rs:251
 msgid "Somebody tried to log in at {station} too often with a wrong PIN or code"
 msgstr "На {station} слишком много раз пытались войти с неверным PIN или кодом"
 
-#: src/lib.rs:707
+#: src/lib.rs:788
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "Чьи-то сохранения изменились в двух местах: выберите, какие действуют"
 
-#: src/happened.rs:251
+#: src/backup/dialog.rs:586
+msgid "Something else isn't finished yet."
+msgstr "Ещё не завершена другая операция."
+
+#: src/happened.rs:256
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "На {station} произошло что-то, чего это приложение ещё не знает: {name}"
 
@@ -2427,189 +2685,194 @@ msgstr "На {station} произошло что-то, чего это прил�
 msgid "Something went wrong at the station."
 msgstr "На станции что-то пошло не так."
 
-#: src/lib.rs:848
-#: src/lib.rs:851
-#: src/web/api.rs:28
+#: src/lib.rs:942
+#: src/lib.rs:945
+#: src/web/api.rs:29
 msgid "Sort by"
 msgstr "Сортировка"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Spread several players over all screens"
 msgstr "Распределять нескольких игроков по всем экранам"
 
-#: src/web/api.rs:30
+#: src/web/api.rs:31
 msgid "Start"
 msgstr "Начать"
 
-#: src/here.rs:353
+#: src/here.rs:354
 msgid "Start Pogue"
 msgstr "Запустить Pogue"
 
-#: src/sidebar.rs:116
-#: src/web/api.rs:33
+#: src/sidebar.rs:118
+#: src/web/api.rs:34
 msgid "Start anyway"
 msgstr "Всё равно начать"
 
-#: src/station.rs:86
+#: src/station.rs:87
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Запускать игры в полноэкранном режиме, когда Pogue в полноэкранном режиме"
 
-#: src/sidebar.rs:167
+#: src/sidebar.rs:172
 msgid "Start with {n} minute"
 msgid_plural "Start with {n} minutes"
 msgstr[0] "Начать на {n} минуту"
 msgstr[1] "Начать на {n} минуты"
 msgstr[2] "Начать на {n} минут"
 
-#: src/sidebar.rs:164
-#: src/web/api.rs:30
+#: src/sidebar.rs:169
+#: src/web/api.rs:31
 msgid "Start without a time limit"
 msgstr "Начать без ограничения времени"
 
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "Started"
 msgstr "Начало"
 
 #: src/order.rs:38
-#: src/web/api.rs:29
+#: src/web/api.rs:30
 msgid "State"
 msgstr "Состояние"
 
-#: src/dialogs.rs:559
-#: src/happened.rs:450
-#: src/log.rs:200
-#: src/pull.rs:768
+#: src/dialogs.rs:599
+#: src/happened.rs:520
+#: src/log.rs:241
+#: src/pull.rs:777
 #: src/reports.rs:234
 msgid "Station"
 msgstr "Станция"
 
-#: src/dialogs.rs:447
-#: src/shared.rs:866
-#: src/station.rs:267
-#: src/web/api.rs:24
+#: src/dialogs.rs:486
+#: src/shared.rs:870
+#: src/station.rs:271
+#: src/web/api.rs:25
 msgid "Stations"
 msgstr "Станции"
 
-#: src/shared.rs:850
+#: src/shared.rs:854
 msgid "Stations pass large files on to each other"
 msgstr "Станции передают большие файлы друг другу"
 
-#: src/station.rs:575
+#: src/station.rs:582
 msgid "Stations that are added with a setup file get these settings."
 msgstr "Станции, добавленные с файлом настройки, получат эти настройки."
 
-#: src/dialogs.rs:436
-#: src/here.rs:320
-#: src/itself.rs:353
-#: src/library.rs:422
-#: src/pull.rs:682
-#: src/shared.rs:829
-#: src/web/api.rs:43
+#: src/backup/mod.rs:420
+#: src/dialogs.rs:475
+#: src/here.rs:321
+#: src/itself.rs:378
+#: src/library.rs:423
+#: src/pull.rs:685
+#: src/shared.rs:833
+#: src/web/api.rs:44
 msgid "Stop"
 msgstr "Остановить"
 
-#: src/station.rs:325
-#: src/web/api.rs:42
+#: src/station.rs:329
+#: src/web/api.rs:43
 msgid "Stop sending"
 msgstr "Прекратить отправку"
 
-#: src/dialogs.rs:476
-#: src/web/api.rs:43
+#: src/dialogs.rs:516
+#: src/web/api.rs:44
 msgid "Stop the updates"
 msgstr "Остановить обновления"
+
+#: src/backup/dialog.rs:221
+msgid "Stop using it"
+msgstr "Больше не использовать"
 
 #: src/shared.rs:72
 msgid "Store apps"
 msgstr "Приложения из Store"
 
-#: src/credit.rs:215
-#: src/web/api.rs:51
+#: src/credit.rs:218
+#: src/web/api.rs:52
 msgid "Take away…"
 msgstr "Убрать…"
 
-#: src/pull.rs:643
+#: src/pull.rs:646
 msgid "Take from a station"
 msgstr "Взять со станции"
 
-#: src/station.rs:249
+#: src/station.rs:253
 msgid "Take from a station…"
 msgstr "Взять со станции…"
 
-#: src/station.rs:225
+#: src/station.rs:229
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "Возьмите игры из Pogue на этом компьютере или добавьте файлы .pogue: в Pogue на любом компьютере откройте меню игры и выберите «Экспортировать в архив .pogue…». Эти файлы остаются на своих местах."
 
-#: src/customers.rs:717
+#: src/customers.rs:742
 msgid "Take in from a file…"
 msgstr "Импортировать из файла…"
 
-#: src/credit.rs:184
-#: src/credit.rs:221
-#: src/web/api.rs:51
+#: src/credit.rs:185
+#: src/credit.rs:224
+#: src/web/api.rs:52
 msgid "Take it away"
 msgstr "Убрать"
 
-#: src/dialogs.rs:229
-#: src/station.rs:784
-#: src/web/api.rs:38
+#: src/dialogs.rs:263
+#: src/station.rs:791
+#: src/web/api.rs:39
 msgid "Take it off"
 msgstr "Убрать"
 
-#: src/station.rs:364
+#: src/station.rs:369
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "Убрать из этого списка и удалить эту копию. Игра в Pogue останется."
 
-#: src/own.rs:168
+#: src/own.rs:174
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "Убрать из этого списка. На станциях, где он уже есть, он останется."
 
-#: src/station.rs:364
+#: src/station.rs:369
 msgid "Take it off this list. The file stays."
 msgstr "Убрать из этого списка. Файл останется."
 
-#: src/payments/dialog.rs:228
+#: src/payments/dialog.rs:229
 msgid "Take it out…"
 msgstr "Удалить систему…"
 
-#: src/pull.rs:734
+#: src/pull.rs:737
 msgid "Take more"
 msgstr "Взять ещё"
 
-#: src/pull.rs:936
+#: src/pull.rs:952
 msgid "Take them"
 msgstr "Взять их"
 
-#: src/own.rs:195
+#: src/own.rs:201
 msgid "Take them from Pogue on this computer"
 msgstr "Взять из Pogue на этом компьютере"
 
-#: src/pull.rs:921
+#: src/pull.rs:937
 msgid "Take these too: I trust this station"
 msgstr "Взять и это: я доверяю этой станции"
 
-#: src/credit.rs:220
+#: src/credit.rs:223
 msgid "Take this away: {what}?"
 msgstr "Убрать это: {what}?"
 
-#: src/sidebar.rs:295
-#: src/web/api.rs:38
+#: src/sidebar.rs:300
+#: src/web/api.rs:39
 msgid "Take this station off the list…"
 msgstr "Убрать эту станцию из списка…"
 
-#: src/dialogs.rs:227
+#: src/dialogs.rs:261
 msgid "Take {name} off the list?"
 msgstr "Убрать станцию {name} из списка?"
 
-#: src/payments/dialog.rs:193
+#: src/payments/dialog.rs:194
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "Удалить систему {name}? Её ключ сразу перестанет действовать. То, что она добавила, останется."
 
-#: src/pull.rs:936
+#: src/pull.rs:952
 msgid "Take {size}"
 msgstr "Взять {size}"
 
-#: src/credit.rs:569
+#: src/credit.rs:592
 msgid "Taken away: {what}"
 msgstr "Убрано: {what}"
 
@@ -2617,87 +2880,112 @@ msgstr "Убрано: {what}"
 msgid "Taking a break"
 msgstr "Перерыв"
 
-#: src/credit.rs:191
-#: src/credit.rs:585
+#: src/credit.rs:192
+#: src/credit.rs:608
 msgid "Taking a break at {station}"
 msgstr "Перерыв на {station}"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "Сообщать посетителям, что администратор может сберечь их сохранения"
 
-#: src/station.rs:134
+#: src/station.rs:137
 msgid "Texts on the locked screen"
 msgstr "Тексты на экране блокировки"
 
-#: src/credit.rs:72
+#: src/credit.rs:73
 msgid "That amount can't be given or taken."
 msgstr "Столько нельзя ни добавить, ни убрать."
 
-#: src/credit.rs:603
-#: src/payments/mod.rs:258
-#: src/web/api.rs:83
+#: src/credit.rs:626
+#: src/payments/mod.rs:285
+#: src/web/api.rs:84
 msgid "That can't be done."
 msgstr "Это невозможно сделать."
 
-#: src/customers.rs:183
+#: src/customers.rs:192
 msgid "That customer isn't in the list any more."
 msgstr "Этого клиента больше нет в списке."
 
-#: src/web/api.rs:109
+#: src/web/api.rs:140
 msgid "That game doesn't run there any more."
 msgstr "Эта игра там больше не запущена."
 
-#: src/web/api.rs:525
+#: src/web/api.rs:565
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "Это не тот код, который показывает эта станция. Проверьте, та ли это станция: после трёх неверных кодов ей нужен новый."
 
-#: src/dialogs.rs:758
+#: src/dialogs.rs:871
 msgid "That isn't the code."
 msgstr "Неверный код."
 
-#: src/web/mod.rs:526
-#: src/web/mod.rs:542
+#: src/backup/pack.rs:459
+msgid "That isn't the password of this backup."
+msgstr "Это не пароль от этой резервной копии."
+
+#: src/web/mod.rs:550
+#: src/web/mod.rs:566
 msgid "That isn't the password."
 msgstr "Неверный пароль."
 
-#: src/customers.rs:180
+#: src/customers.rs:189
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "Эта станция недоступна, или её Pogue слишком старый для клиентов."
 
-#: src/credit.rs:433
+#: src/credit.rs:456
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "На этих станциях Pogue слишком старый для этого: {names}"
 
-#: src/library.rs:68
+#: src/library.rs:69
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "Pogue на этом компьютере слишком старый для этого. Сначала обновите его."
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "The Pogue there is too old for this. Update it."
 msgstr "Pogue там слишком старый для этого. Обновите его."
 
-#: src/web/dialog.rs:205
+#: src/backup/dialog.rs:398
+msgid "The app closes now and opens again with what was in the backup."
+msgstr "Сейчас приложение закроется и откроется снова с тем, что было в резервной копии."
+
+#: src/backup/mod.rs:378
+#: src/itself.rs:396
+msgid "The backup didn't work: {error}"
+msgstr "Не удалось создать резервную копию: {error}"
+
+#: src/backup/mod.rs:366
+msgid "The backup is made: {size}"
+msgstr "Резервная копия создана: {size}"
+
+#: src/backup/dialog.rs:545
+msgid "The backup of {time}"
+msgstr "Резервная копия: {time}"
+
+#: src/web/dialog.rs:194
 msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
 msgstr "Сертификат действует только для имени этого компьютера и адресов в локальных сетях и не годится ни для одной страницы в интернете."
 
-#: src/web/api.rs:57
+#: src/web/api.rs:58
 msgid "The certificate of this page"
 msgstr "Сертификат этой страницы"
 
-#: src/dialogs.rs:682
+#: src/backup/dialog.rs:577
+msgid "The code for this app, the phones and the payment systems are those of that day."
+msgstr "Код этого приложения, телефоны и платёжные системы будут такими, как в тот день."
+
+#: src/dialogs.rs:775
 msgid "The code is set."
 msgstr "Код задан."
 
-#: src/station.rs:626
+#: src/station.rs:633
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "Код открывает меню владельца на станции. Отправляйте его только на компьютеры, о которых вы точно знаете, что они ваши: любой, у кого есть файл настройки, мог добавить другой."
 
-#: src/happened.rs:41
+#: src/happened.rs:46
 msgid "The computers"
 msgstr "Компьютеры"
 
-#: src/web/api.rs:28
+#: src/web/api.rs:29
 msgid "The desk can't be reached. Is this phone on its network?"
 msgstr "Нет связи со стойкой. Этот телефон в её сети?"
 
@@ -2709,100 +2997,111 @@ msgstr "Файлы этих игр перемещены или изменены.
 msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
 msgstr "Когда игра впервые показывает что-то новое, компьютеру нужно подготовить это для своей видеокарты, и игра может подтормаживать. Станции с одинаковой видеокартой и драйвером могут использовать то, что подготовила одна из них."
 
-#: src/happened.rs:182
+#: src/happened.rs:187
 msgid "The games at {station} go on"
 msgstr "Игры на {station} продолжаются"
 
-#: src/happened.rs:181
+#: src/happened.rs:186
 msgid "The games at {station} were paused"
 msgstr "Игры на {station} приостановлены"
 
-#: src/shared.rs:779
+#: src/shared.rs:783
 msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
 msgstr "Игры из списка здесь и на станциях. Если игре понадобится что-то ещё, её станция запросит это, и тогда оно будет скачано."
 
-#: src/dialogs.rs:103
+#: src/dialogs.rs:113
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "Игры там закроются, и всё, что сохранил последний посетитель, будет уничтожено. Это нельзя отменить."
 msgstr[1] "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
 msgstr[2] "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
 
-#: src/web/api.rs:32
+#: src/web/api.rs:33
 msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr "Игры там закроются, и всё, что сохранили последние посетители, будет уничтожено. Это нельзя отменить."
 
-#: src/dialogs.rs:110
-#: src/web/api.rs:50
+#: src/dialogs.rs:120
+#: src/web/api.rs:51
 msgid "The games there are closed. What a customer saved is kept on this computer."
 msgstr "Игры там закроются. Сохранения клиента остаются на этом компьютере."
+
+#: src/backup/dialog.rs:235
+#: src/backup/mod.rs:186
+#: src/backup/mod.rs:392
+msgid "The last backup didn't work: {error}"
+msgstr "Не удалось создать последнюю резервную копию: {error}"
 
 #: src/updates.rs:67
 msgid "The list of known games"
 msgstr "Список известных игр"
 
-#: src/lib.rs:750
+#: src/lib.rs:835
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "Не удаётся прочитать или сохранить список сеансов: {error}"
 
-#: src/dialogs.rs:232
-#: src/web/api.rs:194
+#: src/dialogs.rs:266
+#: src/web/api.rs:225
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "Не удалось сохранить список станций: {error}"
 
-#: src/updates.rs:499
+#: src/updates.rs:517
 msgid "The new version didn't start, so the old one is back."
 msgstr "Новая версия не запустилась, поэтому возвращена старая."
 
-#: src/itself.rs:361
+#: src/itself.rs:390
 msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
 msgstr "Новая версия будет скачана и проверена. Затем приложение закроется и откроется снова. Станции тем временем продолжают работать."
 
-#: src/itself.rs:359
+#: src/itself.rs:384
 msgid "The new version starts as soon as everything else is finished."
 msgstr "Новая версия запустится, как только завершится всё остальное."
 
-#: src/dialogs.rs:165
+#: src/dialogs.rs:199
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "Следующий посетитель начнёт с чистого листа: у него {n} минута."
 msgstr[1] "Следующий посетитель начнёт с чистого листа: у него {n} минуты."
 msgstr[2] "Следующий посетитель начнёт с чистого листа: у него {n} минут."
 
-#: src/dialogs.rs:165
+#: src/dialogs.rs:199
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "Следующий посетитель начнёт с чистого листа, без ограничения времени."
 
-#: src/lib.rs:857
+#: src/backup/mod.rs:216
+msgid "The other backups go there already."
+msgstr "Туда уже сохраняются другие резервные копии."
+
+#: src/lib.rs:951
 msgid "The other way round"
 msgstr "В обратном порядке"
 
-#: src/station.rs:405
-#: src/web/api.rs:37
+#: src/station.rs:410
+#: src/web/api.rs:38
 msgid "The owner's code"
 msgstr "Код владельца"
 
-#: src/happened.rs:222
+#: src/happened.rs:227
 msgid "The owner's code of {station} was changed"
 msgstr "Код владельца на {station} изменён"
 
-#: src/happened.rs:187
+#: src/happened.rs:192
 msgid "The owner's menu was closed at {station}"
 msgstr "Меню владельца на {station} закрыто"
 
-#: src/happened.rs:186
+#: src/happened.rs:191
 msgid "The owner's menu was opened at {station}"
 msgstr "Меню владельца на {station} открыто"
 
-#: src/web/dialog.rs:87
+#: src/web/dialog.rs:85
 msgid "The page can't be opened: {error}"
 msgstr "Не удаётся открыть страницу: {error}"
 
-#: src/web/dialog.rs:152
+#: src/backup/dialog.rs:96
+#: src/web/dialog.rs:150
 msgid "The password is set."
 msgstr "Пароль задан."
 
-#: src/web/dialog.rs:200
+#: src/web/dialog.rs:189
 msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
 msgstr "Браузер телефона предупреждает, потому что не знает сертификата этой страницы. Отсканируйте этот код, продолжите несмотря на предупреждение и установите полученный сертификат. Сравните его отпечаток SHA-256 с тем, что ниже. После этого предупреждений не будет, а если оно появится снова, возможно, кто-то подслушивает: не вводите пароль."
 
@@ -2814,173 +3113,180 @@ msgstr "Не удалось отправить отчёт об игре {title}:
 msgid "The report on {title} was sent, and deleted here."
 msgstr "Отчёт об игре {title} отправлен и удалён отсюда."
 
-#: src/sidebar.rs:185
+#: src/sidebar.rs:190
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "Продолжает тот же посетитель: игра и всё сохранённое остаются."
 
-#: src/happened.rs:232
+#: src/happened.rs:237
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr "Не удалось сохранить данные ({name}, {game}) на {station}: {why}"
 
-#: src/happened.rs:228
+#: src/happened.rs:233
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr "Сохранения ({name}, {game}) получены с {station} ({size})"
 
-#: src/happened.rs:227
+#: src/happened.rs:232
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr "Сохранения клиента {name} отправлены на {station} ({size})"
 
-#: src/customers.rs:722
+#: src/customers.rs:747
 msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] "{name}: импортированы сохранения {n} игры."
 msgstr[1] "{name}: импортированы сохранения {n} игр."
 msgstr[2] "{name}: импортированы сохранения {n} игр."
 
-#: src/happened.rs:201
+#: src/happened.rs:206
 msgid "The session at {station} ended"
 msgstr "Сеанс на {station} завершён"
 
-#: src/happened.rs:198
+#: src/happened.rs:203
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
 msgstr "Сеанс на {station} закрылся сам, потому что его время давно вышло"
 
-#: src/lib.rs:412
+#: src/backup/dialog.rs:68
+#: src/backup/mod.rs:363
+#: src/lib.rs:473
 msgid "The settings couldn't be saved: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
 
-#: src/pull.rs:787
-#: src/pull.rs:804
+#: src/pull.rs:796
+#: src/pull.rs:813
 msgid "The station can't be reached."
 msgstr "Нет связи со станцией."
 
-#: src/pull.rs:688
+#: src/pull.rs:691
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "Нет связи со станцией. Продолжится само, когда связь появится."
 
-#: src/updates.rs:497
+#: src/updates.rs:515
 msgid "The station couldn't write to its disk."
 msgstr "Станция не смогла записать на свой диск."
 
-#: src/updates.rs:503
+#: src/updates.rs:521
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr "Станция его не приняла. Обновите Pogue на ней вручную."
 
-#: src/web/api.rs:524
+#: src/web/api.rs:564
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "Станция больше не принимает этот код. Пусть покажет новый."
 
-#: src/tile.rs:201
+#: src/tile.rs:220
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr "Станция сама продолжает отсчёт и заблокируется, когда время выйдет."
 
-#: src/updates.rs:501
+#: src/updates.rs:519
 msgid "The station has a newer version, or had this one before."
 msgstr "На станции версия новее, или эта уже была на ней раньше."
 
-#: src/pull.rs:839
+#: src/pull.rs:854
 msgid "The station has nothing to give."
 msgstr "Станции нечего передать."
 
-#: src/dialogs.rs:413
+#: src/dialogs.rs:451
 msgid "The stations have everything that is new."
 msgstr "На станциях уже есть всё новое."
 
-#: src/dialogs.rs:612
-#: src/station.rs:154
+#: src/dialogs.rs:710
+#: src/station.rs:157
 msgid "The system's"
 msgstr "Как в системе"
 
-#: src/happened.rs:193
+#: src/happened.rs:198
 msgid "The time at {station} is up"
 msgstr "Время на {station} вышло"
 
-#: src/happened.rs:189
+#: src/happened.rs:194
 msgid "The time at {station} isn't limited any more"
 msgstr "Время на {station} больше не ограничено"
 
-#: src/happened.rs:192
+#: src/happened.rs:197
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] "Оставшееся время на {station}: установлена {n} минута"
 msgstr[1] "Оставшееся время на {station}: установлено {n} минуты"
 msgstr[2] "Оставшееся время на {station}: установлено {n} минут"
 
-#: src/sidebar.rs:205
+#: src/sidebar.rs:210
 msgid "The time stops, and is kept until you unlock it."
 msgstr "Время останавливается и сохраняется, пока вы не разблокируете станцию."
 
-#: src/dialogs.rs:676
-#: src/station.rs:657
-#: src/web/api.rs:37
-#: src/web/dialog.rs:140
+#: src/backup/dialog.rs:288
+#: src/dialogs.rs:795
+#: src/station.rs:664
+#: src/web/api.rs:38
+#: src/web/dialog.rs:138
 msgid "The two aren't the same."
 msgstr "Значения не совпадают."
 
-#: src/updates.rs:488
+#: src/updates.rs:506
 msgid "The update failed"
 msgstr "Не удалось обновить"
 
-#: src/happened.rs:238
+#: src/happened.rs:243
 msgid "The visitor at {station} is back from the break"
 msgstr "Посетитель на {station} снова здесь после перерыва"
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr "Посетитель на {station} стал клиентом: {name}"
 
-#: src/happened.rs:237
+#: src/happened.rs:242
 msgid "The visitor at {station} takes a break"
 msgstr "Посетитель на {station} делает перерыв"
 
-#: src/dialogs.rs:508
-#: src/web/api.rs:34
+#: src/dialogs.rs:548
+#: src/web/api.rs:35
 msgid "The visitor can't change it"
 msgstr "Посетитель не может его изменить"
 
-#: src/dialogs.rs:521
+#: src/dialogs.rs:561
 msgid "The visitor can't change it again"
 msgstr "Посетитель не может снова его изменить"
 
-#: src/customers.rs:821
+#: src/customers.rs:907
 msgid "Their name"
 msgstr "Имя клиента"
 
-#: src/sidebar.rs:258
-#: src/web/api.rs:49
+#: src/sidebar.rs:263
+#: src/web/api.rs:50
 msgid "Their page…"
 msgstr "Страница клиента…"
 
-#: src/customers.rs:501
+#: src/customers.rs:525
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "Сохранения и настройки хранятся только на этом компьютере и доступны клиентам на любой станции."
 
-#: src/customers.rs:876
+#: src/customers.rs:959
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "Сохранения, настройки и статистика удалятся здесь и на станциях, а имя исчезнет из журнала. Это нельзя отменить. Идущий сеанс продолжится как сеанс посетителя."
 
-#: src/station.rs:467
+#: src/backup/dialog.rs:517
+msgid "There are no backups in the folders."
+msgstr "В папках нет резервных копий."
+
+#: src/station.rs:473
 msgid "There are no games at this station yet."
 msgstr "На этой станции пока нет игр."
 
-#: src/reports.rs:270
-#: src/web/api.rs:45
+#: src/reports.rs:271
+#: src/web/api.rs:46
 msgid "There are none left."
 msgstr "Отчётов больше нет."
 
-#: src/happened.rs:229
+#: src/happened.rs:234
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr "Есть два разных сохранения ({name}, {game}): выберите, какое действует"
 
-#: src/credit.rs:71
+#: src/credit.rs:72
 msgid "There is a code like this already."
 msgstr "Такой код уже есть."
 
-#: src/customers.rs:262
+#: src/customers.rs:275
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
 msgstr "Клиент с таким именем уже есть. Если это тот же человек, выберите его из списка."
 
-#: src/library.rs:67
+#: src/library.rs:68
 msgid "There is no Pogue in this account on this computer."
 msgstr "В этой учётной записи на этом компьютере нет Pogue."
 
@@ -2988,119 +3294,151 @@ msgstr "В этой учётной записи на этом компьютер
 msgid "There isn't enough room on its disk."
 msgstr "На её диске недостаточно места."
 
-#: src/updates.rs:496
+#: src/backup/pack.rs:462
+msgid "There isn't enough room on the disk."
+msgstr "На диске недостаточно места."
+
+#: src/updates.rs:514
 msgid "There isn't enough room on the station's disk."
 msgstr "На диске станции недостаточно места."
 
-#: src/credit.rs:306
-#: src/credit.rs:616
+#: src/credit.rs:320
+#: src/credit.rs:639
 msgid "These stations can't be reached: {names}"
 msgstr "Нет связи с этими станциями: {names}"
 
-#: src/station.rs:726
+#: src/station.rs:733
 msgid "They also get the updates that were downloaded here."
 msgstr "Они получат и обновления, скачанные сюда."
 
-#: src/credit.rs:301
+#: src/backup/dialog.rs:684
+msgid "They count from now on. What is here stays as an earlier version."
+msgstr "Они будут действовать с этого момента. То, что есть здесь, останется как прежняя версия."
+
+#: src/credit.rs:315
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "Вход выполнен за счёт оплаченного времени, которое хранится на другом компьютере: добавить время отсюда нельзя."
 
-#: src/credit.rs:301
+#: src/credit.rs:315
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "Выполнен вход: время добавится к оплаченному времени посетителя и сразу станет доступно."
 
-#: src/web/api.rs:376
+#: src/web/api.rs:416
 msgid "They play on their own credit: add time to one station at a time."
 msgstr "Они играют за счёт своего оплаченного времени: добавляйте время только на одну станцию за раз."
 
-#: src/library.rs:494
-#: src/pull.rs:930
+#: src/library.rs:495
+#: src/pull.rs:946
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "Они займут до {size} на этом компьютере. Свободно {room}."
 
-#: src/itself.rs:361
+#: src/itself.rs:390
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "Здесь приложение не может заменить собственный файл. Скачайте новую версию с её страницы и дальше запускайте её."
 
-#: src/station.rs:308
+#: src/station.rs:312
 msgid "This app has to be open then."
 msgstr "В это время приложение должно быть открыто."
 
-#: src/tile.rs:199
+#: src/backup/dialog.rs:475
+msgid "This backup has a password. Type it in."
+msgstr "У этой резервной копии есть пароль. Введите его."
+
+#: src/backup/pack.rs:460
+msgid "This backup is damaged: {what}"
+msgstr "Эта резервная копия повреждена: {what}"
+
+#: src/backup/pack.rs:458
+msgid "This backup was made by a newer version of this app. Update the app first."
+msgstr "Эта резервная копия создана более новой версией приложения. Сначала обновите приложение."
+
+#: src/tile.rs:218
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "Этот компьютер отвечает, но больше не знает это приложение: режим клуба там настроили заново, или его адрес теперь у другого компьютера. Добавьте его снова с новым кодом."
 
-#: src/station.rs:141
+#: src/station.rs:144
 msgid "This computer is locked"
 msgstr "Этот компьютер заблокирован"
 
-#: src/library.rs:69
+#: src/library.rs:70
 msgid "This computer is set up as a station, and its Pogue has to be in regular mode for this. Turn arcade mode off in Pogue's settings, or use another computer as the desk."
 msgstr "Этот компьютер настроен как станция, а для этого его Pogue должен быть в обычном режиме. Выключите режим клуба в настройках Pogue или используйте как стойку другой компьютер."
 
-#: src/station.rs:145
+#: src/station.rs:148
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "Этот компьютер был перезапущен. Чтобы продолжить, обратитесь к администратору."
 
-#: src/credit.rs:160
+#: src/credit.rs:161
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "Часы этого компьютера отстают. Установите верные дату и время: по ним действуют абонементы и оплаченное время."
 
-#: src/payments/dialog.rs:123
+#: src/payments/dialog.rs:124
 msgid "This computer's own"
 msgstr "Собственный этого компьютера"
 
-#: src/payments/dialog.rs:58
+#: src/backup/dialog.rs:670
+msgid "This customer was deleted since, and comes back as a new one."
+msgstr "Этот клиент с тех пор удалён и вернётся как новый."
+
+#: src/payments/dialog.rs:59
 msgid "This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."
 msgstr "Это ключ системы. Он показывается только сейчас и больше никогда: скопируйте его в систему и никуда больше. Любой, у кого он есть, сможет делать всё, что вы разрешите этой системе."
 
-#: src/reports.rs:261
-#: src/web/api.rs:46
+#: src/backup/dialog.rs:240
+msgid "This is on the same disk as the app's data. If that disk breaks, the backups are gone too."
+msgstr "Эта папка на том же диске, что и данные приложения. Если диск сломается, пропадут и резервные копии."
+
+#: src/reports.rs:262
+#: src/web/api.rs:47
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "Вот что отправляется вместе с полным журналом запуска игры:"
 
-#: src/web/mod.rs:552
+#: src/backup/pack.rs:457
+msgid "This isn't a backup of Pogue Manager."
+msgstr "Это не резервная копия Pogue Manager."
+
+#: src/web/mod.rs:576
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "Эта ссылка больше не действует. Пусть приложение на стойке покажет новую."
 
-#: src/customers.rs:911
+#: src/customers.rs:994
 msgid "This month"
 msgstr "В этом месяце"
 
-#: src/credit.rs:73
+#: src/credit.rs:74
 msgid "This payment was counted before, for something else."
 msgstr "Этот платёж уже был учтён раньше, за что-то другое."
 
-#: src/web/api.rs:27
-msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
-msgstr "Этот телефон не добавлен. В приложении на стойке откройте «Настройки», затем «Телефоны…» и отсканируйте показанный там код."
+#: src/web/api.rs:28
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones, and scan the code there."
+msgstr "Этот телефон не добавлен. В приложении на стойке откройте «Настройки», затем «Телефоны» и отсканируйте показанный там код."
 
-#: src/web/api.rs:26
+#: src/web/api.rs:27
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "Этим телефоном какое-то время не пользовались. Чтобы продолжить, введите пароль для телефонов."
 
-#: src/station.rs:629
+#: src/station.rs:636
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "На этой станции его нет, поэтому меню владельца там закрыто."
 
-#: src/station.rs:628
+#: src/station.rs:635
 msgid "This station has one."
 msgstr "На этой станции он есть."
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "This takes a few seconds."
 msgstr "Это займёт несколько секунд."
 
-#: src/customers.rs:753
+#: src/customers.rs:778
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr "Это сохранено в двух местах, которые не знали друг о друге. Выберите, с чем продолжить; остальное останется здесь как прежнее."
 
-#: src/customers.rs:912
-#: src/customers.rs:1152
+#: src/customers.rs:995
+#: src/customers.rs:1235
 msgid "This week"
 msgstr "На этой неделе"
 
-#: src/lib.rs:707
+#: src/lib.rs:788
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "Те, чьи сохранения и настройки хранятся, и во что они играли"
 
@@ -3108,12 +3446,12 @@ msgstr "Те, чьи сохранения и настройки хранятся
 msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
 msgstr "Отметьте станции, с которых это можно брать другим. Достаточно одной-двух каждого вида. Выбирайте те, что у вас на виду: тот, кто подменит там что-то в игре, мог бы таким путём добраться до других станций."
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 msgid "Time"
 msgstr "Время"
 
-#: src/customers.rs:914
-#: src/sidebar.rs:69
+#: src/customers.rs:997
+#: src/sidebar.rs:71
 msgid "Time given"
 msgstr "Дано времени"
 
@@ -3130,77 +3468,77 @@ msgid "Time is up. Closes in {time}"
 msgstr "Время вышло. Закроется через {time}"
 
 #: src/order.rs:37
-#: src/sidebar.rs:67
-#: src/web/api.rs:29
-#: src/web/api.rs:35
+#: src/sidebar.rs:69
+#: src/web/api.rs:30
+#: src/web/api.rs:36
 msgid "Time left"
 msgstr "Осталось"
 
-#: src/customers.rs:525
-#: src/customers.rs:910
-#: src/customers.rs:1151
+#: src/customers.rs:549
+#: src/customers.rs:993
+#: src/customers.rs:1234
 msgid "Time played"
 msgstr "Время в игре"
 
-#: src/customers.rs:915
+#: src/customers.rs:998
 msgid "Time used"
 msgstr "Использовано времени"
 
-#: src/happened.rs:515
+#: src/happened.rs:622
 msgid "To"
 msgstr "По"
 
-#: src/dialogs.rs:228
-#: src/web/api.rs:39
+#: src/dialogs.rs:262
+#: src/web/api.rs:40
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "Чтобы снова давать ей время отсюда, её придётся добавить с новым кодом. Идущий там сеанс продолжится, пока не выйдет его время."
 
-#: src/pull.rs:732
+#: src/pull.rs:735
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "Чтобы передать это на станции: игры — в разделе «Игры», новые версии — в разделе «Обновления», остальное — в разделе «Обновления», «Файлы для станций»."
 
-#: src/happened.rs:522
+#: src/happened.rs:629
 msgid "Today"
 msgstr "Сегодня"
 
-#: src/dialogs.rs:756
+#: src/dialogs.rs:869
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "Слишком много неверных кодов: подождите {n} секунду."
 msgstr[1] "Слишком много неверных кодов: подождите {n} секунды."
 msgstr[2] "Слишком много неверных кодов: подождите {n} секунд."
 
-#: src/customers.rs:947
+#: src/customers.rs:1030
 msgid "Top games"
 msgstr "Самые популярные игры"
 
-#: src/pull.rs:724
-#: src/sidebar.rs:113
-#: src/web/api.rs:33
+#: src/pull.rs:727
+#: src/sidebar.rs:115
+#: src/web/api.rs:34
 msgid "Try again"
 msgstr "Попробовать снова"
 
-#: src/web/dialog.rs:158
+#: src/web/dialog.rs:156
 msgid "Turn it on"
 msgstr "Включить"
 
-#: src/lib.rs:776
+#: src/lib.rs:860
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "Включите режим клуба в Pogue на каждом компьютере для посетителей, затем добавьте его здесь."
 
-#: src/web/dialog.rs:154
+#: src/web/dialog.rs:152
 msgid "Turn the page off"
 msgstr "Выключить страницу"
 
-#: src/dialogs.rs:738
+#: src/dialogs.rs:851
 msgid "Type the code to open it"
 msgstr "Введите код, чтобы открыть"
 
-#: src/web/api.rs:26
+#: src/web/api.rs:27
 msgid "Type the password for phones, and this phone is added."
 msgstr "Введите пароль для телефонов, и этот телефон будет добавлен."
 
-#: src/credit.rs:262
+#: src/credit.rs:265
 msgid "Unchanged"
 msgstr "Без изменений"
 
@@ -3208,48 +3546,48 @@ msgstr "Без изменений"
 msgid "Unknown graphics card"
 msgstr "Неизвестная видеокарта"
 
-#: src/credit.rs:42
-#: src/credit.rs:48
-#: src/credit.rs:107
-#: src/lib.rs:252
-#: src/sidebar.rs:139
-#: src/web/api.rs:30
+#: src/credit.rs:43
+#: src/credit.rs:49
+#: src/credit.rs:108
+#: src/lib.rs:274
+#: src/sidebar.rs:145
+#: src/web/api.rs:31
 msgid "Unlimited"
 msgstr "Без ограничения"
 
-#: src/sidebar.rs:210
-#: src/web/api.rs:33
+#: src/sidebar.rs:215
+#: src/web/api.rs:34
 msgid "Unlock"
 msgstr "Разблокировать"
 
-#: src/sidebar.rs:185
+#: src/sidebar.rs:190
 msgid "Unlocks the station for a new visitor."
 msgstr "Разблокирует станцию для нового посетителя."
 
-#: src/dialogs.rs:658
+#: src/dialogs.rs:743
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "До этого момента, если добавить время, игра продолжится с того же места. Потом игры закрываются, и всё, что сохранил посетитель, уничтожается. Для отдельной станции можно задать другое число в её настройках."
 
-#: src/updates.rs:479
+#: src/updates.rs:497
 msgid "Up to date"
 msgstr "Последняя версия"
 
-#: src/sidebar.rs:284
-#: src/web/api.rs:43
+#: src/sidebar.rs:289
+#: src/web/api.rs:44
 msgid "Update"
 msgstr "Обновить"
 
-#: src/here.rs:305
+#: src/here.rs:306
 msgid "Update Pogue"
 msgstr "Обновить Pogue"
 
-#: src/updates.rs:478
+#: src/updates.rs:496
 msgid "Update Pogue there by hand first"
 msgstr "Сначала обновите Pogue там"
 
-#: src/own.rs:140
-#: src/pull.rs:791
-#: src/shared.rs:902
+#: src/own.rs:145
+#: src/pull.rs:800
+#: src/shared.rs:911
 msgid "Update Pogue there first"
 msgstr "Сначала обновите там Pogue"
 
@@ -3257,105 +3595,110 @@ msgstr "Сначала обновите там Pogue"
 msgid "Update Pogue there first: {names}"
 msgstr "Сначала обновите Pogue там: {names}"
 
-#: src/dialogs.rs:472
-#: src/web/api.rs:43
+#: src/dialogs.rs:512
+#: src/web/api.rs:44
 msgid "Update all"
 msgstr "Обновить все"
 
-#: src/updates.rs:480
+#: src/updates.rs:498
 msgid "Update available"
 msgstr "Есть обновление"
 
-#: src/updates.rs:486
+#: src/updates.rs:504
 msgid "Update is about to be installed"
 msgstr "Обновление вот-вот установится"
 
-#: src/updates.rs:484
+#: src/updates.rs:502
 msgid "Update ready to install"
 msgstr "Обновление готово к установке"
 
-#: src/itself.rs:342
+#: src/itself.rs:401
+msgid "Update without a backup"
+msgstr "Обновить без копии"
+
+#: src/itself.rs:367
 msgid "Update {app}?"
 msgstr "Обновить {app}?"
 
-#: src/updates.rs:481
+#: src/updates.rs:499
 msgid "Update: waiting for its turn"
 msgstr "Обновление: ждёт очереди"
 
-#: src/dialogs.rs:362
-#: src/lib.rs:679
-#: src/lib.rs:699
-#: src/sidebar.rs:78
-#: src/web/api.rs:24
+#: src/dialogs.rs:400
+#: src/dialogs.rs:648
+#: src/lib.rs:760
+#: src/lib.rs:780
+#: src/sidebar.rs:80
+#: src/web/api.rs:25
 msgid "Updates"
 msgstr "Обновления"
 
-#: src/updates.rs:485
+#: src/updates.rs:503
 msgid "Updates when the visitor has finished"
 msgstr "Обновится после посетителя"
 
-#: src/itself.rs:329
+#: src/itself.rs:354
 msgid "Update…"
 msgstr "Обновить…"
 
-#: src/station.rs:575
+#: src/station.rs:582
 msgid "Use for new stations"
 msgstr "Использовать для новых станций"
 
-#: src/credit.rs:570
+#: src/credit.rs:593
 msgid "Used at {station}: {time}"
 msgstr "Израсходовано на {station}: {time}"
 
-#: src/credit.rs:58
-#: src/credit.rs:456
+#: src/credit.rs:59
+#: src/credit.rs:479
 msgid "Used so far: {n}"
 msgstr "Использований: {n}"
 
-#: src/credit.rs:59
+#: src/credit.rs:60
 msgid "Used up"
 msgstr "Израсходован"
 
-#: src/credit.rs:456
+#: src/credit.rs:479
 msgid "Used {n} times of {most}"
 msgstr "Использовано: {n} из {most}"
 
-#: src/itself.rs:345
+#: src/itself.rs:370
 msgid "Version {version} is out. This is {current}."
 msgstr "Вышла версия {version}. Сейчас установлена {current}."
 
-#: src/station.rs:91
+#: src/station.rs:92
 msgid "Video chat"
 msgstr "Видеочат"
 
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Visitors can see, invite and join each other"
 msgstr "Посетители могут видеть и приглашать друг друга и играть вместе"
 
-#: src/web/api.rs:36
+#: src/web/api.rs:37
 msgid "Visitors see the games that are ticked."
 msgstr "Посетители видят отмеченные игры."
 
-#: src/station.rs:452
+#: src/station.rs:458
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "Посетители видят отмеченные игры. Игры, отправленные со стойки, можно удалить отсюда, остальные — на самой станции."
 
-#: src/customers.rs:435
-#: src/customers.rs:525
-#: src/customers.rs:913
-#: src/customers.rs:1150
+#: src/customers.rs:454
+#: src/customers.rs:549
+#: src/customers.rs:996
+#: src/customers.rs:1233
 msgid "Visits"
 msgstr "Визиты"
 
-#: src/station.rs:387
+#: src/station.rs:392
 msgid "Waiting for its turn"
 msgstr "Ждёт своей очереди"
 
-#: src/station.rs:686
-#: src/web/api.rs:41
+#: src/station.rs:693
+#: src/web/api.rs:42
 msgid "Waiting for your answer"
 msgstr "Ждут вашего ответа"
 
-#: src/station.rs:146
+#: src/station.rs:149
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "Хотите сберечь свои сохранения? Обратитесь к администратору."
 
@@ -3363,48 +3706,52 @@ msgstr "Хотите сберечь свои сохранения? Обрати�
 msgid "Web pages in Windows apps"
 msgstr "Веб-страницы в приложениях Windows"
 
-#: src/customers.rs:986
+#: src/customers.rs:1069
 msgid "Week of {date}: {time}"
 msgstr "Неделя с {date}: {time}"
 
-#: src/shared.rs:840
+#: src/backup/dialog.rs:251
+msgid "Weeks to keep before that, with one backup each"
+msgstr "Сколько недель до этого хранить копии (по одной за неделю)"
+
+#: src/shared.rs:844
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "То, что уже есть у Pogue на этом компьютере, берётся оттуда."
 
-#: src/pull.rs:47
+#: src/pull.rs:48
 msgid "What Windows games run on"
 msgstr "Среда для игр Windows"
 
-#: src/customers.rs:596
+#: src/customers.rs:620
 msgid "What every customer's visits come to."
 msgstr "Итог визитов каждого клиента."
 
-#: src/station.rs:133
+#: src/station.rs:136
 msgid "What games made for the Xbox network may do"
 msgstr "Что разрешено играм для сети Xbox"
 
-#: src/dialogs.rs:487
+#: src/dialogs.rs:527
 msgid "What games run on besides Pogue itself"
 msgstr "Что нужно играм, кроме самого Pogue"
 
-#: src/shared.rs:766
+#: src/shared.rs:770
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr "Что нужно играм, кроме самого Pogue. Это скачивается один раз, на этот компьютер, а каждая станция получает отсюда то, чего ей не хватает."
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/reports.rs:234
 msgid "What happened"
 msgstr "Что произошло"
 
-#: src/dialogs.rs:476
+#: src/dialogs.rs:516
 msgid "What is being installed already is finished."
 msgstr "То, что уже устанавливается, будет завершено."
 
-#: src/pull.rs:682
+#: src/pull.rs:685
 msgid "What is here by then stays."
 msgstr "То, что к этому моменту уже здесь, останется."
 
-#: src/itself.rs:376
+#: src/itself.rs:410
 msgid "What is new"
 msgstr "Что нового"
 
@@ -3412,15 +3759,15 @@ msgstr "Что нового"
 msgid "What it was sent can't be used."
 msgstr "То, что ей отправлено, нельзя использовать."
 
-#: src/station.rs:702
+#: src/station.rs:709
 msgid "What new stations get"
 msgstr "Что получают новые станции"
 
-#: src/customers.rs:862
+#: src/customers.rs:945
 msgid "What they chose in Pogue"
 msgstr "Выбрано в Pogue"
 
-#: src/customers.rs:320
+#: src/customers.rs:333
 msgid "What they saved is kept"
 msgstr "Сохранения на месте"
 
@@ -3428,21 +3775,25 @@ msgstr "Сохранения на месте"
 msgid "What they saved last is still at another station. It goes on by itself once that has arrived."
 msgstr "Последние сохранения ещё на другой станции. Как только они придут, всё продолжится само."
 
-#: src/sidebar.rs:198
+#: src/sidebar.rs:203
 msgid "What this visitor saved is kept on this computer, for their next visit."
 msgstr "Сохранения этого посетителя останутся на этом компьютере до следующего визита."
 
-#: src/customers.rs:244
-#: src/web/api.rs:48
+#: src/customers.rs:253
+#: src/web/api.rs:49
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "То, что этот посетитель сохранил и выбрал в Pogue, останется на этом компьютере. Оно вернётся, когда вы в следующий раз дадите ему время, на любой станции."
 
-#: src/dialogs.rs:215
-#: src/web/api.rs:56
+#: src/backup/dialog.rs:119
+msgid "What was here each time a backup was restored. It takes up room until you delete it."
+msgstr "То, что было здесь перед каждым восстановлением из резервной копии. Занимает место, пока вы это не удалите."
+
+#: src/dialogs.rs:249
+#: src/web/api.rs:57
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
 msgstr "То, что в ней не сохранено, будет потеряно. Сеанс, его время и всё сохранённое останутся, а станция вернётся к своим играм."
 
-#: src/sidebar.rs:180
+#: src/sidebar.rs:185
 msgid "What {name} saved is brought there first; then the time begins."
 msgstr "Сначала туда передаются сохранения клиента {name}, затем начинается время."
 
@@ -3450,16 +3801,16 @@ msgstr "Сначала туда передаются сохранения кли
 msgid "When"
 msgstr "Когда"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "When it was locked from the desk"
 msgstr "Когда его заблокировал администратор"
 
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When nobody plays"
 msgstr "Когда никто не играет"
 
-#: src/dialogs.rs:648
-#: src/station.rs:113
+#: src/dialogs.rs:733
+#: src/station.rs:114
 msgid "When the time is over"
 msgstr "Когда время вышло"
 
@@ -3467,15 +3818,15 @@ msgstr "Когда время вышло"
 msgid "When you untick a station, what the others took from it is thrown away there too."
 msgstr "Если снять отметку со станции, то, что другие с неё взяли, удаляется и у них."
 
-#: src/credit.rs:491
+#: src/credit.rs:514
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "Тот, у кого он есть, играет по нему, одновременно только на одной станции, пока время на нём не закончится."
 
-#: src/station.rs:744
+#: src/station.rs:751
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "Любой, у кого есть этот файл, может добавить сюда компьютер и получить игры и настройки для него. Храните его там, где посетители не смогут его прочитать."
 
-#: src/credit.rs:419
+#: src/credit.rs:435
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "Тот, кто делает перерыв, блокирует станцию, а игры продолжают работать. Расходуется десятая часть времени."
 
@@ -3488,63 +3839,71 @@ msgstr "Игры для Windows 3.x"
 msgid "Windows games"
 msgstr "Игры для Windows"
 
-#: src/credit.rs:410
+#: src/credit.rs:426
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "По адресу эл. почты или имени пользователя и PIN, которые вы задаёте на странице клиента в разделе «Клиенты», или по гостевому коду. Клиенты играют за счёт оплаченного времени и выходят, когда захотят: остаток хранится на этом компьютере, и для входа он должен быть включён."
 
-#: src/credit.rs:508
+#: src/credit.rs:531
 msgid "Without an account, the same person can use it again and again."
 msgstr "Без учётной записи один и тот же человек может использовать его снова и снова."
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:782
 msgid "Without one, anyone at this computer can give time."
 msgstr "Без кода время может дать любой, кто сидит за этим компьютером."
 
-#: src/web/dialog.rs:183
+#: src/backup/dialog.rs:274
+msgid "Without one, whoever has a backup can read your customers' names and take over your stations."
+msgstr "Без пароля любой, у кого есть резервная копия, сможет прочитать имена ваших клиентов и получить контроль над вашими станциями."
+
+#: src/web/dialog.rs:172
 msgid "Without the warning"
 msgstr "Без предупреждения"
 
-#: src/itself.rs:368
+#: src/itself.rs:401
 msgid "Yes, update"
 msgstr "Да, обновить"
 
-#: src/pull.rs:694
+#: src/pull.rs:697
 msgid "You can close this window meanwhile."
 msgstr "Это окно пока можно закрыть."
 
-#: src/station.rs:143
+#: src/station.rs:146
 msgid "Your time is over. You can get more at the desk."
 msgstr "Ваше время вышло. Продлить его можно у администратора."
 
-#: src/games.rs:189
+#: src/games.rs:190
 msgid "another desk is sending games there"
 msgstr "с другой стойки туда отправляют игры"
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "choose first which of the others to go on with"
 msgstr "сначала выберите, с каким из остальных продолжить"
 
-#: src/dialogs.rs:567
+#: src/backup/dialog.rs:630
+msgid "deleted since"
+msgstr "с тех пор удалён"
+
+#: src/dialogs.rs:608
 msgid "goes on"
 msgstr "идёт"
 
-#: src/games.rs:190
-#: src/pull.rs:222
-#: src/pull.rs:704
+#: src/games.rs:191
+#: src/pull.rs:223
+#: src/pull.rs:707
 msgid "it arrived damaged"
 msgstr "файл пришёл повреждённым"
 
-#: src/games.rs:191
-#: src/here.rs:167
-#: src/here.rs:223
+#: src/games.rs:192
+#: src/here.rs:168
+#: src/here.rs:224
 msgid "it couldn't be installed"
 msgstr "не удалось установить"
 
-#: src/pull.rs:705
+#: src/pull.rs:708
 msgid "it is much larger than the station said"
 msgstr "размер намного больше, чем сообщила станция"
 
-#: src/games.rs:179
+#: src/games.rs:180
 msgid "it is still being written"
 msgstr "файл ещё записывается"
 
@@ -3552,16 +3911,16 @@ msgstr "файл ещё записывается"
 msgid "it isn't a .pogue bundle"
 msgstr "это не архив .pogue"
 
-#: src/own.rs:60
+#: src/own.rs:61
 msgid "it isn't such a file"
 msgstr "это не такой файл"
 
-#: src/here.rs:121
-#: src/pull.rs:345
+#: src/here.rs:122
+#: src/pull.rs:346
 msgid "it isn't the file that was published"
 msgstr "это не тот файл, который был опубликован"
 
-#: src/pull.rs:431
+#: src/pull.rs:432
 msgid "it stopped before everything was in place"
 msgstr "работа прервалась до того, как всё оказалось на месте"
 
@@ -3569,24 +3928,24 @@ msgstr "работа прервалась до того, как всё оказ�
 msgid "it was made by a newer Pogue"
 msgstr "файл создан в более новой версии Pogue"
 
-#: src/games.rs:188
+#: src/games.rs:189
 msgid "its file isn't on this computer any more"
 msgstr "файла больше нет на этом компьютере"
 
-#: src/payments/dialog.rs:101
-#: src/web/dialog.rs:106
+#: src/payments/dialog.rs:102
+#: src/web/dialog.rs:104
 msgid "last used {time}"
 msgstr "последнее использование: {time}"
 
-#: src/dialogs.rs:566
+#: src/dialogs.rs:607
 msgid "not known"
 msgstr "неизвестно"
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "something went wrong"
 msgstr "что-то пошло не так"
 
-#: src/here.rs:160
+#: src/here.rs:161
 msgid "the Pogue on this computer is newer"
 msgstr "Pogue на этом компьютере новее"
 
@@ -3594,8 +3953,8 @@ msgstr "Pogue на этом компьютере новее"
 msgid "the copy on this computer is damaged"
 msgstr "копия на этом компьютере повреждена"
 
-#: src/here.rs:147
-#: src/here.rs:158
+#: src/here.rs:148
+#: src/here.rs:159
 msgid "the file is neither Pogue nor its offline installer"
 msgstr "этот файл — не Pogue и не его автономный установщик"
 
@@ -3603,62 +3962,62 @@ msgstr "этот файл — не Pogue и не его автономный у�
 msgid "the file isn't there"
 msgstr "такого файла нет"
 
-#: src/customers.rs:1130
+#: src/customers.rs:1213
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "сохранения игры {game} занимают больше места, чем отведено этому клиенту"
 
-#: src/pull.rs:706
+#: src/pull.rs:709
 msgid "the station couldn't give it"
 msgstr "станция не смогла это передать"
 
-#: src/pull.rs:703
+#: src/pull.rs:706
 msgid "the station doesn't have it any more"
 msgstr "на станции этого больше нет"
 
-#: src/games.rs:187
-#: src/library.rs:244
-#: src/own.rs:64
-#: src/pull.rs:702
+#: src/games.rs:188
+#: src/library.rs:245
+#: src/own.rs:65
+#: src/pull.rs:705
 msgid "there isn't enough room on its disk"
 msgstr "на диске станции не хватает места"
 
-#: src/customers.rs:1133
-#: src/happened.rs:231
-#: src/pull.rs:214
-#: src/pull.rs:221
+#: src/customers.rs:1216
+#: src/happened.rs:236
+#: src/pull.rs:215
+#: src/pull.rs:222
 msgid "there isn't enough room on this computer's disk"
 msgstr "на диске этого компьютера не хватает места"
 
-#: src/pull.rs:214
+#: src/pull.rs:215
 msgid "this computer couldn't save it"
 msgstr "не удалось сохранить на этом компьютере"
 
-#: src/customers.rs:1106
+#: src/customers.rs:1189
 msgid "this isn't a copy of a customer's saves"
 msgstr "это не копия сохранений клиента"
 
-#: src/station.rs:783
-#: src/web/api.rs:430
+#: src/station.rs:790
+#: src/web/api.rs:470
 msgid "until {time}"
 msgstr "до {time}"
 
-#: src/station.rs:175
+#: src/station.rs:179
 msgid "whole Windows installation"
 msgstr "полная установка Windows"
 
-#: src/dialogs.rs:504
+#: src/dialogs.rs:544
 msgid "will be asked at the station"
 msgstr "спросит станция"
 
-#: src/payments/dialog.rs:209
+#: src/payments/dialog.rs:210
 msgid "{address} isn't an address."
 msgstr "{address} — это не адрес."
 
-#: src/itself.rs:328
+#: src/itself.rs:353
 msgid "{app} {version} is available."
 msgstr "Доступна версия {app} {version}."
 
-#: src/pull.rs:681
+#: src/pull.rs:684
 msgid "{done} of {all}"
 msgstr "{done} из {all}"
 
@@ -3666,75 +4025,79 @@ msgstr "{done} из {all}"
 msgid "{file} wasn't added: {error}"
 msgstr "Не удалось добавить {file}: {error}"
 
-#: src/happened.rs:179
+#: src/backup/mod.rs:144
+msgid "{folder} isn't there. Is the drive plugged in?"
+msgstr "Папка {folder} не найдена. Диск подключён?"
+
+#: src/happened.rs:184
 msgid "{from} took the name {to}"
 msgstr "{from}: новое имя — {to}"
 
-#: src/happened.rs:179
+#: src/happened.rs:184
 msgid "{from} was given the name {to} from the desk"
 msgstr "{from}: администратор изменил имя на {to}"
 
-#: src/happened.rs:208
+#: src/happened.rs:213
 msgid "{game} couldn't be closed at {station}: start that computer again"
 msgstr "Не удалось закрыть игру {game} на {station}: перезапустите тот компьютер"
 
-#: src/happened.rs:162
+#: src/happened.rs:167
 msgid "{game} crashed for {player}"
 msgstr "{player}: игра {game} аварийно завершилась"
 
-#: src/happened.rs:163
+#: src/happened.rs:168
 msgid "{game} didn't start for {player}"
 msgstr "{player}: игра {game} не запустилась"
 
-#: src/happened.rs:206
+#: src/happened.rs:211
 msgid "{game} was closed at {station} from the desk"
 msgstr "{game}: игра закрыта на {station} со стойки"
 
-#: src/happened.rs:207
+#: src/happened.rs:212
 msgid "{game} was closed by force at {station} from the desk"
 msgstr "{game}: игра принудительно закрыта на {station} со стойки"
 
-#: src/happened.rs:202
+#: src/happened.rs:207
 msgid "{game} was installed at {station}"
 msgstr "{game}: установлено на {station}"
 
-#: src/happened.rs:203
+#: src/happened.rs:208
 msgid "{game} was removed from {station}"
 msgstr "{game}: удалено с {station}"
 
-#: src/pull.rs:868
-#: src/shared.rs:798
-#: src/shared.rs:928
+#: src/pull.rs:884
+#: src/shared.rs:802
+#: src/shared.rs:937
 msgid "{here} of {files} are here"
 msgstr "{here} из {files} здесь"
 
-#: src/credit.rs:31
+#: src/credit.rs:32
 msgid "{h} h"
 msgstr "{h} ч"
 
-#: src/credit.rs:33
-#: src/customers.rs:69
+#: src/credit.rs:34
+#: src/customers.rs:70
 msgid "{h} h {m} min"
 msgstr "{h} ч {m} мин"
 
-#: src/credit.rs:35
-#: src/customers.rs:69
+#: src/credit.rs:36
+#: src/customers.rs:70
 msgid "{m} min"
 msgstr "{m} мин"
 
-#: src/games.rs:619
+#: src/games.rs:629
 msgid "{name} couldn't change some of its games."
 msgstr "{name}: не удалось изменить некоторые игры."
 
-#: src/games.rs:618
+#: src/games.rs:628
 msgid "{name} couldn't save the code."
 msgstr "{name}: не удалось сохранить код."
 
-#: src/games.rs:622
+#: src/games.rs:632
 msgid "{name} didn't take these settings: {names}"
 msgstr "{name}: эти настройки не приняты: {names}"
 
-#: src/happened.rs:241
+#: src/happened.rs:246
 msgid "{name} doesn't play without a limit any more"
 msgstr "{name}: игра без ограничения времени отменена"
 
@@ -3742,19 +4105,23 @@ msgstr "{name}: игра без ограничения времени отмен
 msgid "{name} doesn't take the games: {error}"
 msgstr "{name}: игры не приняты: {error}"
 
-#: src/happened.rs:243
+#: src/backup/dialog.rs:740
+msgid "{name} gets its settings of then."
+msgstr "Станция {name} получит настройки, которые были у неё тогда."
+
+#: src/happened.rs:248
 msgid "{name} got a pass for {time}"
 msgstr "{name}: добавлен абонемент на {time}"
 
-#: src/happened.rs:244
+#: src/happened.rs:249
 msgid "{name} got a pass from {system} for {time}"
 msgstr "{name}: добавлен абонемент на {time} (система {system})"
 
-#: src/happened.rs:240
+#: src/happened.rs:245
 msgid "{name} got credit from {system}: {time}"
 msgstr "{name}: добавлено оплаченное время ({time}, система {system})"
 
-#: src/happened.rs:239
+#: src/happened.rs:244
 msgid "{name} got credit: {time}"
 msgstr "{name}: добавлено оплаченное время ({time})"
 
@@ -3762,19 +4129,19 @@ msgstr "{name}: добавлено оплаченное время ({time})"
 msgid "{name} has its games."
 msgstr "{name}: игры на месте."
 
-#: src/lib.rs:539
+#: src/lib.rs:604
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name}: времени не осталось. Добавьте, чтобы разблокировать."
 
-#: src/games.rs:607
+#: src/games.rs:608
 msgid "{name} has the new code."
 msgstr "{name}: новый код задан."
 
-#: src/customers.rs:276
+#: src/customers.rs:289
 msgid "{name} is a customer now, and what they saved is being fetched."
 msgstr "{name} теперь в списке клиентов, сохранения передаются."
 
-#: src/customers.rs:181
+#: src/customers.rs:190
 msgid "{name} is playing at {station}. End that session first."
 msgstr "{name} играет на {station}. Сначала завершите тот сеанс."
 
@@ -3782,28 +4149,32 @@ msgstr "{name} играет на {station}. Сначала завершите т
 msgid "{name} is set up."
 msgstr "{name}: всё готово."
 
-#: src/happened.rs:247
+#: src/happened.rs:252
 msgid "{name} made an account at {station}"
 msgstr "{name}: на {station} создана учётная запись"
 
-#: src/happened.rs:225
+#: src/happened.rs:230
 msgid "{name} plays at {station} as a customer"
 msgstr "{name} играет на {station} как клиент"
 
-#: src/happened.rs:245
+#: src/happened.rs:250
 msgid "{name} plays without a limit"
 msgstr "{name}: теперь игра без ограничения времени"
 
-#: src/lib.rs:533
+#: src/lib.rs:598
 msgid "{name} shows the message."
 msgstr "{name}: сообщение на экране."
 
-#: src/dialogs.rs:285
-#: src/games.rs:632
+#: src/dialogs.rs:323
+#: src/games.rs:642
 msgid "{name} was added."
 msgstr "Станция {name} добавлена."
 
-#: src/sidebar.rs:65
+#: src/backup/dialog.rs:446
+msgid "{name} was restored from the backup."
+msgstr "Из резервной копии восстановлен клиент {name}."
+
+#: src/sidebar.rs:67
 msgid "{name}, asked for a name now"
 msgstr "{name}, сейчас спрашивается имя"
 
@@ -3811,42 +4182,46 @@ msgstr "{name}, сейчас спрашивается имя"
 msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
 msgstr "{name}: настройка сети осталась прежней, потому что Pogue там слишком старый для «{level}». Обновите его, а затем выберите это ещё раз."
 
-#: src/lib.rs:540
+#: src/backup/dialog.rs:724
+msgid "{name}: its settings aren't in this backup, because it couldn't be reached."
+msgstr "{name}: настроек этой станции нет в резервной копии, потому что с ней не было связи."
+
+#: src/lib.rs:605
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}: ничего не сделано, потому что у станции может быть не больше недели."
 
-#: src/lib.rs:542
+#: src/lib.rs:607
 msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
 msgstr "{name}: ничего не сделано, потому что там устанавливается обновление. Попробуйте через несколько минут."
 
-#: src/lib.rs:538
-#: src/web/api.rs:398
+#: src/lib.rs:603
+#: src/web/api.rs:438
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}: ничего не сделано, потому что там тем временем начался или закончился другой сеанс."
 
-#: src/lib.rs:543
+#: src/lib.rs:608
 msgid "{name}: nothing was done, because it is still getting ready."
 msgstr "{name}: ничего не сделано, потому что ещё идёт подготовка."
 
-#: src/games.rs:616
-#: src/lib.rs:537
+#: src/games.rs:626
+#: src/lib.rs:602
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}: ничего не сделано, потому что команда дошла до станции слишком поздно. Попробуйте ещё раз."
 
-#: src/lib.rs:544
+#: src/lib.rs:609
 msgid "{name}: nothing was done, because it runs on the visitor's own credit. Add credit instead."
 msgstr "{name}: ничего не сделано, потому что посетитель играет за счёт своего оплаченного времени. Вместо этого добавьте оплаченное время."
 
-#: src/games.rs:617
-#: src/lib.rs:545
+#: src/games.rs:627
+#: src/lib.rs:610
 msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
 msgstr "{name}: ничего не сделано, потому что Pogue там слишком старый для этого. Обновите его."
 
-#: src/lib.rs:541
+#: src/lib.rs:606
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}: ничего не сделано, потому что станция не смогла это сохранить. Возможно, её диск заполнен."
 
-#: src/web/api.rs:338
+#: src/web/api.rs:378
 msgid "{name}: nothing was done, because time was given there a moment ago."
 msgstr "{name}: ничего не сделано, потому что время там дали только что."
 
@@ -3857,7 +4232,7 @@ msgstr[0] "{name}: не установлена {n} игра."
 msgstr[1] "{name}: не установлены {n} игры."
 msgstr[2] "{name}: не установлено {n} игр."
 
-#: src/pull.rs:871
+#: src/pull.rs:887
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} нельзя передать"
@@ -3871,50 +4246,64 @@ msgstr[0] "{n} отчёт о сбое"
 msgstr[1] "{n} отчёта о сбоях"
 msgstr[2] "{n} отчётов о сбоях"
 
-#: src/customers.rs:593
+#: src/customers.rs:617
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} клиент, сохранения занимают {size}. На диске осталось {free}."
 msgstr[1] "{n} клиента, сохранения занимают {size}. На диске осталось {free}."
 msgstr[2] "{n} клиентов, сохранения занимают {size}. На диске осталось {free}."
 
-#: src/credit.rs:29
-#: src/station.rs:732
+#: src/credit.rs:30
+#: src/station.rs:739
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} день"
 msgstr[1] "{n} дня"
 msgstr[2] "{n} дней"
 
-#: src/pull.rs:910
+#: src/pull.rs:926
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "Не удалось сверить с опубликованными списками {n} файл."
 msgstr[1] "Не удалось сверить с опубликованными списками {n} файла."
 msgstr[2] "Не удалось сверить с опубликованными списками {n} файлов."
 
-#: src/shared.rs:810
+#: src/shared.rs:814
 msgid "{n} file couldn't be downloaded"
 msgid_plural "{n} files couldn't be downloaded"
 msgstr[0] "Не удалось скачать {n} файл"
 msgstr[1] "Не удалось скачать {n} файла"
 msgstr[2] "Не удалось скачать {n} файлов"
 
-#: src/shared.rs:913
+#: src/shared.rs:922
 msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "Не хватает {n} файла"
 msgstr[1] "Не хватает {n} файлов"
 msgstr[2] "Не хватает {n} файлов"
 
-#: src/station.rs:389
+#: src/backup/mod.rs:369
+msgid "{n} file of customers' saves is damaged on this computer and isn't in the backup."
+msgid_plural "{n} files of customers' saves are damaged on this computer and aren't in the backup."
+msgstr[0] "{n} файл с сохранениями клиентов повреждён на этом компьютере и не вошёл в резервную копию."
+msgstr[1] "{n} файла с сохранениями клиентов повреждены на этом компьютере и не вошли в резервную копию."
+msgstr[2] "{n} файлов с сохранениями клиентов повреждены на этом компьютере и не вошли в резервную копию."
+
+#: src/backup/dialog.rs:403
+msgid "{n} file of customers' saves was damaged in the backup and is missing."
+msgid_plural "{n} files of customers' saves were damaged in the backup and are missing."
+msgstr[0] "{n} файл с сохранениями клиентов был повреждён в резервной копии и отсутствует."
+msgstr[1] "{n} файла с сохранениями клиентов были повреждены в резервной копии и отсутствуют."
+msgstr[2] "{n} файлов с сохранениями клиентов были повреждены в резервной копии и отсутствуют."
+
+#: src/station.rs:394
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} игра"
 msgstr[1] "{n} игры"
 msgstr[2] "{n} игр"
 
-#: src/station.rs:209
+#: src/station.rs:213
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "Не удалось подготовить {n} игру"
@@ -3928,275 +4317,275 @@ msgstr[0] "Не установлена {n} игра"
 msgstr[1] "Не установлены {n} игры"
 msgstr[2] "Не установлено {n} игр"
 
-#: src/station.rs:420
+#: src/station.rs:426
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "{n} игры с той станции нет на этом компьютере, поэтому она не отправляется."
 msgstr[1] "{n} игр с той станции нет на этом компьютере, поэтому они не отправляются."
 msgstr[2] "{n} игр с той станции нет на этом компьютере, поэтому они не отправляются."
 
-#: src/happened.rs:199
+#: src/happened.rs:204
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] "На {station} подготовлена {n} игра"
 msgstr[1] "На {station} подготовлены {n} игры"
 msgstr[2] "На {station} подготовлено {n} игр"
 
-#: src/happened.rs:200
+#: src/happened.rs:205
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "На {station} подготовлена {n} игра, но не удалось подготовить: {names}"
 msgstr[1] "На {station} подготовлены {n} игры, но не удалось подготовить: {names}"
 msgstr[2] "На {station} подготовлено {n} игр, но не удалось подготовить: {names}"
 
-#: src/station.rs:274
+#: src/station.rs:278
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "На {n} станции была проблема"
 msgstr[1] "На {n} станциях были проблемы"
 msgstr[2] "На {n} станциях были проблемы"
 
-#: src/station.rs:270
+#: src/station.rs:274
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} станция ещё ждёт игры"
 msgstr[1] "{n} станции ещё ждут игры"
 msgstr[2] "{n} станций ещё ждут игры"
 
-#: src/library.rs:428
+#: src/library.rs:429
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "затем ещё {n} игра"
 msgstr[1] "затем ещё {n} игры"
 msgstr[2] "затем ещё {n} игр"
 
-#: src/station.rs:671
+#: src/station.rs:678
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "Ждёт {n} новая станция"
 msgstr[1] "Ждут {n} новые станции"
 msgstr[2] "Ждут {n} новых станций"
 
-#: src/sidebar.rs:106
+#: src/sidebar.rs:108
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "{n} из них не подключена"
 msgstr[1] "{n} из них не подключены"
 msgstr[2] "{n} из них не подключены"
 
-#: src/sidebar.rs:182
+#: src/sidebar.rs:187
 msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "{n} из них работает за счёт оплаченного времени: добавляйте время там только на одну станцию за раз."
 msgstr[1] "{n} из них работают за счёт оплаченного времени: добавляйте время там только на одну станцию за раз."
 msgstr[2] "{n} из них работают за счёт оплаченного времени: добавляйте время там только на одну станцию за раз."
 
-#: src/station.rs:268
+#: src/station.rs:272
 msgid "{n} of {all} connected"
 msgstr "Подключено {n} из {all}"
 
-#: src/customers.rs:959
+#: src/customers.rs:1042
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] "{n} запуск"
 msgstr[1] "{n} запуска"
 msgstr[2] "{n} запусков"
 
-#: src/sidebar.rs:104
-#: src/station.rs:780
+#: src/sidebar.rs:106
+#: src/station.rs:787
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} станция"
 msgstr[1] "{n} станции"
 msgstr[2] "{n} станций"
 
-#: src/pull.rs:713
+#: src/pull.rs:716
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "Не удалось взять: {n}"
 msgstr[1] "Не удалось взять: {n}"
 msgstr[2] "Не удалось взять: {n}"
 
-#: src/pull.rs:723
+#: src/pull.rs:726
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "Пока не добавлено в Pogue на этом компьютере: {n}. Там не хватает чего-то ещё или запущена игра."
 msgstr[1] "Пока не добавлено в Pogue на этом компьютере: {n}. Там не хватает чего-то ещё или запущена игра."
 msgstr[2] "Пока не добавлено в Pogue на этом компьютере: {n}. Там не хватает чего-то ещё или запущена игра."
 
-#: src/happened.rs:250
+#: src/happened.rs:255
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] "Здесь не хватает {n} события с {station}"
 msgstr[1] "Здесь не хватает {n} событий с {station}"
 msgstr[2] "Здесь не хватает {n} событий с {station}"
 
-#: src/customers.rs:913
+#: src/customers.rs:996
 msgid "{n}, {time} each on average"
 msgstr "{n}, в среднем по {time}"
 
-#: src/happened.rs:165
+#: src/happened.rs:170
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr "{player} принимает приглашение от {others} в игру {game}"
 
-#: src/happened.rs:170
+#: src/happened.rs:175
 msgid "{player} closed the lobby for {game}"
 msgstr "{player} закрывает лобби для {game}"
 
-#: src/happened.rs:176
+#: src/happened.rs:181
 msgid "{player} couldn't send {game} to {others}"
 msgstr "{player}: не удалось отправить {game}. Получатель: {others}"
 
-#: src/happened.rs:166
+#: src/happened.rs:171
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr "{player} отклоняет приглашение от {others} в игру {game}"
 
-#: src/happened.rs:167
+#: src/happened.rs:172
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr "{player} не отвечает на приглашение от {others} в игру {game}"
 
-#: src/happened.rs:164
+#: src/happened.rs:169
 msgid "{player} invited {others} to play {game}"
 msgstr "{player} приглашает {others} в игру {game}"
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{player} is sending {game} to {others}"
 msgstr "{player} отправляет {game}. Получатель: {others}"
 
-#: src/happened.rs:171
+#: src/happened.rs:176
 msgid "{player} joined {others} to play {game}"
 msgstr "{player} присоединяется к {others} в игре {game}"
 
-#: src/happened.rs:172
+#: src/happened.rs:177
 msgid "{player} left the {game} lobby of {others}"
 msgstr "{player} покидает лобби {others} (игра: {game})"
 
-#: src/happened.rs:169
+#: src/happened.rs:174
 msgid "{player} opened a lobby for {game}"
 msgstr "{player} открывает лобби для {game}"
 
-#: src/happened.rs:173
+#: src/happened.rs:178
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr "{player} убирает {others} из лобби для {game}"
 
-#: src/happened.rs:175
+#: src/happened.rs:180
 msgid "{player} sent {game} to {others}"
 msgstr "{player}: игра {game} отправлена. Получатель: {others}"
 
-#: src/happened.rs:159
+#: src/happened.rs:164
 msgid "{player} started {game}"
 msgstr "{player} запускает {game}"
 
-#: src/happened.rs:160
+#: src/happened.rs:165
 msgid "{player} started {game} with {others}"
 msgstr "{player} запускает {game} вместе с {others}"
 
-#: src/happened.rs:161
+#: src/happened.rs:166
 msgid "{player} stopped playing {game} after {time}"
 msgstr "{player} заканчивает играть в {game}, время игры {time}"
 
-#: src/happened.rs:168
+#: src/happened.rs:173
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr "{player} отзывает приглашение для {others} в игру {game}"
 
-#: src/lib.rs:722
-#: src/web/api.rs:426
+#: src/lib.rs:803
+#: src/web/api.rs:466
 msgid "{playing} playing, {free} free"
 msgstr "Играют: {playing}, свободны: {free}"
 
-#: src/shared.rs:857
+#: src/shared.rs:861
 msgid "{size} came from other stations"
 msgstr "{size} пришло с других станций"
 
-#: src/shared.rs:828
-#: src/shared.rs:926
+#: src/shared.rs:832
+#: src/shared.rs:935
 msgid "{size} left"
 msgstr "Осталось {size}"
 
-#: src/station.rs:381
+#: src/station.rs:386
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}: игры будут отправлены, когда появится связь"
 
-#: src/customers.rs:182
+#: src/customers.rs:191
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr "Станция {station} недоступна: возможно, {name} ещё играет там или последние сохранения ещё там."
 
-#: src/happened.rs:216
+#: src/happened.rs:221
 msgid "{station} could be reached again"
 msgstr "{station} снова на связи"
 
-#: src/happened.rs:197
+#: src/happened.rs:202
 msgid "{station} couldn't be made ready: {why}"
 msgstr "Не удалось подготовить {station}: {why}"
 
-#: src/happened.rs:215
+#: src/happened.rs:220
 msgid "{station} couldn't be reached any more"
 msgstr "Связь с {station} пропала"
 
-#: src/happened.rs:191
+#: src/happened.rs:196
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station}: добавлена {n} минута"
 msgstr[1] "{station}: добавлено {n} минуты"
 msgstr[2] "{station}: добавлено {n} минут"
 
-#: src/happened.rs:196
+#: src/happened.rs:201
 msgid "{station} is ready, and the time runs"
 msgstr "{station}: всё готово, время пошло"
 
-#: src/happened.rs:249
+#: src/happened.rs:254
 msgid "{station} stopped in the middle of a session"
 msgstr "Станция {station} перестала работать посреди сеанса"
 
-#: src/happened.rs:213
+#: src/happened.rs:218
 msgid "{station} was added to the stations"
 msgstr "Станция {station} добавлена"
 
-#: src/happened.rs:223
+#: src/happened.rs:228
 msgid "{station} was given the name {to}"
 msgstr "{station}: новое имя — {to}"
 
-#: src/happened.rs:194
+#: src/happened.rs:199
 msgid "{station} was locked"
 msgstr "Станция {station} заблокирована"
 
-#: src/happened.rs:235
+#: src/happened.rs:240
 msgid "{station} was logged off by itself, because nobody was there"
 msgstr "На {station} автоматически выполнен выход, потому что там никого не было"
 
-#: src/happened.rs:214
+#: src/happened.rs:219
 msgid "{station} was taken off the list of stations"
 msgstr "Станция {station} убрана из списка"
 
-#: src/happened.rs:195
+#: src/happened.rs:200
 msgid "{station} was unlocked"
 msgstr "Станция {station} разблокирована"
 
-#: src/happened.rs:224
+#: src/happened.rs:229
 msgid "{station} was updated"
 msgstr "Станция {station} обновлена"
 
-#: src/happened.rs:248
+#: src/happened.rs:253
 msgid "{system} made an account for {name}"
 msgstr "{name}: создана учётная запись (система {system})"
 
-#: src/credit.rs:174
+#: src/credit.rs:175
 msgid "{time} of it expires on {date}"
 msgstr "Сгорит {date}: {time}"
 
-#: src/pull.rs:690
+#: src/pull.rs:693
 msgid "{title} is being packed there: {percent} %"
 msgstr "Там упаковывается {title}: {percent} %"
 
-#: src/library.rs:425
+#: src/library.rs:426
 msgid "{title} is being taken from Pogue"
 msgstr "{title}: копируется из Pogue"
 
-#: src/library.rs:401
+#: src/library.rs:402
 msgid "{title} wasn't added: {error}"
 msgstr "Не удалось добавить {title}: {error}"
 
-#: src/station.rs:779
+#: src/station.rs:786
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used} из {n} станции"

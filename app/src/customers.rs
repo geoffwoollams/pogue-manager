@@ -6,7 +6,7 @@ use crate::log::field;
 use crate::{happened, log, session, theme, tile, App};
 use chrono::{Datelike, Local, NaiveDate, Offset};
 use eframe::egui::{self, Align2, Color32, CornerRadius, FontId, Key, Rect, RichText, Sense, TextureHandle, Ui};
-use pogue_arcade_protocol::customers::{Customer, Customers, GameSaves, NotGiven};
+use pogue_arcade_protocol::customers::{Customer, Customers, GameSaves, NotGiven, LONGEST_NOTE};
 use pogue_arcade_protocol::keys::Public;
 use pogue_arcade_protocol::message::{Command, Value, LONGEST_PLAYER};
 use pogue_arcade_protocol::owner::{Link, View};
@@ -376,6 +376,7 @@ enum Tab {
     Overview,
     Credit,
     Saves,
+    Notes,
     Log,
     Details,
 }
@@ -395,6 +396,11 @@ struct Page {
     all_games: bool,
     ask: Ask,
     edit: Customer,
+    notes: String,
+    /// When something was last typed there that isn't saved yet.
+    typed: Option<Instant>,
+    /// They couldn't be saved, and that was said.
+    unsaved: bool,
     /// In MB.
     most: u64,
     picture: Option<TextureHandle>,
@@ -432,7 +438,7 @@ impl Open {
 }
 impl Page {
     fn of(id: &str) -> Page {
-        Page { id: id.into(), tab: Tab::Overview, all_games: false, ask: Ask::Nothing, edit: Customer::default(), most: 0, picture: None, seen: None, log: Default::default(), log_rev: 0, credit: Default::default() }
+        Page { id: id.into(), tab: Tab::Overview, all_games: false, ask: Ask::Nothing, edit: Customer::default(), notes: String::new(), typed: None, unsaved: false, most: 0, picture: None, seen: None, log: Default::default(), log_rev: 0, credit: Default::default() }
     }
 }
 
@@ -507,6 +513,11 @@ impl App {
         self.make_list(open);
         if let Some(mut p) = open.page.take() {
             let (out, stay) = self.customer_page(ui, &mut p, &open.stats);
+            let is_here = self.console.customers().get(&p.id).is_some();
+            if is_here && (!stay || p.tab != Tab::Notes || matches!(out, After::Close)) && !self.may_leave(ui.ctx(), &mut p) {
+                open.page = Some(p);
+                return After::Stay;
+            }
             open.page = stay.then_some(p);
             return out;
         }
@@ -631,7 +642,7 @@ impl App {
         let all = self.console.customers().clone();
         let Some(c) = all.get(&p.id) else { return (After::Stay, false) };
         if p.seen.is_none() {
-            (p.edit, p.most) = (c.clone(), c.most.div_ceil(1 << 20));
+            (p.edit, p.most, p.notes) = (c.clone(), c.most.div_ceil(1 << 20), c.note.clone());
         }
         if p.seen != Some(self.worked) {
             p.seen = Some(self.worked);
@@ -653,7 +664,7 @@ impl App {
         let games = all.saves(&p.id);
         let twice = games.iter().any(|g| !g.asks.is_empty());
         ui.horizontal(|ui| {
-            for (tab, name) in [(Tab::Overview, t!("Overview")), (Tab::Credit, t!("Credit")), (Tab::Saves, t!("Saves")), (Tab::Log, t!("Log")), (Tab::Details, t!("Details"))] {
+            for (tab, name) in [(Tab::Overview, t!("Overview")), (Tab::Credit, t!("Credit")), (Tab::Saves, t!("Saves")), (Tab::Notes, t!("Notes")), (Tab::Log, t!("Log")), (Tab::Details, t!("Details"))] {
                 let name = if tab == Tab::Saves && twice { format!("⚠ {name}") } else { name.into() };
                 if ui.add(theme::choice(name, p.tab == tab)).clicked() {
                     (p.tab, p.ask) = (tab, Ask::Nothing);
@@ -694,6 +705,7 @@ impl App {
                 }
                 Tab::Credit => self.their_credit(ui, &p.id, &mut p.credit),
                 Tab::Saves => self.their_saves(ui, p, &c, &games),
+                Tab::Notes => self.their_notes(ui, p, height),
                 Tab::Details => stay &= self.their_details(ui, p, &c),
                 Tab::Log => {}
             }
@@ -823,6 +835,67 @@ impl App {
     }
 
     /// False once they are deleted.
+    /// Saved a moment after the last letter, and when somebody goes elsewhere.
+    fn their_notes(&mut self, ui: &mut Ui, p: &mut Page, height: f32) {
+        let l = ui.label(RichText::new(t!("Anything worth knowing about them. Only seen here, and saved as you type.")).color(theme::dim(ui)));
+        let size = egui::vec2(ui.available_width(), (height - 40.0).max(100.0));
+        let r = ui.add_sized(size, egui::TextEdit::multiline(&mut p.notes).char_limit(LONGEST_NOTE).roomy()).labelled_by(l.id);
+        if r.changed() {
+            p.typed = Some(Instant::now());
+        }
+        if let Some(t) = p.typed {
+            let wait = Duration::from_secs(1).saturating_sub(t.elapsed());
+            if r.lost_focus() || wait.is_zero() {
+                self.save_notes(ui.ctx(), p);
+            } else {
+                ui.ctx().request_repaint_after(wait);
+            }
+        }
+    }
+    fn save_notes(&mut self, ctx: &egui::Context, p: &mut Page) {
+        if p.typed.take().is_none() {
+            return;
+        }
+        let text = p.notes.clone();
+        if let Err(error) = self.console.customers().change(&p.id, |c| c.note = text) {
+            // tried again
+            p.typed = Some(Instant::now());
+            if !std::mem::replace(&mut p.unsaved, true) {
+                self.notice(ctx, true, t!("It couldn't be saved: {error}", error));
+            }
+        } else {
+            p.unsaved = false;
+        }
+    }
+    /// Saves the notes. When that doesn't work somebody stays with what they wrote, unless they know and go all the same.
+    fn may_leave(&mut self, ctx: &egui::Context, p: &mut Page) -> bool {
+        let known = p.unsaved;
+        self.save_notes(ctx, p);
+        if p.typed.is_none() || known {
+            (p.typed, p.unsaved) = (None, false);
+            return true;
+        }
+        p.tab = Tab::Notes;
+        false
+    }
+    /// The app ends, and somebody may be in the middle of a word.
+    pub(crate) fn keep_typed(&mut self) {
+        let Some(crate::dialogs::Dialog::Customers(open)) = &mut self.dialog else { return };
+        if let Some(p) = open.page.as_mut().filter(|p| p.typed.is_some()) {
+            let text = p.notes.clone();
+            if let Err(e) = self.console.customers().change(&p.id, |c| c.note = text) {
+                eprintln!("pogue-manager: notes weren't saved: {e}");
+            }
+        }
+    }
+    /// The window with the customers is being closed: whether it may be.
+    pub(crate) fn leave_customers(&mut self, ctx: &egui::Context, open: &mut Open) -> bool {
+        let Some(mut p) = open.page.take() else { return true };
+        let left = self.console.customers().get(&p.id).is_none() || self.may_leave(ctx, &mut p);
+        open.page = Some(p);
+        left
+    }
+
     fn their_details(&mut self, ui: &mut Ui, p: &mut Page, c: &Customer) -> bool {
         let all = self.console.customers().clone();
         let ctx = ui.ctx().clone();
@@ -833,15 +906,12 @@ impl App {
             let l = ui.label(t!("Gamertag"));
             ui.add(egui::TextEdit::singleline(&mut p.edit.gamertag).desired_width(280.0).char_limit(LONGEST_PLAYER.min(15)).hint_text(t!("Their name")).roomy()).labelled_by(l.id);
             ui.end_row();
-            let l = ui.label(t!("Note"));
-            ui.add(egui::TextEdit::multiline(&mut p.edit.note).desired_width(380.0).desired_rows(3).char_limit(2000).hint_text(t!("Only seen here")).roomy()).labelled_by(l.id);
-            ui.end_row();
         });
         ui.horizontal(|ui| {
-            let changed = (&p.edit.name, &p.edit.gamertag, &p.edit.note) != (&c.name, &c.gamertag, &c.note) && !p.edit.name.trim().is_empty();
+            let changed = (&p.edit.name, &p.edit.gamertag) != (&c.name, &c.gamertag) && !p.edit.name.trim().is_empty();
             if theme::colored(ui, changed, theme::PLAY, RichText::new(t!("Save")).bold(), egui::vec2(100.0, theme::HIGH)).clicked() {
                 let e = p.edit.clone();
-                if let Err(error) = all.change(&p.id, |c| (c.name, c.gamertag, c.note) = (e.name, e.gamertag, e.note)) {
+                if let Err(error) = all.change(&p.id, |c| (c.name, c.gamertag) = (e.name, e.gamertag)) {
                     self.notice(&ctx, true, t!("It couldn't be saved: {error}", error));
                 }
                 p.edit = all.get(&p.id).unwrap_or_default();

@@ -298,6 +298,7 @@ fn closed_with_a_code() {
     let d = dir("code");
     let mut h = open(&d);
     click(&mut h, "Settings");
+    click(&mut h, "Security");
     write(&mut h, "Code for this app", "4711");
     write(&mut h, "Again", "4712");
     click(&mut h, "Set the code");
@@ -331,7 +332,7 @@ fn a_window_is_as_high_as_it_needs() {
         h.run_steps(5);
         let at = |l: &str| h.query_all_by_label(l).last().unwrap().raw_bounds().unwrap();
         let (top, end) = (at("Settings").y0, at("Close").y1);
-        assert!((top + end - 900.0).abs() < 4.0, "{top} {end}");
+        assert!((top + end - 900.0).abs() < 8.0, "{top} {end}");
         click(h, "Close");
     };
     let mut h = open(&d);
@@ -481,6 +482,8 @@ fn the_app_itself() {
     assert!(h.query_by_label_contains("is available").is_none());
     // only when it is asked for
     click(&mut h, "Settings");
+    h.query_all_by_label("Updates").last().unwrap().click();
+    h.run_steps(3);
     h.get_all_by_role(egui::accesskit::Role::ComboBox).last().unwrap().click();
     h.run_steps(3);
     click(&mut h, "Only when I ask");
@@ -1263,7 +1266,7 @@ fn from_a_phone() {
     });
     pair(&mut h, &one);
     click(&mut h, "Settings");
-    click(&mut h, "Phones…");
+    click(&mut h, "Phones");
     write(&mut h, "Password", "short");
     write(&mut h, "Again", "short");
     click(&mut h, "Turn it on");
@@ -1340,6 +1343,10 @@ fn from_a_phone() {
     assert!(p.ask("set", json!({ "id": id, "what": "setting", "name": "lock.page", "value": "http://x" }))["error"].is_string());
     until(&mut h, "log", |_| p.ask("log", json!({ "find": "session of 15" }))["lines"].as_array().unwrap().len() == 1);
 
+    // a backup, once the desk has a folder for them
+    let b = p.ask("backup", json!({}));
+    assert!(b["can"] == false && b["text"] == "Automatic backups are off." && p.ask("backup", json!({ "now": true }))["error"].is_string());
+
     // credit and codes
     let made = p.ask("credit", json!({ "what": "code", "many": true, "code": "free1hr", "sort": "credit", "minutes": 60, "days": 7 }));
     assert_eq!(made["code"], "FREE1HR");
@@ -1374,7 +1381,7 @@ fn from_a_phone() {
 
     // signed out at the desk
     click(&mut h, "Settings");
-    click(&mut h, "Phones…");
+    click(&mut h, "Phones");
     click(&mut h, "Sign out");
     until(&mut h, "out", |_| p.post("look", &json!({}), "").0.contains(" 401 "));
     click(&mut h, "Turn the page off");

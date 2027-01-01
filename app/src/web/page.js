@@ -350,10 +350,11 @@ const pages = {
       }, 'go'))];
   },
   more: async () => {
-    const r = now.reports ? await ask('reports') : [];
+    const r = now.reports ? await ask('reports') : [], b = await ask('backup');
     return [el('h2', {}, W.more), el('div', { class: 'row' }, button(W.add_station, pair), button(W.customers, () => go('customers')), button(W.codes, () => go('codes'))),
       now.setups.length ? [el('h3', {}, W.setups), now.setups.map(s => el('div', { class: 'line' }, el('span', {}, s.text), button(W.end_it, () => sure(W.end_it, s.text, '', W.end_it, () => order('end_setup', { id: s.id })))))].flat() : null,
       el('h3', {}, W.reports), r.length ? r.map(x => el('div', { class: 'line' }, el('span', {}, own(x.title), ' ', el('span', { class: 'dim' }, own(x.station) + ', ' + own(x.when) + ', ' + own(x.what))), button(W.open, () => report(x)))) : say(W.no_reports, 'dim'),
+      el('h3', {}, W.backups), say(b.text, 'dim'), b.can ? el('div', { class: 'row' }, button(W.back_up, () => order('backup', { now: true }))) : null,
       el('div', { class: 'row' }, el('a', { href: '/pogue-manager.crt' }, W.trust)),
       el('div', { class: 'row' }, button(W.sign_out, async () => { try { await ask('leave'); } catch (e) { complain(e); } location.assign('/'); }))].flat();
   },

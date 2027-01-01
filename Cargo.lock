@@ -3217,9 +3217,11 @@ name = "pogue-manager"
 version = "0.2.0"
 dependencies = [
  "ab_glyph",
+ "argon2",
  "chrono",
  "eframe",
  "egui_kittest",
+ "flate2",
  "image",
  "pogue-arcade-protocol",
  "qrcodegen",

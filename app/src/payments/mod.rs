@@ -2,7 +2,7 @@
 //! with a key that only the other side has. Nothing can be taken away here, and no PIN or save can be read.
 mod answer;
 mod dialog;
-mod keys;
+pub(crate) mod keys;
 #[cfg(test)]
 mod tests;
 

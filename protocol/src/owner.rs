@@ -452,7 +452,75 @@ impl Till {
     }
 }
 
+/// For copies of everything that the desk keeps, and for taking a customer back from one; for threads of their own.
+#[derive(Clone)]
+pub struct Copies(Arc<Inner>);
+impl Copies {
+    /// Calls `f` while no customer, no credit and no statistic changes, and all of it is on the disk. The stations' answers wait
+    /// meanwhile, so it has to be quick, and it may ask nothing of the console.
+    pub fn still<R>(&self, f: impl FnOnce() -> R) -> R {
+        // (in the order in which they lock each other)
+        self.0.stats.still(|| self.0.customers.still(|| self.0.accounts.still(f)))
+    }
+    /// Calls `f` with a customer's folder while no file in it comes or goes; None: they aren't there any more.
+    pub fn with_customer<R>(&self, id: &str, f: impl FnOnce(&Path) -> R) -> Option<R> {
+        self.0.customers.with_folder(id, f)
+    }
+    /// Takes a customer back from a copy of their folder, which has to be on the same disk, and of their account's file. `id`: of
+    /// one who is here. Their id, and whether what they log in with is theirs again.
+    pub fn bring_back(&self, id: Option<&str>, from: &Path, account: Option<&[u8]>, what: &Bring) -> Result<(String, bool), String> {
+        let (games, login) = (&what.games, what.details);
+        if id.is_some_and(|i| what.credit && account.is_some() && self.0.accounts.get(i).is_some_and(|p| !p.open.is_empty())) {
+            return Err("somebody plays on it".into());
+        }
+        let account = account.filter(|_| login || what.credit);
+        if let Some(a) = account {
+            // looked at before anybody is made
+            serde_json::from_slice::<crate::accounts::Purse>(a).map_err(|e| e.to_string())?;
+        }
+        let new = self.0.customers.bring_back(id, from, games, what.details)?;
+        let rest = || {
+            if id.is_none() {
+                self.0.stats.bring(&self.0.customers, &new, from)?;
+            }
+            account.map_or(Ok(true), |a| self.0.accounts.bring_back(a, &new, login, what.credit).map_err(|e| match e { No::File(e) => e, e => format!("{e:?}") }))
+        };
+        match rest() {
+            Ok(free) => Ok((new, free)),
+            Err(e) => {
+                // all of somebody new, or nothing: or the next try would make one more
+                if id.is_none() {
+                    self.0.customers.remove(&new, vec![]).map(drop).unwrap_or_else(crate::log);
+                    self.0.stats.forget(&new);
+                }
+                Err(e)
+            }
+        }
+    }
+}
+/// What of a customer is taken back.
+#[derive(Clone, Debug, Default)]
+pub struct Bring {
+    /// Their name, notes, picture, settings, and what they log in with.
+    pub details: bool,
+    /// The games whose saves are.
+    pub games: HashSet<String>,
+    pub credit: bool,
+}
+
+/// Keeps every other program out of a desk's folder for as long as the file is open.
+pub fn alone(dir: &Path) -> Result<std::fs::File, String> {
+    crate::station::alone(dir, Duration::from_secs(2))
+}
+
 impl Console {
+    pub fn copies(&self) -> Copies {
+        Copies(self.inner.clone())
+    }
+    /// What the stations know this desk by.
+    pub fn key(&self) -> Public {
+        self.inner.keys.public
+    }
     pub fn till(&self) -> Till {
         Till(Arc::downgrade(&self.inner))
     }

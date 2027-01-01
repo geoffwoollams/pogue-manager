@@ -307,7 +307,7 @@ impl Itself {
     }
 
     /// Fetches it, and puts it in the place of this one.
-    fn fetch(&self, f: Found) {
+    pub(crate) fn fetch(&self, f: Found) {
         self.start(Step::Fetching(0, 0), move |i| {
             let Some(program) = &i.program else { return lock(&i.now).step = Step::Idle };
             let r = match i.still(f) {
@@ -333,7 +333,7 @@ impl App {
             self.own.hear();
         }
         // what would be lost is finished first, and nobody is interrupted in another window
-        let busy = self.saving.is_some() || self.working.is_some() || !self.deleting.is_empty() || self.placing.is_some() || self.own.busy()
+        let busy = self.backups.busy() || self.saving.is_some() || self.working.is_some() || !self.deleting.is_empty() || self.placing.is_some() || self.own.busy()
             || self.library.going() || self.games.adding() > 0 || self.updates.busy() != crate::updates::Busy::No
             || !matches!(self.dialog, None | Some(crate::dialogs::Dialog::Itself { .. }));
         if let (Step::Ready, false, Some(program)) = (self.itself.step(), busy, &self.itself.inner.program) {
@@ -382,16 +382,25 @@ impl App {
                 });
             }
             Step::Ready => para(ui, t!("The new version starts as soon as everything else is finished.").into()),
+            _ if self.backups.is_before_update() => {
+                para(ui, t!("A backup is made first. Then the new version is downloaded.").into());
+                self.backup_progress(ui);
+            }
             step => {
                 para(ui, if can { t!("The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile.") } else { t!("This app can't replace its own file here. Download the new version from its page, and start that one from now on.") }.into());
                 if let Some(error) = self.itself.error() {
                     ui.add(egui::Label::new(RichText::new(t!("It didn't work: {error}", error)).color(theme::warn(ui))).wrap());
                 }
+                let unsaved = self.backups.failed_before_update().map(Into::<String>::into);
+                if let Some(error) = &unsaved {
+                    ui.add(egui::Label::new(RichText::new(t!("The backup didn't work: {error}", error)).color(theme::warn(ui))).wrap());
+                }
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let size = egui::vec2(120.0, theme::HIGH);
-                    if can && theme::colored(ui, step == Step::Idle, theme::PLAY, RichText::new(t!("Yes, update")).bold(), size).clicked() {
-                        self.itself.fetch(f);
+                    let yes = if unsaved.is_some() { t!("Update without a backup") } else { t!("Yes, update") };
+                    if can && theme::colored(ui, step == Step::Idle, theme::PLAY, RichText::new(yes).bold(), size).clicked() {
+                        self.update_itself(ui.ctx(), f);
                     }
                     let no = ui.add(egui::Button::new(t!("Not now")).min_size(egui::vec2(100.0, theme::HIGH)));
                     if ui.memory(|m| m.focused()).is_none() {

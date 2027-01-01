@@ -25,7 +25,8 @@ pub(crate) const SPARE: u64 = 1 << 30;
 pub(crate) const NO_ROOM: &str = "there is no room for it";
 const TOO_MANY: &str = "they have saves of too many games";
 const LONGEST_NAME: usize = 100;
-const LONGEST_NOTE: usize = 2000;
+/// Of the notes, in characters.
+pub const LONGEST_NOTE: usize = 50_000;
 const MOST_VISITS: usize = 5000;
 /// What came of a save that couldn't be fetched to its end stays so long.
 const GATHERS: Duration = Duration::from_secs(7 * 24 * 3600);
@@ -147,6 +148,9 @@ struct Person {
     /// The checksum of those that they took the place of; empty when they were only added.
     #[serde(default)]
     chose_over: String,
+    /// What they were called for the program before they were deleted and taken back.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    was: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -257,7 +261,7 @@ pub(crate) struct Out {
 }
 
 /// The folder of a game's files.
-fn folder(game: &str) -> String {
+pub fn folder(game: &str) -> String {
     blob_of(game.as_bytes()).sha256[..32].into()
 }
 
@@ -335,6 +339,11 @@ impl Customers {
     pub fn get(&self, id: &str) -> Option<Customer> {
         lock(&self.held).all.get(id).map(|o| o.person.customer.clone())
     }
+    /// The id that somebody has here who had this one once: the same, or another since they were deleted and taken back.
+    pub fn now_called(&self, id: &str) -> Option<String> {
+        let h = lock(&self.held);
+        if h.all.contains_key(id) { Some(id.into()) } else { h.all.iter().find(|(_, o)| o.person.was.iter().any(|w| w == id)).map(|(i, _)| i.clone()) }
+    }
     pub fn visits(&self, id: &str) -> Vec<Visit> {
         lock(&self.held).all.get(id).map(|o| o.person.visits.clone()).unwrap_or_default()
     }
@@ -398,7 +407,7 @@ impl Customers {
             let c = &mut p.customer;
             (c.id, c.since, c.last) = (was.id, was.since, was.last);
             (c.name, c.gamertag) = (crate::clean(&c.name, LONGEST_NAME), crate::clean(&c.gamertag, crate::message::LONGEST_PLAYER));
-            c.note = c.note.chars().filter(|x| *x == '\n' || !x.is_control()).take(LONGEST_NOTE).collect();
+            c.note = c.note.chars().filter(|x| matches!(x, '\n' | '\t') || !x.is_control()).take(LONGEST_NOTE).collect();
             c.most = c.most.clamp(1 << 20, MOST_EVER);
             if c.name.is_empty() {
                 c.name = was.name;
@@ -637,6 +646,129 @@ impl Customers {
         let base = there.iter().find(|g| g.game == save.game).and_then(|g| g.current()).map(|v| v.save.sha256.clone());
         self.keep(id, &b, &serde_json::to_vec(&save).map_err(|e| e.to_string())?, &save, base.as_deref(), ("", ""))?;
         Ok(left_out)
+    }
+
+    // ------------------------------------------------------------------------------------------------------------- backups
+
+    /// Calls `f` while nothing in the list changes.
+    pub(crate) fn still<R>(&self, f: impl FnOnce() -> R) -> R {
+        let _h = lock(&self.held);
+        f()
+    }
+
+    /// Calls `f` with a customer's folder while no file in it comes or goes. Stations wait meanwhile, so it has to be quick.
+    pub(crate) fn with_folder<R>(&self, id: &str, f: impl FnOnce(&Path) -> R) -> Option<R> {
+        let busy = self.busy(id).ok()?;
+        let _busy = lock(&busy);
+        self.at_folder(id).map(|d| f(&d))
+    }
+
+    /// What a copy of a customer's folder has of this game, if it is all there and nothing in it can be run.
+    fn copied(from: &Path, g: &GameSaves, v: &Version) -> Result<(Blobs, Vec<u8>, Save), String> {
+        let wrong = || format!("the saves of {} can't be read", g.title);
+        let b = Blobs::at(from.join(folder(&g.game)));
+        let list = b.list(&v.save).ok_or_else(wrong)?;
+        let s = b.save(&v.save).filter(|s| s.game == g.game).ok_or_else(wrong)?;
+        for f in &s.files {
+            let mut head = Vec::new();
+            let read = std::fs::File::open(b.path(&f.blob.sha256)).and_then(|f| std::io::Read::read_to_end(&mut std::io::Read::take(f, 8), &mut head));
+            if !b.has(&f.blob) || read.is_err() || runs(&head) {
+                return Err(wrong());
+            }
+        }
+        Ok((b, list, s))
+    }
+
+    /// Takes a customer back from a copy of their folder on the same disk, with the saves of these games: their id. One who is here
+    /// (`id`) gets the saves that counted then, which count from now on, and what was here stays as an earlier version; and with
+    /// `details` their name, notes, picture and settings. One who was deleted comes back with all versions, as somebody new: the
+    /// stations forget everything of the old id.
+    pub(crate) fn bring_back(&self, id: Option<&str>, from: &Path, games: &HashSet<String>, details: bool) -> Result<String, String> {
+        let old = store::read_json::<Person>(&from.join("person.json"))?.ok_or("no such customer")?;
+        let mut saves: Saves = store::read_large(&from.join("saves.json"))?.unwrap_or_default();
+        saves.games.retain(|g| games.contains(&g.game) && is_game(&g.game));
+        saves.games.truncate(MOST_GAMES);
+        let mut c = old.customer;
+        (c.name, c.gamertag) = (crate::clean(&c.name, LONGEST_NAME), crate::clean(&c.gamertag, crate::message::LONGEST_PLAYER));
+        c.note = c.note.chars().filter(|x| matches!(x, '\n' | '\t') || !x.is_control()).take(LONGEST_NOTE).collect();
+        c.most = c.most.min(MOST_EVER);
+        if c.name.is_empty() || !settings_fit(&c.settings) {
+            return Err("not a customer's folder".into());
+        }
+        let picture = |to: &Path| match std::fs::read(from.join("picture")) {
+            Ok(b) => store::write(&to.join("picture"), &b),
+            Err(_) => Ok(()),
+        };
+        if let Some(id) = id {
+            // looked at first: all of it comes, or nothing
+            let all = saves.games.iter().filter_map(|g| Some((g, g.current()?))).map(|(g, v)| Self::copied(from, g, v)).collect::<Result<Vec<_>, _>>()?;
+            let busy = self.busy(id)?;
+            let _busy = lock(&busy);
+            self.make_room(id, all.iter().map(|x| x.2.bytes()).sum())?;
+            for (new, list, save) in &all {
+                let has = self.blobs(id, &save.game)?;
+                let base = self.saves(id).iter().find(|g| g.game == save.game).and_then(|g| g.current()).map(|v| v.save.sha256.clone());
+                let given = self.may_keep(id, list, save, base.as_deref(), "").and_then(|_| {
+                    // (the same file can be in it twice, and is moved only once)
+                    if save.files.iter().all(|f| new.give(&has, &f.blob)) { Ok(()) } else { Err(format!("the saves of {} can't be read", save.title)) }
+                });
+                if let Err(e) = given.and_then(|_| self.keep(id, &has, list, save, base.as_deref(), ("", ""))) {
+                    self.sweep(id, &save.game);
+                    return Err(e);
+                }
+            }
+            if details {
+                self.change_person(&mut lock(&self.held), id, |p| {
+                    let now = &mut p.customer;
+                    (now.name, now.gamertag, now.note, now.most, now.settings) = (c.name, c.gamertag, c.note, c.most, c.settings);
+                    (p.chose, p.chose_over) = Default::default();
+                })?;
+                picture(&self.at(id))?;
+            }
+            return Ok(id.into());
+        }
+        for g in &mut saves.games {
+            // an old one that is damaged doesn't keep the others back; the one that counts has to be whole
+            if let Some(v) = g.current() {
+                Self::copied(from, g, v)?;
+            }
+            let whole: HashSet<u64> = g.versions.iter().filter(|v| Self::copied(from, g, v).is_ok()).map(|v| v.n).collect();
+            g.versions.retain(|v| whole.contains(&v.n));
+            g.asks.retain(|a| whole.contains(a));
+        }
+        let bytes = saves.games.iter().map(|g| room(&from.join(folder(&g.game)))).sum::<u64>();
+        if self.free() < bytes.saturating_add(SPARE) {
+            return Err(NO_ROOM.into());
+        }
+        let id = crate::hex(&crate::random::<16>());
+        let to = self.at(&id);
+        store::folder(&to)?;
+        let made = (|| {
+            for g in &saves.games {
+                let (a, b) = (from.join(folder(&g.game)), to.join(folder(&g.game)));
+                std::fs::rename(a, b).map_err(|e| e.to_string())?;
+            }
+            picture(&to)?;
+            store::write_json(&to.join("saves.json"), &saves)?;
+            let mut was = old.was;
+            was.push(std::mem::replace(&mut c.id, id.clone()));
+            let person = Person { customer: c, visits: old.visits, was, ..Person::default() };
+            // the last: without it they never came about
+            store::write_json(&to.join("person.json"), &person)?;
+            Ok(person)
+        })();
+        let person = match made {
+            Ok(p) => p,
+            Err(e) => {
+                let _ = std::fs::remove_dir_all(&to);
+                return Err(e);
+            }
+        };
+        let mut h = lock(&self.held);
+        h.index(&id, &person.visits);
+        h.all.insert(id.clone(), One { person, saves, busy: Arc::default() });
+        self.changed();
+        Ok(id)
     }
 
     /// Everything that a station is given of one.

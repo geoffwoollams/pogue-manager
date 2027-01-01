@@ -4,224 +4,245 @@ msgstr ""
 "Language: zh-TW\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 day"
 msgstr "1 天"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 hour"
 msgstr "1 小時"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "1 week"
 msgstr "1 週"
 
-#: src/credit.rs:17
+#: src/credit.rs:18
 msgid "30 days"
 msgstr "30 天"
 
-#: src/credit.rs:262
+#: src/credit.rs:265
 msgid "4 digits or more"
 msgstr "至少 4 位數字"
 
-#: src/credit.rs:69
+#: src/credit.rs:70
 msgid "A PIN has {from} to {to} digits."
 msgstr "PIN 碼為 {from} 到 {to} 位數字。"
 
-#: src/here.rs:309
+#: src/here.rs:310
 msgid "A Pogue program, or its offline installer"
 msgstr "Pogue 程式或它的離線安裝程式"
 
-#: src/credit.rs:70
+#: src/backup/dialog.rs:106
+msgid "A backup has the customers with their saves and credit, the log, the stations, and all settings. Games, shaders and downloads aren't in it."
+msgstr "備份包含會員及其存檔和時數、記錄、機台，以及所有設定。不包含遊戲、著色器和下載的內容。"
+
+#: src/backup/dialog.rs:153
+#: src/backup/mod.rs:412
+msgid "A backup is being made…"
+msgstr "正在備份…"
+
+#: src/itself.rs:386
+msgid "A backup is made first. Then the new version is downloaded."
+msgstr "會先進行備份，再下載新版本。"
+
+#: src/credit.rs:71
 msgid "A code has 4 to 40 letters and digits."
 msgstr "代碼由 4 到 40 個英文字母和數字組成。"
 
-#: src/dialogs.rs:661
+#: src/dialogs.rs:767
 msgid "A code to open this app"
 msgstr "開啟此應用程式的代碼"
 
-#: src/library.rs:435
+#: src/library.rs:436
 msgid "A copy of each game is made for the stations. Your saves, names and play time stay out of it, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
 msgstr "會為機台製作每個遊戲的副本。您的存檔、玩家名稱和遊戲時間不會包含在內，但遊戲保存在本身資料夾中的存檔除外，許多 DOS 和 Windows 3.x 遊戲都是這樣保存的。"
 
-#: src/customers.rs:717
+#: src/customers.rs:742
 msgid "A copy that was saved here or in another Pogue Manager. What is here stays as an earlier version."
 msgstr "在這裡或另一個 Pogue Manager 中儲存的副本。這裡現有的內容會保留為較早的版本。"
 
-#: src/updates.rs:498
+#: src/updates.rs:516
 msgid "A file arrived damaged. Try again."
 msgstr "有檔案在傳送時損壞。請再試一次。"
 
-#: src/happened.rs:128
 #: src/happened.rs:133
-#: src/happened.rs:150
-#: src/happened.rs:153
-#: src/happened.rs:452
-#: src/payments/dialog.rs:146
+#: src/happened.rs:138
+#: src/happened.rs:155
+#: src/happened.rs:158
+#: src/happened.rs:522
+#: src/payments/dialog.rs:147
 msgid "A former customer"
 msgstr "以前的會員"
 
-#: src/shared.rs:668
+#: src/shared.rs:671
 msgid "A game waits for a file"
 msgstr "有遊戲在等待檔案"
 
-#: src/happened.rs:217
+#: src/happened.rs:222
 msgid "A message was sent to {station}"
 msgstr "已傳送訊息到 {station}"
 
-#: src/web/api.rs:25
+#: src/web/api.rs:26
 msgid "A name for this phone"
 msgstr "這支手機的名稱"
 
-#: src/station.rs:729
+#: src/station.rs:736
 msgid "A new setup file"
 msgstr "新的設定檔"
 
-#: src/dialogs.rs:697
-msgid "A page for phones that does what this app does. It is off until you turn it on."
-msgstr "供手機使用的網頁，功能與此應用程式相同。在您開啟之前，它是關閉的。"
-
-#: src/credit.rs:178
-#: src/credit.rs:582
+#: src/credit.rs:179
+#: src/credit.rs:605
 msgid "A pass runs until {time}"
 msgstr "通行證有效至 {time}"
 
-#: src/credit.rs:142
+#: src/credit.rs:143
 msgid "A pass starts when they first log in and then runs by the calendar, whether they play or not. Until it ends they can log in as often as they like. It is used before credit."
 msgstr "通行證從第一次登入開始依日曆時間計算，無論是否在玩。到期之前可以隨時登入，次數不限。它會先於時數使用。"
 
-#: src/web/dialog.rs:230
+#: src/web/dialog.rs:219
 msgid "A phone"
 msgstr "手機"
 
-#: src/happened.rs:190
+#: src/happened.rs:195
 msgid "A session of {n} minute began at {station}"
 msgid_plural "A session of {n} minutes began at {station}"
 msgstr[0] "{station} 開始了 {n} 分鐘的時段"
 
-#: src/happened.rs:188
+#: src/happened.rs:193
 msgid "A session without a time limit began at {station}"
 msgstr "{station} 開始了不限時的時段"
 
-#: src/dialogs.rs:627
+#: src/dialogs.rs:725
 msgid "A sound when a station's time is up"
 msgstr "機台時間到時播放音效"
 
-#: src/payments/dialog.rs:85
+#: src/backup/dialog.rs:716
+msgid "A station gets the settings that it had then, as soon as it can be reached. Its games stay."
+msgstr "一旦能連線到機台，就會套用它當時的設定。機台上的遊戲會保留。"
+
+#: src/backup/dialog.rs:555
+msgid "A station's settings"
+msgstr "機台的設定"
+
+#: src/payments/dialog.rs:86
 msgid "A till or a website, for example, that takes a payment and puts the time on the customer's account here. Each system gets a key of its own, and can do only what you allow it. None of them can take credit away, or see a PIN."
 msgstr "例如收銀系統或網站：收款後，將時間加到這裡的會員帳號。每個系統都有自己的金鑰，而且只能做您允許的事。任何系統都不能收回時數，也看不到 PIN 碼。"
 
-#: src/pull.rs:902
+#: src/pull.rs:918
 msgid "A whole Windows installation is taken as it is, with everything saved in it and its product key."
 msgstr "完整安裝的 Windows 會原樣取用，包括其中儲存的所有內容和它的產品金鑰。"
 
-#: src/happened.rs:185
+#: src/happened.rs:190
 msgid "A wrong code was typed at {station}"
 msgstr "有人在 {station} 輸入了錯誤的代碼"
 
-#: src/station.rs:116
+#: src/dialogs.rs:648
+msgid "About"
+msgstr "關於"
+
+#: src/station.rs:117
 msgid "About keeping saves"
 msgstr "關於保留存檔"
 
-#: src/dialogs.rs:342
-#: src/station.rs:691
-#: src/web/api.rs:25
-#: src/web/api.rs:51
+#: src/dialogs.rs:380
+#: src/station.rs:698
+#: src/web/api.rs:26
+#: src/web/api.rs:52
 msgid "Add"
 msgstr "新增"
 
-#: src/customers.rs:511
+#: src/customers.rs:535
 msgid "Add a customer"
 msgstr "新增會員"
 
-#: src/web/dialog.rs:183
+#: src/web/dialog.rs:172
 msgid "Add a phone"
 msgstr "新增手機"
 
-#: src/dialogs.rs:278
-#: src/lib.rs:679
-#: src/lib.rs:714
-#: src/lib.rs:778
-#: src/web/api.rs:40
+#: src/dialogs.rs:316
+#: src/lib.rs:760
+#: src/lib.rs:795
+#: src/lib.rs:862
+#: src/web/api.rs:41
 msgid "Add a station"
 msgstr "新增機台"
 
-#: src/pull.rs:759
+#: src/pull.rs:768
 msgid "Add a station first: one that has the games and what they run on."
 msgstr "請先新增一台機台，其中要有遊戲和遊戲執行所需的元件。"
 
-#: src/payments/dialog.rs:105
+#: src/payments/dialog.rs:106
 msgid "Add a system…"
 msgstr "新增系統…"
 
-#: src/payments/dialog.rs:164
+#: src/payments/dialog.rs:165
 msgid "Add credit"
 msgstr "增加時數"
 
-#: src/station.rs:94
+#: src/station.rs:95
 msgid "Add friends"
 msgstr "新增好友"
 
-#: src/station.rs:245
+#: src/station.rs:249
 msgid "Add from Pogue on this computer…"
 msgstr "從這台電腦的 Pogue 新增…"
 
-#: src/station.rs:237
-#: src/station.rs:723
+#: src/station.rs:241
+#: src/station.rs:730
 msgid "Add games…"
 msgstr "新增遊戲…"
 
-#: src/payments/dialog.rs:207
+#: src/payments/dialog.rs:208
 msgid "Add it and show its key"
 msgstr "新增並顯示金鑰"
 
-#: src/payments/dialog.rs:165
+#: src/payments/dialog.rs:166
 msgid "Add passes"
 msgstr "增加通行證"
 
-#: src/web/api.rs:30
+#: src/web/api.rs:31
 msgid "Add time"
 msgstr "加時"
 
-#: src/customers.rs:143
+#: src/customers.rs:150
 msgid "Add {name} as a customer"
 msgstr "將 {name} 新增為會員"
 
-#: src/library.rs:499
+#: src/library.rs:500
 msgid "Add {n} game"
 msgid_plural "Add {n} games"
 msgstr[0] "新增 {n} 個遊戲"
 
-#: src/sidebar.rs:167
-#: src/sidebar.rs:169
+#: src/sidebar.rs:172
+#: src/sidebar.rs:174
 msgid "Add {n} minute"
 msgid_plural "Add {n} minutes"
 msgstr[0] "增加 {n} 分鐘"
 
-#: src/credit.rs:206
+#: src/credit.rs:208
 msgid "Add {what}"
 msgstr "增加：{what}"
 
-#: src/library.rs:529
+#: src/library.rs:530
 msgid "Added"
 msgstr "已新增"
 
-#: src/credit.rs:568
+#: src/credit.rs:591
 msgid "Added: {what}"
 msgstr "已增加：{what}"
 
-#: src/dialogs.rs:324
-#: src/sidebar.rs:89
-#: src/web/api.rs:35
-#: src/web/dialog.rs:191
+#: src/dialogs.rs:362
+#: src/sidebar.rs:91
+#: src/web/api.rs:36
+#: src/web/dialog.rs:180
 msgid "Address"
 msgstr "位址"
 
-#: src/payments/dialog.rs:110
+#: src/payments/dialog.rs:111
 msgid "Address and certificate"
 msgstr "位址和憑證"
 
-#: src/station.rs:115
+#: src/station.rs:116
 msgid "After a restart"
 msgstr "重新啟動後"
 
@@ -229,159 +250,208 @@ msgstr "重新啟動後"
 msgid "After an update of the graphics driver, what was prepared before is thrown away by itself, and is shared again once one of the ticked stations has prepared it anew."
 msgstr "顯示卡驅動程式更新後，先前準備的內容會自動捨棄；等某台已勾選的機台重新準備好後，會再次共用。"
 
-#: src/dialogs.rs:665
-#: src/station.rs:633
-#: src/web/api.rs:37
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/dialogs.rs:784
+#: src/station.rs:640
+#: src/web/api.rs:38
+#: src/web/dialog.rs:120
 msgid "Again"
 msgstr "再輸入一次"
 
-#: src/credit.rs:443
+#: src/credit.rs:466
 msgid "All codes"
 msgstr "所有代碼"
 
-#: src/customers.rs:629
+#: src/backup/dialog.rs:662
+#: src/customers.rs:653
 msgid "All customers"
 msgstr "所有會員"
 
-#: src/happened.rs:504
+#: src/happened.rs:611
 msgid "All games"
 msgstr "所有遊戲"
 
-#: src/dialogs.rs:213
-#: src/web/api.rs:55
+#: src/dialogs.rs:247
+#: src/web/api.rs:56
 msgid "All of them"
 msgstr "全部"
 
-#: src/station.rs:568
+#: src/station.rs:575
 msgid "All of these settings but the name and the gamertag. A station that is off gets them when it is back."
 msgstr "除了名稱和玩家代號以外的所有設定。未開機的機台會在恢復連線後收到設定。"
 
-#: src/happened.rs:503
+#: src/happened.rs:610
 msgid "All players"
 msgstr "所有玩家"
 
-#: src/happened.rs:495
+#: src/happened.rs:602
 msgid "All stations"
 msgstr "所有機台"
 
-#: src/station.rs:573
+#: src/station.rs:580
 msgid "All stations get these settings."
 msgstr "所有機台都會套用這些設定。"
 
-#: src/payments/dialog.rs:157
+#: src/payments/dialog.rs:158
 msgid "All systems"
 msgstr "所有系統"
 
-#: src/customers.rs:963
+#: src/customers.rs:1046
 msgid "All {n} games"
 msgstr "全部 {n} 個遊戲"
 
-#: src/credit.rs:412
+#: src/credit.rs:428
 msgid "Allow customers to create their own accounts"
 msgstr "允許會員自行建立帳號"
 
-#: src/payments/dialog.rs:116
+#: src/payments/dialog.rs:117
 msgid "Always encrypted. With its own certificate this computer can be reached from your network. For a website on the internet, give it a certificate for its name there, and let your router pass the port on. Systems that always come from the same address should be allowed from there only."
 msgstr "一律加密。使用這台電腦自己的憑證時，可以從您的網路連線到它。若要供網際網路上的網站使用，請為它在網際網路上的名稱提供憑證，並讓路由器轉送此連接埠。若系統一律從相同的位址連線，應該只允許該位址。"
 
-#: src/credit.rs:394
+#: src/credit.rs:410
 msgid "An account can't be read, and nothing is changed in it: {file}"
 msgstr "有一個帳號無法讀取，其中的內容不會有任何變更：{file}"
 
-#: src/credit.rs:67
+#: src/credit.rs:68
 msgid "An email address or username has 3 to 100 characters and no spaces."
 msgstr "電子郵件地址或使用者名稱為 3 到 100 個字元，不含空格。"
 
-#: src/updates.rs:502
+#: src/updates.rs:520
 msgid "Another desk is updating this station."
 msgstr "另一個櫃檯正在更新這台機台。"
 
-#: src/web/dialog.rs:119
+#: src/backup/dialog.rs:228
+msgid "Another drive, or a folder on another computer: each backup goes to both."
+msgstr "另一個磁碟機，或另一台電腦上的資料夾：每次備份都會同時存到兩邊。"
+
+#: src/backup/dialog.rs:217
+msgid "Another folder…"
+msgstr "其他資料夾…"
+
+#: src/web/dialog.rs:117
 msgid "Another one signs all phones out."
 msgstr "更換密碼會將所有手機登出。"
 
-#: src/sidebar.rs:137
+#: src/sidebar.rs:142
 msgid "Any number of minutes: click to type it"
 msgstr "任意分鐘數：按一下即可輸入"
 
-#: src/station.rs:83
+#: src/customers.rs:840
+msgid "Anything worth knowing about them. Only seen here, and saved as you type."
+msgstr "關於這位會員，任何值得記下的事都可以寫在這裡。只有這裡看得到，輸入後會自動儲存。"
+
+#: src/station.rs:84
 msgid "Appearance"
 msgstr "外觀"
 
-#: src/station.rs:142
+#: src/station.rs:145
 msgid "Ask at the desk to play."
 msgstr "想玩遊戲，請洽櫃檯。"
 
-#: src/station.rs:106
+#: src/station.rs:107
 msgid "Ask each visitor for a name"
 msgstr "詢問每位訪客的名稱"
 
-#: src/station.rs:743
+#: src/station.rs:750
 msgid "Ask me before each station is added"
 msgstr "新增每台機台前先詢問我"
 
-#: src/library.rs:467
+#: src/library.rs:468
 msgid "Asking Pogue for its games…"
 msgstr "正在向 Pogue 取得遊戲清單…"
 
-#: src/pull.rs:810
+#: src/pull.rs:819
 msgid "Asking the station what it has…"
 msgstr "正在向機台查詢有哪些內容…"
 
-#: src/lib.rs:689
+#: src/lib.rs:770
 msgid "Asks for the code to open it again. The stations go on."
 msgstr "再次開啟時需要輸入代碼。機台會繼續運作。"
 
-#: src/dialogs.rs:674
-#: src/station.rs:655
-#: src/web/api.rs:38
-#: src/web/api.rs:483
+#: src/backup/dialog.rs:198
+msgid "At"
+msgstr "時間"
+
+#: src/dialogs.rs:793
+#: src/station.rs:662
+#: src/web/api.rs:39
+#: src/web/api.rs:523
 msgid "At least four characters, please."
 msgstr "請輸入至少四個字元。"
 
-#: src/web/dialog.rs:138
+#: src/backup/dialog.rs:286
+#: src/web/dialog.rs:136
 msgid "At least {n} character, please."
 msgid_plural "At least {n} characters, please."
 msgstr[0] "請輸入至少 {n} 個字元。"
 
-#: src/payments/dialog.rs:169
+#: src/payments/dialog.rs:170
 msgid "At most"
 msgstr "上限"
 
-#: src/dialogs.rs:279
-#: src/web/api.rs:40
+#: src/dialogs.rs:317
+#: src/web/api.rs:41
 msgid "At the station, open arcade mode in Pogue's settings and let it show a code. Choose the station here and type the code in."
 msgstr "在機台上，前往 Pogue 設定中的「街機模式」，並讓它顯示代碼。然後在這裡選擇該機台，並輸入代碼。"
 
-#: src/credit.rs:274
+#: src/credit.rs:277
 msgid "At two stations their time is used twice as fast, and so on."
 msgstr "同時在兩台機台登入時，時間會以兩倍速度消耗，依此類推。"
 
-#: src/station.rs:162
+#: src/station.rs:166
 msgid "Automatic"
 msgstr "自動"
 
-#: src/library.rs:513
-#: src/pull.rs:663
+#: src/backup/mod.rs:191
+msgid "Automatic backups are off."
+msgstr "自動備份已關閉。"
+
+#: src/library.rs:514
+#: src/pull.rs:666
 msgid "Back to the games"
 msgstr "返回遊戲清單"
 
-#: src/sidebar.rs:71
+#: src/backup/dialog.rs:188
+msgid "Back up automatically every day"
+msgstr "每天自動備份"
+
+#: src/backup/dialog.rs:261
+msgid "Back up before this app is updated"
+msgstr "更新此應用程式前先備份"
+
+#: src/backup/dialog.rs:158
+#: src/web/api.rs:58
+msgid "Back up now"
+msgstr "立即備份"
+
+#: src/backup/dialog.rs:299
+msgid "Back up without a password"
+msgstr "不使用密碼備份"
+
+#: src/dialogs.rs:648
+#: src/web/api.rs:58
+msgid "Backups"
+msgstr "備份"
+
+#: src/backup/mod.rs:389
+msgid "Backups…"
+msgstr "備份…"
+
+#: src/sidebar.rs:73
 msgid "Began"
 msgstr "開始時間"
 
-#: src/dialogs.rs:162
-#: src/web/api.rs:31
+#: src/dialogs.rs:196
+#: src/web/api.rs:32
 msgid "Begin a new session?"
 msgstr "要開始新的時段嗎？"
 
-#: src/dialogs.rs:174
-#: src/web/api.rs:50
+#: src/dialogs.rs:208
+#: src/web/api.rs:51
 msgid "Begin it"
 msgstr "開始"
 
-#: src/sidebar.rs:116
+#: src/sidebar.rs:118
 msgid "Begins without what is missing."
 msgstr "會在缺少部分內容的情況下開始。"
 
@@ -389,107 +459,120 @@ msgstr "會在缺少部分內容的情況下開始。"
 msgid "Being set up: {n} of {all} done"
 msgstr "設定中：已完成 {n}/{all}"
 
-#: src/sidebar.rs:270
+#: src/sidebar.rs:275
 msgid "Brings up to date what games run in, so that no visitor has to wait for it. Stations do it by themselves after an update."
 msgstr "更新遊戲執行所需的元件，讓訪客不必等待。機台在更新之後會自行執行這項工作。"
 
-#: src/station.rs:93
+#: src/station.rs:94
 msgid "Buy content"
 msgstr "購買內容"
 
-#: src/credit.rs:274
+#: src/credit.rs:277
 msgid "Can be logged in at several stations at once"
 msgstr "可以同時在多台機台登入"
 
-#: src/credit.rs:279
+#: src/credit.rs:282
 msgid "Can't log in for now"
 msgstr "暫時不能登入"
 
-#: src/customers.rs:285
-#: src/dialogs.rs:132
-#: src/dialogs.rs:347
-#: src/dialogs.rs:531
-#: src/dialogs.rs:590
-#: src/happened.rs:576
-#: src/reports.rs:295
-#: src/station.rs:501
-#: src/web/api.rs:25
+#: src/customers.rs:298
+#: src/dialogs.rs:142
+#: src/dialogs.rs:385
+#: src/dialogs.rs:571
+#: src/dialogs.rs:631
+#: src/happened.rs:683
+#: src/reports.rs:296
+#: src/station.rs:508
+#: src/web/api.rs:26
 msgid "Cancel"
 msgstr "取消"
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "Certificate (a .pem file)"
 msgstr "憑證（.pem 檔案）"
 
-#: src/dialogs.rs:672
+#: src/dialogs.rs:791
 msgid "Change the code"
 msgstr "變更代碼"
 
-#: src/web/dialog.rs:151
+#: src/backup/dialog.rs:284
+#: src/web/dialog.rs:149
 msgid "Change the password"
 msgstr "變更密碼"
 
-#: src/library.rs:528
+#: src/library.rs:529
 msgid "Changed since you added it"
 msgstr "新增後有變更"
 
-#: src/station.rs:90
+#: src/station.rs:91
 msgid "Chat with other players"
 msgstr "與其他玩家聊天"
 
-#: src/updates.rs:483
+#: src/updates.rs:501
 msgid "Checking the update"
 msgstr "正在檢查更新檔"
 
-#: src/pull.rs:750
+#: src/pull.rs:753
 msgid "Checking what came…"
 msgstr "正在檢查收到的內容…"
 
-#: src/pull.rs:45
+#: src/pull.rs:46
 #: src/shared.rs:75
 msgid "Chinese, Japanese and Korean text"
 msgstr "中文、日文和韓文文字"
 
-#: src/sidebar.rs:185
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:513
+msgid "Choose a backup. You say next what of it you want back."
+msgstr "請選擇一個備份。下一步再選擇要還原其中的哪些內容。"
+
+#: src/sidebar.rs:190
+#: src/web/api.rs:48
 msgid "Choose a customer, or leave the name empty."
 msgstr "請選擇會員，或將名稱留空。"
 
-#: src/own.rs:187
+#: src/own.rs:193
 msgid "Choose a file…"
 msgstr "選擇檔案…"
 
-#: src/customers.rs:837
+#: src/backup/mod.rs:213
+msgid "Choose a folder outside of this app's own."
+msgstr "請選擇此應用程式本身資料夾以外的資料夾。"
+
+#: src/backup/dialog.rs:217
+msgid "Choose a folder…"
+msgstr "選擇資料夾…"
+
+#: src/customers.rs:920
 msgid "Choose a picture…"
 msgstr "選擇圖片…"
 
-#: src/sidebar.rs:27
+#: src/sidebar.rs:29
 msgid "Choose a station"
 msgstr "選擇機台"
 
-#: src/lib.rs:800
-#: src/web/api.rs:28
+#: src/lib.rs:884
+#: src/web/api.rs:29
 msgid "Choose all"
 msgstr "全選"
 
-#: src/lib.rs:803
+#: src/lib.rs:887
 msgid "Choose none"
 msgstr "全部不選"
 
-#: src/reports.rs:270
+#: src/reports.rs:271
 msgid "Choose one to read it."
 msgstr "選擇一份即可閱讀。"
 
-#: src/web/api.rs:28
+#: src/web/api.rs:29
 msgid "Choose several"
 msgstr "選擇多台"
 
-#: src/lib.rs:810
-#: src/web/api.rs:30
+#: src/lib.rs:894
+#: src/web/api.rs:31
 msgid "Choose those whose time is up"
 msgstr "選擇時間已到的機台"
 
-#: src/tile.rs:100
+#: src/tile.rs:108
 msgid "Choose {name}"
 msgstr "選擇 {name}"
 
@@ -497,64 +580,67 @@ msgstr "選擇 {name}"
 msgid "Classic adventures"
 msgstr "經典冒險遊戲"
 
-#: src/customers.rs:668
+#: src/customers.rs:692
 msgid "Clear it"
 msgstr "清除"
 
-#: src/customers.rs:678
+#: src/customers.rs:702
 msgid "Clear their stats…"
 msgstr "清除統計資料…"
 
-#: src/sidebar.rs:28
+#: src/sidebar.rs:30
 msgid "Click a station to give it time. Tick the boxes to choose several at once."
 msgstr "按一下機台即可給予時間。勾選方塊可一次選擇多台。"
 
-#: src/credit.rs:403
-#: src/customers.rs:606
-#: src/customers.rs:691
-#: src/customers.rs:900
-#: src/dialogs.rs:482
-#: src/dialogs.rs:597
-#: src/dialogs.rs:709
-#: src/happened.rs:583
-#: src/own.rs:247
-#: src/pull.rs:660
-#: src/reports.rs:301
-#: src/shared.rs:885
-#: src/station.rs:332
-#: src/station.rs:402
-#: src/station.rs:443
-#: src/station.rs:795
-#: src/web/api.rs:25
-#: src/web/dialog.rs:169
+#: src/backup/dialog.rs:485
+#: src/backup/dialog.rs:569
+#: src/credit.rs:419
+#: src/customers.rs:630
+#: src/customers.rs:716
+#: src/customers.rs:983
+#: src/dialogs.rs:522
+#: src/dialogs.rs:638
+#: src/dialogs.rs:651
+#: src/dialogs.rs:702
+#: src/happened.rs:690
+#: src/own.rs:254
+#: src/pull.rs:663
+#: src/reports.rs:302
+#: src/shaders.rs:78
+#: src/shared.rs:890
+#: src/station.rs:336
+#: src/station.rs:407
+#: src/station.rs:449
+#: src/station.rs:802
+#: src/web/api.rs:26
 msgid "Close"
 msgstr "關閉"
 
-#: src/credit.rs:194
-#: src/sidebar.rs:234
-#: src/web/api.rs:51
+#: src/credit.rs:195
+#: src/sidebar.rs:239
+#: src/web/api.rs:52
 msgid "Closes the games there. What wasn't used stays."
 msgstr "關閉那裡的遊戲。還沒用完的時間會保留。"
 
-#: src/sidebar.rs:213
+#: src/sidebar.rs:218
 msgid "Closes the games, destroys what the visitor saved, and leaves the station locked and free."
 msgstr "關閉遊戲、刪除訪客的存檔，並讓機台保持鎖定且空閒。"
 
-#: src/sidebar.rs:227
+#: src/sidebar.rs:232
 msgid "Closing the game…"
 msgstr "正在關閉遊戲…"
 
-#: src/credit.rs:494
-#: src/dialogs.rs:327
-#: src/web/api.rs:35
+#: src/credit.rs:517
+#: src/dialogs.rs:365
+#: src/web/api.rs:36
 msgid "Code"
 msgstr "代碼"
 
-#: src/dialogs.rs:665
+#: src/dialogs.rs:784
 msgid "Code for this app"
 msgstr "此應用程式的代碼"
 
-#: src/credit.rs:541
+#: src/credit.rs:564
 msgid "Codes"
 msgstr "代碼"
 
@@ -562,224 +648,250 @@ msgstr "代碼"
 msgid "Connecting…"
 msgstr "正在連線…"
 
-#: src/own.rs:155
-#: src/pull.rs:44
+#: src/own.rs:160
+#: src/pull.rs:45
 msgid "Console files"
 msgstr "主機檔案"
 
-#: src/shared.rs:891
+#: src/shared.rs:896
 msgid "Console files…"
 msgstr "主機檔案…"
 
-#: src/station.rs:163
+#: src/station.rs:167
 msgid "Console's own (fastest)"
 msgstr "主機原生（最快）"
 
-#: src/station.rs:101
+#: src/station.rs:102
 msgid "Consoles' games use the graphics card that saves power"
 msgstr "主機遊戲使用省電的顯示卡"
 
-#: src/credit.rs:416
+#: src/credit.rs:432
 msgid "Controllers count too. A minute before, the screen says so."
 msgstr "控制器的操作也算在內。登出前一分鐘，螢幕上會顯示提示。"
 
-#: src/customers.rs:870
+#: src/customers.rs:953
 msgid "Controllers, sound and more"
 msgstr "控制器、音效等"
 
-#: src/credit.rs:446
-#: src/credit.rs:530
-#: src/payments/dialog.rs:63
-#: src/station.rs:766
+#: src/credit.rs:469
+#: src/credit.rs:553
+#: src/payments/dialog.rs:64
+#: src/station.rs:773
 msgid "Copy"
 msgstr "複製"
 
-#: src/payments/dialog.rs:128
+#: src/payments/dialog.rs:129
 msgid "Copy the certificate"
 msgstr "複製憑證"
 
-#: src/credit.rs:422
+#: src/credit.rs:438
 msgid "Counts for credit that is given from now on."
 msgstr "只適用於今後增加的時數。"
 
-#: src/customers.rs:763
+#: src/customers.rs:788
 msgid "Counts now"
 msgstr "目前使用中"
 
 #: src/reports.rs:218
-#: src/web/api.rs:45
+#: src/web/api.rs:46
 msgid "Crash reports"
 msgstr "當機報告"
 
-#: src/customers.rs:435
-#: src/customers.rs:918
+#: src/customers.rs:454
+#: src/customers.rs:1001
 msgid "Crashes"
 msgstr "當機"
 
-#: src/payments/dialog.rs:167
+#: src/payments/dialog.rs:168
 msgid "Create accounts"
 msgstr "建立帳號"
 
-#: src/credit.rs:107
-#: src/customers.rs:643
-#: src/lib.rs:679
-#: src/lib.rs:711
-#: src/web/api.rs:51
+#: src/credit.rs:108
+#: src/customers.rs:667
+#: src/lib.rs:760
+#: src/lib.rs:792
+#: src/web/api.rs:52
 msgid "Credit"
 msgstr "時數"
 
-#: src/credit.rs:378
+#: src/credit.rs:394
 msgid "Credit and codes"
 msgstr "時數和代碼"
 
-#: src/credit.rs:251
+#: src/credit.rs:254
 msgid "Credit and codes…"
 msgstr "時數和代碼…"
 
-#: src/happened.rs:242
+#: src/backup/dialog.rs:675
+msgid "Credit as it was then: {credit}"
+msgstr "當時的時數：{credit}"
+
+#: src/happened.rs:247
 msgid "Credit was taken from {name}: {time}"
 msgstr "已收回 {name} 的時數：{time}"
 
-#: src/customers.rs:116
-#: src/customers.rs:126
-#: src/sidebar.rs:62
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:575
+msgid "Credit, saves and the log go back to that day. What was played, paid or saved since is missing."
+msgstr "時數、存檔和記錄會回到那一天。在那之後的遊玩、付款和儲存內容都會遺失。"
+
+#: src/customers.rs:119
+#: src/customers.rs:129
+#: src/sidebar.rs:64
+#: src/web/api.rs:48
 msgid "Customer"
 msgstr "會員"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Customer since"
 msgstr "成為會員日期"
 
-#: src/customers.rs:500
-#: src/lib.rs:679
-#: src/lib.rs:707
-#: src/lib.rs:707
-#: src/web/api.rs:47
+#: src/customers.rs:524
+#: src/lib.rs:760
+#: src/lib.rs:788
+#: src/lib.rs:788
+#: src/web/api.rs:48
 msgid "Customers"
 msgstr "會員"
 
-#: src/happened.rs:43
+#: src/happened.rs:48
 msgid "Customers and their saves"
 msgstr "會員及其存檔"
 
-#: src/credit.rs:409
+#: src/credit.rs:425
 msgid "Customers can log in at the stations by themselves"
 msgstr "會員可以在機台自行登入"
 
-#: src/credit.rs:250
+#: src/credit.rs:253
 msgid "Customers can't log in at the stations yet: allow it under “Credit and codes”."
 msgstr "會員還不能在機台登入：請在「時數和代碼」中允許。"
 
-#: src/lib.rs:711
+#: src/lib.rs:792
 msgid "Customers log in by themselves and play on their credit, or with a guest code"
 msgstr "會員自行登入並使用自己的時數遊玩，或使用訪客代碼"
+
+#: src/backup/dialog.rs:576
+msgid "Customers who were deleted since are back."
+msgstr "在那之後刪除的會員也會恢復。"
 
 #: src/updates.rs:68
 msgid "DOS games"
 msgstr "DOS 遊戲"
 
-#: src/station.rs:158
+#: src/station.rs:161
 msgid "Dark"
 msgstr "深色"
 
-#: src/payments/dialog.rs:174
+#: src/payments/dialog.rs:175
 msgid "Days of the longest pass"
 msgstr "通行證最長天數"
 
-#: src/station.rs:99
+#: src/backup/dialog.rs:251
+msgid "Days to keep, with the last backup of each"
+msgstr "保留的天數（每天保留最後一個備份）"
+
+#: src/station.rs:100
 msgid "Default win32 games to use GE-Proton runner"
 msgstr "win32 遊戲預設使用 GE-Proton 執行器"
 
-#: src/credit.rs:463
-#: src/customers.rs:774
-#: src/customers.rs:877
-#: src/reports.rs:282
-#: src/web/api.rs:46
+#: src/backup/dialog.rs:136
+#: src/credit.rs:486
+#: src/customers.rs:799
+#: src/customers.rs:960
+#: src/reports.rs:283
+#: src/web/api.rs:47
 msgid "Delete"
 msgstr "刪除"
 
-#: src/reports.rs:287
+#: src/reports.rs:288
 msgid "Delete all reports?"
 msgstr "要刪除所有報告嗎？"
 
-#: src/reports.rs:298
+#: src/reports.rs:299
 msgid "Delete all…"
 msgstr "全部刪除…"
 
-#: src/customers.rs:773
+#: src/customers.rs:798
 msgid "Delete everything {name} saved in {game}, the earlier ones too? This can't be undone."
 msgstr "要刪除 {name} 在 {game} 中儲存的所有內容，包括較早的存檔嗎？此動作無法復原。"
 
-#: src/credit.rs:462
+#: src/backup/dialog.rs:248
+msgid "Delete old backups automatically"
+msgstr "自動刪除舊備份"
+
+#: src/credit.rs:485
 msgid "Delete the code {code}? Nobody can use it any more, and what is left on it is gone."
 msgstr "要刪除代碼 {code} 嗎？之後任何人都無法再使用它，其中剩餘的時間也會消失。"
 
-#: src/reports.rs:288
+#: src/reports.rs:289
 msgid "Delete them"
 msgstr "刪除"
 
-#: src/credit.rs:474
-#: src/web/api.rs:54
+#: src/credit.rs:497
+#: src/web/api.rs:55
 msgid "Delete this code…"
 msgstr "刪除這個代碼…"
 
-#: src/customers.rs:885
+#: src/customers.rs:968
 msgid "Delete this customer…"
 msgstr "刪除此會員…"
 
-#: src/customers.rs:875
+#: src/backup/dialog.rs:135
+msgid "Delete what was here before the restore of {time}? This can't be undone."
+msgstr "要刪除 {time} 那次還原之前這裡的內容嗎？此動作無法復原。"
+
+#: src/customers.rs:958
 msgid "Delete {name}?"
 msgstr "要刪除 {name} 嗎？"
 
-#: src/customers.rs:789
+#: src/backup/dialog.rs:123
+#: src/customers.rs:814
 msgid "Delete…"
 msgstr "刪除…"
 
-#: src/dialogs.rs:174
-#: src/web/api.rs:31
+#: src/dialogs.rs:208
+#: src/web/api.rs:32
 msgid "Destroy and begin"
 msgstr "刪除並開始"
 
-#: src/dialogs.rs:194
-#: src/web/api.rs:32
+#: src/dialogs.rs:228
+#: src/web/api.rs:33
 msgid "Destroy and end"
 msgstr "刪除並結束"
 
-#: src/customers.rs:643
+#: src/customers.rs:667
 msgid "Details"
 msgstr "詳細資料"
 
-#: src/customers.rs:224
-#: src/customers.rs:272
-#: src/web/api.rs:49
+#: src/customers.rs:233
+#: src/customers.rs:285
+#: src/web/api.rs:50
 msgid "Do it all the same"
 msgstr "仍要繼續"
 
-#: src/customers.rs:221
+#: src/customers.rs:230
 msgid "Do it all the same?"
 msgstr "仍要繼續嗎？"
 
-#: src/station.rs:692
-#: src/web/api.rs:41
+#: src/station.rs:699
+#: src/web/api.rs:42
 msgid "Don't add it"
 msgstr "不要新增"
 
-#: src/happened.rs:42
+#: src/happened.rs:47
 msgid "Done from the desk"
 msgstr "由櫃檯完成"
 
-#: src/dialogs.rs:440
-#: src/web/api.rs:43
+#: src/dialogs.rs:479
+#: src/web/api.rs:44
 msgid "Download"
 msgstr "下載"
 
-#: src/station.rs:110
+#: src/station.rs:111
 msgid "Download a missing file itself when this desk doesn't answer"
 msgstr "櫃檯沒有回應時，自行下載缺少的檔案"
 
-#: src/shared.rs:835
-#: src/shared.rs:926
+#: src/shared.rs:839
+#: src/shared.rs:935
 msgid "Download {size}"
 msgstr "下載 {size}"
 
@@ -787,59 +899,63 @@ msgstr "下載 {size}"
 msgid "Driver {version}"
 msgstr "驅動程式 {version}"
 
-#: src/dialogs.rs:363
+#: src/dialogs.rs:401
 msgid "Each file is downloaded once, to this computer, and the stations get it from here."
 msgstr "每個檔案只會下載一次到這台電腦，機台再從這裡取得。"
 
-#: src/credit.rs:258
-#: src/web/api.rs:52
+#: src/credit.rs:261
+#: src/web/api.rs:53
 msgid "Email address or username"
 msgstr "電子郵件地址或使用者名稱"
 
-#: src/dialogs.rs:586
-#: src/happened.rs:570
+#: src/dialogs.rs:627
+#: src/happened.rs:677
 msgid "Empty it"
 msgstr "清空"
 
-#: src/dialogs.rs:585
+#: src/dialogs.rs:626
 msgid "Empty the list?"
 msgstr "要清空清單嗎？"
 
-#: src/dialogs.rs:593
+#: src/dialogs.rs:634
 msgid "Empty the list…"
 msgstr "清空清單…"
 
-#: src/happened.rs:579
+#: src/happened.rs:686
 msgid "Empty the log…"
 msgstr "清空記錄…"
 
-#: src/happened.rs:569
+#: src/happened.rs:676
 msgid "Empty the whole log?"
 msgstr "要清空整份記錄嗎？"
 
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "End"
 msgstr "結束"
 
-#: src/dialogs.rs:194
-#: src/station.rs:784
-#: src/web/api.rs:41
-#: src/web/api.rs:50
+#: src/backup/dialog.rs:582
+msgid "End all sessions first. What is here now is kept, and you can go back to it under Backups. The app closes and opens again."
+msgstr "請先結束所有時段。這裡現有的內容會保留，您可以在「備份」中回到現在的狀態。應用程式會關閉再重新開啟。"
+
+#: src/dialogs.rs:228
+#: src/station.rs:791
+#: src/web/api.rs:42
+#: src/web/api.rs:51
 msgid "End it"
 msgstr "結束"
 
-#: src/sidebar.rs:213
-#: src/web/api.rs:31
+#: src/sidebar.rs:218
+#: src/web/api.rs:32
 msgid "End session…"
 msgstr "結束時段…"
 
-#: src/dialogs.rs:186
-#: src/web/api.rs:31
+#: src/dialogs.rs:220
+#: src/web/api.rs:32
 msgid "End the session?"
 msgstr "要結束時段嗎？"
 
-#: src/station.rs:783
+#: src/station.rs:790
 msgid "Ended"
 msgstr "已結束"
 
@@ -851,101 +967,110 @@ msgstr "每天"
 msgid "Every week"
 msgstr "每週"
 
-#: src/credit.rs:491
+#: src/credit.rs:514
 msgid "Everybody who uses it gets the whole amount of their own, any number of them at once."
 msgstr "每個使用者都會各自得到全部的額度，同時使用的人數不限。"
 
-#: src/credit.rs:455
+#: src/credit.rs:478
 msgid "Everybody who uses it gets: {what}"
 msgstr "每個使用者可得到：{what}"
 
-#: src/happened.rs:475
-#: src/happened.rs:505
-#: src/happened.rs:506
-#: src/pull.rs:844
-#: src/shared.rs:778
+#: src/backup/dialog.rs:555
+#: src/happened.rs:582
+#: src/happened.rs:612
+#: src/happened.rs:613
+#: src/pull.rs:859
+#: src/shared.rs:782
 msgid "Everything"
 msgstr "全部"
 
-#: src/lib.rs:695
+#: src/backup/dialog.rs:573
+msgid "Everything in this app becomes as it was then:"
+msgstr "此應用程式中的一切都會回到當時的狀態："
+
+#: src/lib.rs:776
 msgid "Everything that happened at the stations"
 msgstr "機台上發生過的所有事情"
 
-#: src/pull.rs:711
+#: src/pull.rs:714
 msgid "Everything you chose is here."
 msgstr "您選擇的內容已全部在這裡。"
 
-#: src/credit.rs:57
+#: src/credit.rs:58
 msgid "Expired"
 msgstr "已到期"
 
-#: src/customers.rs:435
-#: src/customers.rs:525
+#: src/customers.rs:454
+#: src/customers.rs:549
 msgid "Favourite game"
 msgstr "最喜愛的遊戲"
 
-#: src/station.rs:97
+#: src/station.rs:98
 msgid "Fetch tile updates from the web"
 msgstr "從網路取得動態磚更新"
 
-#: src/customers.rs:319
+#: src/customers.rs:332
 msgid "Fetching what they saved…"
 msgstr "正在取得存檔…"
 
-#: src/shared.rs:850
+#: src/shared.rs:854
 msgid "Files and games get to many stations sooner that way. A station where somebody plays takes no part."
 msgstr "這樣檔案和遊戲能更快送到多台機台。有人在玩的機台不會參與。"
 
-#: src/shared.rs:669
+#: src/shared.rs:672
 msgid "Files for games are coming: {percent} %"
 msgstr "正在傳入遊戲所需的檔案：{percent}%"
 
-#: src/dialogs.rs:485
-#: src/shared.rs:765
-#: src/web/api.rs:44
+#: src/dialogs.rs:525
+#: src/shared.rs:769
+#: src/web/api.rs:45
 msgid "Files for the stations"
 msgstr "供機台使用的檔案"
 
-#: src/customers.rs:435
-#: src/customers.rs:916
+#: src/customers.rs:454
+#: src/customers.rs:999
 msgid "First visit"
 msgstr "首次光臨"
 
-#: src/station.rs:156
+#: src/backup/dialog.rs:216
+msgid "Folder"
+msgstr "資料夾"
+
+#: src/station.rs:159
 msgid "Follow the desktop"
 msgstr "依照桌面設定"
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "For a game that hangs. The session and its time go on."
 msgstr "適用於沒有回應的遊戲。時段和計時會繼續。"
 
-#: src/own.rs:213
+#: src/own.rs:219
 msgid "For all stations"
 msgstr "套用到所有機台"
 
-#: src/credit.rs:485
-#: src/web/api.rs:53
+#: src/credit.rs:508
+#: src/web/api.rs:54
 msgid "For many people"
 msgstr "供多人使用"
 
-#: src/credit.rs:485
-#: src/web/api.rs:53
+#: src/credit.rs:508
+#: src/web/api.rs:54
 msgid "For one place at a time"
 msgstr "同時只能在一處使用"
 
-#: src/sidebar.rs:195
+#: src/sidebar.rs:200
 msgid "For the next visitor: closes the games and destroys everything the last visitor saved."
 msgstr "供下一位訪客使用：關閉遊戲，並刪除上一位訪客的所有存檔。"
 
-#: src/sidebar.rs:195
+#: src/sidebar.rs:200
 msgid "For the next visitor: closes the games. What a customer saved is kept on this computer."
 msgstr "供下一位訪客使用：關閉遊戲。會員的存檔會保留在這台電腦上。"
 
-#: src/payments/dialog.rs:128
+#: src/payments/dialog.rs:129
 msgid "For the systems to know this computer by. It isn't secret."
 msgstr "讓系統能辨識這台電腦。它不是機密。"
 
-#: src/dialogs.rs:645
+#: src/dialogs.rs:761
 msgid "For this app and for the stations. This app is only updated after you say yes."
 msgstr "適用於此應用程式和機台。此應用程式只會在您同意後更新。"
 
@@ -954,27 +1079,27 @@ msgid "For {n} game, {size}"
 msgid_plural "For {n} games, {size}"
 msgstr[0] "適用於 {n} 個遊戲，{size}"
 
-#: src/dialogs.rs:216
-#: src/web/api.rs:55
+#: src/dialogs.rs:250
+#: src/web/api.rs:56
 msgid "Force close"
 msgstr "強制關閉"
 
-#: src/dialogs.rs:204
-#: src/web/api.rs:55
+#: src/dialogs.rs:238
+#: src/web/api.rs:56
 msgid "Force close the game?"
 msgstr "要強制關閉遊戲嗎？"
 
-#: src/sidebar.rs:227
-#: src/web/api.rs:55
+#: src/sidebar.rs:232
+#: src/web/api.rs:56
 msgid "Force close the game…"
 msgstr "強制關閉遊戲…"
 
-#: src/customers.rs:667
+#: src/customers.rs:691
 msgid "Forget what was counted of {name}? Their saves and the log stay."
 msgstr "要清除 {name} 的統計資料嗎？存檔和記錄會保留。"
 
-#: src/dialogs.rs:309
-#: src/web/api.rs:40
+#: src/dialogs.rs:347
+#: src/web/api.rs:41
 msgid "Found on the network"
 msgstr "在網路上找到"
 
@@ -982,46 +1107,47 @@ msgstr "在網路上找到"
 msgid "Free"
 msgstr "空閒"
 
-#: src/dialogs.rs:706
+#: src/dialogs.rs:175
 msgid "Free software under the GNU GPL, version 3 or later, without any warranty."
 msgstr "採用 GNU GPL 第 3 版或更新版本授權的自由軟體，不提供任何擔保。"
 
-#: src/happened.rs:515
+#: src/happened.rs:622
 msgid "From"
 msgstr "從"
 
-#: src/customers.rs:759
+#: src/customers.rs:784
 msgid "From a file"
 msgstr "從檔案"
 
-#: src/here.rs:309
+#: src/backup/dialog.rs:533
+#: src/here.rs:310
 msgid "From a file…"
 msgstr "從檔案…"
 
-#: src/dialogs.rs:696
-msgid "From a phone"
-msgstr "從手機"
-
-#: src/here.rs:317
+#: src/here.rs:318
 msgid "From a station…"
 msgstr "從機台…"
+
+#: src/backup/dialog.rs:118
+msgid "From before a restore"
+msgstr "各次還原前的內容"
 
 #: src/reports.rs:219
 msgid "From games that crashed or didn't start at a station. None goes to Pogue's developer unless you send it."
 msgstr "來自在機台上當機或無法啟動的遊戲。除非您傳送，否則不會有任何報告送到 Pogue 的開發者。"
 
-#: src/customers.rs:247
-#: src/web/api.rs:49
+#: src/customers.rs:256
+#: src/web/api.rs:50
 msgid "From the list"
 msgstr "從清單選擇"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/order.rs:40
 #: src/reports.rs:234
-#: src/sidebar.rs:73
-#: src/station.rs:177
-#: src/web/api.rs:29
-#: src/web/api.rs:35
+#: src/sidebar.rs:75
+#: src/station.rs:181
+#: src/web/api.rs:30
+#: src/web/api.rs:36
 msgid "Game"
 msgstr "遊戲"
 
@@ -1029,29 +1155,29 @@ msgstr "遊戲"
 msgid "GameCube and Wii"
 msgstr "GameCube 和 Wii"
 
-#: src/customers.rs:435
-#: src/customers.rs:820
-#: src/station.rs:87
+#: src/customers.rs:454
+#: src/customers.rs:906
+#: src/station.rs:88
 msgid "Gamertag"
 msgstr "玩家代號"
 
-#: src/lib.rs:679
-#: src/lib.rs:704
-#: src/pull.rs:43
-#: src/sidebar.rs:82
-#: src/sidebar.rs:86
-#: src/station.rs:224
-#: src/station.rs:405
-#: src/web/api.rs:24
+#: src/lib.rs:760
+#: src/lib.rs:785
+#: src/pull.rs:44
+#: src/sidebar.rs:84
+#: src/sidebar.rs:88
+#: src/station.rs:228
+#: src/station.rs:410
+#: src/web/api.rs:25
 msgid "Games"
 msgstr "遊戲"
 
-#: src/sidebar.rs:254
-#: src/web/api.rs:35
+#: src/sidebar.rs:259
+#: src/web/api.rs:36
 msgid "Games and settings…"
 msgstr "遊戲和設定…"
 
-#: src/pull.rs:644
+#: src/pull.rs:647
 msgid "Games and what they run on, for Pogue on this computer and for the other stations. No internet is needed. Names, play time and saves are left out, except saves that a game keeps in its own folder, as many DOS and Windows 3.x games do."
 msgstr "取用遊戲和遊戲執行所需的元件，供這台電腦的 Pogue 和其他機台使用。不需要網際網路。玩家名稱、遊戲時間和存檔不會包含在內，但遊戲保存在本身資料夾中的存檔除外，許多 DOS 和 Windows 3.x 遊戲都是這樣保存的。"
 
@@ -1063,11 +1189,11 @@ msgstr "正在安裝遊戲"
 msgid "Games are coming: {percent} %"
 msgstr "正在傳入遊戲：{percent}%"
 
-#: src/pull.rs:913
+#: src/pull.rs:929
 msgid "Games are in no list, so they can't be compared."
 msgstr "遊戲不在任何清單中，因此無法比對。"
 
-#: src/station.rs:207
+#: src/station.rs:211
 msgid "Games are made ready once it is free"
 msgstr "機台空閒後就會準備遊戲"
 
@@ -1075,19 +1201,19 @@ msgstr "機台空閒後就會準備遊戲"
 msgid "Games come at {time}"
 msgstr "遊戲將於 {time} 送達"
 
-#: src/library.rs:434
+#: src/library.rs:435
 msgid "Games from Pogue on this computer"
 msgstr "這台電腦的 Pogue 中的遊戲"
 
-#: src/lib.rs:704
+#: src/lib.rs:785
 msgid "Games on this computer, to send to the stations"
 msgstr "這台電腦上要傳送到機台的遊戲"
 
-#: src/happened.rs:38
+#: src/happened.rs:43
 msgid "Games played"
 msgstr "玩過的遊戲"
 
-#: src/station.rs:325
+#: src/station.rs:329
 msgid "Games that are installed already stay."
 msgstr "已安裝的遊戲會保留。"
 
@@ -1103,16 +1229,20 @@ msgstr "遊戲正在等待所需的執行元件"
 msgid "Games wait until it is free"
 msgstr "遊戲會等到機台空閒"
 
-#: src/station.rs:249
+#: src/station.rs:253
 msgid "Games, and everything they run on"
 msgstr "遊戲，以及執行所需的所有元件"
 
-#: src/station.rs:714
+#: src/station.rs:721
 msgid "Games:"
 msgstr "遊戲："
 
-#: src/sidebar.rs:270
-#: src/web/api.rs:33
+#: src/dialogs.rs:648
+msgid "General"
+msgstr "一般"
+
+#: src/sidebar.rs:275
+#: src/web/api.rs:34
 msgid "Get games ready"
 msgstr "準備遊戲"
 
@@ -1128,63 +1258,79 @@ msgstr "正在準備：{percent}%"
 msgid "Getting ready: {percent} %, {time} left"
 msgstr "正在準備：{percent}%，剩餘 {time}"
 
-#: src/station.rs:208
+#: src/station.rs:212
 msgid "Getting the games ready: {done} of {all}"
 msgstr "正在準備遊戲：{done}/{all}"
 
-#: src/here.rs:358
+#: src/here.rs:359
 msgid "Give each its own prefix"
 msgstr "每個遊戲使用自己的前置環境"
 
-#: src/payments/mod.rs:255
+#: src/payments/mod.rs:282
 msgid "Give it a name that isn't used yet."
 msgstr "請取一個尚未使用的名稱。"
 
-#: src/customers.rs:765
+#: src/backup/dialog.rs:732
+msgid "Give it these settings"
+msgstr "套用這些設定"
+
+#: src/backup/dialog.rs:136
+msgid "Go back to it"
+msgstr "回到此狀態"
+
+#: src/backup/dialog.rs:123
+msgid "Go back to it…"
+msgstr "回到此狀態…"
+
+#: src/customers.rs:790
 msgid "Go back to this one"
 msgstr "還原到這一份"
 
-#: src/customers.rs:765
+#: src/backup/dialog.rs:135
+msgid "Go back to what was here before the restore of {time}? What is here now is kept in the same way. The app closes and opens again."
+msgstr "要回到 {time} 那次還原之前的狀態嗎？這裡現有的內容也會以同樣方式保留。應用程式會關閉再重新開啟。"
+
+#: src/customers.rs:790
 msgid "Go on with this one"
 msgstr "以這一份繼續"
 
-#: src/sidebar.rs:164
 #: src/sidebar.rs:169
-#: src/web/api.rs:30
+#: src/sidebar.rs:174
+#: src/web/api.rs:31
 msgid "Go on without a time limit"
 msgstr "改為不限時並繼續"
 
-#: src/sidebar.rs:210
+#: src/sidebar.rs:215
 msgid "Goes on with the time that is left."
 msgstr "使用剩餘的時間繼續。"
 
-#: src/pull.rs:745
+#: src/pull.rs:748
 msgid "Going into Pogue on this computer…"
 msgstr "正在加入這台電腦的 Pogue…"
 
-#: src/station.rs:731
+#: src/station.rs:738
 msgid "Good for"
 msgstr "有效期限"
 
-#: src/credit.rs:498
-#: src/web/api.rs:53
+#: src/credit.rs:521
+#: src/web/api.rs:54
 msgid "Good for days (0: for ever)"
 msgstr "有效天數（0：永久）"
 
-#: src/web/dialog.rs:213
+#: src/web/dialog.rs:202
 msgid "Good for {time}"
 msgstr "有效時間 {time}"
 
-#: src/credit.rs:451
+#: src/credit.rs:474
 msgid "Good until {date}"
 msgstr "有效期限至 {date}"
 
-#: src/credit.rs:380
-#: src/web/api.rs:52
+#: src/credit.rs:396
+#: src/web/api.rs:53
 msgid "Guest codes"
 msgstr "訪客代碼"
 
-#: src/shared.rs:915
+#: src/shared.rs:924
 msgid "Has everything"
 msgstr "已有全部內容"
 
@@ -1192,96 +1338,104 @@ msgstr "已有全部內容"
 msgid "Has to be added again"
 msgstr "必須重新新增"
 
-#: src/shared.rs:915
+#: src/shared.rs:924
 msgid "Has what is here so far"
 msgstr "已有此處目前的全部內容"
 
-#: src/station.rs:111
+#: src/station.rs:112
 msgid "Heading"
 msgstr "標題"
 
-#: src/pull.rs:866
-#: src/shared.rs:798
-#: src/shared.rs:928
+#: src/pull.rs:882
+#: src/shared.rs:802
+#: src/shared.rs:937
 msgid "Here"
 msgstr "已在這裡"
 
-#: src/credit.rs:236
-#: src/web/api.rs:53
+#: src/credit.rs:239
+#: src/web/api.rs:54
 msgid "History"
 msgstr "異動記錄"
 
-#: src/credit.rs:136
+#: src/credit.rs:137
 msgid "Hours"
 msgstr "小時"
 
-#: src/payments/dialog.rs:172
+#: src/payments/dialog.rs:173
 msgid "Hours of credit in a day"
 msgstr "每天的時數（小時）"
 
-#: src/payments/dialog.rs:171
+#: src/payments/dialog.rs:172
 msgid "Hours of credit in one payment"
 msgstr "單筆付款的時數（小時）"
 
-#: src/station.rs:132
+#: src/station.rs:135
 msgid "How games run"
 msgstr "遊戲執行方式"
 
-#: src/payments/dialog.rs:72
+#: src/payments/dialog.rs:73
 msgid "I have copied it"
 msgstr "我已經複製了"
 
-#: src/pull.rs:915
+#: src/backup/dialog.rs:578
+msgid "If another computer was the desk until now, close Pogue Manager there and don't use it again: both would give out the same credit."
+msgstr "如果先前是以另一台電腦作為櫃檯，請關閉那台電腦上的 Pogue Manager，並且不要再使用：否則兩邊會重複提供同一份時數。"
+
+#: src/pull.rs:931
 msgid "If somebody has tampered with this station, that could get onto this computer and the other stations."
 msgstr "如果有人對這台機台動過手腳，被更改的內容可能會傳到這台電腦和其他機台。"
 
-#: src/customers.rs:223
+#: src/customers.rs:232
 msgid "If they play here now, they begin with what is on this computer. Nothing is lost: what comes from there later is kept beside it, and you choose which counts."
 msgstr "如果會員現在在這裡玩，會以這台電腦上的內容開始。不會遺失任何內容：之後從那裡傳來的內容會一併保留，再由您選擇要使用哪一份。"
 
-#: src/here.rs:350
+#: src/here.rs:351
 msgid "In this Pogue, Windows games share one prefix, so a part of a game can stay behind when it is sent. Games you add from now on can each get their own."
 msgstr "在這個 Pogue 中，Windows 遊戲共用一個前置環境，因此傳送遊戲時可能會遺漏一部分。今後新增的遊戲可以各自使用自己的前置環境。"
 
-#: src/here.rs:305
+#: src/backup/dialog.rs:262
+msgid "Include your own files for consoles' games"
+msgstr "包含您自己新增的主機遊戲所需檔案"
+
+#: src/here.rs:306
 msgid "Install Pogue"
 msgstr "安裝 Pogue"
 
-#: src/dialogs.rs:463
-#: src/web/api.rs:44
+#: src/dialogs.rs:503
+#: src/web/api.rs:45
 msgid "Install as soon as a station is free"
 msgstr "機台一空閒就安裝"
 
-#: src/here.rs:300
+#: src/here.rs:301
 msgid "Install it to add and try games here before you send them to the stations. It isn't a station itself, and nothing in it is locked."
 msgstr "安裝後，可以先在這裡新增和試玩遊戲，再傳送到機台。它本身不是機台，其中的任何功能都不會被鎖定。"
 
-#: src/updates.rs:487
+#: src/updates.rs:505
 msgid "Installing the update…"
 msgstr "正在安裝更新…"
 
-#: src/sidebar.rs:284
+#: src/sidebar.rs:289
 msgid "Installs what is new, without interrupting anybody who plays."
 msgstr "安裝新的內容，不會打斷任何正在玩的人。"
 
-#: src/station.rs:159
+#: src/station.rs:162
 msgid "Internet"
 msgstr "網際網路"
 
-#: src/station.rs:162
+#: src/station.rs:163
 msgid "Internet only, no local"
 msgstr "僅限網際網路，不含本機與區域網路"
 
-#: src/customers.rs:638
-#: src/web/api.rs:124
+#: src/customers.rs:662
+#: src/web/api.rs:155
 msgid "Is at {station} now"
 msgstr "目前在 {station}"
 
-#: src/payments/dialog.rs:163
+#: src/payments/dialog.rs:164
 msgid "It can"
 msgstr "允許它"
 
-#: src/updates.rs:500
+#: src/updates.rs:518
 msgid "It couldn't be installed. The old version is still there."
 msgstr "無法安裝。舊版本仍在。"
 
@@ -1289,84 +1443,92 @@ msgstr "無法安裝。舊版本仍在。"
 msgid "It couldn't be made ready"
 msgstr "無法完成準備"
 
-#: src/credit.rs:74
-#: src/credit.rs:425
-#: src/customers.rs:832
-#: src/lib.rs:565
-#: src/lib.rs:747
-#: src/payments/dialog.rs:83
-#: src/payments/dialog.rs:135
-#: src/payments/dialog.rs:199
-#: src/station.rs:817
-#: src/web/dialog.rs:93
+#: src/credit.rs:75
+#: src/credit.rs:447
+#: src/customers.rs:864
+#: src/customers.rs:915
+#: src/lib.rs:631
+#: src/lib.rs:832
+#: src/payments/dialog.rs:84
+#: src/payments/dialog.rs:136
+#: src/payments/dialog.rs:200
+#: src/station.rs:824
+#: src/web/dialog.rs:91
 msgid "It couldn't be saved: {error}"
 msgstr "無法儲存：{error}"
 
-#: src/reports.rs:242
-#: src/web/api.rs:285
+#: src/reports.rs:243
+#: src/web/api.rs:325
 msgid "It crashed"
 msgstr "當機了"
 
-#: src/reports.rs:242
-#: src/web/api.rs:285
+#: src/reports.rs:243
+#: src/web/api.rs:325
 msgid "It didn't start"
 msgstr "沒有啟動"
 
-#: src/credit.rs:468
-#: src/credit.rs:632
-#: src/customers.rs:184
-#: src/customers.rs:517
-#: src/customers.rs:671
-#: src/customers.rs:703
-#: src/dialogs.rs:383
-#: src/dialogs.rs:684
-#: src/dialogs.rs:689
-#: src/happened.rs:572
-#: src/here.rs:330
-#: src/here.rs:355
-#: src/itself.rs:363
-#: src/lib.rs:573
-#: src/lib.rs:586
-#: src/payments/dialog.rs:131
-#: src/shared.rs:813
-#: src/shared.rs:925
-#: src/station.rs:694
-#: src/station.rs:786
-#: src/web/api.rs:189
-#: src/web/api.rs:198
-#: src/web/api.rs:510
-#: src/web/api.rs:526
-#: src/web/dialog.rs:142
-#: src/web/mod.rs:545
+#: src/backup/dialog.rs:83
+#: src/backup/dialog.rs:98
+#: src/backup/dialog.rs:139
+#: src/backup/dialog.rs:223
+#: src/backup/dialog.rs:437
+#: src/backup/dialog.rs:452
+#: src/backup/dialog.rs:495
+#: src/credit.rs:491
+#: src/credit.rs:655
+#: src/customers.rs:193
+#: src/customers.rs:541
+#: src/customers.rs:695
+#: src/customers.rs:728
+#: src/dialogs.rs:421
+#: src/dialogs.rs:777
+#: src/dialogs.rs:808
+#: src/happened.rs:679
+#: src/here.rs:331
+#: src/here.rs:356
+#: src/itself.rs:392
+#: src/lib.rs:639
+#: src/lib.rs:652
+#: src/payments/dialog.rs:132
+#: src/shared.rs:817
+#: src/shared.rs:934
+#: src/station.rs:701
+#: src/station.rs:793
+#: src/web/api.rs:220
+#: src/web/api.rs:229
+#: src/web/api.rs:550
+#: src/web/api.rs:566
+#: src/web/dialog.rs:140
+#: src/web/mod.rs:569
 msgid "It didn't work: {error}"
 msgstr "無法完成：{error}"
 
-#: src/own.rs:143
+#: src/own.rs:148
 msgid "It doesn't recognise {file}"
 msgstr "無法辨識 {file}"
 
-#: src/station.rs:418
+#: src/station.rs:424
 msgid "It gets the settings, games and files that {name} has."
 msgstr "會取得與 {name} 相同的設定、遊戲和檔案。"
 
-#: src/pull.rs:729
+#: src/pull.rs:732
 msgid "It goes into Pogue on this computer as soon as that is ready."
 msgstr "這台電腦的 Pogue 準備就緒後，就會加入其中。"
 
-#: src/pull.rs:689
+#: src/pull.rs:692
 msgid "It goes on once nobody plays there."
 msgstr "等到沒有人在那裡玩時就會繼續。"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:782
 msgid "It is asked for each time the app starts, and after you lock it."
 msgstr "每次啟動應用程式時，以及您將它鎖定之後，都會要求輸入。"
 
-#: src/station.rs:495
-#: src/web/api.rs:36
+#: src/station.rs:502
+#: src/web/api.rs:37
 msgid "It is removed once nobody plays there."
 msgstr "沒有人在那裡玩之後就會移除。"
 
-#: src/credit.rs:66
+#: src/credit.rs:67
 msgid "It isn't there any more."
 msgstr "它已經不在了。"
 
@@ -1374,111 +1536,130 @@ msgstr "它已經不在了。"
 msgid "It needs something from this app, and couldn't reach it."
 msgstr "它需要此應用程式的資料，但無法連線。"
 
-#: src/station.rs:144
+#: src/backup/dialog.rs:677
+msgid "It takes the place of what they have now: {credit}"
+msgstr "會取代現有的時數：{credit}"
+
+#: src/station.rs:147
 msgid "It was locked from the desk."
 msgstr "已由櫃檯鎖定。"
 
-#: src/web/dialog.rs:218
+#: src/backup/mod.rs:338
+#: src/backup/mod.rs:352
+msgid "It was stopped."
+msgstr "已停止。"
+
+#: src/backup/dialog.rs:437
+#: src/backup/dialog.rs:438
+msgid "It was stopped. Nothing was changed."
+msgstr "已停止。未做任何變更。"
+
+#: src/web/dialog.rs:207
 msgid "It was used, or its time is over."
 msgstr "已使用過，或已過期。"
 
-#: src/station.rs:383
+#: src/station.rs:388
 msgid "Its Pogue is too old for this. Update it first."
 msgstr "它的 Pogue 版本太舊，不支援此功能。請先更新。"
 
-#: src/payments/dialog.rs:121
+#: src/payments/dialog.rs:122
 msgid "Its key (a .pem file)"
 msgstr "憑證的金鑰（.pem 檔案）"
 
-#: src/station.rs:89
+#: src/station.rs:90
 msgid "Join parties"
 msgstr "加入派對"
 
-#: src/customers.rs:272
-#: src/web/api.rs:49
+#: src/customers.rs:285
+#: src/web/api.rs:50
 msgid "Keep"
 msgstr "保留"
 
-#: src/customers.rs:242
+#: src/customers.rs:251
 msgid "Keep as a customer"
 msgstr "設為會員"
 
-#: src/dialogs.rs:121
-#: src/sidebar.rs:198
-#: src/web/api.rs:48
+#: src/dialogs.rs:131
+#: src/sidebar.rs:203
+#: src/web/api.rs:49
 msgid "Keep as a customer…"
 msgstr "設為會員…"
 
-#: src/shared.rs:844
-#: src/web/api.rs:44
+#: src/shared.rs:848
+#: src/web/api.rs:45
 msgid "Keep them up to date and give them to every station"
 msgstr "讓它們保持最新，並提供給每台機台"
 
-#: src/dialogs.rs:539
-#: src/happened.rs:484
+#: src/dialogs.rs:579
+#: src/happened.rs:591
 msgid "Kept on this computer only."
 msgstr "只保留在這台電腦上。"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:61
 msgid "Key"
 msgstr "金鑰"
 
-#: src/pull.rs:46
+#: src/pull.rs:47
 msgid "Known games: the list and the pictures"
 msgstr "已知遊戲：清單和圖片"
 
-#: src/dialogs.rs:610
-#: src/station.rs:82
+#: src/dialogs.rs:708
+#: src/station.rs:83
 msgid "Language"
 msgstr "語言"
 
-#: src/dialogs.rs:371
-#: src/web/api.rs:508
+#: src/backup/dialog.rs:237
+#: src/backup/mod.rs:189
+msgid "Last backup: {time}, {size}"
+msgstr "上次備份：{time}，{size}"
+
+#: src/dialogs.rs:409
+#: src/web/api.rs:548
 msgid "Last looked: {time}"
 msgstr "上次檢查：{time}"
 
-#: src/customers.rs:435
-#: src/customers.rs:525
-#: src/customers.rs:917
-#: src/customers.rs:1149
+#: src/customers.rs:454
+#: src/customers.rs:549
+#: src/customers.rs:1000
+#: src/customers.rs:1232
 msgid "Last visit"
 msgstr "上次光臨"
 
-#: src/payments/dialog.rs:187
+#: src/payments/dialog.rs:188
 msgid "Leave it empty for any address."
 msgstr "留空表示允許任何位址。"
 
-#: src/station.rs:542
+#: src/station.rs:549
 msgid "Leave one empty for Pogue's own text."
 msgstr "留空則使用 Pogue 本身的文字。"
 
-#: src/shared.rs:862
+#: src/shared.rs:866
 msgid "Left out, because what they sent other stations wasn't right: {names}"
 msgstr "已排除，因為它們傳給其他機台的內容不正確：{names}"
 
-#: src/credit.rs:60
+#: src/credit.rs:61
 msgid "Left: {time}"
 msgstr "剩餘：{time}"
 
-#: src/station.rs:157
+#: src/station.rs:160
 msgid "Light"
 msgstr "淺色"
 
-#: src/station.rs:84
+#: src/station.rs:85
 msgid "Live tiles"
 msgstr "動態磚"
 
-#: src/station.rs:160
+#: src/station.rs:164
 msgid "Local network only"
 msgstr "僅限區域網路"
 
-#: src/sidebar.rs:205
-#: src/web/api.rs:33
+#: src/sidebar.rs:210
+#: src/web/api.rs:34
 msgid "Lock"
 msgstr "鎖定"
 
-#: src/lib.rs:679
-#: src/lib.rs:689
+#: src/lib.rs:760
+#: src/lib.rs:770
 msgid "Lock this app"
 msgstr "鎖定此應用程式"
 
@@ -1490,215 +1671,224 @@ msgstr "已鎖定"
 msgid "Locked: the computer was restarted"
 msgstr "已鎖定：電腦重新啟動過"
 
-#: src/customers.rs:643
-#: src/happened.rs:473
-#: src/lib.rs:679
-#: src/lib.rs:695
-#: src/lib.rs:747
-#: src/web/api.rs:24
+#: src/customers.rs:667
+#: src/happened.rs:580
+#: src/lib.rs:760
+#: src/lib.rs:776
+#: src/lib.rs:832
+#: src/web/api.rs:25
 msgid "Log"
 msgstr "記錄"
 
-#: src/credit.rs:194
-#: src/credit.rs:308
-#: src/sidebar.rs:234
-#: src/web/api.rs:51
+#: src/credit.rs:195
+#: src/credit.rs:322
+#: src/sidebar.rs:239
+#: src/web/api.rs:52
 msgid "Log off"
 msgstr "登出"
 
-#: src/credit.rs:305
+#: src/credit.rs:319
 msgid "Log them off all the same?"
 msgstr "仍要將其登出嗎？"
 
-#: src/credit.rs:191
-#: src/credit.rs:585
+#: src/credit.rs:192
+#: src/credit.rs:608
 msgid "Logged in at {station}"
 msgstr "已在 {station} 登入"
 
-#: src/credit.rs:380
+#: src/credit.rs:396
 msgid "Logging in"
 msgstr "登入"
 
-#: src/sidebar.rs:265
+#: src/sidebar.rs:270
 msgid "Log…"
 msgstr "記錄…"
 
-#: src/here.rs:338
-#: src/library.rs:508
-#: src/pull.rs:777
+#: src/here.rs:339
+#: src/library.rs:509
+#: src/pull.rs:786
 msgid "Look again"
 msgstr "重新尋找"
 
-#: src/dialogs.rs:634
+#: src/dialogs.rs:750
 msgid "Look for updates"
 msgstr "檢查更新"
 
-#: src/dialogs.rs:373
-#: src/shared.rs:888
-#: src/web/api.rs:43
+#: src/dialogs.rs:411
+#: src/shared.rs:893
+#: src/web/api.rs:44
 msgid "Look now"
 msgstr "立即檢查"
 
-#: src/dialogs.rs:306
+#: src/dialogs.rs:344
 msgid "Looking for stations on the network…"
 msgstr "正在尋找網路上的機台…"
 
-#: src/dialogs.rs:369
+#: src/dialogs.rs:407
 msgid "Looking for updates…"
 msgstr "正在檢查更新…"
 
-#: src/shared.rs:787
+#: src/shared.rs:791
 msgid "Looking what there is…"
 msgstr "正在查看有哪些內容…"
 
-#: src/shared.rs:825
+#: src/shared.rs:829
 msgid "Looking what this computer has already…"
 msgstr "正在查看這台電腦已有的內容…"
 
-#: src/credit.rs:495
-#: src/web/api.rs:52
+#: src/credit.rs:518
+#: src/web/api.rs:53
 msgid "Made up for you"
 msgstr "自動產生"
 
-#: src/credit.rs:512
-#: src/web/api.rs:52
+#: src/credit.rs:535
+#: src/web/api.rs:53
 msgid "Make the code"
 msgstr "產生代碼"
 
-#: src/library.rs:505
+#: src/library.rs:506
 msgid "Make {n} changed game again"
 msgid_plural "Make {n} changed games again"
 msgstr[0] "重新製作 {n} 個有變更的遊戲"
 
-#: src/sidebar.rs:244
-#: src/web/api.rs:33
+#: src/sidebar.rs:249
+#: src/web/api.rs:34
 msgid "Message"
 msgstr "訊息"
 
-#: src/credit.rs:123
-#: src/sidebar.rs:129
-#: src/web/api.rs:30
+#: src/credit.rs:124
+#: src/sidebar.rs:131
+#: src/web/api.rs:31
 msgid "Minutes"
 msgstr "分鐘"
 
-#: src/customers.rs:435
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/customers.rs:454
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "Minutes given"
 msgstr "給予的分鐘數"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Minutes played"
 msgstr "遊戲分鐘數"
 
-#: src/dialogs.rs:649
-#: src/station.rs:108
+#: src/dialogs.rs:734
+#: src/station.rs:109
 msgid "Minutes until a session is closed whose time is over (0: never)"
 msgstr "時間到後，幾分鐘自動關閉時段（0：永不）"
 
-#: src/credit.rs:418
+#: src/credit.rs:434
 msgid "Minutes until log-off during a break"
 msgstr "暫離幾分鐘後登出"
 
-#: src/credit.rs:415
+#: src/credit.rs:431
 msgid "Minutes until log-off when nobody touches anything"
 msgstr "無人操作幾分鐘後登出"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Minutes used"
 msgstr "已使用的分鐘數"
 
-#: src/credit.rs:421
+#: src/credit.rs:437
 msgid "Months until credit expires"
 msgstr "時數在幾個月後到期"
 
-#: src/web/api.rs:24
+#: src/web/api.rs:25
 msgid "More"
 msgstr "更多"
 
-#: src/credit.rs:503
+#: src/credit.rs:526
 msgid "Most uses (0: any number)"
 msgstr "最多使用次數（0：不限）"
 
-#: src/customers.rs:257
-#: src/customers.rs:435
-#: src/customers.rs:507
-#: src/customers.rs:525
-#: src/customers.rs:817
-#: src/dialogs.rs:516
+#: src/customers.rs:266
+#: src/customers.rs:454
+#: src/customers.rs:531
+#: src/customers.rs:549
+#: src/customers.rs:903
+#: src/dialogs.rs:556
 #: src/order.rs:36
-#: src/payments/dialog.rs:159
-#: src/station.rs:531
-#: src/web/api.rs:29
-#: src/web/api.rs:34
+#: src/payments/dialog.rs:160
+#: src/station.rs:538
+#: src/web/api.rs:30
+#: src/web/api.rs:35
 msgid "Name"
 msgstr "名稱"
 
-#: src/dialogs.rs:502
-#: src/web/api.rs:34
+#: src/dialogs.rs:542
+#: src/web/api.rs:35
 msgid "Name (optional)"
 msgstr "名稱（選填）"
 
-#: src/payments/dialog.rs:60
+#: src/payments/dialog.rs:61
 msgid "Name to log in with"
 msgstr "登入名稱"
 
-#: src/station.rs:100
+#: src/backup/dialog.rs:672
+msgid "Name, notes, picture and settings, and what they log in with"
+msgstr "名稱、備註、圖片、設定和登入資訊"
+
+#: src/station.rs:101
 msgid "Network for games"
 msgstr "遊戲的網路存取"
 
-#: src/credit.rs:415
-#: src/credit.rs:418
-#: src/credit.rs:421
+#: src/credit.rs:431
+#: src/credit.rs:434
+#: src/credit.rs:437
 msgid "Never"
 msgstr "永不"
 
-#: src/dialogs.rs:416
+#: src/dialogs.rs:454
 msgid "New"
 msgstr "新內容"
 
-#: src/payments/dialog.rs:181
+#: src/payments/dialog.rs:182
 msgid "New accounts in a day"
 msgstr "每天的新帳號數"
 
-#: src/dialogs.rs:665
-#: src/station.rs:633
-#: src/web/api.rs:37
+#: src/backup/dialog.rs:272
+msgid "New backups can only be opened with it. Nobody can help you if you forget it. Older backups keep the password they were made with."
+msgstr "新備份只能用這組密碼開啟。如果忘記密碼，沒有人能幫您。較早的備份仍使用建立時的密碼。"
+
+#: src/dialogs.rs:784
+#: src/station.rs:640
+#: src/web/api.rs:38
 msgid "New code"
 msgstr "新代碼"
 
-#: src/credit.rs:483
-#: src/web/api.rs:52
+#: src/credit.rs:506
+#: src/web/api.rs:53
 msgid "New guest code"
 msgstr "新訪客代碼"
 
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/web/dialog.rs:120
 msgid "New password"
 msgstr "新密碼"
 
-#: src/sidebar.rs:191
+#: src/sidebar.rs:196
 msgid "New session without a time limit…"
 msgstr "新的不限時時段…"
 
-#: src/sidebar.rs:191
+#: src/sidebar.rs:196
 msgid "New session: {n} minute…"
 msgid_plural "New session: {n} minutes…"
 msgstr[0] "新時段：{n} 分鐘…"
 
-#: src/web/api.rs:31
+#: src/web/api.rs:32
 msgid "New session…"
 msgstr "新時段…"
 
-#: src/station.rs:578
+#: src/station.rs:585
 msgid "New stations get these settings."
 msgstr "新機台會套用這些設定。"
 
-#: src/lib.rs:701
+#: src/lib.rs:782
 msgid "New versions of Pogue and what games need, for all stations"
 msgstr "供所有機台使用的 Pogue 新版本和遊戲所需元件"
 
-#: src/customers.rs:128
-#: src/web/api.rs:47
+#: src/customers.rs:131
+#: src/web/api.rs:48
 msgid "New visitor"
 msgstr "新訪客"
 
@@ -1706,35 +1896,40 @@ msgstr "新訪客"
 msgid "Nintendo and Sega"
 msgstr "Nintendo 和 Sega"
 
-#: src/credit.rs:538
-#: src/web/api.rs:52
+#: src/backup/mod.rs:190
+msgid "No backup has been made yet."
+msgstr "尚未建立任何備份。"
+
+#: src/credit.rs:561
+#: src/web/api.rs:53
 msgid "No codes yet"
 msgstr "還沒有代碼"
 
-#: src/customers.rs:141
-#: src/customers.rs:561
-#: src/web/api.rs:47
+#: src/backup/dialog.rs:618
+#: src/customers.rs:148
+#: src/customers.rs:585
+#: src/web/api.rs:48
 msgid "No customer has that name"
 msgstr "沒有叫這個名稱的會員"
 
-#: src/customers.rs:561
+#: src/customers.rs:585
 msgid "No customers yet. Add one here, or choose “Keep as a customer…” while a visitor plays."
 msgstr "還沒有會員。請在這裡新增，或在訪客遊玩時選擇「設為會員…」。"
 
-#: src/station.rs:345
-#: src/web/api.rs:43
+#: src/station.rs:349
+#: src/web/api.rs:44
 msgid "No games here yet"
 msgstr "這裡還沒有遊戲"
 
-#: src/station.rs:161
+#: src/station.rs:165
 msgid "No network"
 msgstr "無網路"
 
-#: src/customers.rs:847
+#: src/customers.rs:930
 msgid "No picture"
 msgstr "沒有圖片"
 
-#: src/dialogs.rs:544
+#: src/dialogs.rs:584
 msgid "No sessions yet"
 msgstr "還沒有時段"
 
@@ -1742,42 +1937,46 @@ msgstr "還沒有時段"
 msgid "No station has said yet which graphics card it has."
 msgstr "還沒有機台回報它的顯示卡。"
 
-#: src/lib.rs:775
-#: src/web/api.rs:28
+#: src/lib.rs:859
+#: src/web/api.rs:29
 msgid "No stations yet"
 msgstr "還沒有機台"
 
-#: src/credit.rs:144
+#: src/credit.rs:145
 msgid "No time runs out until you take this away again."
 msgstr "在您收回之前，時間不會用完。"
 
-#: src/sidebar.rs:140
+#: src/sidebar.rs:146
 msgid "No time runs out: it goes on until you lock the station, end the session or set a time."
 msgstr "時間不會用完：會一直持續，直到您鎖定機台、結束時段或設定時間。"
 
-#: src/web/api.rs:54
+#: src/web/api.rs:55
 msgid "Nobody can use it any more, and what is left on it is gone."
 msgstr "之後任何人都無法再使用它，其中剩餘的時間也會消失。"
 
-#: src/dialogs.rs:467
-#: src/station.rs:291
+#: src/dialogs.rs:507
+#: src/station.rs:295
 msgid "Nobody who plays is interrupted: a station with a visitor receives the files slowly and installs them once the session has ended."
 msgstr "正在玩的人不會被打斷：有訪客的機台會慢慢接收檔案，等時段結束後再安裝。"
 
-#: src/web/dialog.rs:101
+#: src/backup/dialog.rs:728
+msgid "None of the stations here is in this backup."
+msgstr "此備份中沒有這裡的任何機台。"
+
+#: src/web/dialog.rs:99
 msgid "None yet"
 msgstr "還沒有"
 
-#: src/credit.rs:183
-#: src/credit.rs:584
+#: src/credit.rs:184
+#: src/credit.rs:607
 msgid "Not begun yet: {pass}"
 msgstr "尚未開始：{pass}"
 
-#: src/dialogs.rs:426
+#: src/dialogs.rs:465
 msgid "Not downloaded yet"
 msgstr "尚未下載"
 
-#: src/itself.rs:371
+#: src/itself.rs:405
 msgid "Not now"
 msgstr "暫時不要"
 
@@ -1785,91 +1984,96 @@ msgstr "暫時不要"
 msgid "Not reachable"
 msgstr "無法連線"
 
-#: src/lib.rs:462
-#: src/station.rs:516
-#: src/web/api.rs:489
+#: src/lib.rs:523
+#: src/station.rs:523
+#: src/web/api.rs:529
 msgid "Not reachable, so nothing was done there: {names}"
 msgstr "無法連線，因此未在這些機台執行任何動作：{names}"
 
-#: src/sidebar.rs:94
+#: src/sidebar.rs:96
 msgid "Not ready to be played: {names}"
 msgstr "尚未準備好，無法遊玩：{names}"
 
-#: src/payments/dialog.rs:101
+#: src/payments/dialog.rs:102
 msgid "Not used yet"
 msgstr "尚未使用"
 
-#: src/customers.rs:823
-msgid "Note"
+#: src/customers.rs:667
+msgid "Notes"
 msgstr "備註"
 
-#: src/web/api.rs:523
+#: src/web/api.rs:563
 msgid "Nothing answers at this address. Is the station on, with arcade mode turned on?"
 msgstr "此位址沒有回應。機台是否已開機，並開啟街機模式？"
 
-#: src/happened.rs:537
+#: src/happened.rs:644
 msgid "Nothing has happened yet"
 msgstr "還沒有發生任何事情"
 
-#: src/station.rs:784
+#: src/station.rs:791
 msgid "Nothing is added with it any more. The stations that were stay."
 msgstr "不會再用它新增任何機台。已新增的機台會保留。"
 
-#: src/customers.rs:741
+#: src/customers.rs:766
 msgid "Nothing is kept of them yet."
 msgstr "目前沒有保留任何存檔。"
 
-#: src/happened.rs:537
-#: src/web/api.rs:45
+#: src/happened.rs:644
+#: src/web/api.rs:46
 msgid "Nothing like that is in the log"
 msgstr "記錄中沒有符合的內容"
 
-#: src/customers.rs:864
-#: src/customers.rs:950
-#: src/own.rs:146
-#: src/own.rs:160
-#: src/payments/dialog.rs:143
-#: src/shared.rs:908
+#: src/customers.rs:947
+#: src/customers.rs:1033
+#: src/own.rs:151
+#: src/own.rs:165
+#: src/payments/dialog.rs:144
+#: src/shaders.rs:50
+#: src/shared.rs:917
 msgid "Nothing yet"
 msgstr "還沒有內容"
 
-#: src/customers.rs:856
+#: src/customers.rs:939
 msgid "Off"
 msgstr "關閉"
 
-#: src/web/api.rs:45
+#: src/web/api.rs:46
 msgid "Older"
 msgstr "較早"
 
-#: src/customers.rs:856
+#: src/customers.rs:939
 msgid "On"
 msgstr "開啟"
 
-#: src/station.rs:760
+#: src/station.rs:767
 msgid "On each new computer, put Pogue and this file there and run this once, in the account that visitors use. The name is yours to choose; without it the computer's own is taken."
 msgstr "在每台新電腦上放入 Pogue 和這個檔案，並在訪客使用的帳戶中執行以下命令一次。名稱可自由決定；若未指定，則使用電腦本身的名稱。"
 
-#: src/station.rs:740
+#: src/backup/dialog.rs:555
+msgid "One customer"
+msgstr "一位會員"
+
+#: src/backup/dialog.rs:260
+msgid "Only backups in the folders above are deleted, and never the newest. A backup you saved to a file stays."
+msgstr "只會刪除上述資料夾中的備份，而且絕不會刪除最新的一個。您另存成檔案的備份會保留。"
+
+#: src/station.rs:747
 msgid "Only for this many stations:"
 msgstr "只限這個數量的機台："
 
-#: src/own.rs:216
+#: src/own.rs:222
 msgid "Only for those I tick"
 msgstr "只限我勾選的"
 
-#: src/payments/dialog.rs:185
+#: src/payments/dialog.rs:186
 msgid "Only from these addresses"
 msgstr "只允許來自這些位址"
 
-#: src/customers.rs:824
-msgid "Only seen here"
-msgstr "只有這裡看得到"
-
-#: src/customers.rs:963
+#: src/customers.rs:1046
 msgid "Only the top games"
 msgstr "只顯示最常玩的遊戲"
 
-#: src/shared.rs:779
+#: src/shared.rs:783
 msgid "Only what my games need"
 msgstr "只要我的遊戲需要的"
 
@@ -1877,21 +2081,26 @@ msgstr "只要我的遊戲需要的"
 msgid "Only when I ask"
 msgstr "只在我要求時"
 
-#: src/credit.rs:506
-#: src/web/api.rs:53
+#: src/backup/dialog.rs:209
+msgid "Only while this app is open. One that was missed is made soon after the next start."
+msgstr "只在此應用程式開啟時備份。錯過的備份會在下次啟動後不久補上。"
+
+#: src/credit.rs:529
+#: src/web/api.rs:54
 msgid "Only with an account, and once for each"
 msgstr "僅限有帳號者，每個帳號一次"
 
-#: src/dialogs.rs:746
-#: src/web/api.rs:25
+#: src/backup/dialog.rs:478
+#: src/dialogs.rs:859
+#: src/web/api.rs:26
 msgid "Open"
 msgstr "開啟"
 
-#: src/dialogs.rs:688
+#: src/dialogs.rs:807
 msgid "Open without a code"
 msgstr "不需代碼即可開啟"
 
-#: src/happened.rs:612
+#: src/happened.rs:722
 msgid "Opens the log"
 msgstr "開啟記錄"
 
@@ -1899,69 +2108,74 @@ msgstr "開啟記錄"
 msgid "Other runners for Windows games"
 msgstr "Windows 遊戲的其他執行器"
 
-#: src/dialogs.rs:515
+#: src/dialogs.rs:555
 msgid "Others see this name when they play together, and it is in the log. Games that are open get it when they are started again."
 msgstr "一起玩時其他人會看到這個名稱，記錄中也會顯示。已開啟的遊戲會在重新啟動後套用。"
 
-#: src/customers.rs:643
+#: src/customers.rs:667
 msgid "Overview"
 msgstr "總覽"
 
-#: src/credit.rs:107
-#: src/web/api.rs:51
+#: src/backup/pack.rs:461
+msgid "Parts of this backup are missing. An automatic backup needs the folder “kept” that was beside it."
+msgstr "此備份缺少部分內容。自動備份需要原本和它放在一起的「kept」資料夾。"
+
+#: src/credit.rs:108
+#: src/web/api.rs:52
 msgid "Pass"
 msgstr "通行證"
 
-#: src/credit.rs:41
+#: src/credit.rs:42
 msgid "Pass for {time}"
 msgstr "{time}通行證"
 
-#: src/payments/dialog.rs:180
+#: src/payments/dialog.rs:181
 msgid "Passes in a day"
 msgstr "每天的通行證數"
 
-#: src/web/api.rs:25
-#: src/web/dialog.rs:122
+#: src/backup/dialog.rs:277
+#: src/web/api.rs:26
+#: src/web/dialog.rs:120
 msgid "Password"
 msgstr "密碼"
 
-#: src/web/dialog.rs:117
+#: src/backup/dialog.rs:270
+msgid "Password for backups"
+msgstr "備份密碼"
+
+#: src/web/dialog.rs:115
 msgid "Password for phones"
 msgstr "手機用密碼"
 
-#: src/payments/dialog.rs:82
+#: src/payments/dialog.rs:83
 msgid "Payment systems and websites can add credit"
 msgstr "付款系統和網站可以增加時數"
 
-#: src/payments/dialog.rs:87
+#: src/payments/dialog.rs:88
 msgid "Payment systems can't reach this computer: {error}"
 msgstr "付款系統無法連線到這台電腦：{error}"
 
-#: src/credit.rs:380
+#: src/credit.rs:396
 msgid "Payments and websites"
 msgstr "付款和網站"
 
-#: src/payments/dialog.rs:173
+#: src/payments/dialog.rs:174
 msgid "Payments in a day"
 msgstr "每天的付款筆數"
 
-#: src/web/dialog.rs:76
+#: src/dialogs.rs:648
 msgid "Phones"
 msgstr "手機"
 
-#: src/web/dialog.rs:84
+#: src/web/dialog.rs:82
 msgid "Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."
 msgstr "之後您網路上的手機和其他電腦就能開啟一個網頁，功能與此應用程式相同。每支手機都必須在這裡新增，並需要密碼。偶然開啟該網頁的訪客無法進行任何操作。"
 
-#: src/web/dialog.rs:99
+#: src/web/dialog.rs:97
 msgid "Phones that were added"
 msgstr "已新增的手機"
 
-#: src/dialogs.rs:698
-msgid "Phones…"
-msgstr "手機…"
-
-#: src/customers.rs:841
+#: src/customers.rs:924
 msgid "Pictures"
 msgstr "圖片"
 
@@ -1969,31 +2183,31 @@ msgstr "圖片"
 msgid "Pictures of known games"
 msgstr "已知遊戲的圖片"
 
-#: src/station.rs:88
+#: src/station.rs:89
 msgid "Play multiplayer games"
 msgstr "玩多人遊戲"
 
-#: src/station.rs:102
+#: src/station.rs:103
 msgid "PlayStation 3: circle confirms, and cross goes back"
 msgstr "PlayStation 3：圓圈為確定，交叉為返回"
 
-#: src/sidebar.rs:262
+#: src/sidebar.rs:267
 msgid "Played here…"
 msgstr "在此玩過的遊戲…"
 
-#: src/customers.rs:944
+#: src/customers.rs:1027
 msgid "Played in the last twelve weeks"
 msgstr "過去十二週的遊戲時間"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/order.rs:39
-#: src/sidebar.rs:65
-#: src/web/api.rs:29
-#: src/web/api.rs:34
+#: src/sidebar.rs:67
+#: src/web/api.rs:30
+#: src/web/api.rs:35
 msgid "Player"
 msgstr "玩家"
 
-#: src/station.rs:130
+#: src/station.rs:133
 msgid "Players"
 msgstr "玩家"
 
@@ -2001,313 +2215,349 @@ msgstr "玩家"
 msgid "Playing"
 msgstr "遊戲中"
 
-#: src/happened.rs:39
+#: src/happened.rs:44
 msgid "Playing together"
 msgstr "一起玩"
 
-#: src/customers.rs:924
+#: src/customers.rs:1007
 msgid "Plays most with"
 msgstr "最常一起玩的人"
 
-#: src/library.rs:70
+#: src/library.rs:71
 msgid "Pogue couldn't do it: {error}"
 msgstr "Pogue 無法執行：{error}"
 
-#: src/library.rs:470
+#: src/library.rs:471
 msgid "Pogue has no games here."
 msgstr "Pogue 在這裡沒有遊戲。"
 
-#: src/here.rs:326
+#: src/here.rs:327
 msgid "Pogue is being installed…"
 msgstr "正在安裝 Pogue…"
 
-#: src/here.rs:347
+#: src/here.rs:348
 msgid "Pogue is installed. Start it to add games and try them, then send them to the stations from here."
 msgstr "Pogue 已安裝。請啟動它來新增和試玩遊戲，然後從這裡傳送到機台。"
 
-#: src/pull.rs:223
+#: src/pull.rs:224
 msgid "Pogue on this computer can't use it"
 msgstr "這台電腦的 Pogue 無法使用它"
 
-#: src/own.rs:130
+#: src/own.rs:135
 msgid "Pogue on this computer has none."
 msgstr "這台電腦上的 Pogue 沒有任何遊戲。"
 
-#: src/happened.rs:183
+#: src/happened.rs:188
 msgid "Pogue started at {station}"
 msgstr "Pogue 已在 {station} 啟動"
 
-#: src/pull.rs:876
+#: src/pull.rs:892
 msgid "Pogue there has these only unpacked, or a game can't be packed. What it downloads from now on it can give."
 msgstr "那裡的 Pogue 只有這些內容解壓縮後的檔案，或有遊戲無法打包。它今後下載的內容就能提供。"
 
-#: src/happened.rs:184
+#: src/happened.rs:189
 msgid "Pogue was closed at {station}"
 msgstr "Pogue 已在 {station} 關閉"
 
-#: src/station.rs:709
+#: src/station.rs:716
 msgid "Pogue's own settings instead"
 msgstr "改用 Pogue 本身的設定"
 
-#: src/payments/dialog.rs:118
-#: src/web/dialog.rs:128
+#: src/payments/dialog.rs:119
+#: src/web/dialog.rs:126
 msgid "Port"
 msgstr "連接埠"
 
-#: src/station.rs:255
+#: src/station.rs:259
 msgid "Reading {n} file…"
 msgid_plural "Reading {n} files…"
 msgstr[0] "正在讀取 {n} 個檔案…"
 
-#: src/updates.rs:482
+#: src/updates.rs:500
 msgid "Receiving the update: {percent} %"
 msgstr "正在接收更新：{percent}%"
 
-#: src/station.rs:85
+#: src/station.rs:86
 msgid "Reduce motion"
 msgstr "減少動態效果"
 
-#: src/payments/dialog.rs:194
+#: src/payments/dialog.rs:195
 msgid "Remove"
 msgstr "移除"
 
-#: src/station.rs:497
-#: src/web/api.rs:36
+#: src/station.rs:504
+#: src/web/api.rs:37
 msgid "Remove it"
 msgstr "移除"
 
-#: src/station.rs:494
+#: src/station.rs:501
 msgid "Remove {title} from this station?"
 msgstr "要從這台機台移除 {title} 嗎？"
 
-#: src/station.rs:486
-#: src/web/api.rs:36
+#: src/station.rs:493
+#: src/web/api.rs:37
 msgid "Remove…"
 msgstr "移除…"
 
-#: src/dialogs.rs:527
-#: src/web/api.rs:34
+#: src/dialogs.rs:567
+#: src/web/api.rs:35
 msgid "Rename"
 msgstr "重新命名"
 
-#: src/dialogs.rs:513
+#: src/dialogs.rs:553
 msgid "Rename the player"
 msgstr "重新命名玩家"
 
-#: src/sidebar.rs:218
-#: src/web/api.rs:34
+#: src/sidebar.rs:223
+#: src/web/api.rs:35
 msgid "Rename the player…"
 msgstr "重新命名玩家…"
 
-#: src/payments/dialog.rs:140
+#: src/payments/dialog.rs:141
 msgid "Requests"
 msgstr "要求記錄"
 
-#: src/payments/dialog.rs:182
+#: src/payments/dialog.rs:183
 msgid "Requests in a minute"
 msgstr "每分鐘的要求數"
 
-#: src/station.rs:131
+#: src/station.rs:134
 msgid "Resolution of the consoles' games"
 msgstr "主機遊戲的解析度"
 
-#: src/customers.rs:732
+#: src/backup/dialog.rs:396
+msgid "Restore a backup"
+msgstr "還原備份"
+
+#: src/backup/dialog.rs:404
+#: src/backup/dialog.rs:588
+msgid "Restore everything"
+msgstr "全部還原"
+
+#: src/backup/dialog.rs:703
+msgid "Restore this customer"
+msgstr "還原這位會員"
+
+#: src/backup/dialog.rs:170
+msgid "Restore…"
+msgstr "還原…"
+
+#: src/customers.rs:757
 msgid "Room for the saves of each game, in MB"
 msgstr "每個遊戲的存檔空間（MB）"
 
-#: src/customers.rs:919
-#: src/customers.rs:1153
+#: src/customers.rs:1002
+#: src/customers.rs:1236
 msgid "Room of the saves"
 msgstr "存檔使用的空間"
 
-#: src/customers.rs:435
+#: src/customers.rs:454
 msgid "Room of the saves in MB"
 msgstr "存檔使用的空間（MB）"
 
-#: src/credit.rs:266
-#: src/customers.rs:829
-#: src/payments/dialog.rs:134
-#: src/payments/dialog.rs:207
-#: src/station.rs:558
-#: src/web/api.rs:52
+#: src/credit.rs:269
+#: src/customers.rs:912
+#: src/payments/dialog.rs:135
+#: src/payments/dialog.rs:208
+#: src/station.rs:565
+#: src/web/api.rs:53
 msgid "Save"
 msgstr "儲存"
 
-#: src/customers.rs:707
+#: src/backup/dialog.rs:161
+msgid "Save a backup to a file…"
+msgstr "將備份存成檔案…"
+
+#: src/customers.rs:732
 msgid "Save a copy to a file…"
 msgstr "將副本儲存到檔案…"
 
-#: src/station.rs:683
+#: src/station.rs:690
 msgid "Save a setup file and give it to each new computer, by a script for example. The computers then add themselves here, without a code, and get everything they need from this one."
 msgstr "儲存一個設定檔並交給每台新電腦，例如透過指令碼。之後這些電腦會自行新增到這裡，不需代碼，並從這台電腦取得所需的一切。"
 
-#: src/customers.rs:596
-#: src/dialogs.rs:576
-#: src/happened.rs:558
+#: src/customers.rs:620
+#: src/dialogs.rs:617
+#: src/happened.rs:665
 msgid "Save as CSV…"
 msgstr "另存為 CSV…"
 
-#: src/station.rs:745
+#: src/station.rs:752
 msgid "Save the setup file…"
 msgstr "儲存設定檔…"
 
-#: src/lib.rs:564
-#: src/station.rs:759
+#: src/backup/mod.rs:366
+#: src/lib.rs:630
+#: src/station.rs:766
 msgid "Saved as {file}"
 msgstr "已儲存為 {file}"
 
-#: src/customers.rs:525
-#: src/customers.rs:643
+#: src/backup/dialog.rs:682
+#: src/customers.rs:549
+#: src/customers.rs:667
 msgid "Saves"
 msgstr "存檔"
 
-#: src/happened.rs:558
+#: src/happened.rs:665
 msgid "Saves what is shown here."
 msgstr "儲存這裡顯示的內容。"
 
-#: src/web/dialog.rs:211
+#: src/web/dialog.rs:200
 msgid "Scan this with the phone's camera, and type the password there. The code is good for one phone."
 msgstr "請用手機的相機掃描，並在手機上輸入密碼。此條碼只能用於一支手機。"
 
-#: src/customers.rs:504
-#: src/happened.rs:513
-#: src/library.rs:475
-#: src/web/api.rs:45
+#: src/backup/dialog.rs:609
+#: src/customers.rs:528
+#: src/happened.rs:620
+#: src/library.rs:476
+#: src/web/api.rs:46
 msgid "Search"
 msgstr "搜尋"
 
-#: src/station.rs:92
+#: src/backup/dialog.rs:216
+msgid "Second folder"
+msgstr "第二個資料夾"
+
+#: src/dialogs.rs:648
+msgid "Security"
+msgstr "安全性"
+
+#: src/station.rs:93
 msgid "See content other players made"
 msgstr "查看其他玩家製作的內容"
 
-#: src/payments/dialog.rs:166
+#: src/payments/dialog.rs:167
 msgid "See how much credit an account has"
 msgstr "查看帳號有多少時數"
 
-#: src/station.rs:95
+#: src/station.rs:96
 msgid "See other players' profiles"
 msgstr "查看其他玩家的個人檔案"
 
-#: src/web/api.rs:42
+#: src/web/api.rs:43
 msgid "Send"
 msgstr "傳送"
 
-#: src/sidebar.rs:275
-#: src/station.rs:507
-#: src/web/api.rs:42
+#: src/sidebar.rs:280
+#: src/station.rs:514
+#: src/web/api.rs:43
 msgid "Send games…"
 msgstr "傳送遊戲…"
 
-#: src/sidebar.rs:246
-#: src/web/api.rs:33
+#: src/sidebar.rs:251
+#: src/web/api.rs:34
 msgid "Send the message"
 msgstr "傳送訊息"
 
-#: src/station.rs:299
-#: src/web/api.rs:42
+#: src/station.rs:303
+#: src/web/api.rs:43
 msgid "Send them at"
 msgstr "傳送時間"
 
-#: src/station.rs:296
-#: src/web/api.rs:42
+#: src/station.rs:300
+#: src/web/api.rs:43
 msgid "Send them now"
 msgstr "立即傳送"
 
-#: src/reports.rs:278
-#: src/web/api.rs:46
+#: src/reports.rs:279
+#: src/web/api.rs:47
 msgid "Send to Pogue's developer"
 msgstr "傳送給 Pogue 的開發者"
 
-#: src/station.rs:314
+#: src/station.rs:318
 msgid "Send to {n} station"
 msgid_plural "Send to {n} stations"
 msgstr[0] "傳送到 {n} 台機台"
 
-#: src/reports.rs:278
+#: src/reports.rs:279
 msgid "Sending…"
 msgstr "正在傳送…"
 
-#: src/happened.rs:475
+#: src/happened.rs:582
 msgid "Sessions"
 msgstr "時段"
 
-#: src/happened.rs:40
+#: src/happened.rs:45
 msgid "Sessions and time"
 msgstr "時段和時間"
 
-#: src/station.rs:568
+#: src/station.rs:575
 msgid "Set all stations like this"
 msgstr "將所有機台設為相同"
 
-#: src/dialogs.rs:652
+#: src/dialogs.rs:737
 msgid "Set it at all stations"
 msgstr "套用到所有機台"
 
-#: src/station.rs:647
+#: src/station.rs:654
 msgid "Set it at the {n} station that is connected"
 msgid_plural "Set it at all {n} stations that are connected"
 msgstr[0] "套用到全部 {n} 台已連線的機台"
 
-#: src/station.rs:413
-#: src/web/api.rs:37
+#: src/station.rs:418
+#: src/web/api.rs:38
 msgid "Set it up like…"
 msgstr "比照其他機台設定…"
 
-#: src/dialogs.rs:672
-#: src/station.rs:644
-#: src/web/api.rs:37
+#: src/dialogs.rs:791
+#: src/station.rs:651
+#: src/web/api.rs:38
 msgid "Set the code"
 msgstr "設定代碼"
 
-#: src/web/api.rs:30
+#: src/backup/dialog.rs:284
+msgid "Set the password"
+msgstr "設定密碼"
+
+#: src/web/api.rs:31
 msgid "Set the time left"
 msgstr "設定剩餘時間"
 
-#: src/sidebar.rs:166
-#: src/sidebar.rs:237
+#: src/sidebar.rs:171
+#: src/sidebar.rs:242
 msgid "Set the time left to {n} minute"
 msgid_plural "Set the time left to {n} minutes"
 msgstr[0] "將剩餘時間設為 {n} 分鐘"
 
-#: src/station.rs:682
+#: src/station.rs:689
 msgid "Set up many at once"
 msgstr "一次設定多台"
 
-#: src/dialogs.rs:337
-#: src/lib.rs:782
+#: src/dialogs.rs:375
+#: src/lib.rs:866
 msgid "Set up many at once…"
 msgstr "一次設定多台…"
 
-#: src/dialogs.rs:606
-#: src/lib.rs:679
-#: src/lib.rs:692
-#: src/station.rs:405
-#: src/web/api.rs:35
+#: src/dialogs.rs:650
+#: src/lib.rs:760
+#: src/lib.rs:773
+#: src/station.rs:410
+#: src/web/api.rs:36
 msgid "Settings"
 msgstr "設定"
 
-#: src/happened.rs:220
+#: src/happened.rs:225
 msgid "Settings of {station} were changed: {names}"
 msgstr "已變更 {station} 的設定：{names}"
 
-#: src/station.rs:705
+#: src/station.rs:712
 msgid "Settings: Pogue's own. To choose others, set up one station, open its settings here and click \"Use for new stations\"."
 msgstr "設定：Pogue 本身的設定。若要選擇其他設定，請先設定一台機台，在這裡開啟它的設定，然後按一下「套用到新機台」。"
 
-#: src/station.rs:708
+#: src/station.rs:715
 msgid "Settings: as at {name}"
 msgstr "設定：與 {name} 相同"
 
-#: src/station.rs:774
-#: src/web/api.rs:41
+#: src/station.rs:781
+#: src/web/api.rs:42
 msgid "Setup files"
 msgstr "設定檔"
 
-#: src/station.rs:104
+#: src/station.rs:105
 msgid "Several players in Xbox 360 and PlayStation 3 games too"
 msgstr "Xbox 360 和 PlayStation 3 遊戲也可多人同玩"
 
-#: src/station.rs:96
+#: src/station.rs:97
 msgid "Share and broadcast"
 msgstr "分享和直播"
 
@@ -2315,89 +2565,97 @@ msgstr "分享和直播"
 msgid "Shared shaders"
 msgstr "共用著色器"
 
-#: src/shared.rs:897
+#: src/shared.rs:900
 msgid "Shared shaders…"
 msgstr "共用著色器…"
 
-#: src/library.rs:530
+#: src/library.rs:531
 msgid "Shares its prefix: what its installer put elsewhere stays behind"
 msgstr "與其他遊戲共用前置環境：安裝程式放在其他位置的內容不會一併帶走"
 
-#: src/web/dialog.rs:220
+#: src/web/dialog.rs:209
 msgid "Show a code for a phone"
 msgstr "顯示手機用代碼"
 
-#: src/happened.rs:525
+#: src/happened.rs:632
 msgid "Show all"
 msgstr "全部顯示"
 
-#: src/station.rs:98
+#: src/station.rs:99
 msgid "Show an icon beside the clock"
 msgstr "在時鐘旁顯示圖示"
 
-#: src/happened.rs:553
+#: src/happened.rs:660
 msgid "Show the latest under the stations"
 msgstr "在機台下方顯示最新事件"
 
-#: src/sidebar.rs:245
-#: src/web/api.rs:33
+#: src/sidebar.rs:250
+#: src/web/api.rs:34
 msgid "Shown on the station's screen"
 msgstr "顯示在機台的螢幕上"
 
-#: src/web/dialog.rs:112
+#: src/web/dialog.rs:110
 msgid "Sign all of them out"
 msgstr "全部登出"
 
-#: src/web/dialog.rs:107
+#: src/web/dialog.rs:105
 msgid "Sign out"
 msgstr "登出"
 
-#: src/web/api.rs:57
+#: src/web/api.rs:58
 msgid "Sign this phone out"
 msgstr "將這支手機登出"
 
-#: src/own.rs:156
+#: src/own.rs:161
 msgid "Some consoles' games need files of the console itself, such as its BIOS. Add your own here, and the stations get them. Each station checks them before it uses them."
 msgstr "有些主機的遊戲需要主機本身的檔案，例如 BIOS。請在這裡新增您自己的檔案，機台就會取得。每台機台在使用前都會先檢查。"
 
-#: src/customers.rs:117
+#: src/customers.rs:120
 msgid "Somebody else"
 msgstr "別人"
 
-#: src/credit.rs:68
+#: src/credit.rs:69
 msgid "Somebody else has this email address or username."
 msgstr "這個電子郵件地址或使用者名稱已有其他人使用。"
 
-#: src/happened.rs:234
+#: src/backup/dialog.rs:448
+msgid "Somebody else logs in now with the name that {name} had. Give {name} another one."
+msgstr "{name} 原本的登入名稱現在由其他人使用。請為 {name} 另設一個。"
+
+#: src/happened.rs:239
 msgid "Somebody logged in at {station}"
 msgstr "有人在 {station} 登入了"
 
-#: src/happened.rs:236
+#: src/happened.rs:241
 msgid "Somebody logged off at {station}"
 msgstr "有人在 {station} 登出了"
 
-#: src/credit.rs:307
+#: src/credit.rs:321
 msgid "Somebody may go on playing there until the credit they were given is used. What they use is taken off their credit as soon as the station can be reached again."
 msgstr "那裡可能有人會繼續玩，直到發放給他們的時數用完。一旦能再次連線到機台，他們用掉的部分就會從其時數中扣除。"
 
-#: src/customers.rs:247
-#: src/web/api.rs:49
+#: src/customers.rs:256
+#: src/web/api.rs:50
 msgid "Somebody new"
 msgstr "新會員"
 
-#: src/pull.rs:800
+#: src/pull.rs:809
 msgid "Somebody plays there. It can be asked once the station is free."
 msgstr "有人正在那裡玩。機台空閒後才能查詢。"
 
-#: src/happened.rs:246
+#: src/happened.rs:251
 msgid "Somebody tried to log in at {station} too often with a wrong PIN or code"
 msgstr "有人在 {station} 嘗試登入，輸入錯誤 PIN 碼或代碼的次數過多"
 
-#: src/lib.rs:707
+#: src/lib.rs:788
 msgid "Somebody's saves were changed in two places: choose which count"
 msgstr "有人的存檔在兩個地方都有變更：請選擇要使用哪一份"
 
-#: src/happened.rs:251
+#: src/backup/dialog.rs:586
+msgid "Something else isn't finished yet."
+msgstr "還有其他工作尚未完成。"
+
+#: src/happened.rs:256
 msgid "Something happened at {station} that this app doesn't know yet: {name}"
 msgstr "{station} 發生了此應用程式還不認識的事件：{name}"
 
@@ -2405,187 +2663,192 @@ msgstr "{station} 發生了此應用程式還不認識的事件：{name}"
 msgid "Something went wrong at the station."
 msgstr "機台發生問題。"
 
-#: src/lib.rs:848
-#: src/lib.rs:851
-#: src/web/api.rs:28
+#: src/lib.rs:942
+#: src/lib.rs:945
+#: src/web/api.rs:29
 msgid "Sort by"
 msgstr "排序方式"
 
-#: src/station.rs:103
+#: src/station.rs:104
 msgid "Spread several players over all screens"
 msgstr "將多位玩家分散到所有螢幕"
 
-#: src/web/api.rs:30
+#: src/web/api.rs:31
 msgid "Start"
 msgstr "開始"
 
-#: src/here.rs:353
+#: src/here.rs:354
 msgid "Start Pogue"
 msgstr "啟動 Pogue"
 
-#: src/sidebar.rs:116
-#: src/web/api.rs:33
+#: src/sidebar.rs:118
+#: src/web/api.rs:34
 msgid "Start anyway"
 msgstr "仍要開始"
 
-#: src/station.rs:86
+#: src/station.rs:87
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr "Pogue 為全螢幕時，以全螢幕啟動遊戲"
 
-#: src/sidebar.rs:167
+#: src/sidebar.rs:172
 msgid "Start with {n} minute"
 msgid_plural "Start with {n} minutes"
 msgstr[0] "以 {n} 分鐘開始"
 
-#: src/sidebar.rs:164
-#: src/web/api.rs:30
+#: src/sidebar.rs:169
+#: src/web/api.rs:31
 msgid "Start without a time limit"
 msgstr "不限時開始"
 
-#: src/dialogs.rs:559
-#: src/log.rs:200
+#: src/dialogs.rs:599
+#: src/log.rs:241
 msgid "Started"
 msgstr "開始"
 
 #: src/order.rs:38
-#: src/web/api.rs:29
+#: src/web/api.rs:30
 msgid "State"
 msgstr "狀態"
 
-#: src/dialogs.rs:559
-#: src/happened.rs:450
-#: src/log.rs:200
-#: src/pull.rs:768
+#: src/dialogs.rs:599
+#: src/happened.rs:520
+#: src/log.rs:241
+#: src/pull.rs:777
 #: src/reports.rs:234
 msgid "Station"
 msgstr "機台"
 
-#: src/dialogs.rs:447
-#: src/shared.rs:866
-#: src/station.rs:267
-#: src/web/api.rs:24
+#: src/dialogs.rs:486
+#: src/shared.rs:870
+#: src/station.rs:271
+#: src/web/api.rs:25
 msgid "Stations"
 msgstr "機台"
 
-#: src/shared.rs:850
+#: src/shared.rs:854
 msgid "Stations pass large files on to each other"
 msgstr "機台互相傳送大型檔案"
 
-#: src/station.rs:575
+#: src/station.rs:582
 msgid "Stations that are added with a setup file get these settings."
 msgstr "使用設定檔新增的機台會套用這些設定。"
 
-#: src/dialogs.rs:436
-#: src/here.rs:320
-#: src/itself.rs:353
-#: src/library.rs:422
-#: src/pull.rs:682
-#: src/shared.rs:829
-#: src/web/api.rs:43
+#: src/backup/mod.rs:420
+#: src/dialogs.rs:475
+#: src/here.rs:321
+#: src/itself.rs:378
+#: src/library.rs:423
+#: src/pull.rs:685
+#: src/shared.rs:833
+#: src/web/api.rs:44
 msgid "Stop"
 msgstr "停止"
 
-#: src/station.rs:325
-#: src/web/api.rs:42
+#: src/station.rs:329
+#: src/web/api.rs:43
 msgid "Stop sending"
 msgstr "停止傳送"
 
-#: src/dialogs.rs:476
-#: src/web/api.rs:43
+#: src/dialogs.rs:516
+#: src/web/api.rs:44
 msgid "Stop the updates"
 msgstr "停止更新"
+
+#: src/backup/dialog.rs:221
+msgid "Stop using it"
+msgstr "不再使用"
 
 #: src/shared.rs:72
 msgid "Store apps"
 msgstr "Microsoft Store 應用程式"
 
-#: src/credit.rs:215
-#: src/web/api.rs:51
+#: src/credit.rs:218
+#: src/web/api.rs:52
 msgid "Take away…"
 msgstr "收回…"
 
-#: src/pull.rs:643
+#: src/pull.rs:646
 msgid "Take from a station"
 msgstr "從機台取用"
 
-#: src/station.rs:249
+#: src/station.rs:253
 msgid "Take from a station…"
 msgstr "從機台取用…"
 
-#: src/station.rs:225
+#: src/station.rs:229
 msgid "Take games from Pogue on this computer, or add .pogue files: in Pogue on any computer, open a game's menu and choose \"Export as a .pogue bundle…\". Those files stay where they are."
 msgstr "從這台電腦的 Pogue 取用遊戲，或新增 .pogue 檔案：在任何電腦的 Pogue 中，開啟遊戲的選單並選擇「匯出為 .pogue 套件組合…」。這些檔案會留在原處。"
 
-#: src/customers.rs:717
+#: src/customers.rs:742
 msgid "Take in from a file…"
 msgstr "從檔案匯入…"
 
-#: src/credit.rs:184
-#: src/credit.rs:221
-#: src/web/api.rs:51
+#: src/credit.rs:185
+#: src/credit.rs:224
+#: src/web/api.rs:52
 msgid "Take it away"
 msgstr "收回"
 
-#: src/dialogs.rs:229
-#: src/station.rs:784
-#: src/web/api.rs:38
+#: src/dialogs.rs:263
+#: src/station.rs:791
+#: src/web/api.rs:39
 msgid "Take it off"
 msgstr "移出清單"
 
-#: src/station.rs:364
+#: src/station.rs:369
 msgid "Take it off this list and delete this copy. The game in Pogue stays."
 msgstr "將它移出此清單，並刪除這份副本。Pogue 中的遊戲會保留。"
 
-#: src/own.rs:168
+#: src/own.rs:174
 msgid "Take it off this list. Stations that have it keep it."
 msgstr "將它移出此清單。已有它的機台會保留。"
 
-#: src/station.rs:364
+#: src/station.rs:369
 msgid "Take it off this list. The file stays."
 msgstr "將它移出此清單。檔案會保留。"
 
-#: src/payments/dialog.rs:228
+#: src/payments/dialog.rs:229
 msgid "Take it out…"
 msgstr "移除…"
 
-#: src/pull.rs:734
+#: src/pull.rs:737
 msgid "Take more"
 msgstr "取用更多"
 
-#: src/pull.rs:936
+#: src/pull.rs:952
 msgid "Take them"
 msgstr "取用"
 
-#: src/own.rs:195
+#: src/own.rs:201
 msgid "Take them from Pogue on this computer"
 msgstr "從這台電腦的 Pogue 取用"
 
-#: src/pull.rs:921
+#: src/pull.rs:937
 msgid "Take these too: I trust this station"
 msgstr "也取用這些：我信任這台機台"
 
-#: src/credit.rs:220
+#: src/credit.rs:223
 msgid "Take this away: {what}?"
 msgstr "要收回：{what}？"
 
-#: src/sidebar.rs:295
-#: src/web/api.rs:38
+#: src/sidebar.rs:300
+#: src/web/api.rs:39
 msgid "Take this station off the list…"
 msgstr "將這台機台移出清單…"
 
-#: src/dialogs.rs:227
+#: src/dialogs.rs:261
 msgid "Take {name} off the list?"
 msgstr "要將 {name} 移出清單嗎？"
 
-#: src/payments/dialog.rs:193
+#: src/payments/dialog.rs:194
 msgid "Take {name} out? Its key is of no use from then on. What it added stays."
 msgstr "要移除 {name} 嗎？之後它的金鑰就會失效。它已增加的內容會保留。"
 
-#: src/pull.rs:936
+#: src/pull.rs:952
 msgid "Take {size}"
 msgstr "取用 {size}"
 
-#: src/credit.rs:569
+#: src/credit.rs:592
 msgid "Taken away: {what}"
 msgstr "已收回：{what}"
 
@@ -2593,87 +2856,112 @@ msgstr "已收回：{what}"
 msgid "Taking a break"
 msgstr "暫離中"
 
-#: src/credit.rs:191
-#: src/credit.rs:585
+#: src/credit.rs:192
+#: src/credit.rs:608
 msgid "Taking a break at {station}"
 msgstr "在 {station} 暫離中"
 
-#: src/station.rs:109
+#: src/station.rs:110
 msgid "Tell visitors that the desk can keep their saves"
 msgstr "告知訪客：櫃檯可以保留存檔"
 
-#: src/station.rs:134
+#: src/station.rs:137
 msgid "Texts on the locked screen"
 msgstr "鎖定畫面上的文字"
 
-#: src/credit.rs:72
+#: src/credit.rs:73
 msgid "That amount can't be given or taken."
 msgstr "無法增加或收回這個數量。"
 
-#: src/credit.rs:603
-#: src/payments/mod.rs:258
-#: src/web/api.rs:83
+#: src/credit.rs:626
+#: src/payments/mod.rs:285
+#: src/web/api.rs:84
 msgid "That can't be done."
 msgstr "無法執行此動作。"
 
-#: src/customers.rs:183
+#: src/customers.rs:192
 msgid "That customer isn't in the list any more."
 msgstr "清單中已沒有該會員。"
 
-#: src/web/api.rs:109
+#: src/web/api.rs:140
 msgid "That game doesn't run there any more."
 msgstr "那個遊戲已經不在那裡執行了。"
 
-#: src/web/api.rs:525
+#: src/web/api.rs:565
 msgid "That isn't the code this station shows. Check that it is the right station: after three wrong codes it needs a new one."
 msgstr "這不是此機台顯示的代碼。請確認機台是否正確：輸入錯誤三次後，機台就需要新的代碼。"
 
-#: src/dialogs.rs:758
+#: src/dialogs.rs:871
 msgid "That isn't the code."
 msgstr "代碼不正確。"
 
-#: src/web/mod.rs:526
-#: src/web/mod.rs:542
+#: src/backup/pack.rs:459
+msgid "That isn't the password of this backup."
+msgstr "這不是此備份的密碼。"
+
+#: src/web/mod.rs:550
+#: src/web/mod.rs:566
 msgid "That isn't the password."
 msgstr "密碼不正確。"
 
-#: src/customers.rs:180
+#: src/customers.rs:189
 msgid "That station can't be reached, or its Pogue is too old for customers."
 msgstr "無法連線到該機台，或它的 Pogue 版本太舊，不支援會員功能。"
 
-#: src/credit.rs:433
+#: src/credit.rs:456
 msgid "The Pogue at these stations is too old for this: {names}"
 msgstr "這些機台的 Pogue 版本太舊，不支援此功能：{names}"
 
-#: src/library.rs:68
+#: src/library.rs:69
 msgid "The Pogue on this computer is too old for this. Update it first."
 msgstr "這台電腦上的 Pogue 版本太舊，不支援此功能。請先更新。"
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "The Pogue there is too old for this. Update it."
 msgstr "那裡的 Pogue 版本太舊，不支援此功能。請更新。"
 
-#: src/web/dialog.rs:205
+#: src/backup/dialog.rs:398
+msgid "The app closes now and opens again with what was in the backup."
+msgstr "應用程式現在會關閉，再以備份中的內容重新開啟。"
+
+#: src/backup/mod.rs:378
+#: src/itself.rs:396
+msgid "The backup didn't work: {error}"
+msgstr "備份失敗：{error}"
+
+#: src/backup/mod.rs:366
+msgid "The backup is made: {size}"
+msgstr "備份已完成：{size}"
+
+#: src/backup/dialog.rs:545
+msgid "The backup of {time}"
+msgstr "{time} 的備份"
+
+#: src/web/dialog.rs:194
 msgid "The certificate is good only for this computer's name and for addresses in local networks, for no page on the internet."
 msgstr "此憑證只適用於這台電腦的名稱和區域網路中的位址，不適用於網際網路上的任何網頁。"
 
-#: src/web/api.rs:57
+#: src/web/api.rs:58
 msgid "The certificate of this page"
 msgstr "此網頁的憑證"
 
-#: src/dialogs.rs:682
+#: src/backup/dialog.rs:577
+msgid "The code for this app, the phones and the payment systems are those of that day."
+msgstr "此應用程式的代碼、手機和付款系統都會恢復成那一天的。"
+
+#: src/dialogs.rs:775
 msgid "The code is set."
 msgstr "已設定代碼。"
 
-#: src/station.rs:626
+#: src/station.rs:633
 msgid "The code opens the owner's menu at a station. Send it only to computers that you have seen are yours: anyone with the setup file may already have added another one."
 msgstr "此代碼會在機台上開啟管理者選單。請只傳送到您已確認屬於您的電腦：任何擁有設定檔的人都可能已經加入了其他電腦。"
 
-#: src/happened.rs:41
+#: src/happened.rs:46
 msgid "The computers"
 msgstr "電腦"
 
-#: src/web/api.rs:28
+#: src/web/api.rs:29
 msgid "The desk can't be reached. Is this phone on its network?"
 msgstr "無法連線到櫃檯。這支手機是否連上櫃檯的網路？"
 
@@ -2685,96 +2973,107 @@ msgstr "這些遊戲的檔案已移動或變更。請重新新增：{names}"
 msgid "The first time a game shows something new, the computer has to prepare it for its graphics card, and the game may stutter. Stations with the same card and driver can use what one of them has prepared."
 msgstr "遊戲第一次顯示新內容時，電腦必須先為自己的顯示卡準備好這些內容，遊戲可能會卡頓。顯示卡和驅動程式相同的機台，可以使用其中一台已準備好的內容。"
 
-#: src/happened.rs:182
+#: src/happened.rs:187
 msgid "The games at {station} go on"
 msgstr "{station} 的遊戲繼續進行"
 
-#: src/happened.rs:181
+#: src/happened.rs:186
 msgid "The games at {station} were paused"
 msgstr "{station} 的遊戲已暫停"
 
-#: src/shared.rs:779
+#: src/shared.rs:783
 msgid "The games in the list here and at the stations. If a game needs something else, its station asks for it and it is downloaded then."
 msgstr "此清單和機台上的遊戲。如果遊戲還需要其他元件，機台會提出要求，屆時再下載。"
 
-#: src/dialogs.rs:103
+#: src/dialogs.rs:113
 msgid "The games there are closed and everything its last visitor saved is destroyed. This can't be undone."
 msgid_plural "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr[0] "那裡的遊戲會關閉，且上一位訪客的所有存檔都會刪除。此動作無法復原。"
 
-#: src/web/api.rs:32
+#: src/web/api.rs:33
 msgid "The games there are closed and everything their last visitors saved is destroyed. This can't be undone."
 msgstr "這些機台上的遊戲會關閉，且各機台上一位訪客的所有存檔都會刪除。此動作無法復原。"
 
-#: src/dialogs.rs:110
-#: src/web/api.rs:50
+#: src/dialogs.rs:120
+#: src/web/api.rs:51
 msgid "The games there are closed. What a customer saved is kept on this computer."
 msgstr "那裡的遊戲會關閉。會員的存檔會保留在這台電腦上。"
+
+#: src/backup/dialog.rs:235
+#: src/backup/mod.rs:186
+#: src/backup/mod.rs:392
+msgid "The last backup didn't work: {error}"
+msgstr "上次備份失敗：{error}"
 
 #: src/updates.rs:67
 msgid "The list of known games"
 msgstr "已知遊戲清單"
 
-#: src/lib.rs:750
+#: src/lib.rs:835
 msgid "The list of sessions can't be read or saved: {error}"
 msgstr "無法讀取或儲存時段清單：{error}"
 
-#: src/dialogs.rs:232
-#: src/web/api.rs:194
+#: src/dialogs.rs:266
+#: src/web/api.rs:225
 msgid "The list of stations couldn't be saved: {error}"
 msgstr "無法儲存機台清單：{error}"
 
-#: src/updates.rs:499
+#: src/updates.rs:517
 msgid "The new version didn't start, so the old one is back."
 msgstr "新版本無法啟動，因此已還原舊版本。"
 
-#: src/itself.rs:361
+#: src/itself.rs:390
 msgid "The new version is downloaded and checked. Then this app closes and opens again. The stations go on meanwhile."
 msgstr "會先下載並檢查新版本，然後此應用程式會關閉再重新開啟。這段期間機台會繼續運作。"
 
-#: src/itself.rs:359
+#: src/itself.rs:384
 msgid "The new version starts as soon as everything else is finished."
 msgstr "其他工作全部完成後，新版本就會啟動。"
 
-#: src/dialogs.rs:165
+#: src/dialogs.rs:199
 msgid "The next visitor starts afresh with {n} minute."
 msgid_plural "The next visitor starts afresh with {n} minutes."
 msgstr[0] "下一位訪客會從頭開始，時間為 {n} 分鐘。"
 
-#: src/dialogs.rs:165
+#: src/dialogs.rs:199
 msgid "The next visitor starts afresh, without a time limit."
 msgstr "下一位訪客會從頭開始，且不限時。"
 
-#: src/lib.rs:857
+#: src/backup/mod.rs:216
+msgid "The other backups go there already."
+msgstr "該資料夾已用於另一份備份。"
+
+#: src/lib.rs:951
 msgid "The other way round"
 msgstr "反向排序"
 
-#: src/station.rs:405
-#: src/web/api.rs:37
+#: src/station.rs:410
+#: src/web/api.rs:38
 msgid "The owner's code"
 msgstr "管理者代碼"
 
-#: src/happened.rs:222
+#: src/happened.rs:227
 msgid "The owner's code of {station} was changed"
 msgstr "已變更 {station} 的管理者代碼"
 
-#: src/happened.rs:187
+#: src/happened.rs:192
 msgid "The owner's menu was closed at {station}"
 msgstr "{station} 的管理者選單已關閉"
 
-#: src/happened.rs:186
+#: src/happened.rs:191
 msgid "The owner's menu was opened at {station}"
 msgstr "{station} 的管理者選單已開啟"
 
-#: src/web/dialog.rs:87
+#: src/web/dialog.rs:85
 msgid "The page can't be opened: {error}"
 msgstr "無法開啟網頁：{error}"
 
-#: src/web/dialog.rs:152
+#: src/backup/dialog.rs:96
+#: src/web/dialog.rs:150
 msgid "The password is set."
 msgstr "已設定密碼。"
 
-#: src/web/dialog.rs:200
+#: src/web/dialog.rs:189
 msgid "The phone's browser warns because it doesn't know this page's certificate. Scan this code, go on in spite of the warning, and install the certificate that comes. Compare its SHA-256 fingerprint with the one below. From then on there is no warning, and if there is one again, somebody may be listening: don't type the password."
 msgstr "手機的瀏覽器會發出警告，因為它不認識此網頁的憑證。請掃描這個 QR 碼，略過警告並繼續，然後安裝收到的憑證。請將它的 SHA-256 指紋與下方的指紋比對。之後就不會再有警告；如果又出現警告，可能有人正在竊聽，請不要輸入密碼。"
 
@@ -2786,169 +3085,176 @@ msgstr "無法傳送 {title} 的報告：{error}"
 msgid "The report on {title} was sent, and deleted here."
 msgstr "已傳送 {title} 的報告，並從這裡刪除。"
 
-#: src/sidebar.rs:185
+#: src/sidebar.rs:190
 msgid "The same visitor goes on: the game and everything saved are kept."
 msgstr "由同一位訪客繼續：遊戲和所有存檔都會保留。"
 
-#: src/happened.rs:232
+#: src/happened.rs:237
 msgid "The saves of {name} for {game} at {station} couldn't be kept: {why}"
 msgstr "無法保留 {name} 在 {station} 的 {game} 存檔：{why}"
 
-#: src/happened.rs:228
+#: src/happened.rs:233
 msgid "The saves of {name} for {game} came from {station} ({size})"
 msgstr "已從 {station} 收到 {name} 的 {game} 存檔（{size}）"
 
-#: src/happened.rs:227
+#: src/happened.rs:232
 msgid "The saves of {name} were sent to {station} ({size})"
 msgstr "已將 {name} 的存檔傳送到 {station}（{size}）"
 
-#: src/customers.rs:722
+#: src/customers.rs:747
 msgid "The saves of {n} game were taken in for {name}."
 msgid_plural "The saves of {n} games were taken in for {name}."
 msgstr[0] "已為 {name} 匯入 {n} 個遊戲的存檔。"
 
-#: src/happened.rs:201
+#: src/happened.rs:206
 msgid "The session at {station} ended"
 msgstr "{station} 的時段已結束"
 
-#: src/happened.rs:198
+#: src/happened.rs:203
 msgid "The session at {station} was closed by itself, because its time had been over for a while"
 msgstr "{station} 的時段已自動關閉，因為時間到後已過了一段時間"
 
-#: src/lib.rs:412
+#: src/backup/dialog.rs:68
+#: src/backup/mod.rs:363
+#: src/lib.rs:473
 msgid "The settings couldn't be saved: {error}"
 msgstr "無法儲存設定：{error}"
 
-#: src/pull.rs:787
-#: src/pull.rs:804
+#: src/pull.rs:796
+#: src/pull.rs:813
 msgid "The station can't be reached."
 msgstr "無法連線到機台。"
 
-#: src/pull.rs:688
+#: src/pull.rs:691
 msgid "The station can't be reached. It goes on by itself once it can."
 msgstr "無法連線到機台。恢復連線後會自動繼續。"
 
-#: src/updates.rs:497
+#: src/updates.rs:515
 msgid "The station couldn't write to its disk."
 msgstr "機台無法寫入磁碟。"
 
-#: src/updates.rs:503
+#: src/updates.rs:521
 msgid "The station didn't take it. Update Pogue there by hand."
 msgstr "機台沒有接受。請手動更新該機台的 Pogue。"
 
-#: src/web/api.rs:524
+#: src/web/api.rs:564
 msgid "The station doesn't take this code any more. Let it show a new one."
 msgstr "機台不再接受此代碼。請讓它顯示新的代碼。"
 
-#: src/tile.rs:201
+#: src/tile.rs:220
 msgid "The station goes on counting by itself, and locks when its time is up."
 msgstr "機台會自行繼續計時，並在時間到時鎖定。"
 
-#: src/updates.rs:501
+#: src/updates.rs:519
 msgid "The station has a newer version, or had this one before."
 msgstr "機台的版本較新，或之前已有這個版本。"
 
-#: src/pull.rs:839
+#: src/pull.rs:854
 msgid "The station has nothing to give."
 msgstr "機台沒有可提供的內容。"
 
-#: src/dialogs.rs:413
+#: src/dialogs.rs:451
 msgid "The stations have everything that is new."
 msgstr "機台已有所有新內容。"
 
-#: src/dialogs.rs:612
-#: src/station.rs:154
+#: src/dialogs.rs:710
+#: src/station.rs:157
 msgid "The system's"
 msgstr "系統語言"
 
-#: src/happened.rs:193
+#: src/happened.rs:198
 msgid "The time at {station} is up"
 msgstr "{station} 的時間已到"
 
-#: src/happened.rs:189
+#: src/happened.rs:194
 msgid "The time at {station} isn't limited any more"
 msgstr "{station} 已改為不限時"
 
-#: src/happened.rs:192
+#: src/happened.rs:197
 msgid "The time left at {station} was set to {n} minute"
 msgid_plural "The time left at {station} was set to {n} minutes"
 msgstr[0] "{station} 的剩餘時間已設為 {n} 分鐘"
 
-#: src/sidebar.rs:205
+#: src/sidebar.rs:210
 msgid "The time stops, and is kept until you unlock it."
 msgstr "時間會停止計算，並保留到您解除鎖定為止。"
 
-#: src/dialogs.rs:676
-#: src/station.rs:657
-#: src/web/api.rs:37
-#: src/web/dialog.rs:140
+#: src/backup/dialog.rs:288
+#: src/dialogs.rs:795
+#: src/station.rs:664
+#: src/web/api.rs:38
+#: src/web/dialog.rs:138
 msgid "The two aren't the same."
 msgstr "兩次輸入的內容不相同。"
 
-#: src/updates.rs:488
+#: src/updates.rs:506
 msgid "The update failed"
 msgstr "更新失敗"
 
-#: src/happened.rs:238
+#: src/happened.rs:243
 msgid "The visitor at {station} is back from the break"
 msgstr "{station} 的訪客暫離後回來了"
 
-#: src/happened.rs:226
+#: src/happened.rs:231
 msgid "The visitor at {station} is kept as a customer: {name}"
 msgstr "{station} 的訪客已設為會員：{name}"
 
-#: src/happened.rs:237
+#: src/happened.rs:242
 msgid "The visitor at {station} takes a break"
 msgstr "{station} 的訪客暫離"
 
-#: src/dialogs.rs:508
-#: src/web/api.rs:34
+#: src/dialogs.rs:548
+#: src/web/api.rs:35
 msgid "The visitor can't change it"
 msgstr "訪客無法變更"
 
-#: src/dialogs.rs:521
+#: src/dialogs.rs:561
 msgid "The visitor can't change it again"
 msgstr "訪客無法再次變更"
 
-#: src/customers.rs:821
+#: src/customers.rs:907
 msgid "Their name"
 msgstr "會員名稱"
 
-#: src/sidebar.rs:258
-#: src/web/api.rs:49
+#: src/sidebar.rs:263
+#: src/web/api.rs:50
 msgid "Their page…"
 msgstr "會員頁面…"
 
-#: src/customers.rs:501
+#: src/customers.rs:525
 msgid "Their saves and settings are kept on this computer only, and follow them to any station."
 msgstr "會員的存檔和設定只保留在這台電腦上，並可在任何機台使用。"
 
-#: src/customers.rs:876
+#: src/customers.rs:959
 msgid "Their saves, settings and stats are deleted here and at the stations, and their name is taken out of the log. This can't be undone. If they are playing, they go on as a visitor."
 msgstr "會從這裡和各機台刪除該會員的存檔、設定和統計資料，並從記錄中移除名稱。此動作無法復原。如果該會員正在玩，會以訪客身分繼續。"
 
-#: src/station.rs:467
+#: src/backup/dialog.rs:517
+msgid "There are no backups in the folders."
+msgstr "資料夾中沒有備份。"
+
+#: src/station.rs:473
 msgid "There are no games at this station yet."
 msgstr "這台機台還沒有遊戲。"
 
-#: src/reports.rs:270
-#: src/web/api.rs:45
+#: src/reports.rs:271
+#: src/web/api.rs:46
 msgid "There are none left."
 msgstr "已經沒有了。"
 
-#: src/happened.rs:229
+#: src/happened.rs:234
 msgid "There are two different saves of {name} for {game}: choose which one counts"
 msgstr "{name} 的 {game} 有兩份不同的存檔：請選擇要使用哪一份"
 
-#: src/credit.rs:71
+#: src/credit.rs:72
 msgid "There is a code like this already."
 msgstr "已經有相同的代碼。"
 
-#: src/customers.rs:262
+#: src/customers.rs:275
 msgid "There is a customer with this name already. If it is the same person, choose them from the list."
 msgstr "已經有同名的會員。如果是同一個人，請從清單中選擇。"
 
-#: src/library.rs:67
+#: src/library.rs:68
 msgid "There is no Pogue in this account on this computer."
 msgstr "這台電腦的這個帳戶中沒有 Pogue。"
 
@@ -2956,119 +3262,151 @@ msgstr "這台電腦的這個帳戶中沒有 Pogue。"
 msgid "There isn't enough room on its disk."
 msgstr "它的磁碟空間不足。"
 
-#: src/updates.rs:496
+#: src/backup/pack.rs:462
+msgid "There isn't enough room on the disk."
+msgstr "磁碟空間不足。"
+
+#: src/updates.rs:514
 msgid "There isn't enough room on the station's disk."
 msgstr "機台的磁碟空間不足。"
 
-#: src/credit.rs:306
-#: src/credit.rs:616
+#: src/credit.rs:320
+#: src/credit.rs:639
 msgid "These stations can't be reached: {names}"
 msgstr "無法連線到這些機台：{names}"
 
-#: src/station.rs:726
+#: src/station.rs:733
 msgid "They also get the updates that were downloaded here."
 msgstr "它們也會取得在這裡下載的更新。"
 
-#: src/credit.rs:301
+#: src/backup/dialog.rs:684
+msgid "They count from now on. What is here stays as an earlier version."
+msgstr "今後會使用這些存檔。這裡現有的內容會保留為較早的版本。"
+
+#: src/credit.rs:315
 msgid "They logged in with credit that another computer keeps: time can't be added from here."
 msgstr "他們登入時使用的時數是由另一台電腦管理的：無法從這裡加時。"
 
-#: src/credit.rs:301
+#: src/credit.rs:315
 msgid "They logged in: the time goes on their credit, and they have it at once."
 msgstr "他們已登入：時間會加到他們的時數，而且立即可用。"
 
-#: src/web/api.rs:376
+#: src/web/api.rs:416
 msgid "They play on their own credit: add time to one station at a time."
 msgstr "他們使用自己的時數遊玩：請一次只為一台機台加時。"
 
-#: src/library.rs:494
-#: src/pull.rs:930
+#: src/library.rs:495
+#: src/pull.rs:946
 msgid "They take up to {size} on this computer. {room} are free."
 msgstr "最多會占用這台電腦 {size}。可用空間為 {room}。"
 
-#: src/itself.rs:361
+#: src/itself.rs:390
 msgid "This app can't replace its own file here. Download the new version from its page, and start that one from now on."
 msgstr "此應用程式無法取代這裡本身的檔案。請從它的網頁下載新版本，之後改為啟動新版本。"
 
-#: src/station.rs:308
+#: src/station.rs:312
 msgid "This app has to be open then."
 msgstr "屆時此應用程式必須保持開啟。"
 
-#: src/tile.rs:199
+#: src/backup/dialog.rs:475
+msgid "This backup has a password. Type it in."
+msgstr "此備份設有密碼。請輸入密碼。"
+
+#: src/backup/pack.rs:460
+msgid "This backup is damaged: {what}"
+msgstr "此備份已損壞：{what}"
+
+#: src/backup/pack.rs:458
+msgid "This backup was made by a newer version of this app. Update the app first."
+msgstr "此備份是由此應用程式的較新版本建立的。請先更新應用程式。"
+
+#: src/tile.rs:218
 msgid "This computer answers, but it doesn't know this app any more: arcade mode was set up again there, or another computer has its address. Add it again with a new code."
 msgstr "這台電腦有回應，但已不認識此應用程式：可能是重新設定了街機模式，或有另一台電腦使用它的位址。請使用新的代碼重新新增。"
 
-#: src/station.rs:141
+#: src/station.rs:144
 msgid "This computer is locked"
 msgstr "這台電腦已鎖定"
 
-#: src/library.rs:69
+#: src/library.rs:70
 msgid "This computer is set up as a station, and its Pogue has to be in regular mode for this. Turn arcade mode off in Pogue's settings, or use another computer as the desk."
 msgstr "這台電腦已設定為機台，但它的 Pogue 必須處於一般模式才能執行此操作。請在 Pogue 的設定中關閉街機模式，或改用另一台電腦作為櫃檯電腦。"
 
-#: src/station.rs:145
+#: src/station.rs:148
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr "這台電腦重新啟動過。請向櫃檯洽詢以繼續。"
 
-#: src/credit.rs:160
+#: src/credit.rs:161
 msgid "This computer's clock is behind. Put it right: passes and credit go by it."
 msgstr "這台電腦的時間落後了。請校正：通行證和時數都以它為準。"
 
-#: src/payments/dialog.rs:123
+#: src/payments/dialog.rs:124
 msgid "This computer's own"
 msgstr "這台電腦自己的"
 
-#: src/payments/dialog.rs:58
+#: src/backup/dialog.rs:670
+msgid "This customer was deleted since, and comes back as a new one."
+msgstr "這位會員在那之後已刪除，會以新會員的身分還原。"
+
+#: src/payments/dialog.rs:59
 msgid "This is its key. It is shown now and never again: copy it to the system, and nowhere else. Whoever has it can do what you allow this system."
 msgstr "這是它的金鑰。金鑰只會在現在顯示這一次：請將它複製到該系統，不要複製到其他地方。持有金鑰的人可以做您允許該系統做的一切。"
 
-#: src/reports.rs:261
-#: src/web/api.rs:46
+#: src/backup/dialog.rs:240
+msgid "This is on the same disk as the app's data. If that disk breaks, the backups are gone too."
+msgstr "這與應用程式的資料在同一個磁碟上。如果該磁碟故障，備份也會遺失。"
+
+#: src/reports.rs:262
+#: src/web/api.rs:47
 msgid "This is what is sent, together with the whole log of the game's run:"
 msgstr "以下是將要傳送的內容，並附上該次遊戲執行的完整記錄："
 
-#: src/web/mod.rs:552
+#: src/backup/pack.rs:457
+msgid "This isn't a backup of Pogue Manager."
+msgstr "這不是 Pogue Manager 的備份。"
+
+#: src/web/mod.rs:576
 msgid "This link isn't good any more. Let the app at the desk show a new one."
 msgstr "此連結已失效。請在櫃檯的應用程式顯示新的連結。"
 
-#: src/customers.rs:911
+#: src/customers.rs:994
 msgid "This month"
 msgstr "本月"
 
-#: src/credit.rs:73
+#: src/credit.rs:74
 msgid "This payment was counted before, for something else."
 msgstr "這筆付款先前已計入，但內容與這次不同。"
 
-#: src/web/api.rs:27
-msgid "This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there."
-msgstr "尚未新增這支手機。請在櫃檯的應用程式中開啟「設定」，再選擇「手機…」，然後掃描那裡的 QR 碼。"
+#: src/web/api.rs:28
+msgid "This phone isn't added. In the app at the desk, open Settings, then Phones, and scan the code there."
+msgstr "尚未新增這支手機。請在櫃檯的應用程式中開啟「設定」，再選擇「手機」，然後掃描那裡的 QR 碼。"
 
-#: src/web/api.rs:26
+#: src/web/api.rs:27
 msgid "This phone wasn't used for a while. Type the password for phones to go on."
 msgstr "這支手機有一段時間沒有使用。請輸入手機用密碼以繼續。"
 
-#: src/station.rs:629
+#: src/station.rs:636
 msgid "This station has none, so its owner's menu stays closed."
 msgstr "這台機台沒有代碼，因此管理者選單會保持關閉。"
 
-#: src/station.rs:628
+#: src/station.rs:635
 msgid "This station has one."
 msgstr "這台機台已有代碼。"
 
-#: src/sidebar.rs:228
+#: src/sidebar.rs:233
 msgid "This takes a few seconds."
 msgstr "需要幾秒鐘。"
 
-#: src/customers.rs:753
+#: src/customers.rs:778
 msgid "This was saved in two places that didn't know of each other. Choose the one to go on with; the others stay here as earlier ones."
 msgstr "這份存檔在兩個彼此未同步的地方儲存過。請選擇要繼續使用的一份；其他的會保留在這裡，作為較早的存檔。"
 
-#: src/customers.rs:912
-#: src/customers.rs:1152
+#: src/customers.rs:995
+#: src/customers.rs:1235
 msgid "This week"
 msgstr "本週"
 
-#: src/lib.rs:707
+#: src/lib.rs:788
 msgid "Those whose saves and settings are kept, and what they played"
 msgstr "已保留存檔和設定的人，以及他們玩過的遊戲"
 
@@ -3076,12 +3414,12 @@ msgstr "已保留存檔和設定的人，以及他們玩過的遊戲"
 msgid "Tick the stations that others may take it from. One or two of each kind are enough. Choose ones you keep an eye on: somebody who tampers with a game there could reach the other stations this way."
 msgstr "請勾選允許其他機台從中取用這些內容的機台。每種有一兩台就夠了。請選擇您能照看到的機台：如果有人在那裡竄改遊戲，就可能藉此影響到其他機台。"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 msgid "Time"
 msgstr "時間"
 
-#: src/customers.rs:914
-#: src/sidebar.rs:69
+#: src/customers.rs:997
+#: src/sidebar.rs:71
 msgid "Time given"
 msgstr "給予的時間"
 
@@ -3098,75 +3436,75 @@ msgid "Time is up. Closes in {time}"
 msgstr "時間到。{time} 後關閉"
 
 #: src/order.rs:37
-#: src/sidebar.rs:67
-#: src/web/api.rs:29
-#: src/web/api.rs:35
+#: src/sidebar.rs:69
+#: src/web/api.rs:30
+#: src/web/api.rs:36
 msgid "Time left"
 msgstr "剩餘時間"
 
-#: src/customers.rs:525
-#: src/customers.rs:910
-#: src/customers.rs:1151
+#: src/customers.rs:549
+#: src/customers.rs:993
+#: src/customers.rs:1234
 msgid "Time played"
 msgstr "遊戲時間"
 
-#: src/customers.rs:915
+#: src/customers.rs:998
 msgid "Time used"
 msgstr "已使用的時間"
 
-#: src/happened.rs:515
+#: src/happened.rs:622
 msgid "To"
 msgstr "到"
 
-#: src/dialogs.rs:228
-#: src/web/api.rs:39
+#: src/dialogs.rs:262
+#: src/web/api.rs:40
 msgid "To give it time from here again, you have to add it with a new code. A session that is running there goes on until its time is up."
 msgstr "若要再從這裡給予時間，必須使用新的代碼重新新增。該機台進行中的時段會持續到時間用完。"
 
-#: src/pull.rs:732
+#: src/pull.rs:735
 msgid "To give it to the stations: games under Games, new versions under Updates, and the rest under Updates, Files for the stations."
 msgstr "若要提供給機台：遊戲在「遊戲」中，新版本在「更新」中，其餘內容在「更新」的「供機台使用的檔案」中。"
 
-#: src/happened.rs:522
+#: src/happened.rs:629
 msgid "Today"
 msgstr "今天"
 
-#: src/dialogs.rs:756
+#: src/dialogs.rs:869
 msgid "Too many wrong codes: wait {n} second."
 msgid_plural "Too many wrong codes: wait {n} seconds."
 msgstr[0] "代碼錯誤次數過多：請等待 {n} 秒。"
 
-#: src/customers.rs:947
+#: src/customers.rs:1030
 msgid "Top games"
 msgstr "最常玩的遊戲"
 
-#: src/pull.rs:724
-#: src/sidebar.rs:113
-#: src/web/api.rs:33
+#: src/pull.rs:727
+#: src/sidebar.rs:115
+#: src/web/api.rs:34
 msgid "Try again"
 msgstr "再試一次"
 
-#: src/web/dialog.rs:158
+#: src/web/dialog.rs:156
 msgid "Turn it on"
 msgstr "啟用"
 
-#: src/lib.rs:776
+#: src/lib.rs:860
 msgid "Turn on arcade mode in Pogue on each computer that visitors use, then add it here."
 msgstr "在訪客使用的每台電腦上，於 Pogue 開啟街機模式，然後在這裡新增。"
 
-#: src/web/dialog.rs:154
+#: src/web/dialog.rs:152
 msgid "Turn the page off"
 msgstr "停用網頁"
 
-#: src/dialogs.rs:738
+#: src/dialogs.rs:851
 msgid "Type the code to open it"
 msgstr "輸入代碼以開啟"
 
-#: src/web/api.rs:26
+#: src/web/api.rs:27
 msgid "Type the password for phones, and this phone is added."
 msgstr "輸入手機用密碼，即可新增這支手機。"
 
-#: src/credit.rs:262
+#: src/credit.rs:265
 msgid "Unchanged"
 msgstr "未變更"
 
@@ -3174,48 +3512,48 @@ msgstr "未變更"
 msgid "Unknown graphics card"
 msgstr "未知的顯示卡"
 
-#: src/credit.rs:42
-#: src/credit.rs:48
-#: src/credit.rs:107
-#: src/lib.rs:252
-#: src/sidebar.rs:139
-#: src/web/api.rs:30
+#: src/credit.rs:43
+#: src/credit.rs:49
+#: src/credit.rs:108
+#: src/lib.rs:274
+#: src/sidebar.rs:145
+#: src/web/api.rs:31
 msgid "Unlimited"
 msgstr "不限時"
 
-#: src/sidebar.rs:210
-#: src/web/api.rs:33
+#: src/sidebar.rs:215
+#: src/web/api.rs:34
 msgid "Unlock"
 msgstr "解除鎖定"
 
-#: src/sidebar.rs:185
+#: src/sidebar.rs:190
 msgid "Unlocks the station for a new visitor."
 msgstr "為新訪客解除鎖定機台。"
 
-#: src/dialogs.rs:658
+#: src/dialogs.rs:743
 msgid "Until then more time goes on where it was. After that the games are closed and everything the visitor saved is destroyed. A single station can have another number, in its settings."
 msgstr "在此之前，加時即可從原處繼續。之後遊戲會關閉，訪客的所有存檔都會刪除。個別機台可在其設定中使用不同的分鐘數。"
 
-#: src/updates.rs:479
+#: src/updates.rs:497
 msgid "Up to date"
 msgstr "已是最新版本"
 
-#: src/sidebar.rs:284
-#: src/web/api.rs:43
+#: src/sidebar.rs:289
+#: src/web/api.rs:44
 msgid "Update"
 msgstr "更新"
 
-#: src/here.rs:305
+#: src/here.rs:306
 msgid "Update Pogue"
 msgstr "更新 Pogue"
 
-#: src/updates.rs:478
+#: src/updates.rs:496
 msgid "Update Pogue there by hand first"
 msgstr "請先手動更新該機台的 Pogue"
 
-#: src/own.rs:140
-#: src/pull.rs:791
-#: src/shared.rs:902
+#: src/own.rs:145
+#: src/pull.rs:800
+#: src/shared.rs:911
 msgid "Update Pogue there first"
 msgstr "請先更新該機台的 Pogue"
 
@@ -3223,105 +3561,110 @@ msgstr "請先更新該機台的 Pogue"
 msgid "Update Pogue there first: {names}"
 msgstr "請先更新以下機台的 Pogue：{names}"
 
-#: src/dialogs.rs:472
-#: src/web/api.rs:43
+#: src/dialogs.rs:512
+#: src/web/api.rs:44
 msgid "Update all"
 msgstr "全部更新"
 
-#: src/updates.rs:480
+#: src/updates.rs:498
 msgid "Update available"
 msgstr "有可用的更新"
 
-#: src/updates.rs:486
+#: src/updates.rs:504
 msgid "Update is about to be installed"
 msgstr "即將安裝更新"
 
-#: src/updates.rs:484
+#: src/updates.rs:502
 msgid "Update ready to install"
 msgstr "更新已可安裝"
 
-#: src/itself.rs:342
+#: src/itself.rs:401
+msgid "Update without a backup"
+msgstr "不備份直接更新"
+
+#: src/itself.rs:367
 msgid "Update {app}?"
 msgstr "要更新 {app} 嗎？"
 
-#: src/updates.rs:481
+#: src/updates.rs:499
 msgid "Update: waiting for its turn"
 msgstr "更新：等候中"
 
-#: src/dialogs.rs:362
-#: src/lib.rs:679
-#: src/lib.rs:699
-#: src/sidebar.rs:78
-#: src/web/api.rs:24
+#: src/dialogs.rs:400
+#: src/dialogs.rs:648
+#: src/lib.rs:760
+#: src/lib.rs:780
+#: src/sidebar.rs:80
+#: src/web/api.rs:25
 msgid "Updates"
 msgstr "更新"
 
-#: src/updates.rs:485
+#: src/updates.rs:503
 msgid "Updates when the visitor has finished"
 msgstr "更新正在等待訪客結束"
 
-#: src/itself.rs:329
+#: src/itself.rs:354
 msgid "Update…"
 msgstr "更新…"
 
-#: src/station.rs:575
+#: src/station.rs:582
 msgid "Use for new stations"
 msgstr "套用到新機台"
 
-#: src/credit.rs:570
+#: src/credit.rs:593
 msgid "Used at {station}: {time}"
 msgstr "在 {station} 使用：{time}"
 
-#: src/credit.rs:58
-#: src/credit.rs:456
+#: src/credit.rs:59
+#: src/credit.rs:479
 msgid "Used so far: {n}"
 msgstr "目前已使用次數：{n}"
 
-#: src/credit.rs:59
+#: src/credit.rs:60
 msgid "Used up"
 msgstr "已用完"
 
-#: src/credit.rs:456
+#: src/credit.rs:479
 msgid "Used {n} times of {most}"
 msgstr "已使用 {n} 次，上限 {most} 次"
 
-#: src/itself.rs:345
+#: src/itself.rs:370
 msgid "Version {version} is out. This is {current}."
 msgstr "已推出 {version} 版。目前為 {current}。"
 
-#: src/station.rs:91
+#: src/station.rs:92
 msgid "Video chat"
 msgstr "視訊聊天"
 
-#: src/station.rs:107
+#: src/station.rs:108
 msgid "Visitors can see, invite and join each other"
 msgstr "訪客可以看到彼此、互相邀請和加入"
 
-#: src/web/api.rs:36
+#: src/web/api.rs:37
 msgid "Visitors see the games that are ticked."
 msgstr "訪客會看到已勾選的遊戲。"
 
-#: src/station.rs:452
+#: src/station.rs:458
 msgid "Visitors see the games that are ticked. Games that were sent from a desk can be removed from here; the others at the station itself."
 msgstr "訪客會看到已勾選的遊戲。從櫃檯傳送的遊戲可以在這裡移除；其他遊戲須在機台上移除。"
 
-#: src/customers.rs:435
-#: src/customers.rs:525
-#: src/customers.rs:913
-#: src/customers.rs:1150
+#: src/customers.rs:454
+#: src/customers.rs:549
+#: src/customers.rs:996
+#: src/customers.rs:1233
 msgid "Visits"
 msgstr "光臨次數"
 
-#: src/station.rs:387
+#: src/station.rs:392
 msgid "Waiting for its turn"
 msgstr "等候中"
 
-#: src/station.rs:686
-#: src/web/api.rs:41
+#: src/station.rs:693
+#: src/web/api.rs:42
 msgid "Waiting for your answer"
 msgstr "正在等待您的回覆"
 
-#: src/station.rs:146
+#: src/station.rs:149
 msgid "Want to keep your saves? Ask at the desk."
 msgstr "想保留存檔嗎？請向櫃檯洽詢。"
 
@@ -3329,48 +3672,52 @@ msgstr "想保留存檔嗎？請向櫃檯洽詢。"
 msgid "Web pages in Windows apps"
 msgstr "Windows 應用程式中的網頁"
 
-#: src/customers.rs:986
+#: src/customers.rs:1069
 msgid "Week of {date}: {time}"
 msgstr "{date} 當週：{time}"
 
-#: src/shared.rs:840
+#: src/backup/dialog.rs:251
+msgid "Weeks to keep before that, with one backup each"
+msgstr "更早的備份保留的週數（每週保留一個）"
+
+#: src/shared.rs:844
 msgid "What Pogue on this computer has already is taken from there."
 msgstr "這台電腦的 Pogue 已有的內容會直接從那裡取用。"
 
-#: src/pull.rs:47
+#: src/pull.rs:48
 msgid "What Windows games run on"
 msgstr "Windows 遊戲的執行元件"
 
-#: src/customers.rs:596
+#: src/customers.rs:620
 msgid "What every customer's visits come to."
 msgstr "所有會員光臨的總計。"
 
-#: src/station.rs:133
+#: src/station.rs:136
 msgid "What games made for the Xbox network may do"
 msgstr "為 Xbox 網路製作的遊戲可以使用的功能"
 
-#: src/dialogs.rs:487
+#: src/dialogs.rs:527
 msgid "What games run on besides Pogue itself"
 msgstr "除了 Pogue 本身以外，遊戲執行所需的元件"
 
-#: src/shared.rs:766
+#: src/shared.rs:770
 msgid "What games run on besides Pogue itself. It is downloaded once, to this computer, and every station gets what it lacks from here."
 msgstr "除了 Pogue 本身以外，遊戲執行所需的元件。只會下載一次到這台電腦，每台機台再從這裡取得缺少的部分。"
 
-#: src/happened.rs:450
+#: src/happened.rs:520
 #: src/reports.rs:234
 msgid "What happened"
 msgstr "發生的事情"
 
-#: src/dialogs.rs:476
+#: src/dialogs.rs:516
 msgid "What is being installed already is finished."
 msgstr "已在安裝的內容會完成安裝。"
 
-#: src/pull.rs:682
+#: src/pull.rs:685
 msgid "What is here by then stays."
 msgstr "屆時已收到的內容會保留。"
 
-#: src/itself.rs:376
+#: src/itself.rs:410
 msgid "What is new"
 msgstr "新增功能"
 
@@ -3378,15 +3725,15 @@ msgstr "新增功能"
 msgid "What it was sent can't be used."
 msgstr "它收到的內容無法使用。"
 
-#: src/station.rs:702
+#: src/station.rs:709
 msgid "What new stations get"
 msgstr "新機台取得的內容"
 
-#: src/customers.rs:862
+#: src/customers.rs:945
 msgid "What they chose in Pogue"
 msgstr "在 Pogue 中所做的選擇"
 
-#: src/customers.rs:320
+#: src/customers.rs:333
 msgid "What they saved is kept"
 msgstr "會保留存檔"
 
@@ -3394,21 +3741,25 @@ msgstr "會保留存檔"
 msgid "What they saved last is still at another station. It goes on by itself once that has arrived."
 msgstr "最新的存檔仍在另一台機台上。存檔送達後就會自動繼續。"
 
-#: src/sidebar.rs:198
+#: src/sidebar.rs:203
 msgid "What this visitor saved is kept on this computer, for their next visit."
 msgstr "這位訪客的存檔會保留在這台電腦上，供下次光臨時使用。"
 
-#: src/customers.rs:244
-#: src/web/api.rs:48
+#: src/customers.rs:253
+#: src/web/api.rs:49
 msgid "What this visitor saved, and what they chose in Pogue, is kept on this computer. It is there again the next time you give them time, at any station."
 msgstr "這位訪客的存檔，以及在 Pogue 中所做的選擇，都會保留在這台電腦上。下次您在任何機台給予這位訪客時間時，都會再次出現。"
 
-#: src/dialogs.rs:215
-#: src/web/api.rs:56
+#: src/backup/dialog.rs:119
+msgid "What was here each time a backup was restored. It takes up room until you delete it."
+msgstr "每次還原備份時，這裡原有的內容都會保留下來。在您刪除之前會持續占用空間。"
+
+#: src/dialogs.rs:249
+#: src/web/api.rs:57
 msgid "What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games."
 msgstr "遊戲中尚未儲存的內容將會遺失。時段、剩餘時間和已儲存的內容都會保留，機台會回到遊戲清單。"
 
-#: src/sidebar.rs:180
+#: src/sidebar.rs:185
 msgid "What {name} saved is brought there first; then the time begins."
 msgstr "會先將 {name} 的存檔傳送過去，然後才開始計時。"
 
@@ -3416,16 +3767,16 @@ msgstr "會先將 {name} 的存檔傳送過去，然後才開始計時。"
 msgid "When"
 msgstr "時間"
 
-#: src/station.rs:114
+#: src/station.rs:115
 msgid "When it was locked from the desk"
 msgstr "由櫃檯鎖定時"
 
-#: src/station.rs:112
+#: src/station.rs:113
 msgid "When nobody plays"
 msgstr "沒有人在玩時"
 
-#: src/dialogs.rs:648
-#: src/station.rs:113
+#: src/dialogs.rs:733
+#: src/station.rs:114
 msgid "When the time is over"
 msgstr "時間到時"
 
@@ -3433,15 +3784,15 @@ msgstr "時間到時"
 msgid "When you untick a station, what the others took from it is thrown away there too."
 msgstr "取消勾選某台機台後，其他機台從中取用的內容也會在那些機台上捨棄。"
 
-#: src/credit.rs:491
+#: src/credit.rs:514
 msgid "Whoever has it plays on it, at one station at a time, until it is used up."
 msgstr "持有代碼的人可以用它遊玩，同時只能在一台機台上使用，直到用完為止。"
 
-#: src/station.rs:744
+#: src/station.rs:751
 msgid "Whoever has this file can add a computer here, and that computer gets games and settings from this one. Keep it where visitors can't read it."
 msgstr "任何擁有此檔案的人都可以在這裡新增電腦，並取得供它使用的遊戲和設定。請保存在訪客無法讀取的地方。"
 
-#: src/credit.rs:419
+#: src/credit.rs:435
 msgid "Whoever takes a break locks the station, and the games go on. It uses a tenth of the time."
 msgstr "暫離時會鎖定機台，遊戲則繼續執行。時間只以十分之一計算。"
 
@@ -3454,63 +3805,71 @@ msgstr "Windows 3.x 遊戲"
 msgid "Windows games"
 msgstr "Windows 遊戲"
 
-#: src/credit.rs:410
+#: src/credit.rs:426
 msgid "With the email address or username and the PIN that you set on their page under Customers, or with a guest code. They play on their credit and log off when they want: what is left stays on this computer, which has to be on for logging in."
 msgstr "使用電子郵件地址或使用者名稱，以及您在「會員」中該會員頁面設定的 PIN 碼；或使用訪客代碼。他們使用自己的時數遊玩，想登出時就登出：沒用完的時數會保留在這台電腦上，而登入時這台電腦必須開著。"
 
-#: src/credit.rs:508
+#: src/credit.rs:531
 msgid "Without an account, the same person can use it again and again."
 msgstr "若不要求帳號，同一個人可以重複使用它。"
 
-#: src/dialogs.rs:663
+#: src/dialogs.rs:782
 msgid "Without one, anyone at this computer can give time."
 msgstr "若未設定，任何使用這台電腦的人都可以給予時間。"
 
-#: src/web/dialog.rs:183
+#: src/backup/dialog.rs:274
+msgid "Without one, whoever has a backup can read your customers' names and take over your stations."
+msgstr "如果沒有密碼，任何拿到備份的人都能看到會員的名稱，並控制您的機台。"
+
+#: src/web/dialog.rs:172
 msgid "Without the warning"
 msgstr "不再顯示警告"
 
-#: src/itself.rs:368
+#: src/itself.rs:401
 msgid "Yes, update"
 msgstr "是，更新"
 
-#: src/pull.rs:694
+#: src/pull.rs:697
 msgid "You can close this window meanwhile."
 msgstr "在此期間可以關閉這個視窗。"
 
-#: src/station.rs:143
+#: src/station.rs:146
 msgid "Your time is over. You can get more at the desk."
 msgstr "您的時間已到。可以在櫃檯加時。"
 
-#: src/games.rs:189
+#: src/games.rs:190
 msgid "another desk is sending games there"
 msgstr "另一個櫃檯正在傳送遊戲到那裡"
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "choose first which of the others to go on with"
 msgstr "請先選擇要以其他哪一份繼續"
 
-#: src/dialogs.rs:567
+#: src/backup/dialog.rs:630
+msgid "deleted since"
+msgstr "之後已刪除"
+
+#: src/dialogs.rs:608
 msgid "goes on"
 msgstr "持續中"
 
-#: src/games.rs:190
-#: src/pull.rs:222
-#: src/pull.rs:704
+#: src/games.rs:191
+#: src/pull.rs:223
+#: src/pull.rs:707
 msgid "it arrived damaged"
 msgstr "送達時已損壞"
 
-#: src/games.rs:191
-#: src/here.rs:167
-#: src/here.rs:223
+#: src/games.rs:192
+#: src/here.rs:168
+#: src/here.rs:224
 msgid "it couldn't be installed"
 msgstr "無法安裝"
 
-#: src/pull.rs:705
+#: src/pull.rs:708
 msgid "it is much larger than the station said"
 msgstr "比機台回報的大小大得多"
 
-#: src/games.rs:179
+#: src/games.rs:180
 msgid "it is still being written"
 msgstr "仍在寫入中"
 
@@ -3518,16 +3877,16 @@ msgstr "仍在寫入中"
 msgid "it isn't a .pogue bundle"
 msgstr "不是 .pogue 套件組合"
 
-#: src/own.rs:60
+#: src/own.rs:61
 msgid "it isn't such a file"
 msgstr "不是這類檔案"
 
-#: src/here.rs:121
-#: src/pull.rs:345
+#: src/here.rs:122
+#: src/pull.rs:346
 msgid "it isn't the file that was published"
 msgstr "它不是已發布的那個檔案"
 
-#: src/pull.rs:431
+#: src/pull.rs:432
 msgid "it stopped before everything was in place"
 msgstr "在所有內容就定位之前就停止了"
 
@@ -3535,24 +3894,24 @@ msgstr "在所有內容就定位之前就停止了"
 msgid "it was made by a newer Pogue"
 msgstr "是由較新版本的 Pogue 製作的"
 
-#: src/games.rs:188
+#: src/games.rs:189
 msgid "its file isn't on this computer any more"
 msgstr "它的檔案已不在這台電腦上"
 
-#: src/payments/dialog.rs:101
-#: src/web/dialog.rs:106
+#: src/payments/dialog.rs:102
+#: src/web/dialog.rs:104
 msgid "last used {time}"
 msgstr "上次使用：{time}"
 
-#: src/dialogs.rs:566
+#: src/dialogs.rs:607
 msgid "not known"
 msgstr "不明"
 
-#: src/happened.rs:231
+#: src/happened.rs:236
 msgid "something went wrong"
 msgstr "發生問題"
 
-#: src/here.rs:160
+#: src/here.rs:161
 msgid "the Pogue on this computer is newer"
 msgstr "這台電腦上的 Pogue 版本較新"
 
@@ -3560,8 +3919,8 @@ msgstr "這台電腦上的 Pogue 版本較新"
 msgid "the copy on this computer is damaged"
 msgstr "這台電腦上的副本已損壞"
 
-#: src/here.rs:147
-#: src/here.rs:158
+#: src/here.rs:148
+#: src/here.rs:159
 msgid "the file is neither Pogue nor its offline installer"
 msgstr "此檔案既不是 Pogue，也不是它的離線安裝程式"
 
@@ -3569,62 +3928,62 @@ msgstr "此檔案既不是 Pogue，也不是它的離線安裝程式"
 msgid "the file isn't there"
 msgstr "檔案不存在"
 
-#: src/customers.rs:1130
+#: src/customers.rs:1213
 msgid "the saves of {game} are larger than this customer has room for"
 msgstr "{game} 的存檔超過此會員可用的空間"
 
-#: src/pull.rs:706
+#: src/pull.rs:709
 msgid "the station couldn't give it"
 msgstr "機台無法提供"
 
-#: src/pull.rs:703
+#: src/pull.rs:706
 msgid "the station doesn't have it any more"
 msgstr "機台上已經沒有它"
 
-#: src/games.rs:187
-#: src/library.rs:244
-#: src/own.rs:64
-#: src/pull.rs:702
+#: src/games.rs:188
+#: src/library.rs:245
+#: src/own.rs:65
+#: src/pull.rs:705
 msgid "there isn't enough room on its disk"
 msgstr "它的磁碟空間不足"
 
-#: src/customers.rs:1133
-#: src/happened.rs:231
-#: src/pull.rs:214
-#: src/pull.rs:221
+#: src/customers.rs:1216
+#: src/happened.rs:236
+#: src/pull.rs:215
+#: src/pull.rs:222
 msgid "there isn't enough room on this computer's disk"
 msgstr "這台電腦的磁碟空間不足"
 
-#: src/pull.rs:214
+#: src/pull.rs:215
 msgid "this computer couldn't save it"
 msgstr "無法儲存到這台電腦"
 
-#: src/customers.rs:1106
+#: src/customers.rs:1189
 msgid "this isn't a copy of a customer's saves"
 msgstr "這不是會員存檔的副本"
 
-#: src/station.rs:783
-#: src/web/api.rs:430
+#: src/station.rs:790
+#: src/web/api.rs:470
 msgid "until {time}"
 msgstr "直到 {time}"
 
-#: src/station.rs:175
+#: src/station.rs:179
 msgid "whole Windows installation"
 msgstr "完整安裝的 Windows"
 
-#: src/dialogs.rs:504
+#: src/dialogs.rs:544
 msgid "will be asked at the station"
 msgstr "將在機台上詢問"
 
-#: src/payments/dialog.rs:209
+#: src/payments/dialog.rs:210
 msgid "{address} isn't an address."
 msgstr "{address} 不是有效的位址。"
 
-#: src/itself.rs:328
+#: src/itself.rs:353
 msgid "{app} {version} is available."
 msgstr "{app} {version} 已可供下載。"
 
-#: src/pull.rs:681
+#: src/pull.rs:684
 msgid "{done} of {all}"
 msgstr "{done}/{all}"
 
@@ -3632,75 +3991,79 @@ msgstr "{done}/{all}"
 msgid "{file} wasn't added: {error}"
 msgstr "未新增 {file}：{error}"
 
-#: src/happened.rs:179
+#: src/backup/mod.rs:144
+msgid "{folder} isn't there. Is the drive plugged in?"
+msgstr "找不到 {folder}。磁碟機接好了嗎？"
+
+#: src/happened.rs:184
 msgid "{from} took the name {to}"
 msgstr "{from} 已將名稱改為 {to}"
 
-#: src/happened.rs:179
+#: src/happened.rs:184
 msgid "{from} was given the name {to} from the desk"
 msgstr "櫃檯已將 {from} 的名稱改為 {to}"
 
-#: src/happened.rs:208
+#: src/happened.rs:213
 msgid "{game} couldn't be closed at {station}: start that computer again"
 msgstr "無法關閉 {station} 的 {game}：請重新啟動那台電腦"
 
-#: src/happened.rs:162
+#: src/happened.rs:167
 msgid "{game} crashed for {player}"
 msgstr "{player} 玩 {game} 時遊戲當機"
 
-#: src/happened.rs:163
+#: src/happened.rs:168
 msgid "{game} didn't start for {player}"
 msgstr "{player} 無法啟動 {game}"
 
-#: src/happened.rs:206
+#: src/happened.rs:211
 msgid "{game} was closed at {station} from the desk"
 msgstr "已從櫃檯關閉 {station} 的 {game}"
 
-#: src/happened.rs:207
+#: src/happened.rs:212
 msgid "{game} was closed by force at {station} from the desk"
 msgstr "已從櫃檯強制關閉 {station} 的 {game}"
 
-#: src/happened.rs:202
+#: src/happened.rs:207
 msgid "{game} was installed at {station}"
 msgstr "已在 {station} 安裝 {game}"
 
-#: src/happened.rs:203
+#: src/happened.rs:208
 msgid "{game} was removed from {station}"
 msgstr "已從 {station} 移除 {game}"
 
-#: src/pull.rs:868
-#: src/shared.rs:798
-#: src/shared.rs:928
+#: src/pull.rs:884
+#: src/shared.rs:802
+#: src/shared.rs:937
 msgid "{here} of {files} are here"
 msgstr "已有 {here}/{files}"
 
-#: src/credit.rs:31
+#: src/credit.rs:32
 msgid "{h} h"
 msgstr "{h} 小時"
 
-#: src/credit.rs:33
-#: src/customers.rs:69
+#: src/credit.rs:34
+#: src/customers.rs:70
 msgid "{h} h {m} min"
 msgstr "{h} 小時 {m} 分"
 
-#: src/credit.rs:35
-#: src/customers.rs:69
+#: src/credit.rs:36
+#: src/customers.rs:70
 msgid "{m} min"
 msgstr "{m} 分鐘"
 
-#: src/games.rs:619
+#: src/games.rs:629
 msgid "{name} couldn't change some of its games."
 msgstr "{name} 無法變更部分遊戲。"
 
-#: src/games.rs:618
+#: src/games.rs:628
 msgid "{name} couldn't save the code."
 msgstr "{name} 無法儲存代碼。"
 
-#: src/games.rs:622
+#: src/games.rs:632
 msgid "{name} didn't take these settings: {names}"
 msgstr "{name} 沒有接受這些設定：{names}"
 
-#: src/happened.rs:241
+#: src/happened.rs:246
 msgid "{name} doesn't play without a limit any more"
 msgstr "{name} 的不限時已結束"
 
@@ -3708,19 +4071,23 @@ msgstr "{name} 的不限時已結束"
 msgid "{name} doesn't take the games: {error}"
 msgstr "{name} 不接受遊戲：{error}"
 
-#: src/happened.rs:243
+#: src/backup/dialog.rs:740
+msgid "{name} gets its settings of then."
+msgstr "{name} 會套用當時的設定。"
+
+#: src/happened.rs:248
 msgid "{name} got a pass for {time}"
 msgstr "{name} 得到了 {time}通行證"
 
-#: src/happened.rs:244
+#: src/happened.rs:249
 msgid "{name} got a pass from {system} for {time}"
 msgstr "{name} 從 {system} 得到了 {time}通行證"
 
-#: src/happened.rs:240
+#: src/happened.rs:245
 msgid "{name} got credit from {system}: {time}"
 msgstr "{name} 從 {system} 得到了時數：{time}"
 
-#: src/happened.rs:239
+#: src/happened.rs:244
 msgid "{name} got credit: {time}"
 msgstr "{name} 得到了時數：{time}"
 
@@ -3728,19 +4095,19 @@ msgstr "{name} 得到了時數：{time}"
 msgid "{name} has its games."
 msgstr "{name} 已有遊戲。"
 
-#: src/lib.rs:539
+#: src/lib.rs:604
 msgid "{name} has no time left: add some to unlock it."
 msgstr "{name} 沒有剩餘時間：請先加時再解除鎖定。"
 
-#: src/games.rs:607
+#: src/games.rs:608
 msgid "{name} has the new code."
 msgstr "{name} 已有新的代碼。"
 
-#: src/customers.rs:276
+#: src/customers.rs:289
 msgid "{name} is a customer now, and what they saved is being fetched."
 msgstr "{name} 現在是會員，正在取得存檔。"
 
-#: src/customers.rs:181
+#: src/customers.rs:190
 msgid "{name} is playing at {station}. End that session first."
 msgstr "{name} 正在 {station} 玩。請先結束該時段。"
 
@@ -3748,28 +4115,32 @@ msgstr "{name} 正在 {station} 玩。請先結束該時段。"
 msgid "{name} is set up."
 msgstr "{name} 已設定完成。"
 
-#: src/happened.rs:247
+#: src/happened.rs:252
 msgid "{name} made an account at {station}"
 msgstr "{name} 在 {station} 建立了帳號"
 
-#: src/happened.rs:225
+#: src/happened.rs:230
 msgid "{name} plays at {station} as a customer"
 msgstr "{name} 以會員身分在 {station} 玩"
 
-#: src/happened.rs:245
+#: src/happened.rs:250
 msgid "{name} plays without a limit"
 msgstr "{name} 可以不限時遊玩"
 
-#: src/lib.rs:533
+#: src/lib.rs:598
 msgid "{name} shows the message."
 msgstr "{name} 已顯示訊息。"
 
-#: src/dialogs.rs:285
-#: src/games.rs:632
+#: src/dialogs.rs:323
+#: src/games.rs:642
 msgid "{name} was added."
 msgstr "已新增 {name}。"
 
-#: src/sidebar.rs:65
+#: src/backup/dialog.rs:446
+msgid "{name} was restored from the backup."
+msgstr "已從備份還原 {name}。"
+
+#: src/sidebar.rs:67
 msgid "{name}, asked for a name now"
 msgstr "{name}，正在詢問名稱"
 
@@ -3777,42 +4148,46 @@ msgstr "{name}，正在詢問名稱"
 msgid "{name}: its network setting stays as it was, because its Pogue is too old for \"{level}\". Update it, then choose this again."
 msgstr "{name}：網路設定維持原狀，因為它的 Pogue 版本太舊，不支援「{level}」。請更新，然後再選擇一次。"
 
-#: src/lib.rs:540
+#: src/backup/dialog.rs:724
+msgid "{name}: its settings aren't in this backup, because it couldn't be reached."
+msgstr "{name}：此備份中沒有它的設定，因為當時無法連線。"
+
+#: src/lib.rs:605
 msgid "{name}: nothing was done, because a station can have a week at most."
 msgstr "{name}：未執行任何動作，因為機台最多只能有一週的時間。"
 
-#: src/lib.rs:542
+#: src/lib.rs:607
 msgid "{name}: nothing was done, because an update is being installed there. Try again in a few minutes."
 msgstr "{name}：未執行任何動作，因為正在安裝更新。請過幾分鐘再試一次。"
 
-#: src/lib.rs:538
-#: src/web/api.rs:398
+#: src/lib.rs:603
+#: src/web/api.rs:438
 msgid "{name}: nothing was done, because another session has begun or ended there meanwhile."
 msgstr "{name}：未執行任何動作，因為這段期間已有另一個時段開始或結束。"
 
-#: src/lib.rs:543
+#: src/lib.rs:608
 msgid "{name}: nothing was done, because it is still getting ready."
 msgstr "{name}：未執行任何動作，因為仍在準備中。"
 
-#: src/games.rs:616
-#: src/lib.rs:537
+#: src/games.rs:626
+#: src/lib.rs:602
 msgid "{name}: nothing was done, because it reached the station too late. Try again."
 msgstr "{name}：未執行任何動作，因為指令太晚送達機台。請再試一次。"
 
-#: src/lib.rs:544
+#: src/lib.rs:609
 msgid "{name}: nothing was done, because it runs on the visitor's own credit. Add credit instead."
 msgstr "{name}：未執行任何動作，因為那裡使用的是訪客自己的時數。請改為增加時數。"
 
-#: src/games.rs:617
-#: src/lib.rs:545
+#: src/games.rs:627
+#: src/lib.rs:610
 msgid "{name}: nothing was done, because its Pogue is too old for this. Update it."
 msgstr "{name}：未執行任何動作，因為它的 Pogue 版本太舊，不支援此功能。請更新。"
 
-#: src/lib.rs:541
+#: src/lib.rs:606
 msgid "{name}: nothing was done, because the station couldn't save it. Its disk may be full."
 msgstr "{name}：未執行任何動作，因為機台無法儲存。磁碟可能已滿。"
 
-#: src/web/api.rs:338
+#: src/web/api.rs:378
 msgid "{name}: nothing was done, because time was given there a moment ago."
 msgstr "{name}：未執行任何動作，因為剛才已給予時間。"
 
@@ -3821,7 +4196,7 @@ msgid "{name}: {n} game wasn't installed."
 msgid_plural "{name}: {n} games weren't installed."
 msgstr[0] "{name}：有 {n} 個遊戲未安裝。"
 
-#: src/pull.rs:871
+#: src/pull.rs:887
 msgid "{n} can't be given"
 msgid_plural "{n} can't be given"
 msgstr[0] "{n} 個無法提供"
@@ -3831,38 +4206,48 @@ msgid "{n} crash report"
 msgid_plural "{n} crash reports"
 msgstr[0] "{n} 份當機報告"
 
-#: src/customers.rs:593
+#: src/customers.rs:617
 msgid "{n} customer, whose saves take {size}. The disk has {free} left."
 msgid_plural "{n} customers, whose saves take {size}. The disk has {free} left."
 msgstr[0] "{n} 位會員，存檔占用 {size}。磁碟剩餘 {free}。"
 
-#: src/credit.rs:29
-#: src/station.rs:732
+#: src/credit.rs:30
+#: src/station.rs:739
 msgid "{n} day"
 msgid_plural "{n} days"
 msgstr[0] "{n} 天"
 
-#: src/pull.rs:910
+#: src/pull.rs:926
 msgid "{n} file couldn't be compared with the published lists."
 msgid_plural "{n} files couldn't be compared with the published lists."
 msgstr[0] "有 {n} 個檔案無法與已發布的清單比對。"
 
-#: src/shared.rs:810
+#: src/shared.rs:814
 msgid "{n} file couldn't be downloaded"
 msgid_plural "{n} files couldn't be downloaded"
 msgstr[0] "無法下載 {n} 個檔案"
 
-#: src/shared.rs:913
+#: src/shared.rs:922
 msgid "{n} file is missing"
 msgid_plural "{n} files are missing"
 msgstr[0] "缺少 {n} 個檔案"
 
-#: src/station.rs:389
+#: src/backup/mod.rs:369
+msgid "{n} file of customers' saves is damaged on this computer and isn't in the backup."
+msgid_plural "{n} files of customers' saves are damaged on this computer and aren't in the backup."
+msgstr[0] "會員存檔中有 {n} 個檔案在這台電腦上已損壞，未包含在備份中。"
+
+#: src/backup/dialog.rs:403
+msgid "{n} file of customers' saves was damaged in the backup and is missing."
+msgid_plural "{n} files of customers' saves were damaged in the backup and are missing."
+msgstr[0] "會員存檔中有 {n} 個檔案在備份中已損壞，未能還原。"
+
+#: src/station.rs:394
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] "{n} 個遊戲"
 
-#: src/station.rs:209
+#: src/station.rs:213
 msgid "{n} game couldn't be made ready"
 msgid_plural "{n} games couldn't be made ready"
 msgstr[0] "無法準備 {n} 個遊戲"
@@ -3872,245 +4257,245 @@ msgid "{n} game isn't installed"
 msgid_plural "{n} games aren't installed"
 msgstr[0] "有 {n} 個遊戲未安裝"
 
-#: src/station.rs:420
+#: src/station.rs:426
 msgid "{n} game of that station isn't on this computer, so it isn't sent."
 msgid_plural "{n} games of that station aren't on this computer, so they aren't sent."
 msgstr[0] "該機台有 {n} 個遊戲不在這台電腦上，因此不會傳送。"
 
-#: src/happened.rs:199
+#: src/happened.rs:204
 msgid "{n} game was made ready at {station}"
 msgid_plural "{n} games were made ready at {station}"
 msgstr[0] "已在 {station} 準備好 {n} 個遊戲"
 
-#: src/happened.rs:200
+#: src/happened.rs:205
 msgid "{n} game was made ready at {station}, but not {names}"
 msgid_plural "{n} games were made ready at {station}, but not {names}"
 msgstr[0] "已在 {station} 準備好 {n} 個遊戲，但未能準備好 {names}"
 
-#: src/station.rs:274
+#: src/station.rs:278
 msgid "{n} had a problem"
 msgid_plural "{n} had problems"
 msgstr[0] "{n} 台發生問題"
 
-#: src/station.rs:270
+#: src/station.rs:274
 msgid "{n} is still to get games"
 msgid_plural "{n} are still to get games"
 msgstr[0] "{n} 台仍待接收遊戲"
 
-#: src/library.rs:428
+#: src/library.rs:429
 msgid "{n} more game after it"
 msgid_plural "{n} more games after it"
 msgstr[0] "之後還有 {n} 個遊戲"
 
-#: src/station.rs:671
+#: src/station.rs:678
 msgid "{n} new station waits"
 msgid_plural "{n} new stations wait"
 msgstr[0] "{n} 台新機台等候中"
 
-#: src/sidebar.rs:106
+#: src/sidebar.rs:108
 msgid "{n} of them isn't connected"
 msgid_plural "{n} of them aren't connected"
 msgstr[0] "其中 {n} 台未連線"
 
-#: src/sidebar.rs:182
+#: src/sidebar.rs:187
 msgid "{n} of them runs on credit: add time there to one station at a time."
 msgid_plural "{n} of them run on credit: add time there to one station at a time."
 msgstr[0] "其中 {n} 台使用訪客自己的時數：請一次只為一台機台加時。"
 
-#: src/station.rs:268
+#: src/station.rs:272
 msgid "{n} of {all} connected"
 msgstr "已連線 {n}/{all}"
 
-#: src/customers.rs:959
+#: src/customers.rs:1042
 msgid "{n} start"
 msgid_plural "{n} starts"
 msgstr[0] "啟動 {n} 次"
 
-#: src/sidebar.rs:104
-#: src/station.rs:780
+#: src/sidebar.rs:106
+#: src/station.rs:787
 msgid "{n} station"
 msgid_plural "{n} stations"
 msgstr[0] "{n} 台機台"
 
-#: src/pull.rs:713
+#: src/pull.rs:716
 msgid "{n} thing couldn't be taken"
 msgid_plural "{n} things couldn't be taken"
 msgstr[0] "有 {n} 項無法取用"
 
-#: src/pull.rs:723
+#: src/pull.rs:726
 msgid "{n} thing isn't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgid_plural "{n} things aren't in Pogue on this computer yet, because something else is missing there or a game is running."
 msgstr[0] "有 {n} 項尚未加入這台電腦的 Pogue，因為其中還缺少其他內容，或有遊戲正在執行。"
 
-#: src/happened.rs:250
+#: src/happened.rs:255
 msgid "{n} thing that happened at {station} is missing here"
 msgid_plural "{n} things that happened at {station} are missing here"
 msgstr[0] "這裡缺少 {station} 的 {n} 筆事件"
 
-#: src/customers.rs:913
+#: src/customers.rs:996
 msgid "{n}, {time} each on average"
 msgstr "{n} 次，平均每次 {time}"
 
-#: src/happened.rs:165
+#: src/happened.rs:170
 msgid "{player} accepted the invitation from {others} to play {game}"
 msgstr "{player} 接受了 {others} 一起玩 {game} 的邀請"
 
-#: src/happened.rs:170
+#: src/happened.rs:175
 msgid "{player} closed the lobby for {game}"
 msgstr "{player} 關閉了 {game} 的大廳"
 
-#: src/happened.rs:176
+#: src/happened.rs:181
 msgid "{player} couldn't send {game} to {others}"
 msgstr "{player} 無法將 {game} 傳送給 {others}"
 
-#: src/happened.rs:166
+#: src/happened.rs:171
 msgid "{player} declined the invitation from {others} to play {game}"
 msgstr "{player} 婉拒了 {others} 一起玩 {game} 的邀請"
 
-#: src/happened.rs:167
+#: src/happened.rs:172
 msgid "{player} didn't answer the invitation from {others} to play {game}"
 msgstr "{player} 沒有回應 {others} 一起玩 {game} 的邀請"
 
-#: src/happened.rs:164
+#: src/happened.rs:169
 msgid "{player} invited {others} to play {game}"
 msgstr "{player} 邀請 {others} 一起玩 {game}"
 
-#: src/happened.rs:174
+#: src/happened.rs:179
 msgid "{player} is sending {game} to {others}"
 msgstr "{player} 正在將 {game} 傳送給 {others}"
 
-#: src/happened.rs:171
+#: src/happened.rs:176
 msgid "{player} joined {others} to play {game}"
 msgstr "{player} 加入 {others}，一起玩 {game}"
 
-#: src/happened.rs:172
+#: src/happened.rs:177
 msgid "{player} left the {game} lobby of {others}"
 msgstr "{player} 離開了 {others} 的 {game} 大廳"
 
-#: src/happened.rs:169
+#: src/happened.rs:174
 msgid "{player} opened a lobby for {game}"
 msgstr "{player} 開設了 {game} 的大廳"
 
-#: src/happened.rs:173
+#: src/happened.rs:178
 msgid "{player} removed {others} from the lobby for {game}"
 msgstr "{player} 將 {others} 移出 {game} 的大廳"
 
-#: src/happened.rs:175
+#: src/happened.rs:180
 msgid "{player} sent {game} to {others}"
 msgstr "{player} 已將 {game} 傳送給 {others}"
 
-#: src/happened.rs:159
+#: src/happened.rs:164
 msgid "{player} started {game}"
 msgstr "{player} 開始玩 {game}"
 
-#: src/happened.rs:160
+#: src/happened.rs:165
 msgid "{player} started {game} with {others}"
 msgstr "{player} 與 {others} 開始玩 {game}"
 
-#: src/happened.rs:161
+#: src/happened.rs:166
 msgid "{player} stopped playing {game} after {time}"
 msgstr "{player} 玩了 {time} 後結束 {game}"
 
-#: src/happened.rs:168
+#: src/happened.rs:173
 msgid "{player} took back the invitation to play {game} from {others}"
 msgstr "{player} 撤回了請 {others} 一起玩 {game} 的邀請"
 
-#: src/lib.rs:722
-#: src/web/api.rs:426
+#: src/lib.rs:803
+#: src/web/api.rs:466
 msgid "{playing} playing, {free} free"
 msgstr "{playing} 台使用中，{free} 台空閒"
 
-#: src/shared.rs:857
+#: src/shared.rs:861
 msgid "{size} came from other stations"
 msgstr "其中 {size} 來自其他機台"
 
-#: src/shared.rs:828
-#: src/shared.rs:926
+#: src/shared.rs:832
+#: src/shared.rs:935
 msgid "{size} left"
 msgstr "剩餘 {size}"
 
-#: src/station.rs:381
+#: src/station.rs:386
 msgid "{state}: the games are sent when it is back"
 msgstr "{state}：恢復連線後會傳送遊戲"
 
-#: src/customers.rs:182
+#: src/customers.rs:191
 msgid "{station} can't be reached, and {name} may still be playing there, or what they saved last is still there."
 msgstr "無法連線到 {station}，{name} 可能仍在那裡玩，或最新的存檔仍在那裡。"
 
-#: src/happened.rs:216
+#: src/happened.rs:221
 msgid "{station} could be reached again"
 msgstr "已可再次連線到 {station}"
 
-#: src/happened.rs:197
+#: src/happened.rs:202
 msgid "{station} couldn't be made ready: {why}"
 msgstr "無法準備 {station}：{why}"
 
-#: src/happened.rs:215
+#: src/happened.rs:220
 msgid "{station} couldn't be reached any more"
 msgstr "無法再連線到 {station}"
 
-#: src/happened.rs:191
+#: src/happened.rs:196
 msgid "{station} got {n} more minute"
 msgid_plural "{station} got {n} more minutes"
 msgstr[0] "{station} 增加了 {n} 分鐘"
 
-#: src/happened.rs:196
+#: src/happened.rs:201
 msgid "{station} is ready, and the time runs"
 msgstr "{station} 已就緒，開始計時"
 
-#: src/happened.rs:249
+#: src/happened.rs:254
 msgid "{station} stopped in the middle of a session"
 msgstr "{station} 在時段進行中停止運作"
 
-#: src/happened.rs:213
+#: src/happened.rs:218
 msgid "{station} was added to the stations"
 msgstr "已將 {station} 新增到機台"
 
-#: src/happened.rs:223
+#: src/happened.rs:228
 msgid "{station} was given the name {to}"
 msgstr "{station} 的名稱已改為 {to}"
 
-#: src/happened.rs:194
+#: src/happened.rs:199
 msgid "{station} was locked"
 msgstr "{station} 已鎖定"
 
-#: src/happened.rs:235
+#: src/happened.rs:240
 msgid "{station} was logged off by itself, because nobody was there"
 msgstr "{station} 因無人操作而自動登出"
 
-#: src/happened.rs:214
+#: src/happened.rs:219
 msgid "{station} was taken off the list of stations"
 msgstr "已將 {station} 移出機台清單"
 
-#: src/happened.rs:195
+#: src/happened.rs:200
 msgid "{station} was unlocked"
 msgstr "{station} 已解除鎖定"
 
-#: src/happened.rs:224
+#: src/happened.rs:229
 msgid "{station} was updated"
 msgstr "{station} 已更新"
 
-#: src/happened.rs:248
+#: src/happened.rs:253
 msgid "{system} made an account for {name}"
 msgstr "{system} 為 {name} 建立了帳號"
 
-#: src/credit.rs:174
+#: src/credit.rs:175
 msgid "{time} of it expires on {date}"
 msgstr "其中 {time}將在 {date} 到期"
 
-#: src/pull.rs:690
+#: src/pull.rs:693
 msgid "{title} is being packed there: {percent} %"
 msgstr "正在那裡打包 {title}：{percent}%"
 
-#: src/library.rs:425
+#: src/library.rs:426
 msgid "{title} is being taken from Pogue"
 msgstr "正在從 Pogue 取用 {title}"
 
-#: src/library.rs:401
+#: src/library.rs:402
 msgid "{title} wasn't added: {error}"
 msgstr "未新增 {title}：{error}"
 
-#: src/station.rs:779
+#: src/station.rs:786
 msgid "{used} of {n} station"
 msgid_plural "{used} of {n} stations"
 msgstr[0] "{used}/{n} 台機台"

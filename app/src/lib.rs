@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #[macro_use]
 pub mod i18n;
+mod backup;
 mod credit;
 mod customers;
 mod dialogs;
@@ -183,6 +184,7 @@ pub struct App {
     library: library::Library,
     /// The Pogue of this computer.
     here: here::Here,
+    backups: backup::Backups,
     pulls: pull::Pulls,
     own: own::OwnFiles,
     handed: shaders::Handed,
@@ -363,6 +365,8 @@ impl App {
             (None, Some(_)) => reports::To::Nowhere,
             (None, None) => reports::To::Developer,
         };
+        // a backup that somebody went back to
+        backup::restore::finish(dir)?;
         let news = Arc::new(AtomicBool::new(true));
         let (wake, new) = (ctx.clone(), news.clone());
         // what many stations say at nearly the same time is shown in one picture
@@ -384,6 +388,7 @@ impl App {
         let instead = updates.clone();
         let library = library::Library::new(updates.as_ref().map(|_| dir.join("pogue")), dir.join("games"));
         // and never replaces the program that runs it
+        let backups = backup::Backups::open(dir, updates.is_some());
         let program = if updates.is_none() { itself::program() } else { Some(dir.join("pogue-manager")).filter(|p| p.is_file()) };
         let itself = itself::Itself::open(dir.join("itself.json"), updates.clone(), program, told(ctx));
         let updates = updates::Updates::open(&dir.join("updates"), updates, told(ctx));
@@ -444,6 +449,7 @@ impl App {
             own,
             handed: Default::default(),
             here,
+            backups,
             pulls,
             payments: payments::Payments::open(dir.join("payments"), till, web.clone()),
             web,
@@ -606,6 +612,7 @@ impl App {
             self.notice(ctx, true, text);
         }
         self.go_on_updating();
+        self.go_on_with_backups(ctx);
         self.go_on_with_itself(ctx);
         self.go_on_with_files();
         self.go_on_with_library(ctx);
@@ -811,11 +818,12 @@ impl App {
     fn show_notices(&mut self, ctx: &egui::Context) {
         let (error, trouble) = (self.log.error(), self.console.log().trouble());
         let behind = self.console.accounts().settings().on && self.console.accounts().is_behind();
-        if !behind && error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() {
+        if !behind && error.is_none() && trouble.is_none() && self.notices.is_empty() && !self.itself_told() && !self.backups.told() {
             return;
         }
         egui::TopBottomPanel::bottom("notices").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(theme::BAR_PAD)).show(ctx, |ui| {
             self.itself_line(ui, true);
+            self.backup_line(ui);
             if behind {
                 ui.colored_label(theme::red(ui), credit::clock_is_behind());
             }
@@ -1016,6 +1024,12 @@ impl Window {
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl Drop for App {
+    fn drop(&mut self) {
+        self.keep_typed();
+    }
 }
 
 impl eframe::App for Window {

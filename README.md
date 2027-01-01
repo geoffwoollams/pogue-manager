@@ -24,6 +24,8 @@ Pogue Manager is the desk's side of [Pogue](https://github.com/geoffwoollams/pog
 - **Sessions close by themselves** three minutes after their time is over, or after as long as you like: the games are closed, and everything the visitor saved is destroyed. Two minutes before, the desk tells you.
 - **The paid time begins when everything is ready**, and not a second before.
 - **Names for players**: a station asks each visitor for a name, or you type it when you start the session. Others see it when they play together.
+- **Notes about each customer**: a page for anything worth remembering, seen only at the desk.
+- **Backups** of your customers, their saves and credit, the stations and all settings, by hand or every day.
 - **Crash reports**: when a game crashes or doesn't start at a station, the report comes to the desk. It goes to Pogue's developer only if you send it.
 - **A code to open the app**, if you want one.
 
@@ -53,6 +55,18 @@ Both times can be changed, or set to **Never**. The desk's computer has to be on
 ### Payments and websites
 
 A till or a website that takes payments can add credit and passes to your customers' accounts. This is off until you turn it on under **Credit**, **Payments and websites**. Each system gets its own key and can do only what you allow it; none of them can take credit away or see a PIN. The connection is encrypted and uses TCP port 5556, which you can change. If a firewall runs on the desk's computer, open that port. How a system talks to it is in the [wiki](https://github.com/geoffwoollams/pogue-manager/wiki/API-for-payments-and-websites).
+
+## Backups
+
+Choose **Settings**, then **Backups**. A backup has the customers with their saves, credit and notes, the log, the stations and all settings. Games, shaders and downloads aren't in it.
+
+- **By hand**: **Save a backup to a file…** makes one file with everything in it.
+- **Every day**: tick **Back up automatically every day** and choose a folder, best on another drive. It is made at 5:00, or at the time you set, while Pogue Manager is open; one that was missed is made soon after the next start. One is also made before Pogue Manager updates itself. A second folder can get the same backups. In these folders, saves that haven't changed are stored only once, in the folder `kept`: when you copy a backup from there, copy `kept` with it.
+- **Old backups** are deleted automatically, unless you turn that off. The last one of each of 7 days stays, and one for each of 4 weeks before; both numbers can be changed.
+- **Restore…** brings back everything, one customer or a station's settings. Of a customer you choose what: their details, their credit, and the saves of each game. A customer who was deleted comes back too.
+- **With a password**, nobody can read a backup without it. If you forget it, the backup can't be opened by anybody. Without one, keep your backups where only you get at them: they have your customers' names, and the key to your stations.
+
+When you restore everything on a new computer, don't use Pogue Manager on the old one again.
 
 ## More about it
 

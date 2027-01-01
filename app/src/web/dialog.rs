@@ -1,7 +1,7 @@
 //! The window that turns the page for phones on, and adds phones.
 use crate::theme::{Listed, Roomy};
 use super::{Phone, INVITED, PORT, SHORTEST};
-use crate::dialogs::{para, After};
+use crate::dialogs::para;
 use crate::fonts::Weight;
 use crate::{hex, log, theme, App};
 use eframe::egui::{self, Color32, RichText, Ui};
@@ -73,105 +73,93 @@ impl App {
         }
     }
 
-    pub(crate) fn phones_dialog(&mut self, ui: &mut Ui, open: &mut Open) -> After {
-        ui.label(RichText::new(t!("Phones")).title().size(theme::HEADING));
+    pub(crate) fn phone_settings(&mut self, ui: &mut Ui, open: &mut Open) {
         let dim = |ui: &Ui| theme::dim(ui);
         let small = |ui: &mut Ui, t: &str| para(ui, RichText::new(t).size(theme::NOTE).color(dim(ui)));
-        let height = (ui.ctx().screen_rect().height() - 150.0).max(260.0);
         let web = self.web.clone();
         let on = web.on();
-        egui::ScrollArea::vertical().id_salt("phones").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
-            if !on {
-                para(ui, t!("Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."));
-                ui.add_space(6.0);
-            } else if let Some(error) = web.error.lock().ok().and_then(|e| e.clone()) {
-                para(ui, RichText::new(t!("The page can't be opened: {error}", error)).color(theme::warn(ui)));
-            } else {
-                self.add_phone(ui, open);
-            }
+        if !on {
+            para(ui, t!("Phones and other computers on your network can then open a page that does what this app does. Each phone has to be added here, and needs a password. Visitors who come upon the page can't do anything with it."));
+            ui.add_space(6.0);
+        } else if let Some(error) = web.error.lock().ok().and_then(|e| e.clone()) {
+            para(ui, RichText::new(t!("The page can't be opened: {error}", error)).color(theme::warn(ui)));
+        } else {
+            self.add_phone(ui, open);
+        }
 
-            if let Some(error) = web.unsaved() {
-                para(ui, RichText::new(t!("It couldn't be saved: {error}", error)).color(theme::red(ui)));
-            }
-            let has = web.has_password();
-            ui.add_space(8.0);
-            if on {
-                let phones = web.phones();
-                ui.label(RichText::new(t!("Phones that were added")).bold());
-                if phones.is_empty() {
-                    ui.label(RichText::new(t!("None yet")).color(dim(ui)));
-                }
-                for p in &phones {
-                    ui.horizontal(|ui| {
-                        crate::station::cell(ui, 200.0, RichText::new(name(p)));
-                        crate::station::cell(ui, 200.0, RichText::new(t!("last used {time}", time = log::time(p.used))).color(dim(ui)));
-                        if ui.small_button(t!("Sign out")).clicked() {
-                            let _ = web.sign_out(Some(p));
-                        }
-                    });
-                }
-                if phones.len() > 1 && ui.button(t!("Sign all of them out")).clicked() {
-                    let _ = web.sign_out(None);
-                }
-                ui.add_space(8.0);
-            }
-            ui.label(RichText::new(t!("Password for phones")).bold());
-            if has {
-                small(ui, t!("Another one signs all phones out."));
-            }
-            egui::Grid::new("password").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-                for (label, text) in [(if has { t!("New password") } else { t!("Password") }, &mut open.first), (t!("Again"), &mut open.second)] {
-                    let l = ui.label(label);
-                    ui.add(egui::TextEdit::singleline(text).password(true).desired_width(220.0).char_limit(100).roomy()).labelled_by(l.id);
-                    ui.end_row();
-                }
-                if !on {
-                    let l = ui.label(t!("Port"));
-                    let mut port = open.port.unwrap_or_else(|| web.port());
-                    ui.add(egui::DragValue::new(&mut port).range(1024..=65535).update_while_editing(true)).labelled_by(l.id);
-                    open.port = Some(port);
-                    ui.end_row();
-                }
-            });
-            let typed = !open.first.is_empty() || !open.second.is_empty();
-            let set = |open: &mut Open| {
-                open.said = if open.first.chars().count() < SHORTEST {
-                    Some(tn!(SHORTEST, "At least {n} character, please.", "At least {n} characters, please."))
-                } else if open.first != open.second {
-                    Some(t!("The two aren't the same.").into())
-                } else {
-                    web.set_password(&open.first).err().map(|error| t!("It didn't work: {error}", error))
-                };
-                if open.said.is_none() {
-                    (open.first, open.second, open.link) = (String::new(), String::new(), None);
-                }
-                open.said.is_none()
-            };
-            ui.horizontal(|ui| {
-                if on {
-                    if ui.add_enabled(typed, egui::Button::new(t!("Change the password"))).clicked() && set(open) {
-                        open.said = Some(t!("The password is set.").into());
-                    }
-                    if ui.button(t!("Turn the page off")).clicked() {
-                        web.turn(false, web.port());
-                        (open.link, self.links) = (None, None);
-                    }
-                } else if theme::colored(ui, has || typed, theme::PLAY, RichText::new(t!("Turn it on")).bold(), egui::vec2(140.0, theme::HIGH)).clicked() && (!typed && has || set(open)) {
-                    web.turn(true, open.port.unwrap_or(PORT));
-                }
-            });
-            if let Some(s) = &open.said {
-                para(ui, s.as_str());
-            }
-        });
+        if let Some(error) = web.unsaved() {
+            para(ui, RichText::new(t!("It couldn't be saved: {error}", error)).color(theme::red(ui)));
+        }
+        let has = web.has_password();
         ui.add_space(8.0);
-        let mut out = After::Stay;
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-            if ui.button(t!("Close")).clicked() {
-                out = After::Close;
+        if on {
+            let phones = web.phones();
+            ui.label(RichText::new(t!("Phones that were added")).bold());
+            if phones.is_empty() {
+                ui.label(RichText::new(t!("None yet")).color(dim(ui)));
+            }
+            for p in &phones {
+                ui.horizontal(|ui| {
+                    crate::station::cell(ui, 200.0, RichText::new(name(p)));
+                    crate::station::cell(ui, 200.0, RichText::new(t!("last used {time}", time = log::time(p.used))).color(dim(ui)));
+                    if ui.small_button(t!("Sign out")).clicked() {
+                        let _ = web.sign_out(Some(p));
+                    }
+                });
+            }
+            if phones.len() > 1 && ui.button(t!("Sign all of them out")).clicked() {
+                let _ = web.sign_out(None);
+            }
+            ui.add_space(8.0);
+        }
+        ui.label(RichText::new(t!("Password for phones")).bold());
+        if has {
+            small(ui, t!("Another one signs all phones out."));
+        }
+        egui::Grid::new("password").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
+            for (label, text) in [(if has { t!("New password") } else { t!("Password") }, &mut open.first), (t!("Again"), &mut open.second)] {
+                let l = ui.label(label);
+                ui.add(egui::TextEdit::singleline(text).password(true).desired_width(220.0).char_limit(100).roomy()).labelled_by(l.id);
+                ui.end_row();
+            }
+            if !on {
+                let l = ui.label(t!("Port"));
+                let mut port = open.port.unwrap_or_else(|| web.port());
+                ui.add(egui::DragValue::new(&mut port).range(1024..=65535).update_while_editing(true)).labelled_by(l.id);
+                open.port = Some(port);
+                ui.end_row();
             }
         });
-        out
+        let typed = !open.first.is_empty() || !open.second.is_empty();
+        let set = |open: &mut Open| {
+            open.said = if open.first.chars().count() < SHORTEST {
+                Some(tn!(SHORTEST, "At least {n} character, please.", "At least {n} characters, please."))
+            } else if open.first != open.second {
+                Some(t!("The two aren't the same.").into())
+            } else {
+                web.set_password(&open.first).err().map(|error| t!("It didn't work: {error}", error))
+            };
+            if open.said.is_none() {
+                (open.first, open.second, open.link) = (String::new(), String::new(), None);
+            }
+            open.said.is_none()
+        };
+        ui.horizontal(|ui| {
+            if on {
+                if ui.add_enabled(typed, egui::Button::new(t!("Change the password"))).clicked() && set(open) {
+                    open.said = Some(t!("The password is set.").into());
+                }
+                if ui.button(t!("Turn the page off")).clicked() {
+                    web.turn(false, web.port());
+                    (open.link, self.links) = (None, None);
+                }
+            } else if theme::colored(ui, has || typed, theme::PLAY, RichText::new(t!("Turn it on")).bold(), egui::vec2(140.0, theme::HIGH)).clicked() && (!typed && has || set(open)) {
+                web.turn(true, open.port.unwrap_or(PORT));
+            }
+        });
+        if let Some(s) = &open.said {
+            para(ui, s.as_str());
+        }
     }
 
     fn add_phone(&mut self, ui: &mut Ui, open: &mut Open) {

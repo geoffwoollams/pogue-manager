@@ -25,7 +25,7 @@ pub fn words() -> Value {
         ("stations", t!("Stations")), ("games", t!("Games")), ("updates", t!("Updates")), ("log", t!("Log")), ("more", t!("More")),
         ("password", t!("Password")), ("open", t!("Open")), ("phone_name", t!("A name for this phone")), ("add", t!("Add")), ("cancel", t!("Cancel")), ("close", t!("Close")),
         ("join", t!("Type the password for phones, and this phone is added.")), ("asleep", t!("This phone wasn't used for a while. Type the password for phones to go on.")),
-        ("out", t!("This phone isn't added. In the app at the desk, open Settings, then Phones…, and scan the code there.")),
+        ("out", t!("This phone isn't added. In the app at the desk, open Settings, then Phones, and scan the code there.")),
         ("gone", t!("The desk can't be reached. Is this phone on its network?")), ("no_stations", t!("No stations yet")), ("several", t!("Choose several")), ("all", t!("Choose all")), ("sort", t!("Sort by")),
         ("order_name", t!("Name")), ("order_time", t!("Time left")), ("order_state", t!("State")), ("order_player", t!("Player")), ("order_game", t!("Game")),
         ("time_up", t!("Choose those whose time is up")), ("minutes", t!("Minutes")), ("unlimited", t!("Unlimited")), ("start_unlimited", t!("Start without a time limit")), ("go_on_unlimited", t!("Go on without a time limit")), ("start", t!("Start")), ("add_time", t!("Add time")), ("set_time", t!("Set the time left")),
@@ -55,7 +55,7 @@ pub fn words() -> Value {
         ("delete_code", t!("Delete this code…")), ("delete_code_text", t!("Nobody can use it any more, and what is left on it is gone.")),
         ("close_game", t!("Force close the game…")), ("close_game_sure", t!("Force close the game?")), ("close_game_yes", t!("Force close")), ("all_games", t!("All of them")),
         ("close_game_text", t!("What wasn't saved in it is lost. The session, its time and what was saved stay, and the station goes back to its games.")),
-        ("sign_out", t!("Sign this phone out")), ("trust", t!("The certificate of this page")),
+        ("backups", t!("Backups")), ("back_up", t!("Back up now")), ("sign_out", t!("Sign this phone out")), ("trust", t!("The certificate of this page")),
     ];
     all.iter().map(|(k, v)| (k.to_string(), json!(v))).collect::<serde_json::Map<_, _>>().into()
 }
@@ -310,6 +310,15 @@ impl App {
                     _ => return Err(odd()),
                 }
                 self.done()
+            }
+            "backup" => {
+                if on(b, "now") {
+                    if !self.backups.has_folder() {
+                        return Err(odd());
+                    }
+                    self.back_up_now(ctx);
+                }
+                Ok(self.backup_for_phone())
             }
             "reports" => Ok(self.reports.iter().rev().map(|r| json!({
                 "id": r.report.id, "station": r.station, "title": r.report.title, "when": log::time(r.report.when.min(log::now() as u64) as i64),
