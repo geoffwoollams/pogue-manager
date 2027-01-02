@@ -197,7 +197,8 @@ pub(crate) fn named(r: (String, String, String), signed: &crate::signed::List, n
         return Ok(r);
     }
     eprintln!("pogue-manager: {name} {}: the signed list doesn't name it", r.0);
-    Err(Failed::Nothing)
+    // (a kept list says nothing of what is out now: that couldn't be looked up)
+    Err(signed.unasked.clone().map_or(Failed::Nothing, Failed::Other))
 }
 
 impl Inner {
@@ -244,7 +245,9 @@ impl Inner {
                 if !self.file(&sum).exists() {
                     crate::write_whole(&self.file(&sum), b).map_err(|e| other(&e))?;
                 }
-                Ok(vec![Found { part: group.into(), version: sum[..12].into(), sha256: sum, min: String::new(), from: vec![raw(repo, file)] }])
+                let url = raw(repo, file);
+                let from = std::iter::once(url.clone()).chain(crate::signed::second_of(&url)).collect();
+                Ok(vec![Found { part: group.into(), version: sum[..12].into(), sha256: sum, min: String::new(), from }])
             }
             From::List { file, .. } => Ok(list(group, signed.list(file)?)),
         }
@@ -260,6 +263,10 @@ impl Inner {
             eprintln!("pogue-manager: updates: {e}");
             error = Some((String::new(), e));
         });
+        // what the kept list has is still there to fetch, but it wasn't looked up
+        if let Some(why) = signed.as_ref().ok().and_then(|s| s.unasked.clone()) {
+            error = Some((String::new(), why));
+        }
         for (g, from) in SOURCES.iter().filter(|(g, _)| groups.contains(*g)) {
             let Ok(signed) = &signed else { break };
             if Instant::now() > end {
@@ -970,6 +977,40 @@ mod tests {
         assert_eq!(u.error().unwrap(), "PSP: the file isn't there");
         assert_eq!(lock(&u.0.now).failed, [gone.sha256]);
     }
+    #[test]
+    fn the_second_place_has_the_list_of_games() {
+        let (d, net) = (Dir::new("second"), Dir::new("second-net"));
+        let first = "raw.githubusercontent.com/geoffwoollams/pogue-data/main";
+        let second = net.0.join("raw.githubusercontent.com/geoffwoollams/pogue/main/backup");
+        net.put(&format!("{first}/knownapps.json"), b"[1]");
+        let u = Updates::open(&d.0, Some(net.0.display().to_string()), || ());
+        u.start(Busy::Looking, |i| i.look_all(&["knownapps".to_string()].into()));
+        wait(&u);
+        let found = lock(&u.0.now).known.found.clone();
+        assert_eq!(found[0].from.len(), 2);
+        // the first place is gone, with its list
+        std::fs::create_dir_all(&second).unwrap();
+        std::fs::rename(net.0.join(first).join("signed.txt"), second.join("signed.txt")).unwrap();
+        std::fs::remove_dir_all(net.0.join(first)).unwrap();
+        std::fs::write(second.join("knownapps.json"), b"[1]").unwrap();
+        std::fs::remove_file(u.0.file(&found[0].sha256)).unwrap();
+        u.0.tidy();
+        u.fetch(found.clone());
+        wait(&u);
+        assert_eq!((u.error(), u.size(&found[0])), (None, Some(3)));
+        // neither place gives a list: what the kept one has stays, and it says that it couldn't look
+        std::fs::remove_file(second.join("signed.txt")).unwrap();
+        let looked = u.looked();
+        lock(&u.0.now).known.looked = 1;
+        u.start(Busy::Looking, |i| i.look_all(&["knownapps".to_string()].into()));
+        wait(&u);
+        assert!(looked.is_some() && u.error().is_some() && u.looked() == Some(1));
+        assert_eq!(lock(&u.0.now).known.found, found);
+        // and a release that the kept list doesn't name isn't "nothing new"
+        let signed = u.0.net.signed(&d.0).ok().unwrap();
+        assert!(matches!(named(("9".into(), "0".repeat(64), "https://x/y".into()), &signed, "pogue"), Err(Failed::Other(_))));
+    }
+
     #[test]
     fn an_odd_line_is_left_out() {
         let s = |c: char| c.to_string().repeat(64);

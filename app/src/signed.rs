@@ -4,6 +4,10 @@
 //! It is a text: a first line that says what it is, a line for each signature, an empty line, and a JSON body. A signature is
 //! Ed25519 over CONTEXT and the body's bytes. The body has a number that only grows, the files with their names and versions,
 //! and the lists of downloads whole.
+//!
+//! It is published in two places. The second is asked when the first can't be reached, answers with an error, or sends what
+//! isn't a signed list, and everything it sends is checked as what the first sends is. Where neither gives one, the one kept
+//! here counts for the files; a look for something newer then says that it couldn't look.
 use crate::net::{Failed, Net};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -15,7 +19,17 @@ const PUBLIC_KEYS: [&str; 2] = ["1f70c508d0e87ffb744df37ac8182f16de3388d2a42ab44
 const HEAD: &str = "pogue-signed-list 1";
 const CONTEXT: &[u8] = b"pogue signed list 1\n";
 const FORMAT: u32 = 1;
-const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/signed.txt";
+const FIRST: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/";
+/// The second place, with the list and the files that go with it.
+const SECOND: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue/main/backup/";
+const LIST: &str = "signed.txt";
+/// What the second place has of the first's files.
+const COPIED: [&str; 6] = [KNOWN, "downloads.txt", "downloads_runners.txt", "downloads_patches.txt", "downloads_waydroid.txt", "patches/xbox360.tar.gz"];
+
+/// Where else a file of the first place is, if the second has it.
+pub(crate) fn second_of(url: &str) -> Option<String> {
+    url.strip_prefix(FIRST).filter(|f| COPIED.contains(f)).map(|f| format!("{SECOND}{f}"))
+}
 /// What the list of the known games is called in it.
 pub(crate) const KNOWN: &str = "knownapps.json";
 
@@ -33,6 +47,9 @@ pub(crate) struct List {
     number: u64,
     files: Vec<File>,
     lists: BTreeMap<String, String>,
+    /// Why neither place gave a list, where this is only the one that was kept.
+    #[serde(skip)]
+    pub unasked: Option<String>,
 }
 
 impl List {
@@ -90,24 +107,48 @@ fn read(text: &[u8]) -> Result<List, String> {
 }
 
 impl Net {
-    /// The signed list as it is out now. Nothing older than the one kept in `dir` is taken: that one counts then.
+    /// The signed list as it is out now. Nothing older than the one kept in `dir` is taken: that one counts then. It counts
+    /// as well when neither place gives one, and says so in `unasked`; without one that is an error.
     pub fn signed(&self, dir: &Path) -> Result<List, Failed> {
-        let text = self.read(URL).map_err(|e| match e {
-            Failed::Nothing => Failed::Other("there is no signed list".into()), // not translated: for the log and the reason
-            e => e,
-        })?;
-        let new = read(&text).map_err(Failed::Other)?;
-        let kept = dir.join("signed.txt");
-        match std::fs::read(&kept).ok().and_then(|b| read(&b).ok()) {
-            Some(old) if old.number > new.number => return Ok(old),
-            Some(old) if old.number == new.number => {}
-            _ => {
-                if let Err(e) = crate::write_whole(&kept, &text) {
-                    eprintln!("pogue-manager: {}: {e}", kept.display());
+        let kept = dir.join(LIST);
+        let old = || std::fs::read(&kept).ok().and_then(|b| read(&b).ok());
+        let mut why = None;
+        for place in [FIRST, SECOND] {
+            let url = format!("{place}{LIST}");
+            let came = self.read(&url).map_err(|e| match e {
+                Failed::Nothing => "there is no signed list".to_string(), // not translated: for the log and the reason
+                Failed::Other(e) => e,
+            });
+            match came.and_then(|text| Ok((read(&text)?, text))) {
+                Ok((new, text)) => {
+                    match old() {
+                        Some(old) if old.number > new.number => return Ok(old),
+                        Some(old) if old.number == new.number => {}
+                        _ => {
+                            if let Err(e) = crate::write_whole(&kept, &text) {
+                                eprintln!("pogue-manager: {}: {e}", kept.display());
+                            }
+                        }
+                    }
+                    return Ok(new);
+                }
+                Err(e) => {
+                    eprintln!("pogue-manager: {url}: {e}");
+                    why.get_or_insert(e);
                 }
             }
+            if self.stopped() {
+                break;
+            }
         }
-        Ok(new)
+        let why = why.unwrap_or_default();
+        match old() {
+            Some(mut old) => {
+                old.unasked = Some(why);
+                Ok(old)
+            }
+            None => Err(Failed::Other(why)),
+        }
     }
 }
 
@@ -168,13 +209,71 @@ mod tests {
         std::fs::write(at.join("signed.txt"), &first).unwrap();
         assert_eq!(n.signed(&kept).ok().unwrap().list("downloads.txt").ok(), Some("two"));
         std::fs::write(at.join("signed.txt"), String::from_utf8(first).unwrap().replace("one", "six")).unwrap();
-        assert!(n.signed(&kept).is_err());
+        // (neither place gives one now: the kept one counts, and says so)
+        let l = n.signed(&kept).ok().unwrap();
+        assert!(l.unasked.is_some() && l.list("downloads.txt").ok() == Some("two"));
         // a key of somebody else
         let other = ring::signature::Ed25519KeyPair::from_seed_unchecked(&[8; 32]).unwrap();
         let body = r#"{"format":1,"number":99,"files":[],"lists":{}}"#;
         let signature = crate::updates::hex(other.sign(&[CONTEXT, body.as_bytes()].concat()).as_ref());
         std::fs::write(at.join("signed.txt"), format!("{HEAD}\nsignature {signature}\n\n{body}")).unwrap();
+        assert!(n.signed(&kept).ok().unwrap().unasked.is_some());
+        std::fs::remove_file(kept.join("signed.txt")).unwrap();
         assert!(n.signed(&kept).is_err());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_second_place_is_asked_when_the_first_gives_nothing() {
+        let d = std::env::temp_dir().join(format!("pogue-manager-second-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (net, kept) = (d.join("net"), d.join("kept"));
+        let first = net.join("raw.githubusercontent.com/geoffwoollams/pogue-data/main");
+        let second = net.join("raw.githubusercontent.com/geoffwoollams/pogue/main/backup");
+        for f in [&first, &second, &kept] {
+            std::fs::create_dir_all(f).unwrap();
+        }
+        let n = Net::new(Some(net.display().to_string()));
+        let list = |said: &str| {
+            std::fs::write(first.join("downloads.txt"), said).unwrap();
+            sign_folder(&net);
+            std::fs::read(first.join("signed.txt")).unwrap()
+        };
+        let (older, newer, newest) = (list("older"), list("newer"), list("newest"));
+        let put = |at: &Path, text: Option<&[u8]>| match text {
+            Some(t) => std::fs::write(at.join("signed.txt"), t).unwrap(),
+            None => drop(std::fs::remove_file(at.join("signed.txt"))),
+        };
+        let got = || n.signed(&kept).ok().map(|l| (l.list("downloads.txt").ok().unwrap().to_string(), l.unasked.is_none()));
+        let is = |said: &str, asked: bool| Some((said.to_string(), asked));
+        // none anywhere, and none kept
+        put(&first, None);
+        assert_eq!(got(), None);
+        // gone from the first, then rubbish and one that isn't signed there
+        put(&second, Some(&older));
+        assert_eq!(got(), is("older", true));
+        for bad in [&b"<html>"[..], b"pogue-signed-list 1\n\n{}"] {
+            put(&first, Some(bad));
+            assert_eq!(got(), is("older", true));
+        }
+        // the first answers, and is the one that counts
+        put(&first, Some(&newer));
+        put(&second, Some(&newest));
+        assert_eq!(got(), is("newer", true));
+        // the second has an older one than the one here
+        put(&first, None);
+        put(&second, Some(&older));
+        assert_eq!(got(), is("newer", true));
+        // neither, with one kept
+        put(&second, None);
+        assert_eq!(got(), is("newer", false));
+        // no network at all
+        let off = Net::new(Some("http://127.0.0.1:1".into()));
+        assert!(off.signed(&kept).ok().unwrap().unasked.is_some());
+        std::fs::remove_file(kept.join("signed.txt")).unwrap();
+        assert!(off.signed(&kept).is_err());
+        assert_eq!(second_of(&format!("{FIRST}knownapps.json")), Some(format!("{SECOND}knownapps.json")));
+        assert_eq!(second_of(&format!("{FIRST}art/x.png")), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 }

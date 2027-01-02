@@ -231,8 +231,9 @@ impl Inner {
     pub(crate) fn look(&self, consoles: &BTreeSet<String>) {
         let sizes: HashMap<&str, u64> = SIZES.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(' ')).filter_map(|(s, n)| Some((s, n.trim().parse().ok()?))).collect();
         let mut items: Vec<Item> = Vec::new();
-        let mut error = None;
         let signed = self.net.signed(&self.dir);
+        // (what was known stays beside what the kept list has)
+        let mut error = signed.as_ref().ok().and_then(|s| s.unasked.clone());
         // a list is what the signed list has of it
         let listed = |file: &str| signed.as_ref().map_err(|e| crate::net::Failed::Other(match e { crate::net::Failed::Other(e) => e.clone(), crate::net::Failed::Nothing => String::new() })).and_then(|s| s.list(file)).map(|l| l.as_bytes().to_vec());
         let mut fetch = |name: &str, url: &str, came: Result<Vec<u8>, crate::net::Failed>| -> Option<(Item, Vec<u8>)> {
@@ -240,7 +241,7 @@ impl Inner {
                 Ok(b) => {
                     let sum = hex(&Sha256::digest(&b));
                     let kept = b.is_empty() || std::fs::write(self.dir.join(format!("{sum}.part")), &b).and_then(|_| std::fs::rename(self.dir.join(format!("{sum}.part")), self.file(&sum))).is_ok();
-                    (kept && !b.is_empty()).then(|| (Item { name: name.into(), version: sum[..12].into(), sha256: sum, size: b.len() as u64, from: vec![url.into()] }, b))
+                    (kept && !b.is_empty()).then(|| (Item { name: name.into(), version: sum[..12].into(), sha256: sum, size: b.len() as u64, from: std::iter::once(url.to_string()).chain(crate::signed::second_of(url)).collect() }, b))
                 }
                 Err(crate::net::Failed::Nothing) => None,
                 Err(crate::net::Failed::Other(e)) => {
